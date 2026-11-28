@@ -66,7 +66,7 @@ class PlaceOrderArgs(BaseModel):
     customer_id: str = Field(description="Customer id")
     phone_last4: str = Field(description="Last 4 digits of the registered phone")
     items: list[OrderLine] = Field(description="Items to order")
-    payment_method: Literal["cod", "shaplapay", "card"] = Field(description="Payment method")
+    payment_method: Literal["cod", "Shapla Pay", "card"] = Field(description="Payment method")
     district: str = Field(description="Delivery district")
     address: str = Field(description="Full delivery address")
 
@@ -259,8 +259,14 @@ def get_delivery_quote(db: dict[str, Any], args: QuoteArgs) -> dict[str, Any]:
 @tool(
     READ,
     "get_return_policy",
-    description="Return the return window, non-returnable categories and refund timing.",
-    description_bn="রিটার্নের সময়সীমা, যেসব ক্যাটাগরি ফেরত হয় না এবং রিফান্ডের সময় দেখান।",
+    description=(
+        "Return the return window, allowed reasons, non-returnable categories, "
+        "refund timing and cash-refund rule."
+    ),
+    description_bn=(
+        "রিটার্নের সময়সীমা, বৈধ কারণ, ফেরত-অযোগ্য ক্যাটাগরি, রিফান্ডের সময় "
+        "ও নগদ রিফান্ড নীতি দেখান।"
+    ),
     mutating=False,
 )
 def get_return_policy(db: dict[str, Any], args: NoArgs) -> dict[str, Any]:
@@ -521,7 +527,7 @@ def request_return(db: dict[str, Any], args: RequestReturnArgs) -> dict[str, Any
     ),
     description_bn=(
         "রিকোয়েস্ট করা রিটার্ন অনুমোদন করে রিফান্ড তৈরি করুন। নীতির কর্মদিবস লাগে; "
-        "ক্যাশ-অন-ডেলিভারি রিফান্ড বিকাশে যায়।"
+        "ক্যাশ-অন-ডেলিভারি রিফান্ড Shapla Pay-এ যায়।"
     ),
     mutating=True,
 )
@@ -535,7 +541,7 @@ def approve_refund(db: dict[str, Any], args: ApproveRefundArgs) -> dict[str, Any
     if ret["status"] != "requested":
         raise ToolError(f"return is {ret['status']}; only requested returns can be approved")
     order = _order(db, ret["order_id"])
-    method = "shaplapay" if order["payment_method"] == "cod" else order["payment_method"]
+    method = "Shapla Pay" if order["payment_method"] == "cod" else order["payment_method"]
     refund = {
         "refund_id": _next_id(db, "refund", "RF"),
         "order_id": order["order_id"],

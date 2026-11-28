@@ -30,24 +30,24 @@ def test_telecom_reads(telecom, fresh_telecom):
 def test_telecom_recharge(telecom, fresh_telecom):
     db = fresh_telecom
     tools = telecom.tools
-    r = tools["recharge"].fn(db, tools["recharge"].args_model(msisdn="01910000105", amount=100, method="shaplapay"))
+    r = tools["recharge"].fn(db, tools["recharge"].args_model(msisdn="01910000105", amount=100, method="Shapla Pay"))
     assert r["ok"] is True
     assert r["status"] == "active"  # reactivated
     # blocked number
     # suspended reactivation threshold not met
     dbx = telecom.fresh_db()
-    r2 = tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000104", amount=10, method="shaplapay"))
+    r2 = tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000104", amount=10, method="Shapla Pay"))
     assert r2["status"] == "suspended"
     # amount out of range
     with pytest.raises(ValueError):
-        tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000101", amount=5, method="shaplapay"))
+        tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000101", amount=5, method="Shapla Pay"))
     with pytest.raises(ValueError):
-        tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000101", amount=6000, method="shaplapay"))
+        tools["recharge"].fn(dbx, tools["recharge"].args_model(msisdn="01910000101", amount=6000, method="Shapla Pay"))
     # blocked sim
     dbx2 = telecom.fresh_db()
     dbx2["subscribers"][0]["status"] = "blocked"
     with pytest.raises(ToolError):
-        tools["recharge"].fn(dbx2, tools["recharge"].args_model(msisdn="01910000101", amount=100, method="shaplapay"))
+        tools["recharge"].fn(dbx2, tools["recharge"].args_model(msisdn="01910000101", amount=100, method="Shapla Pay"))
 
 
 def test_telecom_buy_pack(telecom, fresh_telecom):
@@ -79,21 +79,21 @@ def test_telecom_pay_bill(telecom, fresh_telecom):
     db = fresh_telecom
     tools = telecom.tools
     ident = {"msisdn": "01910000106", "nid_last4": "9081", "dob": "1988-02-14"}
-    r = tools["pay_bill"].fn(db, tools["pay_bill"].args_model(**ident, bill_id="B-7003", amount=599, method="shaplapay"))
+    r = tools["pay_bill"].fn(db, tools["pay_bill"].args_model(**ident, bill_id="B-7003", amount=599, method="Shapla Pay"))
     assert r["ok"] is True
     assert r["bill"]["status"] == "paid"
     # already paid
     with pytest.raises(ToolError):
-        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(**ident, bill_id="B-7003", amount=599, method="shaplapay"))
+        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(**ident, bill_id="B-7003", amount=599, method="Shapla Pay"))
     # wrong amount
     with pytest.raises(ToolError):
-        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000103", nid_last4="1190", dob="1979-01-25", bill_id="B-7001", amount=100, method="shaplapay"))
+        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000103", nid_last4="1190", dob="1979-01-25", bill_id="B-7001", amount=100, method="Shapla Pay"))
     # ownership
     with pytest.raises(ToolError):
-        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000101", nid_last4="4821", dob="1991-04-12", bill_id="B-7001", amount=799, method="shaplapay"))
+        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000101", nid_last4="4821", dob="1991-04-12", bill_id="B-7001", amount=799, method="Shapla Pay"))
     # identity fail
     with pytest.raises(ToolError):
-        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000103", nid_last4="0000", dob="1979-01-25", bill_id="B-7001", amount=799, method="shaplapay"))
+        tools["pay_bill"].fn(db, tools["pay_bill"].args_model(msisdn="01910000103", nid_last4="0000", dob="1979-01-25", bill_id="B-7001", amount=799, method="Shapla Pay"))
 
 
 def test_telecom_change_plan(telecom, fresh_telecom):

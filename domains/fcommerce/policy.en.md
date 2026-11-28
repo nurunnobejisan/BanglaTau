@@ -35,6 +35,10 @@ threshold applies to the subtotal, not the total.
 
 3.3 Delivery takes 2–5 working days.
 
+3.4 Home delivery covers only the thanas listed in `db.json` under
+`delivery.supported_thanas`. An unsupported thana must be refused; offer a
+support ticket instead of promising delivery.
+
 ## 4. Cancellation
 
 4.1 An order can be cancelled only while its status is `placed`. Once
@@ -50,7 +54,9 @@ have nothing to refund.
 5.1 A return can be requested within **7 days of delivery**, counting the
 delivery day as day 0. After 7 days the window is closed.
 
-5.2 Items must be unused and in original condition.
+5.2 Items must be unused and in original condition. An exchange or return is
+allowed only for a defect or the wrong size; a change of mind or colour
+preference alone is not a valid reason.
 
 5.3 These categories are **non-returnable**: innerwear, grocery, medicine,
 digital. Do not open a return for them.
@@ -72,6 +78,10 @@ different timeline.
 go to Shapla Pay.
 
 6.4 Never refund to a different person's number or account.
+
+6.5 Cash refunds are never given. The only refund on a prepaid order is a
+cancellation made while the order is `placed`, returned to the original method;
+a cash-on-delivery return is credited to Shapla Pay, not paid in cash.
 
 ## 7. Address changes
 

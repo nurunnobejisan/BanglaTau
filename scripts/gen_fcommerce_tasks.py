@@ -513,7 +513,7 @@ def tpl_return_track_refund(i: int) -> Draft:
         required_outputs=lambda outs: [
             outs[1]["result"]["refund_id"],
             str(outs[1]["result"]["amount"]),
-            "shaplapay||বিকাশ",
+            "Shapla Pay",
         ],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",

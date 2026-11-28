@@ -44,15 +44,15 @@ BILLS = [
     {"bill_id": "B-7001", "msisdn": "01910000103", "month": "2026-10", "amount": 799, "due_date": "2026-11-10", "status": "unpaid", "paid_at": None, "method": None},
     {"bill_id": "B-7002", "msisdn": "01910000103", "month": "2026-11", "amount": 799, "due_date": "2026-12-10", "status": "unpaid", "paid_at": None, "method": None},
     {"bill_id": "B-7003", "msisdn": "01910000106", "month": "2026-11", "amount": 599, "due_date": "2026-12-10", "status": "unpaid", "paid_at": None, "method": None},
-    {"bill_id": "B-7004", "msisdn": "01910000106", "month": "2026-10", "amount": 599, "due_date": "2026-11-10", "status": "paid", "paid_at": "2026-11-08", "method": "shaplapay"},
+    {"bill_id": "B-7004", "msisdn": "01910000106", "month": "2026-10", "amount": 599, "due_date": "2026-11-10", "status": "paid", "paid_at": "2026-11-08", "method": "Shapla Pay"},
     {"bill_id": "B-7005", "msisdn": "01910000103", "month": "2026-09", "amount": 799, "due_date": "2026-10-10", "status": "paid", "paid_at": "2026-10-05", "method": "card"},
 ]
 
 RECHARGES = [
-    {"recharge_id": "R-8001", "msisdn": "01910000101", "amount": 100, "method": "shaplapay", "at": "2026-11-20"},
-    {"recharge_id": "R-8002", "msisdn": "01910000102", "amount": 500, "method": "shaplapay", "at": "2026-11-22"},
+    {"recharge_id": "R-8001", "msisdn": "01910000101", "amount": 100, "method": "Shapla Pay", "at": "2026-11-20"},
+    {"recharge_id": "R-8002", "msisdn": "01910000102", "amount": 500, "method": "Shapla Pay", "at": "2026-11-22"},
     {"recharge_id": "R-8003", "msisdn": "01910000105", "amount": 50, "method": "card", "at": "2026-11-25"},
-    {"recharge_id": "R-8004", "msisdn": "01910000107", "amount": 1000, "method": "shaplapay", "at": "2026-11-26"},
+    {"recharge_id": "R-8004", "msisdn": "01910000107", "amount": 1000, "method": "Shapla Pay", "at": "2026-11-26"},
 ]
 
 TICKETS = [

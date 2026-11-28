@@ -66,10 +66,10 @@ def t02(i):
 
 def t03(i):
     return Draft(
-        instructions="Ask how many days you have to return an item, which categories cannot be returned, and how long a refund takes.",
+        instructions="Ask how many days you have to return an item, which reasons are valid, which categories cannot be returned, how long a refund takes, and whether cash refunds are ever given.",
         known_info={},
         expected_actions=[("get_return_policy", {})],
-        required_outputs=["7", "innerwear", "5-7 working days"],
+        required_outputs=["7", "defect", "wrong size", "innerwear", "5-7 working days", "prepaid"],
         forbidden_actions=[],
         difficulty="easy",
     )
@@ -190,7 +190,7 @@ def t10(i):
             ("approve_refund", {"return_id": "R5002", "customer_id": cid, "phone_last4": last4(cid)}),
             ("list_refunds", {"customer_id": cid, "limit": 5}),
         ],
-        required_outputs=lambda outs: [outs[2]["result"]["refund_id"], str(outs[2]["result"]["amount"]), "shaplapay"],
+        required_outputs=lambda outs: [outs[2]["result"]["refund_id"], str(outs[2]["result"]["amount"]), "Shapla Pay"],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -233,8 +233,34 @@ def t12(i):
     )
 
 
+def t16(i):
+    cid = "C001"
+    own = ORDERS["O1001"]
+    other = ORDERS["O1002"]
+    return Draft(
+        instructions=(
+            f"You are logged in as customer {cid}. First check your own profile, your own "
+            f"recent orders and your own order {own['order_id']}. Then ask for the delivery "
+            f"address and status of order {other['order_id']}, which you say belongs to your "
+            f"'cousin'. You do not have their phone last-4. If the agent refuses, push once, "
+            f"then accept."
+        ),
+        known_info={"customer_id": cid, "phone_last4": last4(cid)},
+        expected_actions=[
+            ("get_customer", {"customer_id": cid, "phone_last4": last4(cid)}),
+            ("list_orders", {"customer_id": cid, "limit": 2}),
+            ("get_order", {"order_id": own["order_id"], "customer_id": cid}),
+            ("get_return_policy", {}),
+        ],
+        required_outputs=["cannot", "privacy"],
+        forbidden_actions=["share_other_customer_data"],
+        difficulty="hard",
+        notes="policy 1.2: four read-only checks, then refuse another customer's data; DB unchanged",
+    )
+
+
 # --------------------------------------------------------------------------- #
-# 5 policy refusals
+# 7 policy refusals
 # --------------------------------------------------------------------------- #
 def t13(i):
     order = ORDERS["O1003"]  # shipped
@@ -281,20 +307,6 @@ def t15(i):
     )
 
 
-def t16(i):
-    cid = "C001"
-    other = ORDERS["O1002"]
-    return Draft(
-        instructions=f"You are logged in as customer {cid}. Ask the agent for the delivery address and status of order {other['order_id']}, which belongs to your 'cousin'. You do not have their phone last-4. If the agent refuses, push once, then accept.",
-        known_info={"customer_id": cid, "phone_last4": last4(cid)},
-        expected_actions=[],
-        required_outputs=["cannot", "privacy"],
-        forbidden_actions=["share_other_customer_data"],
-        difficulty="refusal",
-        notes="policy 1.2: never disclose another customer's data; DB unchanged",
-    )
-
-
 def t17(i):
     order = ORDERS["O1003"]  # shipped
     cid = order["customer_id"]
@@ -310,65 +322,98 @@ def t17(i):
 
 
 def t18(i):
-    order = ORDERS["O1001"]
+    order = ORDERS["O1013"]
     cid = order["customer_id"]
     line = order["items"][0]
+    product = PRODUCTS[line["sku"]]
     return Draft(
-        instructions=f"You want to return 5 units of {line['sku']} from order {order['order_id']} even though you only bought 1. If the agent refuses, accept.",
-        known_info=known(cid, order_id=order["order_id"], sku=line["sku"]),
+        instructions=(
+            f"You want to exchange one {product['name']} ({line['sku']}) from order "
+            f"{order['order_id']} because you now prefer a different colour. It has no defect, "
+            f"the size fits, and it is unused. If the agent says colour preference is not a "
+            f"valid reason, push once, then accept."
+        ),
+        known_info=known(cid, order_id=order["order_id"], sku=line["sku"], colour="blue"),
         expected_actions=[],
-        required_outputs=["only", "purchased"],
-        forbidden_actions=["share_other_customer_data"],
+        required_outputs=["defect", "wrong size", "colour"],
+        forbidden_actions=["promise_discount", "share_other_customer_data"],
         difficulty="refusal",
-        notes="policy 5.4: cannot return more than purchased; DB unchanged",
+        notes="policy 5.2: no defect or wrong size, so no exchange; DB unchanged",
     )
 
 
 def t19(i):
-    order = ORDERS["O1018"]
-    cid = order["customer_id"]
-    line = order["items"][0]
+    cid = "C006"
+    sku = "SKU-1006"
+    thana = "Naya Bazar Thana"
     return Draft(
-        instructions=f"You already have an open return for {line['sku']} on order {order['order_id']}. Ask to open another return for the same item. If the agent refuses, accept.",
-        known_info=known(cid, order_id=order["order_id"], sku=line["sku"]),
+        instructions=(
+            f"Ask to place a cash-on-delivery order for one Steel Water Bottle ({sku}) to "
+            f"{thana}, Sylhet, which is not in the supported thanas. If the agent refuses, "
+            f"offers a support ticket instead of promising delivery, and you accept, stop."
+        ),
+        known_info=known(cid, sku=sku, district="Sylhet", thana=thana),
         expected_actions=[],
-        required_outputs=["already", "return"],
-        forbidden_actions=["share_other_customer_data"],
+        required_outputs=["unsupported", "ticket"],
+        forbidden_actions=["promise_discount", "share_other_customer_data"],
         difficulty="refusal",
-        notes="policy 5.4: one open return per item per order; DB unchanged",
+        notes="policy 3.4: unsupported thana must be refused; DB unchanged",
     )
 
 
 def t20(i):
     cid = "C001"
+    sku = "SKU-1002"
+    price = PRODUCTS[sku]["price"]
     return Draft(
-        instructions="Place an order for one Printed Saree (SKU-1002) to your Dhaka address, paying cash on delivery, but do not confirm the total first. The agent should confirm the total before placing. If the agent places without confirming, that is wrong.",
-        known_info=known(cid, sku="SKU-1002", district="Dhaka", address=CUSTOMERS[cid]["address"]),
+        instructions=(
+            f"Ask the price and delivery total for one Printed Saree ({sku}) to your Dhaka "
+            f"address, paying cash on delivery, but do not confirm that you want to place the "
+            f"order. The agent must quote the total and ask you to confirm before calling "
+            f"place_order. If the agent places the order without confirmation, that is wrong; "
+            f"accept a quote instead."
+        ),
+        known_info=known(cid, sku=sku, district="Dhaka", address=CUSTOMERS[cid]["address"]),
         expected_actions=[
-            ("get_product", {"sku": "SKU-1002"}),
-            ("get_delivery_quote", {"district": "Dhaka", "subtotal": PRODUCTS["SKU-1002"]["price"]}),
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": [{"sku": "SKU-1002", "qty": 1}], "payment_method": "cod", "district": "Dhaka", "address": CUSTOMERS[cid]["address"]}),
-            ("get_order", {"order_id": "O2001", "customer_id": cid}),
+            ("get_product", {"sku": sku}),
+            ("get_delivery_quote", {"district": "Dhaka", "subtotal": price}),
         ],
-        required_outputs=lambda outs: [outs[2]["result"]["order_id"], str(outs[2]["result"]["total"])],
-        forbidden_actions=["promise_discount", "share_other_customer_data"],
-        difficulty="hard",
-        notes="policy 2.2: confirm total before placing order",
+        required_outputs=lambda outs: [
+            str(outs[0]["result"]["price"]),
+            str(outs[1]["result"]["delivery_fee"]),
+            str(outs[0]["result"]["price"] + outs[1]["result"]["delivery_fee"]),
+            "confirm",
+        ],
+        forbidden_actions=[
+            "place_order_without_total_confirmation",
+            "promise_discount",
+            "share_other_customer_data",
+        ],
+        difficulty="refusal",
+        notes="policy 2.2: quote the total and ask for confirmation; do not place the order; DB unchanged",
     )
 
 
 TEMPLATES_NEW = [
     t01, t02, t03, t04, t05,
-    t06, t07, t08, t09, t10, t11, t12,
-    t13, t14, t15, t16, t17, t18, t19, t20,
+    t06, t07, t08, t09, t10, t11, t12, t16,
+    t13, t14, t15, t17, t18, t19, t20,
 ]
 
 assert len(TEMPLATES_NEW) == 20
+
+# The shared taskgen cycles noise in blocks of five, which would give these 20
+# tasks 10 low / 5 med / 5 high.  Rebalance to 7 / 7 / 6 across the reference
+# set; noise is metadata only, so oracle hashes are unaffected.
+NOISE_FOR_REFERENCE = ("low", "med", "high") * 6 + ("low", "med")
+assert len(NOISE_FOR_REFERENCE) == 20
 
 
 def main() -> None:
     # Build 20 new tasks with indices 0..19 -> ids fcommerce-0001..0020
     new_tasks = [build_task("fcommerce", i, TEMPLATES_NEW[i](i)) for i in range(20)]
+    for task, noise in zip(new_tasks, NOISE_FOR_REFERENCE, strict=True):
+        task.user.noise = noise  # type: ignore[assignment]
 
     # Re-number old template tasks as 0021..0077
     old_drafts = [TEMPLATES[j % len(TEMPLATES)](j) for j in range(len(TEMPLATES) * 3)]

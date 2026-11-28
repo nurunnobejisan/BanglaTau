@@ -123,4 +123,5 @@ class LLMUserSimulator:
     def respond(self, history: list[dict[str, str]]) -> str:
         messages = [{"role": "system", "content": self._system}, *history]
         content = self.model.complete(messages, temperature=self.temperature)  # type: ignore[attr-defined]
+        assert isinstance(content, str), "user simulator must return text"
         return content.strip()

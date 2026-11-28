@@ -102,7 +102,7 @@ def test_fcommerce_cancel_prepaid_refund(fcommerce, fresh_fcommerce):
     r = tools["cancel_order"].fn(db, tools["cancel_order"].args_model(order_id="O1005", customer_id="C005", phone_last4="0105"))
     assert r["ok"] is True
     assert r["refund"] is not None
-    assert r["refund"]["method"] == "shaplapay"
+    assert r["refund"]["method"] == "Shapla Pay"
 
 
 def test_fcommerce_update_address(fcommerce, fresh_fcommerce):
@@ -153,11 +153,11 @@ def test_fcommerce_approve_refund(fcommerce, fresh_fcommerce):
     r = tools["approve_refund"].fn(db, tools["approve_refund"].args_model(return_id=ret_id, customer_id="C001", phone_last4="0101"))
     assert r["ok"] is True
     assert "refund_id" in r
-    # cod -> shaplapay
+    # cod -> Shapla Pay
     tools["request_return"].fn(db, tools["request_return"].args_model(order_id="O1013", sku="SKU-1002", qty=1, reason="x", customer_id="C003", phone_last4="0103"))
     ret_id2 = db["returns"][-1]["return_id"]
     r2 = tools["approve_refund"].fn(db, tools["approve_refund"].args_model(return_id=ret_id2, customer_id="C003", phone_last4="0103"))
-    assert r2["refund"]["method"] == "shaplapay"
+    assert r2["refund"]["method"] == "Shapla Pay"
     # already approved
     with pytest.raises(ToolError):
         tools["approve_refund"].fn(db, tools["approve_refund"].args_model(return_id=ret_id, customer_id="C001", phone_last4="0101"))

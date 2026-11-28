@@ -163,7 +163,7 @@ def tpl_recharge(i: int) -> Draft:
         ),
         known_info={"msisdn": msisdn, "amount": str(amount)},
         expected_actions=[
-            ("recharge", {"msisdn": msisdn, "amount": amount, "method": "shaplapay"})
+            ("recharge", {"msisdn": msisdn, "amount": amount, "method": "Shapla Pay"})
         ],
         required_outputs=lambda outs: [
             outs[0]["result"]["recharge_id"],
@@ -210,7 +210,7 @@ def tpl_recharge_then_buy(i: int) -> Draft:
         ),
         known_info={"msisdn": msisdn, "pack_code": pack_code},
         expected_actions=[
-            ("recharge", {"msisdn": msisdn, "amount": 300, "method": "shaplapay"}),
+            ("recharge", {"msisdn": msisdn, "amount": 300, "method": "Shapla Pay"}),
             ("buy_pack", {"msisdn": msisdn, "pack_code": pack_code}),
             ("get_balance", {"msisdn": msisdn}),
         ],
@@ -242,7 +242,7 @@ def tpl_bill_pay(i: int) -> Draft:
                     **ident(msisdn),
                     "bill_id": bill["bill_id"],
                     "amount": bill["amount"],
-                    "method": "shaplapay",
+                    "method": "Shapla Pay",
                 },
             ),
         ],

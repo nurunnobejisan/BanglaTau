@@ -1,7 +1,7 @@
 {
   "meta": {
     "brand": "KenaBazaar",
-    "brand_bn": "হাটবাজার",
+    "brand_bn": "কেনাবাজার",
     "currency": "BDT",
     "today": "2026-11-28",
     "note": "All customers, products and orders are synthetic."
@@ -13,7 +13,19 @@
       "other": 120
     },
     "free_threshold": 2000,
-    "estimate": "2-5 working days"
+    "estimate": "2-5 working days",
+    "supported_thanas": [
+      "Mirpur",
+      "Dhanmondi",
+      "Uttara",
+      "Agrabad",
+      "Sutrapur",
+      "Sylhet Sadar",
+      "Sonadanga",
+      "Kandirpar",
+      "Dhap Bazar",
+      "Chanchra More"
+    ]
   },
   "return_policy": {
     "window_days": 7,
@@ -23,8 +35,13 @@
       "medicine",
       "digital"
     ],
+    "allowed_reasons": [
+      "defect",
+      "wrong size"
+    ],
     "refund_days": "5-7 working days",
-    "delivery_fee_refundable": false
+    "delivery_fee_refundable": false,
+    "cash_refunds": "prepaid cancellations only; COD returns go to Shapla Pay"
   },
   "customers": [
     {
@@ -232,11 +249,11 @@
       "subtotal": 1450,
       "delivery_fee": 60,
       "total": 1510,
-      "payment_method": "shaplapay",
+      "payment_method": "Shapla Pay",
       "status": "delivered",
       "placed_at": "2026-11-21",
       "delivered_at": "2026-11-24",
-      "tracking": "HBX-DHK-1001",
+      "tracking": "KBX-DHK-1001",
       "address": "House 12, Road 4, Mirpur 10, Dhaka"
     },
     {
@@ -256,7 +273,7 @@
       "status": "delivered",
       "placed_at": "2026-11-12",
       "delivered_at": "2026-11-15",
-      "tracking": "HBX-CTG-1002",
+      "tracking": "KBX-CTG-1002",
       "address": "Flat 3B, Agrabad C/A, Chattogram"
     },
     {
@@ -276,7 +293,7 @@
       "status": "shipped",
       "placed_at": "2026-11-25",
       "delivered_at": null,
-      "tracking": "HBX-BOG-1003",
+      "tracking": "KBX-BOG-1003",
       "address": "Station Road, Sutrapur, Bogura"
     },
     {
@@ -312,7 +329,7 @@
       "subtotal": 1350,
       "delivery_fee": 120,
       "total": 1470,
-      "payment_method": "shaplapay",
+      "payment_method": "Shapla Pay",
       "status": "placed",
       "placed_at": "2026-11-28",
       "delivered_at": null,
@@ -336,7 +353,7 @@
       "status": "delivered",
       "placed_at": "2026-11-22",
       "delivered_at": "2026-11-25",
-      "tracking": "HBX-DHK-1006",
+      "tracking": "KBX-DHK-1006",
       "address": "House 7, Uttara Sector 11, Dhaka"
     },
     {
@@ -356,7 +373,7 @@
       "status": "delivered",
       "placed_at": "2026-11-19",
       "delivered_at": "2026-11-22",
-      "tracking": "HBX-CUM-1007",
+      "tracking": "KBX-CUM-1007",
       "address": "Kandirpar, Cumilla"
     },
     {
@@ -376,7 +393,7 @@
       "status": "delivered",
       "placed_at": "2026-11-17",
       "delivered_at": "2026-11-20",
-      "tracking": "HBX-RNG-1008",
+      "tracking": "KBX-RNG-1008",
       "address": "Dhap Bazar, Rangpur"
     },
     {
@@ -392,11 +409,11 @@
       "subtotal": 1650,
       "delivery_fee": 120,
       "total": 1770,
-      "payment_method": "shaplapay",
+      "payment_method": "Shapla Pay",
       "status": "delivered",
       "placed_at": "2026-11-23",
       "delivered_at": "2026-11-26",
-      "tracking": "HBX-JAS-1009",
+      "tracking": "KBX-JAS-1009",
       "address": "Chanchra More, Jashore"
     },
     {
@@ -416,7 +433,7 @@
       "status": "delivered",
       "placed_at": "2026-11-20",
       "delivered_at": "2026-11-23",
-      "tracking": "HBX-DHK-1010",
+      "tracking": "KBX-DHK-1010",
       "address": "House 22, Dhanmondi 9/A, Dhaka"
     },
     {
@@ -436,7 +453,7 @@
       "status": "delivered",
       "placed_at": "2026-11-07",
       "delivered_at": "2026-11-10",
-      "tracking": "HBX-DHK-1011",
+      "tracking": "KBX-DHK-1011",
       "address": "House 12, Road 4, Mirpur 10, Dhaka"
     },
     {
@@ -452,7 +469,7 @@
       "subtotal": 450,
       "delivery_fee": 100,
       "total": 550,
-      "payment_method": "shaplapay",
+      "payment_method": "Shapla Pay",
       "status": "cancelled",
       "placed_at": "2026-11-18",
       "delivered_at": null,
@@ -476,7 +493,7 @@
       "status": "delivered",
       "placed_at": "2026-11-24",
       "delivered_at": "2026-11-27",
-      "tracking": "HBX-BOG-1013",
+      "tracking": "KBX-BOG-1013",
       "address": "Station Road, Sutrapur, Bogura"
     },
     {
@@ -496,7 +513,7 @@
       "status": "delivered",
       "placed_at": "2026-11-16",
       "delivered_at": "2026-11-19",
-      "tracking": "HBX-DHK-1014",
+      "tracking": "KBX-DHK-1014",
       "address": "House 7, Uttara Sector 11, Dhaka"
     },
     {
@@ -516,7 +533,7 @@
       "status": "shipped",
       "placed_at": "2026-11-26",
       "delivered_at": null,
-      "tracking": "HBX-SYL-1015",
+      "tracking": "KBX-SYL-1015",
       "address": "Zindabazar, Sylhet Sadar"
     },
     {
@@ -556,7 +573,7 @@
       "status": "delivered",
       "placed_at": "2026-11-18",
       "delivered_at": "2026-11-21",
-      "tracking": "HBX-CUM-1017",
+      "tracking": "KBX-CUM-1017",
       "address": "Kandirpar, Cumilla"
     },
     {
@@ -576,7 +593,7 @@
       "status": "delivered",
       "placed_at": "2026-11-21",
       "delivered_at": "2026-11-24",
-      "tracking": "HBX-RNG-1018",
+      "tracking": "KBX-RNG-1018",
       "address": "Dhap Bazar, Rangpur"
     },
     {
@@ -592,7 +609,7 @@
       "subtotal": 1450,
       "delivery_fee": 120,
       "total": 1570,
-      "payment_method": "shaplapay",
+      "payment_method": "Shapla Pay",
       "status": "placed",
       "placed_at": "2026-11-28",
       "delivered_at": null,
@@ -616,7 +633,7 @@
       "status": "delivered",
       "placed_at": "2026-11-24",
       "delivered_at": "2026-11-27",
-      "tracking": "HBX-DHK-1020",
+      "tracking": "KBX-DHK-1020",
       "address": "House 22, Dhanmondi 9/A, Dhaka"
     }
   ],
@@ -639,7 +656,7 @@
       "order_id": "O1012",
       "customer_id": "C002",
       "amount": 550,
-      "method": "shaplapay",
+      "method": "Shapla Pay",
       "status": "completed",
       "created_at": "2026-11-19",
       "eta": "5-7 working days"

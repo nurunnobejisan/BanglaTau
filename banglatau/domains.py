@@ -8,7 +8,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 from banglatau.domain_api import ToolSpec
 from banglatau.paths import domains_dir
@@ -37,7 +37,7 @@ class Domain:
 
     def fresh_db(self) -> dict[str, Any]:
         """A deep copy of the initial database state (JSON round-trip)."""
-        return json.loads(json.dumps(self.db))
+        return cast(dict[str, Any], json.loads(json.dumps(self.db)))
 
 
 DOMAINS: tuple[str, ...] = ("mfs", "fcommerce", "bank", "telecom")

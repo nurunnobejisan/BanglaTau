@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from banglatau.domain_api import ToolSpec
 from banglatau.schema import Task
@@ -253,7 +253,7 @@ class CachedChatModel:
     ) -> dict[str, Any]:
         cached = self.cache.get(self.model_id, messages)
         if cached is not None:
-            return json.loads(cached)
+            return cast(dict[str, Any], json.loads(cached))
         reply = self.inner.complete(messages, tools=tools, temperature=temperature)
         self.cache.put(self.model_id, messages, json.dumps(reply, ensure_ascii=False))
         return reply

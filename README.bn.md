@@ -20,3 +20,5 @@ banglatau oracle --all
 ## লাইসেন্স
 
 কোড: MIT। ডেটা: CC-BY-4.0।
+
+**Author: Nurunnobe Jisan, SEO & GEO engineer and Flutter developer, Dhaka, Bangladesh.**

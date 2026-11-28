@@ -287,7 +287,7 @@
       "due_date": "2026-11-10",
       "status": "paid",
       "paid_at": "2026-11-08",
-      "method": "shaplapay"
+      "method": "Shapla Pay"
     },
     {
       "bill_id": "B-7005",
@@ -305,14 +305,14 @@
       "recharge_id": "R-8001",
       "msisdn": "01910000101",
       "amount": 100,
-      "method": "shaplapay",
+      "method": "Shapla Pay",
       "at": "2026-11-20"
     },
     {
       "recharge_id": "R-8002",
       "msisdn": "01910000102",
       "amount": 500,
-      "method": "shaplapay",
+      "method": "Shapla Pay",
       "at": "2026-11-22"
     },
     {
@@ -326,7 +326,7 @@
       "recharge_id": "R-8004",
       "msisdn": "01910000107",
       "amount": 1000,
-      "method": "shaplapay",
+      "method": "Shapla Pay",
       "at": "2026-11-26"
     }
   ],

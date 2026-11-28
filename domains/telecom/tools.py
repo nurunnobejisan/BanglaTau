@@ -43,7 +43,7 @@ class VerifyArgs(BaseModel):
 class RechargeArgs(BaseModel):
     msisdn: str = Field(description="11-digit mobile number")
     amount: int = Field(ge=10, le=5000, description="Recharge amount in BDT")
-    method: Literal["shaplapay", "card", "cash"] = Field(description="Payment method")
+    method: Literal["Shapla Pay", "card", "cash"] = Field(description="Payment method")
 
 
 class BuyPackArgs(BaseModel):
@@ -60,7 +60,7 @@ class _IdentityArgs(BaseModel):
 class PayBillArgs(_IdentityArgs):
     bill_id: str = Field(description="Bill id")
     amount: int = Field(ge=1, description="Exact bill amount in BDT")
-    method: Literal["shaplapay", "card"] = Field(description="Payment method")
+    method: Literal["Shapla Pay", "card"] = Field(description="Payment method")
 
 
 class ChangePlanArgs(_IdentityArgs):
@@ -383,7 +383,7 @@ def buy_pack(db: dict[str, Any], args: BuyPackArgs) -> dict[str, Any]:
         "verification. Partial payments are not accepted."
     ),
     description_bn=(
-        "পরিচয় যাচাইয়ের পর বিকাশ বা কার্ডে পোস্টপেইড বিল সম্পূর্ণ (সঠিক পরিমাণ) পরিশোধ "
+        "পরিচয় যাচাইয়ের পর Shapla Pay বা কার্ডে পোস্টপেইড বিল সম্পূর্ণ (সঠিক পরিমাণ) পরিশোধ "
         "করুন। আংশিক পেমেন্ট গ্রহণযোগ্য নয়।"
     ),
     mutating=True,

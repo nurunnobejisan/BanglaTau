@@ -297,7 +297,7 @@
       "fee": 0,
       "at": "2026-11-20",
       "status": "completed",
-      "counterparty": "PADMA-SMS",
+      "counterparty": "KODOM-SMS",
       "note": "monthly SMS alert fee"
     },
     {
@@ -308,7 +308,7 @@
       "fee": 0,
       "at": "2026-11-18",
       "status": "completed",
-      "counterparty": "PADMA-CARD",
+      "counterparty": "KODOM-CARD",
       "note": "annual card fee"
     },
     {
