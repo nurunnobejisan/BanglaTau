@@ -17,6 +17,7 @@ jobs:
       - run: uv python install ${{ matrix.python-version }}
       - run: uv venv --python ${{ matrix.python-version }}
       - run: uv pip install -e ".[dev]"
+      - run: uv run python scripts/check_blocklist.py
       - run: uv run ruff check .
       - run: uv run mypy banglatau
       - run: uv run pytest --cov=banglatau --cov-report=term --cov-fail-under=85
