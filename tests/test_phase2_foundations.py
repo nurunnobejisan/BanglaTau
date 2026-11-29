@@ -280,21 +280,29 @@ def test_rate_limit_exhausted_marks_infra_error_not_agent_failure() -> None:
     assert score.failure_labels == ["infra_error"]
 
 
-def test_litellm_429_retry_with_backoff_and_exhaustion(monkeypatch: Any) -> None:
+def test_litellm_429_retry_with_backoff_and_exhaustion(
+    monkeypatch: Any, tmp_path: Path
+) -> None:
     import sys
     import types
 
-    from banglatau.agent import LiteLLMModel, RateLimitExhausted
+    from banglatau.agent import DailyQuotaExhausted, LiteLLMModel, RateLimitExhausted
 
     class _Fake429(Exception):
         status_code = 429
+
+        def __init__(self, msg: str, headers: dict[str, str] | None = None) -> None:
+            super().__init__(msg)
+            self.headers = headers or {}
 
     sleeps: list[float] = []
     calls = {"n": 0}
 
     def _completion(**kwargs: Any) -> Any:
         calls["n"] += 1
-        if calls["n"] <= 2:
+        if calls["n"] == 1:
+            raise _Fake429("rate limit exceeded", headers={"Retry-After": "1.5"})
+        if calls["n"] == 2:
             raise _Fake429("rate limit exceeded")
         msg = types.SimpleNamespace(content="ok", tool_calls=None)
         choice = types.SimpleNamespace(message=msg)
@@ -303,20 +311,90 @@ def test_litellm_429_retry_with_backoff_and_exhaustion(monkeypatch: Any) -> None
     fake_litellm = types.SimpleNamespace(completion=_completion)
     monkeypatch.setitem(sys.modules, "litellm", fake_litellm)
 
+    # 1. 429 -> success: Retry-After honored, cached once
+    cache_dir = tmp_path / "cache_ok"
+    cache = ResponseCache(cache_dir=cache_dir)
     model = LiteLLMModel("groq/test", max_retries=3, base_backoff_s=1.0, sleep_fn=sleeps.append)
-    out = model.complete([{"role": "user", "content": "hi"}])
+    cached_model = CachedChatModel(model, cache=cache)
+    out = cached_model.complete([{"role": "user", "content": "hi"}])
     assert out["content"] == "ok"
     assert model.rate_limit_count == 2
-    assert sleeps == [1.0, 2.0]
+    assert sleeps[0] == 1.5
+    assert len(list(cache_dir.glob("*.json"))) == 1
+    # Second call hits cache with 0 new inner calls
+    out2 = cached_model.complete([{"role": "user", "content": "hi"}])
+    assert out2["content"] == "ok"
+    assert calls["n"] == 3
+    assert cache.hits == 1
 
-    # Exhaustion case
+    # 2. Repeated 429 -> RateLimitExhausted, nothing cached
     def _always_429(**kwargs: Any) -> Any:
         raise _Fake429("429")
 
     fake_litellm.completion = _always_429
+    bad_cache_dir = tmp_path / "cache_bad"
+    bad_cache = ResponseCache(cache_dir=bad_cache_dir)
     model2 = LiteLLMModel("groq/test", max_retries=2, base_backoff_s=0.5, sleep_fn=lambda _: None)
+    cached_bad = CachedChatModel(model2, cache=bad_cache)
     try:
-        model2.complete([{"role": "user", "content": "hi"}])
+        cached_bad.complete([{"role": "user", "content": "hi"}])
         raise AssertionError("expected RateLimitExhausted")
     except RateLimitExhausted:
         assert model2.rate_limit_count == 3
+        assert list(bad_cache_dir.glob("*.json")) == []
+
+    # 3. Daily quota error raises DailyQuotaExhausted immediately (no retries)
+    daily_sleeps: list[float] = []
+
+    def _daily_429(**kwargs: Any) -> Any:
+        raise _Fake429("429 requests per day (RPD) limit exceeded")
+
+    fake_litellm.completion = _daily_429
+    model3 = LiteLLMModel("gemini/test", max_retries=4, sleep_fn=daily_sleeps.append)
+    try:
+        model3.complete([{"role": "user", "content": "hi"}])
+        raise AssertionError("expected DailyQuotaExhausted")
+    except DailyQuotaExhausted:
+        assert daily_sleeps == []
+        assert model3.rate_limit_count == 0
+
+
+def test_leaderboard_rejects_infra_errors_and_suite_stops_on_daily_quota(
+    monkeypatch: Any, tmp_path: Path, capsys: Any
+) -> None:
+    from banglatau.agent import DailyQuotaExhausted
+
+    # 1. leaderboard build rejects infra_errors > 0
+    res = run_experiment(RunConfig(domain="bank", condition="C0", limit=1), out=tmp_path / "r.json")
+    bad = {**res, "dry_run": False, "infra_errors": 1, "infra_error_count": 1}
+    (tmp_path / "bad_infra.json").write_text(json.dumps(bad), encoding="utf-8")
+    assert build_leaderboard(tmp_path) == []
+    lb = json.loads((tmp_path / "leaderboard.json").read_text(encoding="utf-8"))
+    assert lb["rejected"][0]["reason"] == "unresolved infra_errors"
+
+    # 2. run_suite stops cleanly on DailyQuotaExhausted after finishing first cell
+    suite_dir = tmp_path / "suite"
+    call_count = {"n": 0}
+    orig_run_exp = __import__("banglatau.runner", fromlist=["run_experiment"]).run_experiment
+
+    def _mock_run_exp(cfg: RunConfig, out: Path | None = None, **kwargs: Any) -> dict[str, Any]:
+        call_count["n"] += 1
+        if call_count["n"] == 2:
+            raise DailyQuotaExhausted("daily quota")
+        return orig_run_exp(cfg, out=out, **kwargs)
+
+    monkeypatch.setattr("banglatau.runner.run_experiment", _mock_run_exp)
+    summary = run_suite(
+        agent="mock/perfect",
+        user="mock/user",
+        trials=1,
+        domains=["bank"],
+        conditions=["C0", "C2"],
+        out_dir=suite_dir,
+        limit=1,
+    )
+    assert summary["aborted_on_daily_quota"] is True
+    assert len(summary["completed"]) == 1
+    assert (suite_dir / "bank_C0.json").exists()
+    captured = capsys.readouterr().out
+    assert "Daily quota exhausted" in captured

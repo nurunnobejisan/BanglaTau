@@ -267,6 +267,8 @@ _SUMMARY_FIELDS = [
     "simulator_compliance",
     "mean_runtime_cmi",
     "failures",
+    "infra_retries",
+    "infra_errors",
     "cost_usd",
     "taskset_version",
 ]
@@ -307,6 +309,8 @@ def export_summary_csv(paths: Sequence[Path], out_csv: Path | None = None) -> Pa
                         "mean_runtime_cmi", agg.get("mean_runtime_cmi", "")
                     ),
                     "failures": json.dumps(agg.get("failures") or {}, ensure_ascii=False),
+                    "infra_retries": d.get("infra_retries", d.get("rate_limit_429_count", 0)),
+                    "infra_errors": d.get("infra_errors", d.get("infra_error_count", 0)),
                     "cost_usd": d.get("cost_usd", 0.0),
                     "taskset_version": d.get("taskset_version", ""),
                 }

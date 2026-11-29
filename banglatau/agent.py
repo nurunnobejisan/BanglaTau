@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -22,6 +23,7 @@ from banglatau.schema import Task
 __all__ = [
     "AgentReply",
     "ChatModel",
+    "DailyQuotaExhausted",
     "MockAgent",
     "NativeToolAgent",
     "RateLimitExhausted",
@@ -32,7 +34,11 @@ __all__ = [
 
 
 class RateLimitExhausted(RuntimeError):
-    """Raised when 429 / rate-limit retries are exhausted."""
+    """Raised when per-minute 429 / rate-limit retries are exhausted."""
+
+
+class DailyQuotaExhausted(RuntimeError):
+    """Raised when a provider reports daily-quota (RPD/TPD) exhaustion."""
 
 
 class ChatModel(Protocol):
@@ -358,6 +364,39 @@ class CachedChatModel:
         return reply
 
 
+def _is_daily_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        marker in msg
+        for marker in (
+            "per day",
+            "daily",
+            "rpd",
+            "tpd",
+            "requests per day",
+            "tokens per day",
+            "exceeded your current quota",
+            "quota exceeded for quota metric",
+        )
+    )
+
+
+def _extract_retry_after(exc: Exception) -> float | None:
+    headers = getattr(exc, "headers", None)
+    resp = getattr(exc, "response", None)
+    if not headers and resp is not None:
+        headers = getattr(resp, "headers", None)
+    if isinstance(headers, dict):
+        raw = headers.get("retry-after") or headers.get("Retry-After")
+        if raw is not None:
+            try:
+                val = float(raw)
+                return val if val > 0 else None
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def _is_rate_limit_error(exc: Exception) -> bool:
     name = type(exc).__name__.lower()
     msg = str(exc).lower()
@@ -375,13 +414,17 @@ class LiteLLMModel:
         *,
         max_retries: int = 4,
         base_backoff_s: float = 2.0,
+        max_total_wait_s: float = 60.0,
         sleep_fn: Callable[[float], None] = time.sleep,
+        seed: int = 0,
     ) -> None:
         self.model_id = model_id
         self.api_key = api_key
         self.max_retries = max_retries
         self.base_backoff_s = base_backoff_s
+        self.max_total_wait_s = max_total_wait_s
         self._sleep = sleep_fn
+        self._rng = random.Random(seed)
         self.total_cost_usd = 0.0
         self.rate_limit_count = 0
 
@@ -409,11 +452,16 @@ class LiteLLMModel:
             kwargs["api_key"] = self.api_key
 
         response: Any = None
+        waited = 0.0
         for attempt in range(self.max_retries + 1):
             try:
                 response = litellm.completion(**kwargs)
                 break
             except Exception as exc:
+                if _is_daily_quota_error(exc):
+                    raise DailyQuotaExhausted(
+                        f"daily quota exhausted for {self.model_id}: {exc}"
+                    ) from exc
                 if not _is_rate_limit_error(exc):
                     raise
                 self.rate_limit_count += 1
@@ -421,7 +469,20 @@ class LiteLLMModel:
                     raise RateLimitExhausted(
                         f"429 rate limit exhausted after {self.max_retries} retries for {self.model_id}"
                     ) from exc
-                self._sleep(self.base_backoff_s * (2**attempt))
+                retry_after = _extract_retry_after(exc)
+                delay = (
+                    retry_after
+                    if retry_after is not None
+                    else (self.base_backoff_s * (2**attempt) + self._rng.uniform(0.0, 0.5 * self.base_backoff_s))
+                )
+                remaining = self.max_total_wait_s - waited
+                if remaining <= 0:
+                    raise RateLimitExhausted(
+                        f"429 max total wait ({self.max_total_wait_s}s) exceeded for {self.model_id}"
+                    ) from exc
+                delay = min(delay, remaining)
+                self._sleep(delay)
+                waited += delay
 
         message = response.choices[0].message
         cost = float(getattr(response, "_hidden_params", {}).get("response_cost", 0.0) or 0.0)

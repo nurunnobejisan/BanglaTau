@@ -25,6 +25,7 @@ from banglatau.agent import (
     AgentReply,
     CachedChatModel,
     ChatModel,
+    DailyQuotaExhausted,
     LiteLLMModel,
     MockAgent,
     NativeToolAgent,
@@ -418,11 +419,43 @@ def run_experiment(
     guard = budget or BudgetGuard(limit_usd=config.budget_usd)
 
     tasks = domain.tasks[: config.limit] if config.limit is not None else domain.tasks
+    existing_tasks: dict[str, list[dict[str, Any]]] = {}
+    if out is not None and out.exists():
+        try:
+            prev = json.loads(out.read_text(encoding="utf-8"))
+            if isinstance(prev, dict) and isinstance(prev.get("tasks"), dict):
+                existing_tasks = prev["tasks"]
+        except (OSError, json.JSONDecodeError):
+            existing_tasks = {}
+
     scores_by_task: dict[str, list[ScoreResult]] = {}
     replies: list[tuple[str, str, str]] = []
     all_compliance: list[bool] = []
     all_turn_cmis: list[float] = []
     for task in tasks:
+        prev_trials = existing_tasks.get(task.id)
+        if prev_trials and all(
+            "infra_error" not in (t.get("failure_labels") or []) for t in prev_trials
+        ):
+            restored = [
+                ScoreResult(
+                    task_id=str(t["task_id"]),
+                    reward=int(t["reward"]),
+                    db_match=bool(t["db_match"]),
+                    outputs_ok=bool(t["outputs_ok"]),
+                    forbidden_called=list(t.get("forbidden_called") or []),
+                    missing_outputs=list(t.get("missing_outputs") or []),
+                    failure_labels=list(t.get("failure_labels") or []),
+                    detail=dict(t.get("detail") or {}),
+                )
+                for t in prev_trials
+            ]
+            scores_by_task[task.id] = restored
+            for s in restored:
+                all_compliance.extend(s.detail.get("user_turns_compliant", []))
+                all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
+            continue
+
         scores, task_replies = run_trials(
             task,
             domain,
@@ -455,7 +488,8 @@ def run_experiment(
 
     agent_429 = int(getattr(getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)), "rate_limit_count", 0) or 0)
     sim_429 = int(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "rate_limit_count", 0) or 0)
-    infra_error_count = sum(
+    infra_retries = agent_429 + sim_429
+    infra_errors = sum(
         1
         for scores in scores_by_task.values()
         for s in scores
@@ -489,8 +523,10 @@ def run_experiment(
         "simulator_compliance": compliance_rate,
         "simulator_noncompliant": noncompliant,
         "mean_runtime_cmi": mean_cmi,
-        "rate_limit_429_count": agent_429 + sim_429,
-        "infra_error_count": infra_error_count,
+        "infra_retries": infra_retries,
+        "infra_errors": infra_errors,
+        "rate_limit_429_count": infra_retries,
+        "infra_error_count": infra_errors,
         "prompt_hashes": {
             "policy_en": _prompt_hash(domain.policy_en),
             "policy_bn": _prompt_hash(domain.policy_bn),
@@ -533,14 +569,21 @@ def run_suite(
 
     completed: list[str] = []
     skipped: list[str] = []
-    aborted = False
+    aborted_budget = False
+    aborted_daily = False
 
     for dom_name in dom_list:
         for cond_id in cond_list:
             cell_file = out_dir / f"{dom_name}_{cond_id}.json"
             if cell_file.exists():
-                skipped.append(str(cell_file))
-                continue
+                try:
+                    prev = json.loads(cell_file.read_text(encoding="utf-8"))
+                    prev_infra = int(prev.get("infra_errors", prev.get("infra_error_count", 0)) or 0)
+                except (OSError, json.JSONDecodeError, TypeError, ValueError):
+                    prev_infra = 1
+                if prev_infra == 0:
+                    skipped.append(str(cell_file))
+                    continue
             cfg = RunConfig(
                 domain=dom_name,
                 condition=cond_id,
@@ -558,16 +601,24 @@ def run_suite(
                 run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)
                 completed.append(str(cell_file))
             except BudgetExceeded:
-                aborted = True
+                aborted_budget = True
                 break
-        if aborted:
+            except DailyQuotaExhausted:
+                aborted_daily = True
+                print(
+                    "Daily quota exhausted; progress saved. "
+                    "Resume after the daily reset (Gemini resets at 2 pm Dhaka time)."
+                )
+                break
+        if aborted_budget or aborted_daily:
             break
 
     return {
         "out_dir": str(out_dir),
         "completed": completed,
         "skipped": skipped,
-        "aborted_on_budget": aborted,
+        "aborted_on_budget": aborted_budget,
+        "aborted_on_daily_quota": aborted_daily,
         "cost_usd": round(shared_budget.spent_usd, 6),
     }
 

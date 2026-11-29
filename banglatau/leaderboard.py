@@ -110,6 +110,8 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
 def _validate_provenance(data: dict[str, Any]) -> str | None:
     if data.get("simulator_noncompliant"):
         return "simulator_noncompliant"
+    if int(data.get("infra_errors", data.get("infra_error_count", 0)) or 0) > 0:
+        return "unresolved infra_errors"
     ver = data.get("taskset_version")
     if not ver:
         return "missing taskset_version"
