@@ -343,20 +343,42 @@ def test_litellm_429_retry_with_backoff_and_exhaustion(
         assert model2.rate_limit_count == 3
         assert list(bad_cache_dir.glob("*.json")) == []
 
-    # 3. Daily quota error raises DailyQuotaExhausted immediately (no retries)
+    # 3. Daily quota error raises DailyQuotaExhausted immediately with provider-specific hint
     daily_sleeps: list[float] = []
 
-    def _daily_429(**kwargs: Any) -> Any:
-        raise _Fake429("429 requests per day (RPD) limit exceeded")
+    def _gemini_daily_429(**kwargs: Any) -> Any:
+        raise _Fake429("429 GenerateRequestsPerDayPerProjectPerModel exceeded")
 
-    fake_litellm.completion = _daily_429
-    model3 = LiteLLMModel("gemini/test", max_retries=4, sleep_fn=daily_sleeps.append)
+    fake_litellm.completion = _gemini_daily_429
+    model3 = LiteLLMModel("gemini/gemini-2.5-flash", max_retries=4, sleep_fn=daily_sleeps.append)
     try:
         model3.complete([{"role": "user", "content": "hi"}])
         raise AssertionError("expected DailyQuotaExhausted")
-    except DailyQuotaExhausted:
+    except DailyQuotaExhausted as exc:
         assert daily_sleeps == []
         assert model3.rate_limit_count == 0
+        assert "2 pm Dhaka time" in exc.resume_hint
+
+    def _groq_tpd_429(**kwargs: Any) -> Any:
+        raise _Fake429("rate_limit_exceeded: Limit 200000 tokens per day (TPD), Used 200000")
+
+    fake_litellm.completion = _groq_tpd_429
+    model4 = LiteLLMModel("groq/openai/gpt-oss-120b", max_retries=4, sleep_fn=daily_sleeps.append)
+    try:
+        model4.complete([{"role": "user", "content": "hi"}])
+        raise AssertionError("expected DailyQuotaExhausted")
+    except DailyQuotaExhausted as exc:
+        assert daily_sleeps == []
+        assert model4.rate_limit_count == 0
+        assert "Groq daily quota" in exc.resume_hint
+
+    # 4. default_max_total_wait_s reads BANGLATAU_MAX_WAIT_S and defaults to 300s
+    from banglatau.agent import default_max_total_wait_s
+
+    monkeypatch.delenv("BANGLATAU_MAX_WAIT_S", raising=False)
+    assert default_max_total_wait_s() == 300.0
+    monkeypatch.setenv("BANGLATAU_MAX_WAIT_S", "45")
+    assert default_max_total_wait_s() == 45.0
 
 
 def test_leaderboard_rejects_infra_errors_and_suite_stops_on_daily_quota(

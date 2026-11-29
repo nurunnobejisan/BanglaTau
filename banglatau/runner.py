@@ -140,6 +140,7 @@ def make_agent(
     condition: Condition,
     *,
     cache: ResponseCache | None = None,
+    max_total_wait_s: float | None = None,
 ) -> AgentLike:
     """Build an agent from a CLI spec: ``mock/perfect`` or ``<provider>/<model>``."""
     if spec in {"mock/lazy", "lazy"}:
@@ -150,7 +151,7 @@ def make_agent(
     if spec.startswith("react:"):
         strategy = "react"
         spec = spec[len("react:") :]
-    model = LiteLLMModel(spec)
+    model = LiteLLMModel(spec, max_total_wait_s=max_total_wait_s)
     return LLMAgentAdapter(
         model=CachedChatModel(model, cache=cache),
         strategy=strategy,
@@ -164,12 +165,14 @@ def make_simulator(
     engine: BanglaRealismEngine | None = None,
     *,
     cache: ResponseCache | None = None,
+    max_total_wait_s: float | None = None,
 ) -> SimulatorLike:
     engine = engine or BanglaRealismEngine()
     if is_mock_simulator(spec):
         return MockUserSimulator(engine=engine)
     return LLMUserSimulator(
-        model=CachedChatModel(LiteLLMModel(spec), cache=cache), engine=engine
+        model=CachedChatModel(LiteLLMModel(spec, max_total_wait_s=max_total_wait_s), cache=cache),
+        engine=engine,
     )
 
 
@@ -387,6 +390,7 @@ class RunConfig:
     dry_run: bool = False
     limit: int | None = None
     cache_dir: Path | None = None
+    max_total_wait_s: float | None = None
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
@@ -414,8 +418,18 @@ def run_experiment(
     domain = load_domain(config.domain)
     condition = config.condition_obj()
     shared_cache = cache or (ResponseCache(config.cache_dir) if config.cache_dir else None)
-    agent = make_agent(config.agent, domain, condition, cache=shared_cache)
-    simulator = make_simulator(config.user, cache=shared_cache)
+    agent = make_agent(
+        config.agent,
+        domain,
+        condition,
+        cache=shared_cache,
+        max_total_wait_s=config.max_total_wait_s,
+    )
+    simulator = make_simulator(
+        config.user,
+        cache=shared_cache,
+        max_total_wait_s=config.max_total_wait_s,
+    )
     guard = budget or BudgetGuard(limit_usd=config.budget_usd)
 
     tasks = domain.tasks[: config.limit] if config.limit is not None else domain.tasks
@@ -559,6 +573,7 @@ def run_suite(
     seed: int = 0,
     dry_run: bool = False,
     limit: int | None = None,
+    max_total_wait_s: float | None = None,
 ) -> dict[str, Any]:
     """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support."""
     dom_list = domains or list_domains()
@@ -596,6 +611,7 @@ def run_suite(
                 dry_run=dry_run,
                 limit=limit,
                 cache_dir=cache_dir,
+                max_total_wait_s=max_total_wait_s,
             )
             try:
                 run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)
@@ -603,12 +619,9 @@ def run_suite(
             except BudgetExceeded:
                 aborted_budget = True
                 break
-            except DailyQuotaExhausted:
+            except DailyQuotaExhausted as exc:
                 aborted_daily = True
-                print(
-                    "Daily quota exhausted; progress saved. "
-                    "Resume after the daily reset (Gemini resets at 2 pm Dhaka time)."
-                )
+                print(exc.resume_hint or "Daily quota exhausted; progress saved.")
                 break
         if aborted_budget or aborted_daily:
             break

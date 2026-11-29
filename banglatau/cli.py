@@ -85,6 +85,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         budget_usd=args.budget,
         dry_run=args.dry_run,
         limit=args.limit,
+        max_total_wait_s=args.max_wait,
     )
     result = run_experiment(config, out=out)
     summary = summarize_result(result)
@@ -282,6 +283,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         seed=args.seed,
         dry_run=args.dry_run,
         limit=args.limit,
+        max_total_wait_s=args.max_wait,
     )
     _print_json(summary)
     return 1 if summary["aborted_on_budget"] else 0
@@ -395,6 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
     p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
+    p_run.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
     p_run.add_argument("--out", help="result JSON path")
     p_run.set_defaults(func=cmd_run)
 
@@ -445,6 +448,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--max-steps", type=int, default=30)
     p_rs.add_argument("--seed", type=int, default=0)
     p_rs.add_argument("--limit", type=int, default=None)
+    p_rs.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
     p_rs.add_argument("--dry-run", action="store_true")
     p_rs.set_defaults(func=cmd_run_suite)
 

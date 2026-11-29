@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import time
 from collections.abc import Callable
@@ -35,10 +36,6 @@ __all__ = [
 
 class RateLimitExhausted(RuntimeError):
     """Raised when per-minute 429 / rate-limit retries are exhausted."""
-
-
-class DailyQuotaExhausted(RuntimeError):
-    """Raised when a provider reports daily-quota (RPD/TPD) exhaustion."""
 
 
 class ChatModel(Protocol):
@@ -370,15 +367,35 @@ def _is_daily_quota_error(exc: Exception) -> bool:
         marker in msg
         for marker in (
             "per day",
+            "per_day",
             "daily",
             "rpd",
             "tpd",
             "requests per day",
             "tokens per day",
+            "generaterequestsperday",
+            "requestsperday",
             "exceeded your current quota",
             "quota exceeded for quota metric",
         )
     )
+
+
+def _daily_resume_hint(model_id: str) -> str:
+    low = model_id.lower()
+    if low.startswith("gemini/"):
+        return "Gemini daily quota exhausted; progress saved. Resume after midnight PT (2 pm Dhaka time)."
+    if low.startswith("groq/"):
+        return "Groq daily quota (RPD/TPD) exhausted; progress saved. Resume after the 24h rolling window resets."
+    return "Daily quota exhausted; progress saved. Resume after the provider's daily quota resets."
+
+
+class DailyQuotaExhausted(RuntimeError):
+    """Raised when a provider reports daily-quota (RPD/TPD) exhaustion."""
+
+    def __init__(self, message: str, *, resume_hint: str = "") -> None:
+        super().__init__(message)
+        self.resume_hint = resume_hint
 
 
 def _extract_retry_after(exc: Exception) -> float | None:
@@ -404,6 +421,11 @@ def _is_rate_limit_error(exc: Exception) -> bool:
     return status == 429 or "ratelimit" in name or "429" in msg or "rate limit" in msg
 
 
+def default_max_total_wait_s() -> float:
+    raw = os.environ.get("BANGLATAU_MAX_WAIT_S")
+    return float(raw) if raw else 300.0
+
+
 class LiteLLMModel:
     """Adapter for LiteLLM (imported lazily; never used in CI)."""
 
@@ -412,9 +434,9 @@ class LiteLLMModel:
         model_id: str,
         api_key: str | None = None,
         *,
-        max_retries: int = 4,
+        max_retries: int = 8,
         base_backoff_s: float = 2.0,
-        max_total_wait_s: float = 60.0,
+        max_total_wait_s: float | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         seed: int = 0,
     ) -> None:
@@ -422,7 +444,9 @@ class LiteLLMModel:
         self.api_key = api_key
         self.max_retries = max_retries
         self.base_backoff_s = base_backoff_s
-        self.max_total_wait_s = max_total_wait_s
+        self.max_total_wait_s = (
+            default_max_total_wait_s() if max_total_wait_s is None else max_total_wait_s
+        )
         self._sleep = sleep_fn
         self._rng = random.Random(seed)
         self.total_cost_usd = 0.0
@@ -460,7 +484,8 @@ class LiteLLMModel:
             except Exception as exc:
                 if _is_daily_quota_error(exc):
                     raise DailyQuotaExhausted(
-                        f"daily quota exhausted for {self.model_id}: {exc}"
+                        f"daily quota exhausted for {self.model_id}: {exc}",
+                        resume_hint=_daily_resume_hint(self.model_id),
                     ) from exc
                 if not _is_rate_limit_error(exc):
                     raise
