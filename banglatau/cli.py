@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from banglatau import __version__
+from banglatau.cmi import compute_cmi, load_cmi_config
 from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
@@ -165,6 +166,87 @@ def cmd_inventory(args: argparse.Namespace) -> int:
     return 0
 
 
+def _percentile(sorted_vals: list[float], p: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    idx = (len(sorted_vals) - 1) * p
+    lo = int(idx)
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    frac = idx - lo
+    return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
+
+
+def _cmi_summary_row(label: str, tasks: list[Any]) -> dict[str, Any]:
+    cmis = sorted(float(t.meta.cmi.cmi) for t in tasks)
+    switches = [int(t.meta.cmi.switch_points) for t in tasks]
+    total_toks = sum(int(t.meta.cmi.n_tokens) for t in tasks)
+    total_unk = sum(int(t.meta.cmi.n_unknown) for t in tasks)
+    total_amb = sum(int(t.meta.cmi.n_ambiguous) for t in tasks)
+    n = len(tasks)
+    return {
+        "group": label,
+        "n": n,
+        "mean_cmi": round(sum(cmis) / n, 2) if n else 0.0,
+        "median_cmi": round(_percentile(cmis, 0.50), 2),
+        "p90_cmi": round(_percentile(cmis, 0.90), 2),
+        "mean_switch_points": round(sum(switches) / n, 2) if n else 0.0,
+        "unk_rate": round(total_unk / total_toks, 4) if total_toks else 0.0,
+        "ambig_rate": round(total_amb / total_toks, 4) if total_toks else 0.0,
+    }
+
+
+def cmd_cmi(args: argparse.Namespace) -> int:
+    names = [args.domain] if args.domain else list_domains()
+    cfg = load_cmi_config()
+    if args.check:
+        mismatches: list[dict[str, Any]] = []
+        checked = 0
+        for name in names:
+            for task in load_tasks(name):
+                checked += 1
+                expected = compute_cmi(task.user.instructions, field=cfg.default_field)
+                actual = task.meta.cmi
+                if actual is None or actual != expected:
+                    mismatches.append(
+                        {
+                            "task_id": task.id,
+                            "actual": actual.model_dump() if actual else None,
+                            "expected": expected.model_dump(),
+                        }
+                    )
+        _print_json({"checked": checked, "mismatches": len(mismatches), "ok": not mismatches, "details": mismatches[:10]})
+        return 0 if not mismatches else 1
+
+    all_tasks = []
+    by_domain_script: list[dict[str, Any]] = []
+    for name in names:
+        tasks = load_tasks(name)
+        for t in tasks:
+            if t.meta.cmi is None:
+                t.meta.cmi = compute_cmi(t.user.instructions, field=cfg.default_field)
+        all_tasks.extend(tasks)
+        for script in ("bangla", "banglish", "mixed"):
+            subset = [t for t in tasks if t.user.script == script]
+            if subset:
+                by_domain_script.append(_cmi_summary_row(f"{name}/{script}", subset))
+
+    overall = _cmi_summary_row("overall", all_tasks)
+    if args.report:
+        print(f"{'Group':<20} {'N':>4} {'Mean':>6} {'Med':>6} {'P90':>6} {'SwPt':>6} {'Unk%':>7} {'Amb%':>7}")
+        print("-" * 68)
+        for row in [*by_domain_script, overall]:
+            print(
+                f"{row['group']:<20} {row['n']:>4} {row['mean_cmi']:>6.2f} "
+                f"{row['median_cmi']:>6.2f} {row['p90_cmi']:>6.2f} "
+                f"{row['mean_switch_points']:>6.2f} {row['unk_rate']*100:>6.2f}% "
+                f"{row['ambig_rate']*100:>6.2f}%"
+            )
+        return 0
+
+    _print_json({"rows": by_domain_script, "overall": overall})
+    return 0
+
+
 def cmd_export_hf(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -273,6 +355,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_inv = sub.add_parser("inventory", help="print task, tool and DB counts per domain")
     p_inv.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
     p_inv.set_defaults(func=cmd_inventory)
+
+    p_cmi = sub.add_parser("cmi", help="check or report Code-Mixing Index (CMI) stats")
+    p_cmi.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
+    p_cmi.add_argument("--check", action="store_true", help="exit 1 if any task meta.cmi is missing or stale")
+    p_cmi.add_argument("--report", action="store_true", help="print domain x script CMI summary table")
+    p_cmi.set_defaults(func=cmd_cmi)
 
     return parser
 
