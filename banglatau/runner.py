@@ -26,6 +26,7 @@ from banglatau.agent import (
     CachedChatModel,
     ChatModel,
     DailyQuotaExhausted,
+    EmptyReasoningContentError,
     LiteLLMModel,
     MockAgent,
     NativeToolAgent,
@@ -250,7 +251,7 @@ def run_episode(
     """Run one conversation and return the resulting episode."""
     profile = _profile_for(task, condition)
     db = domain.fresh_db()
-    transcript: list[dict[str, str]] = []
+    transcript: list[dict[str, Any]] = []
     tool_log: list[ToolCall] = []
 
     agent.reset(task)
@@ -261,7 +262,7 @@ def run_episode(
 
     try:
         user_message = simulator.respond(transcript)
-    except RateLimitExhausted:
+    except (RateLimitExhausted, EmptyReasoningContentError):
         return Episode(
             task=task,
             transcript=transcript,
@@ -282,10 +283,11 @@ def run_episode(
         )
 
     hit_step_limit = True
+    tool_call_seq = 0
     for _ in range(max_steps):
         try:
             reply = agent.act(transcript)
-        except RateLimitExhausted:
+        except (RateLimitExhausted, EmptyReasoningContentError):
             return Episode(
                 task=task,
                 transcript=transcript,
@@ -295,21 +297,54 @@ def run_episode(
                 infra_error=True,
             )
         agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
-        if reply.content:
-            transcript.append({"role": "assistant", "content": reply.content})
-        for call in reply.tool_calls:
-            observation = _execute(domain, db, call, tool_log)
+        if reply.tool_calls:
+            call_ids: list[str] = []
+            formatted_calls: list[dict[str, Any]] = []
+            for call in reply.tool_calls:
+                call_id = str(call.get("id") or "").strip()
+                if not call_id:
+                    tool_call_seq += 1
+                    call_id = f"call_{tool_call_seq}"
+                call_ids.append(call_id)
+                args_val = call.get("args", {})
+                args_str = (
+                    args_val
+                    if isinstance(args_val, str)
+                    else json.dumps(args_val, ensure_ascii=False)
+                )
+                formatted_calls.append(
+                    {
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": call.get("name", ""),
+                            "arguments": args_str,
+                        },
+                    }
+                )
             transcript.append(
                 {
-                    "role": "tool",
-                    "name": call.get("name", ""),
-                    "content": observation,
+                    "role": "assistant",
+                    "content": reply.content or "",
+                    "tool_calls": formatted_calls,
                 }
             )
-        if not reply.tool_calls:
+            for call_id, call in zip(call_ids, reply.tool_calls, strict=True):
+                observation = _execute(domain, db, call, tool_log)
+                transcript.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call_id,
+                        "name": call.get("name", ""),
+                        "content": observation,
+                    }
+                )
+        else:
+            if reply.content:
+                transcript.append({"role": "assistant", "content": reply.content})
             try:
                 user_message = simulator.respond(transcript)
-            except RateLimitExhausted:
+            except (RateLimitExhausted, EmptyReasoningContentError):
                 return Episode(
                     task=task,
                     transcript=transcript,

@@ -192,7 +192,10 @@ class NativeToolAgent:
                     args = json.loads(args)
                 except json.JSONDecodeError:
                     args = {}
-            calls.append({"name": fn.get("name", ""), "args": args})
+            call_dict: dict[str, Any] = {"name": fn.get("name", ""), "args": args}
+            if call.get("id"):
+                call_dict["id"] = call["id"]
+            calls.append(call_dict)
         return AgentReply(content=reply.get("content", "") or "", tool_calls=calls)
 
 
@@ -401,6 +404,10 @@ class DailyQuotaExhausted(RuntimeError):
         self.resume_hint = resume_hint
 
 
+class EmptyReasoningContentError(RuntimeError):
+    """Raised when a model returns empty content alongside non-empty reasoning."""
+
+
 def _extract_retry_after(exc: Exception) -> float | None:
     headers = getattr(exc, "headers", None)
     resp = getattr(exc, "response", None)
@@ -598,12 +605,24 @@ class LiteLLMModel:
         self.total_cost_usd += cost
         tool_calls = []
         for call in getattr(message, "tool_calls", None) or []:
-            tool_calls.append(
-                {
-                    "function": {
-                        "name": call.function.name,
-                        "arguments": call.function.arguments,
-                    }
+            call_entry: dict[str, Any] = {
+                "function": {
+                    "name": call.function.name,
+                    "arguments": call.function.arguments,
                 }
+            }
+            call_id = getattr(call, "id", None)
+            if call_id:
+                call_entry["id"] = call_id
+            tool_calls.append(call_entry)
+        content = message.content or ""
+        reasoning = (
+            getattr(message, "reasoning_content", None)
+            or getattr(message, "reasoning", None)
+            or ""
+        )
+        if not content.strip() and not tool_calls and str(reasoning).strip():
+            raise EmptyReasoningContentError(
+                f"Model {self.model_id} returned empty content with non-empty reasoning"
             )
-        return {"content": message.content or "", "tool_calls": tool_calls}
+        return {"content": content, "tool_calls": tool_calls}

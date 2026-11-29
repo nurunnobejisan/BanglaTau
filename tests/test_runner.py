@@ -187,3 +187,106 @@ def test_run_trials():
     scores, replies = run_trials(task, domain, agent, sim, cond, trials=2, max_steps=5)
     assert len(scores) == 2
     assert isinstance(replies, list)
+
+
+def test_openai_tool_call_transcript_contract():
+    """OpenAI-compatible models require assistant.tool_calls with ids before tool messages."""
+    from banglatau.conditions import get_condition
+    from banglatau.domains import load_domain
+    from banglatau.runner import LLMAgentAdapter, run_episode
+    from banglatau.schema import load_tasks
+
+    class StrictOpenAIModel:
+        model_id = "openai/strict-fake"
+
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def complete(self, messages, tools=None, temperature=0.0):
+            # Validate OpenAI tool-call ordering & tool_call_id rules
+            pending_ids: list[str] = []
+            for msg in messages:
+                role = msg.get("role")
+                if role == "assistant" and msg.get("tool_calls"):
+                    for tc in msg["tool_calls"]:
+                        tc_id = tc.get("id")
+                        if not tc_id:
+                            raise ValueError("assistant tool_call missing id")
+                        pending_ids.append(tc_id)
+                elif role == "tool":
+                    tc_id = msg.get("tool_call_id")
+                    if not tc_id or tc_id not in pending_ids:
+                        raise ValueError(f"orphan tool message tool_call_id={tc_id!r}")
+                    pending_ids.remove(tc_id)
+                elif pending_ids:
+                    raise ValueError(f"unanswered tool_calls: {pending_ids}")
+            if pending_ids:
+                raise ValueError(f"unanswered tool_calls at end: {pending_ids}")
+
+            self.calls += 1
+            if self.calls == 1:
+                # Simulate Ollama omitting call id
+                return {
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "get_account",
+                                "arguments": '{"phone": "01000000001"}',
+                            }
+                        }
+                    ],
+                }
+            return {"content": "Checked your account.", "tool_calls": []}
+
+    class TwoTurnSim:
+        def __init__(self) -> None:
+            self.turns = 0
+
+        def reset(self, task, profile):
+            self.turns = 0
+
+        def respond(self, history):
+            self.turns += 1
+            return "Check account 01000000001" if self.turns == 1 else "###DONE###"
+
+    domain = load_domain("mfs")
+    cond = get_condition("C0")
+    task = load_tasks("mfs")[0]
+    agent = LLMAgentAdapter(model=StrictOpenAIModel(), strategy="native", condition=cond, domain=domain)
+    ep = run_episode(task, domain, agent, TwoTurnSim(), cond, max_steps=5)
+    assert not ep.hit_step_limit
+    tool_msgs = [m for m in ep.transcript if m.get("role") == "tool"]
+    assert len(tool_msgs) == 1 and tool_msgs[0].get("tool_call_id")
+    asst_tool_msgs = [m for m in ep.transcript if m.get("role") == "assistant" and m.get("tool_calls")]
+    assert len(asst_tool_msgs) == 1
+    assert asst_tool_msgs[0]["tool_calls"][0]["id"] == tool_msgs[0]["tool_call_id"]
+
+
+def test_empty_reasoning_content_marks_infra_error():
+    """Empty content with non-empty reasoning must set infra_error=True."""
+    from banglatau.agent import EmptyReasoningContentError
+    from banglatau.conditions import get_condition
+    from banglatau.domains import load_domain
+    from banglatau.runner import LLMAgentAdapter, run_episode
+    from banglatau.schema import load_tasks
+
+    class ReasoningOnlyModel:
+        model_id = "ollama_chat/fake"
+
+        def complete(self, messages, tools=None, temperature=0.0):
+            raise EmptyReasoningContentError("empty content with reasoning")
+
+    class OneTurnSim:
+        def reset(self, task, profile):
+            pass
+
+        def respond(self, history):
+            return "amar balance dekho"
+
+    domain = load_domain("mfs")
+    cond = get_condition("C2")
+    task = load_tasks("mfs")[0]
+    agent = LLMAgentAdapter(model=ReasoningOnlyModel(), strategy="native", condition=cond, domain=domain)
+    ep = run_episode(task, domain, agent, OneTurnSim(), cond, max_steps=5)
+    assert ep.infra_error is True
