@@ -29,7 +29,7 @@ def test_policy_files_loaded(mfs):
 
 
 def test_tasks_loaded(mfs):
-    assert len(mfs.tasks) == load_manifest("v1.0")["per_domain_counts"]["mfs"]
+    assert len(mfs.tasks) == load_manifest("v2.0")["per_domain_counts"]["mfs"]
     assert all(t.domain == "mfs" for t in mfs.tasks)
 
 

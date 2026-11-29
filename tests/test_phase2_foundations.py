@@ -115,7 +115,7 @@ def test_result_provenance_and_leaderboard_rejection(tmp_path: Path) -> None:
         RunConfig(domain="bank", condition="C0", limit=2, trials=2),
         out=tmp_path / "ok.json",
     )
-    assert res["taskset_version"] == "v1.0"
+    assert res["taskset_version"] == "v2.0"
     assert res["manifest_sha256"]
     assert res["condition_fingerprint_sha256"]
     assert res["banglatau_version"]
@@ -136,7 +136,7 @@ def test_result_provenance_and_leaderboard_rejection(tmp_path: Path) -> None:
     entries = build_leaderboard(tmp_path)
     assert len(entries) == 1
     lb = json.loads((tmp_path / "leaderboard.json").read_text(encoding="utf-8"))
-    assert "v1.0" in lb["by_version"]
+    assert "v2.0" in lb["by_version"]
     assert len(lb["rejected"]) == 2
 
 

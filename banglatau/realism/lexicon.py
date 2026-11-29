@@ -362,6 +362,27 @@ LEXICON: dict[str, list[str]] = {
     "sathe": ["sathe", "sate"],
     "dorkar": ["drkar", "dorkar"],
     "shohoj": ["sohoj", "shohoj"],
+
+    # regional / dialectal (Sylheti & East-Bengal colloquial, attested forms)
+    "muin": ["moin", "muin"],           # Sylheti "I" (মুই)
+    "moar": ["mor", "moar"],            # Sylheti "my" (মোর)
+    "kita": ["kia", "kita"],            # Sylheti "what" (কিতা/কিয়)
+    "kita kor": ["kita koro", "kitar"],  # Sylheti "what are you doing"
+    "aita": ["eita", "aita"],           # East-Bengal "this one" (আইতা/এইতা)
+    "oita": ["oitaw", "oita"],          # East-Bengal "that one" (ওইতা)
+    "thikaca": ["thaikaca", "thik asse"],   # Sylheti "it's okay" (ঠাইক আসে)
+    "dio": ["diao", "dio"],             # colloquial "give" (দিঅ়/দিঅ)
+    "kire": ["re", "kire"],             # Dhakaiya "hey" (কিরে)
+    "obostha": ["obosta", "obostha"],   # colloquial "condition/state"
+
+    # ASR / voice-to-text artifacts (phonetic misspellings)
+    "verify": ["varify", "verify"],
+    "customer": ["coustomer", "customer"],
+    "service": ["sarvice", "service"],
+    "network": ["netwark", "network"],
+    "message": ["massege", "message"],
+    "agent": ["agant", "agent"],
+    "representative": ["representetive", "rep"],
 }
 
 

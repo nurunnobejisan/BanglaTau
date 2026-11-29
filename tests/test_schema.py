@@ -9,13 +9,13 @@ def test_validate_tasks_all():
     result = validate_tasks()
     assert set(result) == {"mfs", "fcommerce", "bank", "telecom"}
     total = sum(len(v) for v in result.values())
-    manifest = load_manifest("v1.0")
+    manifest = load_manifest("v2.0")
     assert total == manifest["total_tasks"]
 
 
 def test_load_tasks_mfs_count():
     tasks = load_tasks("mfs")
-    assert len(tasks) == load_manifest("v1.0")["per_domain_counts"]["mfs"]
+    assert len(tasks) == load_manifest("v2.0")["per_domain_counts"]["mfs"]
 
 
 def test_task_id_format():

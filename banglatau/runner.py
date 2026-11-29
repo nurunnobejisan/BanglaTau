@@ -573,12 +573,12 @@ def run_experiment(
     agent_model_digest = ollama_model_digest(config.agent) if is_ollama_model(config.agent) else None
     thinking_mode = getattr(agent_model_obj, "thinking_mode", None) if is_ollama_model(config.agent) else None
 
-    mpath = _manifest_path("v1.0")
+    mpath = _manifest_path("v2.0")
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
     result = {
         "run_id": f"run-{uuid.uuid4().hex[:12]}",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "taskset_version": "v1.0",
+        "taskset_version": "v2.0",
         "manifest_sha256": manifest_sha,
         "condition_fingerprint_sha256": condition_fingerprint_sha256(),
         "banglatau_version": __version__,

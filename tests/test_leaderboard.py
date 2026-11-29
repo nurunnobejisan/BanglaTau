@@ -121,7 +121,10 @@ def test_load_leaderboard_valid(tmp_path):
 def test_write_leaderboard(tmp_path):
     p = write_leaderboard(tmp_path)
     assert p.exists()
-    assert "No verified results yet" in p.read_text()
+    md = p.read_text()
+    assert md.startswith("# BanglaTau leaderboard")
+    if not load_leaderboard():
+        assert "**No verified results yet.**" in md
 
 
 def test_fmt_non_numeric():

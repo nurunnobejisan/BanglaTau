@@ -1,0 +1,96 @@
+name: banglatau-eval
+
+# Reusable evaluation workflow: run BanglaTau against any LiteLLM model id
+# in CI. Trigger from the Actions tab (workflow_dispatch) or call it from
+# another workflow with `uses: ./.github/workflows/banglatau-eval.yml`.
+#
+# Cost control: `budget` caps spend via BANGLATAU_BUDGET_USD. Zero-cost mode:
+# pass agent `ollama_chat/<model>` with a self-hosted Ollama runner, or use
+# `mock/perfect` for a free deterministic smoke test.
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: "Agent model (LiteLLM id, e.g. openai/gpt-4o-mini, groq/llama-3.3-70b-versatile, ollama_chat/qwen3.5:9b)"
+        default: "mock/perfect"
+      user:
+        description: "User simulator (mock/user or a LiteLLM id)"
+        default: "mock/user"
+      domain:
+        description: "Domain"
+        type: choice
+        options: [mfs, fcommerce, bank, telecom]
+        default: "mfs"
+      condition:
+        description: "Language condition"
+        type: choice
+        options: [C0, C1, C2, C3]
+        default: "C2"
+      trials:
+        description: "k independent trials (pass^k)"
+        default: "1"
+      limit:
+        description: "Limit to first N tasks (0 = all)"
+        default: "3"
+      budget:
+        description: "USD budget cap (0 = free/local only)"
+        default: "0"
+  workflow_call:
+    inputs:
+      agent: { type: string, default: "mock/perfect" }
+      user: { type: string, default: "mock/user" }
+      domain: { type: string, default: "mfs" }
+      condition: { type: string, default: "C2" }
+      trials: { type: string, default: "1" }
+      limit: { type: string, default: "3" }
+      budget: { type: string, default: "0" }
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.12
+      - run: uv sync --locked --extra litellm --python 3.12
+
+      - name: Verify taskset integrity (v2.0)
+        run: uv run --no-sync banglatau verify-taskset v2.0
+
+      - name: Run evaluation
+        env:
+          # Only the provider key you actually use is needed; unset keys are ignored.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BANGLATAU_BUDGET_USD: ${{ inputs.budget }}
+          BANGLATAU_MAX_WAIT_S: "120"
+        run: |
+          ARGS=""
+          if [ "${{ inputs.limit }}" != "0" ]; then ARGS="--limit ${{ inputs.limit }}"; fi
+          uv run --no-sync banglatau run \
+            --domain "${{ inputs.domain }}" \
+            --condition "${{ inputs.condition }}" \
+            --agent "${{ inputs.agent }}" \
+            --user "${{ inputs.user }}" \
+            --trials "${{ inputs.trials }}" \
+            --budget "${{ inputs.budget }}" \
+            --save-transcripts $ARGS \
+            --out "results/gha-${{ inputs.domain }}-${{ inputs.condition }}-$(echo '${{ inputs.agent }}' | tr '/:' '__').json"
+
+      - name: Score the run
+        run: |
+          uv run --no-sync banglatau score results/gha-*.json
+          uv run --no-sync banglatau export-web --out results/web-data.json
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: banglatau-results-${{ inputs.domain }}-${{ inputs.condition }}
+          path: |
+            results/*.json
+            results/*.transcripts.jsonl
+          retention-days: 90

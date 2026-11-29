@@ -49,7 +49,7 @@ class LeaderboardEntry:
     run_id: str
     created_at: str
     cost_usd: float = 0.0
-    taskset_version: str = "v1.0"
+    taskset_version: str = "v2.0"
     notes: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -100,7 +100,7 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
             run_id=str(data["run_id"]),
             created_at=str(data["created_at"]),
             cost_usd=float(data.get("cost_usd", 0.0)),
-            taskset_version=str(data.get("taskset_version", "v1.0")),
+            taskset_version=str(data.get("taskset_version", "v2.0")),
         )
     except (TypeError, ValueError, AttributeError):
         # One malformed artifact must not break the whole leaderboard build.

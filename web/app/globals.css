@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: radial-gradient(1200px 800px at 80% -10%, #10233d 0%, #070b12 55%);
+  color: #dbe4f3;
+}
+
+::selection {
+  background: #f42a41;
+  color: white;
+}
+
+.card {
+  @apply rounded-2xl border border-ink-700 bg-ink-900/70 backdrop-blur p-5;
+}
+
+.btn {
+  @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors;
+}
+
+.chip {
+  @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium;
+}

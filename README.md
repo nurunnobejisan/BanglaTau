@@ -12,16 +12,38 @@
 
 **Problem:** agents that follow Bangla/Banglish policies need an executable benchmark scored on final database state, not just prose questions.
 
-**Quickstart:**
+## Quickstart — Zero API Key / Local Oracle & Ollama
+
+Everything below runs for **$0.00** — no API keys, no cloud spend:
+
 ```bash
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
 uv venv --python 3.12 .venv && uv pip install -e ".[dev]"
+
+# 1. Verify the whole benchmark deterministically (240/240 tasks, v2.0 taskset)
 uv run banglatau oracle --all
+uv run banglatau verify-taskset v2.0
+
+# 2. Offline episode with deterministic mocks (no model at all)
+uv run banglatau run --domain mfs --condition banglish-user \
+  --agent mock/perfect --user mock/user --trials 1 --dry-run \
+  --out results/smoke.json
+uv run banglatau score results/smoke.json
+
+# 3. Real local model, still $0.00 (requires Ollama: ollama pull qwen3.5:9b)
+uv run banglatau run --domain mfs --condition C2 \
+  --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b \
+  --trials 1 --limit 3 --budget 0 --save-transcripts \
+  --out results/local-mfs-C2.json
+uv run banglatau score results/local-mfs-C2.json
+
+# 4. Interactive Web Arena (Next.js, static build)
+cd web && npm install && npm run dev   # -> http://localhost:3000
 ```
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **192/192** tasks locally (one unique scenario per task across C0–C3). Model scores: **not measured yet**.
+**Verified task counts (v2.0, frozen manifest `banglatau/tasksets/v2.0/manifest.json`):** **240 tasks** — `mfs` **72**, `fcommerce` **66**, `bank` **55**, `telecom` **47** (v1.0 baseline of 192 + the 48-task *Bangla Dialect & Cultural Trap* extension: regional Sylheti/Chattogram/Dhakaiya phrasing, ASR/voice-typo noise, emotional & fee/policy traps, and `আপনি`-register fidelity). One unique scenario per task across C0–C3. Oracle replay: **240/240** tasks pass locally.
 
 ## Why BanglaTau?
 
@@ -29,15 +51,32 @@ uv run banglatau oracle --all
 - **Real language, not translated language.** Bangla customers don't speak textbook Bangla: they type `kmn`, `taka`/`tk`/`টাকা`, mix scripts mid-sentence, and address agents as **তুই / তুমি / আপনি** depending on mood and class. BanglaTau's realism engine makes that messiness part of the benchmark, with four language conditions (C0–C3) that ablate *where* Bangla appears: user dialogue only, or policy + tool schemas too.
 - **Executable and auditable.** Every task ships with an oracle replay: a CI job re-executes the golden tool calls and checks the database hash, so an unsolvable task can never reach `main`. No fabricated numbers, ever — every figure in the paper and leaderboard is generated from `results/`.
 
-## Leaderboard
+## Leaderboard & Interactive Web Arena
 
-> ⚠️ **No results yet.** The static leaderboard renders an honest empty state until the first validated runs land in [`results/`](results/). Nothing on this page is fabricated.
+> The leaderboard renders real runs from [`results/`](results/) only. Cells that have not been run are marked *not measured* — nothing on this page is fabricated.
 
-Build it yourself:
+Two ways to browse results:
 
 ```bash
+# Static leaderboard (Markdown + HTML)
 banglatau leaderboard build          # -> leaderboard/site/index.html
+
+# Interactive Web Arena (Next.js App Router + TypeScript + Tailwind)
+uv run banglatau export-web          # -> web/public/data/banglatau-data.json
+cd web && npm install && npm run dev # leaderboard, C0→C3 degradation view,
+                                     # trajectory replay, BYO-endpoint playground
+cd web && npm run build              # static export -> web/out (GitHub Pages ready)
 ```
+
+Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, `mfs` first-3 tasks, k=1, $0.00):
+
+| Condition | pass^1 | Script fidelity | Address-form match | Numerals | Top failures |
+|---|---|---|---|---|---|
+| C1 Bangla user | 0.000 | 100% | 50.0% | 100% | missing_output ×3 |
+| C2 Banglish user | 0.000 | 0% | 8.8% | 100% | missing_output ×3, wrong_language ×3, step_limit ×1 |
+| C3 full Bangla stack | 0.000 | 100% | 31.3% | 100% | missing_output ×3 |
+
+The C0 leg was **rejected by the harness itself**: the 9B user simulator broke its English-user profile in all 3 episodes (compliance 0.0), so the run was moved to [`results/invalid/`](results/invalid/) and excluded — kept as provenance, not as a score. Every agent episode failed on **database end-state / missing required outputs** even when it sounded polite and answered in the right script. This is a 3-task pilot with a small local model — it establishes the pipeline works end-to-end on real runs; it is **not** a leaderboard claim. Sweep artifacts: [`results/qwen35-*.json`](results/).
 
 Live site (once published): `https://nurunnobejisan.github.io/BanglaTau/`
 
@@ -64,14 +103,27 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
   --condition banglish-user --trials 4
 ```
 
-### Docker
+### CI / Colab / Docker
 
-Build the image and verify the frozen v1.0 taskset (no API keys baked in):
+Run evaluations without local setup:
 
 ```bash
-docker build -t banglatau:v1.0 .
-docker run --rm -w /tmp banglatau:v1.0 oracle --all
-docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
+# GitHub Action: repo -> Actions -> "banglatau-eval" -> Run workflow
+# (pick agent model, domain, condition, trials; budget-capped)
+# .github/workflows/banglatau-eval.yml — reusable via workflow_call too.
+
+# Google Colab: open notebooks/banglatau_colab.ipynb
+# free smoke cells run offline; real-model cells read keys from Colab Secrets.
+```
+
+### Docker
+
+Build the image and verify the frozen v2.0 taskset (no API keys baked in):
+
+```bash
+docker build -t banglatau:v2.0 .
+docker run --rm -w /tmp banglatau:v2.0 oracle --all
+docker run --rm -w /tmp banglatau:v2.0 verify-taskset v2.0
 ```
 
 Run an evaluation with an API key passed at runtime (`-e`) and mount `results/`:

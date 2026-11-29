@@ -1,0 +1,1 @@
+Invalid: pre-fix harness run (simulator role inversion caused empty user turns 2-31, 0 tool calls, step_limit on all 3 tasks).

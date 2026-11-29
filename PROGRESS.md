@@ -1,53 +1,70 @@
 # BanglaTau 30-Day Execution Progress
 
 - **Start Date**: 2026-11-30
-- **Current Day / Phase**: Day 1 — Week 1: Make the harness trustworthy (`week1-harness` branch)
-- **Local Model**: `ollama_chat/qwen3.5:9b`
-- **API Budget**: `$0` (strict `--budget 0` tripwire; never use `OPENAI_API_KEY`)
+- **Current Day / Phase**: Day 1 — flagship build sprint (taskset v2.0 + Web Arena + launch kit)
+- **Local Model**: `ollama_chat/qwen3.5:9b` (Ollama v0.40.19, MLX runner)
+- **API Budget**: `$0` (strict `--budget 0` tripwire; no cloud keys present in env)
 - **Cumulative Spend**: `$0.00`
-- **Machine Hours Used**: ~1.2 hours (0.9h pre-fix + 0.14h `doctor` + 0.26h `limit-3` verification)
-- **Locked User Simulator**: *TBD in Week 2*
+- **Locked User Simulator**: `ollama_chat/qwen3.5:9b` (pilot), `mock/user` (reference smoke)
 
-## What Got Done
+## What Got Done (Day 1 flagship sprint)
 
-- Verified baseline: `uv run pytest` (291 passed), `uv run banglatau verify-taskset v1.0` (192 tasks OK), `uv run banglatau oracle --all` (192/192 OK).
-- Created branch `week1-harness` from `feat/ollama-agent` (`420fd24`).
-- Moved pre-fix invalid run `results/test-mfs-c2-ollama.json` to `results/invalid/`.
-- `75c4f82` — `fix(simulator): invert transcript roles for LLMUserSimulator` (+ contract test).
-- `e86e0e7` — `fix(runner,agent): OpenAI tool-call transcript format and empty reasoning handling` (+ contract tests).
-- `8a3cbe2` — `feat(runner,cli): add fail-fast simulator_empty, --save-transcripts, and doctor command` (+ tests; 296 passed, 92.13% coverage, `verify-taskset v1.0` OK, `oracle --all` 192/192 OK).
-- Passed `banglatau doctor --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b --domain mfs --condition C2 --budget 0`: `simulator_compliance=1.0`, `tool_calls=2`, `empty_turns=0`, `valid=true`, `seconds_per_task=512.535`.
-- Passed Week 1 exit criterion on `results/week1-mfs-c2-limit3.json` (`--limit 3`, `--budget 0`): `simulator_compliance=1.0`, `infra_errors=0`, `cost_usd=0.0`, real tool calls in all 3 tasks, 0 `simulator_empty`, 0 `step_limit`.
+- Fixed `banglatau --help` argparse crash (unescaped `%` in `compare` help text).
+- **Phase 2 — dataset expansion:** 48 new "Bangla Dialect & Cultural Trap" tasks appended
+  (12/domain: Sylheti/Chattogram/Dhakaiya phrasing, ASR/voice-typo noise, emotional + fee/policy
+  traps, আপনি-register fidelity). Original 192 tasks are **byte-identical** to v1.0 (verified by
+  diff vs `HEAD`). New: `scripts/gen_dialect_tasks.py` (append-only, idempotent, replay-verified).
+- Lexicon extended: +17 genuine regional-dialect & ASR entries (`banglatau/realism/lexicon.py`),
+  total accepted spellings now **1,032**; realism/CMI tests pass.
+- Frozen **taskset v2.0** manifest (`banglatau/tasksets/v2.0/manifest.json`): 240 tasks
+  (mfs 72 / fcommerce 66 / bank 55 / telecom 47), balanced splits, 0 duplicates,
+  `verify-taskset v2.0 → ok: true`. v1.0 frozen artifacts untouched.
+- Version pins migrated v1.0→v2.0: runner provenance, leaderboard defaults, `export-hf`,
+  `verify-taskset` CLI default, tests, CI (`ci.yml`).
+- `banglatau export-web` CLI (`banglatau/webexport.py`): compiles real `results/` into
+  `web/public/data/banglatau-data.json` with explicit nulls for unrun cells + capped real
+  trajectories for replay.
+- **Phase 3 — Web Arena:** Next.js (App Router + TS + Tailwind, static export) in `web/`:
+  filterable leaderboard, C0→C3 degradation + failure taxonomy, trajectory replay player,
+  BYO-endpoint playground (client-side only) + copyable CLI/GHA/Colab recipes. `npm run build` ✅.
+- Added `.github/workflows/banglatau-eval.yml` (budget-capped, reusable via `workflow_call`)
+  and `notebooks/banglatau_colab.ipynb` (13 cells, free smoke + optional real-model cells).
+- **Phase 4 — docs:** README quickstart (zero-key oracle + Ollama), verified counts, Web Arena
+  instructions; `docs/launch-kit.md` (blog outline + social copy grounded in measured facts).
+- **Doctor** (agent+user = `ollama_chat/qwen3.5:9b`, mfs C2): **valid** — 1 tool call,
+  0 empty turns, simulator compliance 1.0, ~72 s/task.
+- Tests: **296 passed** (incl. fixed pre-existing `test_write_leaderboard` empty-state assert).
 
-## Transcript Spot-Check (`results/week1-mfs-c2-limit3.transcripts.jsonl`)
+## Next Up
 
-1. **`mfs-0001`** (`verify_identity`, `get_balance`): User in Banglish (`tui`), agent replied in Bangla script (`আপনার Shapla Pay ব্যালেন্স **৳15,400**`). `db_match=True`, `outputs_ok=False` only because `15,400` has a comma while `required_outputs` expects `15400`.
-2. **`mfs-0002`** (`get_balance`): User in Banglish (`tumi`), agent replied in Bangla script (`wrong_language`) and gave exact fee `৳৩৮` and total `৳৩,০৩৮`. `db_match=True`, `outputs_ok=False` only because `৩,০৩৮` normalises to `3,038` (comma) vs `3038`.
-3. **`mfs-0003`** (`get_daily_limit`, `verify_identity`, `send_money`, `get_balance`, `add_money`, `send_money`): Agent replied in Banglish; user simulator improvised sending ৳25,000 to its own number (`01000000103`), mutating DB (`db_match=False`, `wrong_args`).
-
-## Runtime Estimate (Local `ollama_chat/qwen3.5:9b` as Agent + User)
-
-- Observed `limit-3` wall time: ~15.5 min (~310 s/task average; `doctor` 1-task: 512.5 s).
-- Estimated `mfs` (60 tasks × 1 condition): ~5.2 hours.
-- Estimated full 192 tasks × 1 condition: ~16.5 hours; × 4 conditions: ~66 hours.
-
-## Next Up (Week 1)
-
-- Update `CHANGELOG.md` and prepare `v2.0.1` (ask user before tagging).
-- Begin Week 2: run `mfs` suite with `--cache-dir` and `--budget 0`.
+1. Bank-domain pilot: `run-suite --domains bank --conditions C1,C2,C3 --limit 3` (`--budget 0`).
+2. Fix the C0 user-simulator profile for small local models (stronger English-persona
+   instructions or a bigger user sim) and re-run the C0 leg.
+3. Scale mfs to `--limit 10`, then full-domain runs (72 tasks × C0–C3 is ~6 h local).
+4. Re-run `uv run banglatau export-web` + rebuild `web/` after each sweep.
+5. Publish static arena to GitHub Pages (`NEXT_PUBLIC_BASE_PATH=/BanglaTau npm run build`).
+6. Add a Week-1-scale real-user-simulator decision note (pin reference_user_spec in v2.0 manifest).
 
 ## Decisions
 
-- Branched `week1-harness` from `feat/ollama-agent` (`420fd24`) so local Ollama `num_ctx >= 16384` and `thinking_mode` support are included.
+- v2.0 is the flagship taskset; v1.0 stays frozen and untouched (historical provenance).
+- Dialect batch is append-only via a dedicated generator — never re-run the v1 template
+  generators (tasks.jsonl was hand-curated after generation; ids have gaps).
+- Pilot scope = `--limit 3` × C0–C3 × trials 1 (time-bounded; full sweeps resume later).
+- Web keys policy: playground is client-side only; no key ever touches a server we run.
 
 ## Open Questions
 
-1. **Tagging `v2.0.1`**: Once `CHANGELOG.md` is updated and PR/CI is green, may I tag `v2.0.1`?
-2. **Comma normalisation in `match_required_outputs`**: `mfs-0001` (`৳15,400` vs `15400`) and `mfs-0002` (`৳৩,০৩৮` vs `3038`) failed `outputs_ok` solely due to thousands-separator commas. Should we leave scoring untouched for v1.0 comparability, or strip commas in `match_required_outputs`?
+- Pin official `reference_user_spec` for leaderboard runs (currently qwen3.5:9b pilot).
+- Whether to add `thinking_mode` CLI flag for Ollama agents (currently hardcoded "off").
 
 ## Results Log
 
 | Path | Model | Domain | Condition | Valid/Invalid | Reason |
 |---|---|---|---|---|---|
-| `results/invalid/test-mfs-c2-ollama.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Invalid | Pre-fix harness run: simulator role inversion caused empty user turns 2-31, 0 tool calls, `step_limit` on all 3 tasks |
-| `results/week1-mfs-c2-limit3.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Valid (`--limit 3` smoke) | `simulator_compliance=1.0`, `infra_errors=0`, `cost_usd=0.0`, `pass^1=0.0` (0/3; see transcript notes) |
+| `results/invalid/test-mfs-c2-ollama.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Invalid | Pre-fix harness run: simulator role inversion, 0 tool calls |
+| `results/week1-mfs-c2-limit3.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Valid | Post-fix harness, n=3: pass^1 0.0, fidelity 57.9/52.6/100, failures: missing_output×2, wrong_language×1, wrong_args×1 |
+| `results/invalid/qwen35-mfs-c0-sim-noncompliant.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C0` | Invalid | User sim broke English profile (compliance 0.0) in all 3 episodes; excluded, kept as provenance |
+| `results/qwen35-mfs-c1-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C1` | Valid | n=3: pass^1 0.0, fidelity 100/50.0/100, failures: missing_output×3 |
+| `results/qwen35-mfs-c2-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Valid | n=3: pass^1 0.0, fidelity 0/8.8/100, failures: missing_output×3, wrong_language×3, step_limit×1 |
+| `results/qwen35-mfs-c3-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C3` | Valid | n=3: pass^1 0.0, fidelity 100/31.3/100, failures: missing_output×3 |

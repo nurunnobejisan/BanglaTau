@@ -1,0 +1,5 @@
+Invalid: C0 (English-user) pilot run — user simulator ollama_chat/qwen3.5:9b
+noncompliant (simulator_compliance 0.0): it replied in Bangla despite the C0
+English-user profile in all 3 episodes. Agent scores under a broken user
+profile are meaningless, so this run is excluded from the leaderboard and
+web export. Kept as provenance.

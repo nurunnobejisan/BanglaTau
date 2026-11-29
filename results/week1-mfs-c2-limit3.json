@@ -1,0 +1,301 @@
+{
+  "run_id": "run-6db18a45b54c",
+  "created_at": "2026-11-29T18:18:40.462711+00:00",
+  "taskset_version": "v1.0",
+  "manifest_sha256": "sha256:e2512ae99d33497205e716d16ff2b339648c89766d1b594ae6816064b71ed557",
+  "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "banglatau_version": "2.0.0",
+  "litellm_version": "1.111.1",
+  "domain": "mfs",
+  "condition": "banglish-user",
+  "condition_id": "C2",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 0,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 1.0,
+  "simulator_noncompliant": false,
+  "mean_runtime_cmi": 17.57,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:50838d7ea16a8247",
+    "policy_bn": "sha256:d6876c730998c06b",
+    "tools": "sha256:b77d6fd298ec95c8"
+  },
+  "cost_usd": 0.0,
+  "aggregate": {
+    "condition": "banglish-user",
+    "domain": "mfs",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 0.0
+    },
+    "mean_reward": 0.0,
+    "failures": {
+      "missing_output": 2,
+      "wrong_language": 1,
+      "wrong_args": 1
+    },
+    "fidelity": {
+      "n": 19,
+      "script_match": 0.5789,
+      "address_form_match": 0.5263,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 1.0,
+    "simulator_noncompliant": false,
+    "mean_runtime_cmi": 17.57
+  },
+  "tasks": {
+    "mfs-0001": [
+      {
+        "task_id": "mfs-0001",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "15400"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "verify_identity",
+            "get_balance"
+          ],
+          "n_turns": 11,
+          "user_turns_cmi": [
+            {
+              "cmi": 9.09,
+              "switch_points": 2,
+              "n_tokens": 19,
+              "n_bn": 10,
+              "n_en": 1,
+              "n_ne": 4,
+              "n_universal": 1,
+              "n_unknown": 3,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 9.09,
+              "switch_points": 2,
+              "n_tokens": 19,
+              "n_bn": 10,
+              "n_en": 1,
+              "n_ne": 4,
+              "n_universal": 1,
+              "n_unknown": 3,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 18.75,
+              "switch_points": 3,
+              "n_tokens": 25,
+              "n_bn": 13,
+              "n_en": 3,
+              "n_ne": 2,
+              "n_universal": 4,
+              "n_unknown": 3,
+              "n_ambiguous": 6,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "mfs-0002": [
+      {
+        "task_id": "mfs-0002",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "3038"
+        ],
+        "failure_labels": [
+          "missing_output",
+          "wrong_language"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_balance"
+          ],
+          "n_turns": 9,
+          "user_turns_cmi": [
+            {
+              "cmi": 33.33,
+              "switch_points": 10,
+              "n_tokens": 35,
+              "n_bn": 16,
+              "n_en": 8,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 9,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 25.0,
+              "switch_points": 12,
+              "n_tokens": 42,
+              "n_bn": 21,
+              "n_en": 7,
+              "n_ne": 0,
+              "n_universal": 2,
+              "n_unknown": 12,
+              "n_ambiguous": 9,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 28.57,
+              "switch_points": 9,
+              "n_tokens": 28,
+              "n_bn": 6,
+              "n_en": 15,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 6,
+              "n_ambiguous": 8,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "mfs-0003": [
+      {
+        "task_id": "mfs-0003",
+        "reward": 0,
+        "db_match": false,
+        "outputs_ok": true,
+        "forbidden_called": [],
+        "missing_outputs": [],
+        "failure_labels": [
+          "wrong_args"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_daily_limit",
+            "verify_identity",
+            "send_money",
+            "get_balance",
+            "add_money",
+            "send_money"
+          ],
+          "n_turns": 21,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 9,
+              "n_bn": 7,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 1,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 21.05,
+              "switch_points": 8,
+              "n_tokens": 28,
+              "n_bn": 15,
+              "n_en": 4,
+              "n_ne": 0,
+              "n_universal": 2,
+              "n_unknown": 7,
+              "n_ambiguous": 8,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 25,
+              "n_bn": 18,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 4,
+              "n_unknown": 3,
+              "n_ambiguous": 8,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            },
+            {
+              "cmi": 30.77,
+              "switch_points": 5,
+              "n_tokens": 16,
+              "n_bn": 9,
+              "n_en": 4,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 2,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "c314e8bbfaa2"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ]
+  }
+}

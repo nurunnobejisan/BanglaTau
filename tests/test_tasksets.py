@@ -67,7 +67,7 @@ def test_find_duplicates_ignores_language_and_checks_actions() -> None:
 
 
 def test_repo_has_zero_duplicates_and_balanced_splits() -> None:
-    manifest = load_manifest("v1.0")
+    manifest = load_manifest("v2.0")
     by_dom = {d: load_tasks(d) for d in list_domains()}
     assert find_duplicates(by_dom) == []
     for dom, tasks in by_dom.items():
@@ -84,17 +84,17 @@ def test_repo_has_zero_duplicates_and_balanced_splits() -> None:
 
 def test_readme_counts_match_manifest() -> None:
     repo = Path(__file__).resolve().parent.parent
-    manifest = load_manifest("v1.0")
+    manifest = load_manifest("v2.0")
     readme = (repo / "README.md").read_text(encoding="utf-8")
     total = manifest["total_tasks"]
     assert f"**{total}/{total}**" in readme
 
 
-def test_verify_taskset_v1_passes() -> None:
-    res = verify_taskset("v1.0")
+def test_verify_taskset_v2_passes() -> None:
+    res = verify_taskset("v2.0")
     assert res["ok"] is True
     assert res["errors"] == []
-    assert cli_main(["verify-taskset", "v1.0"]) == 0
+    assert cli_main(["verify-taskset", "v2.0"]) == 0
 
 
 def test_verify_taskset_fails_on_one_byte_edit(tmp_path: Path) -> None:
@@ -157,7 +157,7 @@ def test_condition_fingerprint_sensitive_to_prompt_and_condition_layer(
         return orig(self, profile).replace("Bangla script", "Bengali script")  # type: ignore[arg-type]
 
     monkeypatch.setattr(BanglaRealismEngine, "prompt_constraints", _tweaked)
-    res = verify_taskset("v1.0")
+    res = verify_taskset("v2.0")
     assert res["ok"] is False
     assert any("condition_fingerprint_sha256 mismatch" in e for e in res["errors"])
     monkeypatch.undo()
@@ -177,7 +177,7 @@ def test_condition_fingerprint_sensitive_to_prompt_and_condition_layer(
             bn_user_noise="med",
         ),
     )
-    res_c2 = verify_taskset("v1.0")
+    res_c2 = verify_taskset("v2.0")
     assert res_c2["ok"] is False
     assert any("condition_fingerprint_sha256 mismatch" in e for e in res_c2["errors"])
     monkeypatch.undo()
@@ -197,7 +197,7 @@ def test_condition_fingerprint_sensitive_to_prompt_and_condition_layer(
         return prof
 
     monkeypatch.setattr("banglatau.realism.fingerprint._profile_for", _tweaked_pf)
-    res_pf = verify_taskset("v1.0")
+    res_pf = verify_taskset("v2.0")
     assert res_pf["ok"] is False
     assert any("condition_fingerprint_sha256 mismatch" in e for e in res_pf["errors"])
 

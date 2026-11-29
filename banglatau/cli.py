@@ -368,6 +368,16 @@ def cmd_export_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_web(args: argparse.Namespace) -> int:
+    from banglatau.webexport import export_web
+
+    paths = [Path(p) for p in args.paths] if args.paths else None
+    out = Path(args.out) if args.out else None
+    written = export_web(paths=paths, out=out)
+    _print_json({"web_data": str(written)})
+    return 0
+
+
 def cmd_export_hf(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -396,10 +406,10 @@ def cmd_export_hf(args: argparse.Namespace) -> int:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 total += 1
     (out / "README.md").write_text(_hf_card(total), encoding="utf-8")
-    manifest = load_manifest("v1.0")
+    manifest = load_manifest("v2.0")
     if total != manifest["total_tasks"]:
         raise ValueError(
-            f"export-hf row count {total} does not match v1.0 manifest {manifest['total_tasks']}"
+            f"export-hf row count {total} does not match v2.0 manifest {manifest['total_tasks']}"
         )
     (out / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -516,7 +526,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmi.set_defaults(func=cmd_cmi)
 
     p_vt = sub.add_parser("verify-taskset", help="verify frozen taskset hashes, counts, and uniqueness")
-    p_vt.add_argument("taskset_version", nargs="?", default="v1.0", help="taskset version (default: v1.0)")
+    p_vt.add_argument("taskset_version", nargs="?", default="v2.0", help="taskset version (default: v2.0)")
     p_vt.set_defaults(func=cmd_verify_taskset)
 
     p_rs = sub.add_parser("run-suite", help="run domain x condition suite with shared budget and resume")
@@ -546,6 +556,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_es.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_es.add_argument("--out", default=None)
     p_es.set_defaults(func=cmd_export_summary)
+
+    p_ew = sub.add_parser("export-web", help="export JSON dataset for the web arena from results/")
+    p_ew.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
+    p_ew.add_argument("--out", default=None, help="output JSON path (default: results/web-data.json)")
+    p_ew.set_defaults(func=cmd_export_web)
 
     return parser
 
