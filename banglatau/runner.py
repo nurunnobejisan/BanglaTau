@@ -28,6 +28,7 @@ from banglatau.agent import (
     LiteLLMModel,
     MockAgent,
     NativeToolAgent,
+    RateLimitExhausted,
     ReActAgent,
     ResponseCache,
 )
@@ -252,7 +253,17 @@ def run_episode(
     agent_cost_seen = float(getattr(getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)), "total_cost_usd", 0.0) or 0.0)
     sim_cost_seen = float(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "total_cost_usd", 0.0) or 0.0)
 
-    user_message = simulator.respond(transcript)
+    try:
+        user_message = simulator.respond(transcript)
+    except RateLimitExhausted:
+        return Episode(
+            task=task,
+            transcript=transcript,
+            tool_calls=tool_log,
+            final_db=db,
+            expected_script=profile.script,
+            infra_error=True,
+        )
     sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
@@ -266,7 +277,17 @@ def run_episode(
 
     hit_step_limit = True
     for _ in range(max_steps):
-        reply = agent.act(transcript)
+        try:
+            reply = agent.act(transcript)
+        except RateLimitExhausted:
+            return Episode(
+                task=task,
+                transcript=transcript,
+                tool_calls=tool_log,
+                final_db=db,
+                expected_script=profile.script,
+                infra_error=True,
+            )
         agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
         if reply.content:
             transcript.append({"role": "assistant", "content": reply.content})
@@ -280,7 +301,17 @@ def run_episode(
                 }
             )
         if not reply.tool_calls:
-            user_message = simulator.respond(transcript)
+            try:
+                user_message = simulator.respond(transcript)
+            except RateLimitExhausted:
+                return Episode(
+                    task=task,
+                    transcript=transcript,
+                    tool_calls=tool_log,
+                    final_db=db,
+                    expected_script=profile.script,
+                    infra_error=True,
+                )
             sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
             transcript.append({"role": "user", "content": user_message})
             if DONE_TOKEN in user_message:
@@ -422,6 +453,15 @@ def run_experiment(
     from banglatau.realism.fingerprint import condition_fingerprint_sha256
     from banglatau.tasksets import _manifest_path, sha256_file
 
+    agent_429 = int(getattr(getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)), "rate_limit_count", 0) or 0)
+    sim_429 = int(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "rate_limit_count", 0) or 0)
+    infra_error_count = sum(
+        1
+        for scores in scores_by_task.values()
+        for s in scores
+        if "infra_error" in s.failure_labels
+    )
+
     mpath = _manifest_path("v1.0")
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
     result = {
@@ -449,6 +489,8 @@ def run_experiment(
         "simulator_compliance": compliance_rate,
         "simulator_noncompliant": noncompliant,
         "mean_runtime_cmi": mean_cmi,
+        "rate_limit_429_count": agent_429 + sim_429,
+        "infra_error_count": infra_error_count,
         "prompt_hashes": {
             "policy_en": _prompt_hash(domain.policy_en),
             "policy_bn": _prompt_hash(domain.policy_bn),

@@ -50,6 +50,7 @@ class Episode:
     hit_step_limit: bool = False
     budget_aborted: bool = False
     simulator_noncompliant: bool = False
+    infra_error: bool = False
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")
@@ -121,6 +122,8 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
     The labels are deliberately coarse; the paper spot-checks them against
     human labels.  A passing episode gets no labels.
     """
+    if episode.infra_error:
+        return ["infra_error"]
     labels: list[str] = []
     agent_text = episode.agent_text()
     if agent_text and address_form_of(agent_text) == "tui":

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -22,10 +24,15 @@ __all__ = [
     "ChatModel",
     "MockAgent",
     "NativeToolAgent",
+    "RateLimitExhausted",
     "ReActAgent",
     "build_agent_system_prompt",
     "parse_tool_calls",
 ]
+
+
+class RateLimitExhausted(RuntimeError):
+    """Raised when 429 / rate-limit retries are exhausted."""
 
 
 class ChatModel(Protocol):
@@ -351,13 +358,32 @@ class CachedChatModel:
         return reply
 
 
+def _is_rate_limit_error(exc: Exception) -> bool:
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    status = getattr(exc, "status_code", None)
+    return status == 429 or "ratelimit" in name or "429" in msg or "rate limit" in msg
+
+
 class LiteLLMModel:
     """Adapter for LiteLLM (imported lazily; never used in CI)."""
 
-    def __init__(self, model_id: str, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        model_id: str,
+        api_key: str | None = None,
+        *,
+        max_retries: int = 4,
+        base_backoff_s: float = 2.0,
+        sleep_fn: Callable[[float], None] = time.sleep,
+    ) -> None:
         self.model_id = model_id
         self.api_key = api_key
+        self.max_retries = max_retries
+        self.base_backoff_s = base_backoff_s
+        self._sleep = sleep_fn
         self.total_cost_usd = 0.0
+        self.rate_limit_count = 0
 
     def complete(
         self,
@@ -381,7 +407,22 @@ class LiteLLMModel:
             kwargs["tools"] = tools
         if self.api_key:
             kwargs["api_key"] = self.api_key
-        response = litellm.completion(**kwargs)
+
+        response: Any = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                response = litellm.completion(**kwargs)
+                break
+            except Exception as exc:
+                if not _is_rate_limit_error(exc):
+                    raise
+                self.rate_limit_count += 1
+                if attempt >= self.max_retries:
+                    raise RateLimitExhausted(
+                        f"429 rate limit exhausted after {self.max_retries} retries for {self.model_id}"
+                    ) from exc
+                self._sleep(self.base_backoff_s * (2**attempt))
+
         message = response.choices[0].message
         cost = float(getattr(response, "_hidden_params", {}).get("response_cost", 0.0) or 0.0)
         self.total_cost_usd += cost

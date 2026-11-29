@@ -252,3 +252,71 @@ def test_compare_and_export_summary_cli(tmp_path: Path) -> None:
     assert compare_results([suite_dir], n_resamples=50)["pairs"]
     assert export_summary_csv([suite_dir], out_csv=tmp_path / "s2.csv").exists()
     assert BudgetGuard(limit_usd=1.0).limit_usd == 1.0
+
+
+# ---------------------------------------------------------------------------
+# 429 retry & infra_error handling
+# ---------------------------------------------------------------------------
+
+
+def test_rate_limit_exhausted_marks_infra_error_not_agent_failure() -> None:
+    from banglatau.agent import RateLimitExhausted
+
+    class _Always429Agent:
+        def reset(self, task: Any) -> None:
+            pass
+
+        def act(self, history: list[dict[str, str]]) -> Any:
+            raise RateLimitExhausted("429")
+
+    dom = load_domain("mfs")
+    task = dom.tasks[0]
+    cond = get_condition("C2")
+    sim = LLMUserSimulator(model=CachedChatModel(_FakeUserChatModel()))
+    ep = run_episode(task, dom, _Always429Agent(), sim, cond, max_steps=10)
+    assert ep.infra_error is True
+    assert ep.hit_step_limit is False
+    score = score_episode(task, ep)
+    assert score.failure_labels == ["infra_error"]
+
+
+def test_litellm_429_retry_with_backoff_and_exhaustion(monkeypatch: Any) -> None:
+    import sys
+    import types
+
+    from banglatau.agent import LiteLLMModel, RateLimitExhausted
+
+    class _Fake429(Exception):
+        status_code = 429
+
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def _completion(**kwargs: Any) -> Any:
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise _Fake429("rate limit exceeded")
+        msg = types.SimpleNamespace(content="ok", tool_calls=None)
+        choice = types.SimpleNamespace(message=msg)
+        return types.SimpleNamespace(choices=[choice], _hidden_params={"response_cost": 0.0})
+
+    fake_litellm = types.SimpleNamespace(completion=_completion)
+    monkeypatch.setitem(sys.modules, "litellm", fake_litellm)
+
+    model = LiteLLMModel("groq/test", max_retries=3, base_backoff_s=1.0, sleep_fn=sleeps.append)
+    out = model.complete([{"role": "user", "content": "hi"}])
+    assert out["content"] == "ok"
+    assert model.rate_limit_count == 2
+    assert sleeps == [1.0, 2.0]
+
+    # Exhaustion case
+    def _always_429(**kwargs: Any) -> Any:
+        raise _Fake429("429")
+
+    fake_litellm.completion = _always_429
+    model2 = LiteLLMModel("groq/test", max_retries=2, base_backoff_s=0.5, sleep_fn=lambda _: None)
+    try:
+        model2.complete([{"role": "user", "content": "hi"}])
+        raise AssertionError("expected RateLimitExhausted")
+    except RateLimitExhausted:
+        assert model2.rate_limit_count == 3
