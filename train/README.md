@@ -71,7 +71,7 @@ instruction or `required_outputs`, char 13-gram Jaccard above a configurable
 limit (default `0.35`), or a MinHash near-duplicate of a test instruction
 (threshold `0.80`). All thresholds are CLI flags. CI runs it on every PR.
 
-Measured on the current committed artefacts (seed 20261129): **64 files and
+Measured on the current committed artefacts (seed 20261129): **65 files and
 43621 instructions/user-turns scanned; 0 entity hits, 0 hash hits, 0
 word-8-gram hits, 0 char-Jaccard hits, 0 near-duplicate hits** — see
 `train/DECONTAM_REPORT.md`.
@@ -216,7 +216,34 @@ excluded from CI (`pytest -m "not slow"`).
 GPUs for comfortable multi-turn rollouts. **Actual training and evaluation on
 GPU are not measured** in this environment (Apple M5, no CUDA/vLLM/weights).
 
+## Local evaluation (Phase 7)
+
+```bash
+DRY_RUN=1 bash scripts/train/eval_local.sh    # prints every command, no GPU needed
+
+# Real run (on a GPU host with local model servers):
+export HOSTED_VLLM_API_BASE=http://localhost:8000/v1   # supplied by the caller
+export BANGLATAU_SIMULATOR=hosted_vllm/fixed-simulator
+bash scripts/train/eval_local.sh
+```
+
+The harness evaluates in order **baseline → SFT → SFT+DPO → SFT+DPO+GRPO**,
+then the CMI-curriculum, paired-C0–C3 and address-form-reward ablations. Every
+stage uses the same fixed simulator, `trials=4`, `max_steps=30`, and the core
+runner's fixed temperatures (agent 0.0, user 0.7). Each stage serves the model
+with `vllm serve --enable-auto-tool-choice --tool-call-parser qwen`, runs
+`banglatau run-suite` on the frozen v1.0 set **and** on a 20-task/domain OOD
+train-dev subset (`BANGLATAU_DOMAINS=$PWD/train/domains`), then `compare` and
+`export-summary` per condition. Any result with simulator compliance `< 0.90`
+makes the run invalid (`record_provenance.py --check-only` exits 1).
+
+Provenance is written to the **sidecar** `train/PROVENANCE.json`, keyed by the
+result's existing `run_id`; result JSON bytes are never modified (per your
+decision). **No evaluation numbers are reported here: no local vLLM model
+server or weights were available**, so the harness's dry-run and sidecar logic
+are tested but scores are "not measured".
+
 ## Roadmap
 
-Phases 7–8 add local evaluation on frozen v1.0 and novel metrics. This README
-is updated with measured results as each phase lands.
+Phase 8 adds the action-consistency and address-form-violation metrics. This
+README is updated with measured results as it lands.
