@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "char_jaccard_hits": 0,
+    "entity_hits": 0,
+    "hash_hits": 0,
+    "near_duplicate_hits": 0,
+    "test_domains": 4,
+    "test_final_db_hashes": 95,
+    "test_ids": 103,
+    "test_nid_dob_pairs": 18,
+    "test_personas": 75,
+    "test_phones": 38,
+    "test_reference_texts": 610,
+    "train_files_scanned": 44,
+    "train_instructions_scanned": 5120,
+    "word_ngram_hits": 0
+  },
+  "findings": [],
+  "ok": true
+}

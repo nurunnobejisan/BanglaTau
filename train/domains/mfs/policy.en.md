@@ -65,7 +65,7 @@ Worked examples (quote these exactly):
    transaction (`create_dispute`).
 2. Reasons: `wrong_recipient`, `wrong_amount`, `not_received`.
 3. Always give the customer:
-   - the **dispute ticket number** (e.g. `TPD-5001`), and
+   - the **dispute ticket number** (e.g. `TPD-6001`), and
    - the resolution time: **3 working days**.
 4. Do not promise a refund. Recovery depends on whether the recipient number is
    registered with Shapla Pay — that is decided by the investigations team.

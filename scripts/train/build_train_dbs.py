@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -57,13 +56,38 @@ def _write_db(name: str, db: dict[str, Any]) -> Path:
     return out
 
 
+# Example values embedded in the frozen tools' docstrings/descriptions. They are
+# not used by tool logic, so swapping them for train-range equivalents keeps the
+# tool behaviour identical while removing test entities from train artefacts.
+_EXAMPLE_REPLACEMENTS: dict[str, str] = {
+    "01000000101": "01000000901",
+    "01910000101": "01910000901",
+    "T9981": "T8801",
+    "TXN-9001": "TXN-9101",
+    "CU001": "CU101",
+    "A1001001": "A2002001",
+    "CARD-4001": "CARD-4101",
+    "SKU-1001": "SKU-2001",
+    "C001": "C101",
+    "O1001": "O2001",
+    "R5001": "R5101",
+    "LN-3001": "LN-3101",
+    "FD-5001": "FD-5101",
+    "B-7001": "B-7101",
+    "TPD-5001": "TPD-6001",
+}
+
+
 def _copy_shared(name: str) -> None:
-    """Reuse the frozen tools and policies; only the DB is new."""
+    """Reuse the frozen tools and policies; only example ids change."""
     for fname in ("tools.py", "policy.en.md", "policy.bn.md"):
         src = FROZEN / name / fname
         dst = DOMAINS / name / fname
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
+        text = src.read_text(encoding="utf-8")
+        for old, new in _EXAMPLE_REPLACEMENTS.items():
+            text = text.replace(old, new)
+        dst.write_text(text, encoding="utf-8")
 
 
 def _name(i: int) -> str:

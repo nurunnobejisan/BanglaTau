@@ -27,11 +27,11 @@ class NoArgs(BaseModel):
 
 
 class MsisdnArgs(BaseModel):
-    msisdn: str = Field(description="11-digit mobile number, e.g. 01910000101")
+    msisdn: str = Field(description="11-digit mobile number, e.g. 01910000901")
 
 
 class BillArgs(BaseModel):
-    bill_id: str = Field(description="Bill id, e.g. B-7001")
+    bill_id: str = Field(description="Bill id, e.g. B-7101")
 
 
 class VerifyArgs(BaseModel):

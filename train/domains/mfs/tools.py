@@ -25,7 +25,7 @@ TOOLS: dict[str, ToolSpec] = {}
 # Read tools
 # --------------------------------------------------------------------------- #
 class PhoneArgs(BaseModel):
-    phone: str = Field(description="11-digit wallet number, e.g. 01000000101")
+    phone: str = Field(description="11-digit wallet number, e.g. 01000000901")
 
 
 class NoArgs(BaseModel):
@@ -33,7 +33,7 @@ class NoArgs(BaseModel):
 
 
 class TxnArgs(BaseModel):
-    txn_id: str = Field(description="Transaction id, e.g. T9981")
+    txn_id: str = Field(description="Transaction id, e.g. T8801")
 
 
 class ListTxnArgs(BaseModel):

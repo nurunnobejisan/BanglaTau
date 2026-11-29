@@ -28,7 +28,7 @@ class NoArgs(BaseModel):
 
 
 class AccountArgs(BaseModel):
-    account_no: str = Field(description="Account number, e.g. A1001001")
+    account_no: str = Field(description="Account number, e.g. A2002001")
 
 
 class ListTxnArgs(BaseModel):
@@ -37,23 +37,23 @@ class ListTxnArgs(BaseModel):
 
 
 class TxnArgs(BaseModel):
-    txn_id: str = Field(description="Transaction id, e.g. TXN-9001")
+    txn_id: str = Field(description="Transaction id, e.g. TXN-9101")
 
 
 class LoanArgs(BaseModel):
-    loan_id: str = Field(description="Loan id, e.g. LN-3001")
+    loan_id: str = Field(description="Loan id, e.g. LN-3101")
 
 
 class FdArgs(BaseModel):
-    fd_id: str = Field(description="Fixed deposit id, e.g. FD-5001")
+    fd_id: str = Field(description="Fixed deposit id, e.g. FD-5101")
 
 
 class CardArgs(BaseModel):
-    card_no: str = Field(description="Card id, e.g. CARD-4001")
+    card_no: str = Field(description="Card id, e.g. CARD-4101")
 
 
 class CustomerArgs(BaseModel):
-    customer_id: str = Field(description="Customer id, e.g. CU001")
+    customer_id: str = Field(description="Customer id, e.g. CU101")
 
 
 class VerifyArgs(BaseModel):

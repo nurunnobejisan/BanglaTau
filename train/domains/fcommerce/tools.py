@@ -25,7 +25,7 @@ TOOLS: dict[str, ToolSpec] = {}
 # Argument models
 # --------------------------------------------------------------------------- #
 class CustomerArgs(BaseModel):
-    customer_id: str = Field(description="Customer id, e.g. C001")
+    customer_id: str = Field(description="Customer id, e.g. C101")
     phone_last4: str = Field(description="Last 4 digits of the registered phone")
 
 
@@ -34,17 +34,17 @@ class NoArgs(BaseModel):
 
 
 class CustomerListArgs(BaseModel):
-    customer_id: str = Field(description="Customer id, e.g. C001")
+    customer_id: str = Field(description="Customer id, e.g. C101")
     limit: int = Field(default=5, ge=1, le=20, description="Max orders to return")
 
 
 class OrderArgs(BaseModel):
-    order_id: str = Field(description="Order id, e.g. O1001")
+    order_id: str = Field(description="Order id, e.g. O2001")
     customer_id: str = Field(description="Customer id; must own the order")
 
 
 class ProductArgs(BaseModel):
-    sku: str = Field(description="Product SKU, e.g. SKU-1001")
+    sku: str = Field(description="Product SKU, e.g. SKU-2001")
 
 
 class QuoteArgs(BaseModel):
@@ -53,7 +53,7 @@ class QuoteArgs(BaseModel):
 
 
 class ReturnArgs(BaseModel):
-    return_id: str = Field(description="Return id, e.g. R5001")
+    return_id: str = Field(description="Return id, e.g. R5101")
     customer_id: str = Field(description="Customer id; must own the return")
 
 

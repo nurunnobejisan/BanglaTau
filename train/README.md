@@ -58,8 +58,30 @@ banks and DB ranges are fixed and synthetic.
 script, noise and difficulty are balanced per domain; exact counts are in
 `train/tasks/stats.json`.
 
+## Decontamination (Phase 2)
+
+```bash
+python scripts/train/decontam.py --report train/DECONTAM_REPORT.md \
+  --json-out train/tasks/decontam.json
+```
+
+The checker fails on any test phone / NID+DOB pair / record id / persona /
+`final_db_hash` found in a train artefact, any **word 8-gram** shared with a test
+instruction or `required_outputs`, char 13-gram Jaccard above a configurable
+limit (default `0.35`), or a MinHash near-duplicate of a test instruction
+(threshold `0.80`). All thresholds are CLI flags. CI runs it on every PR.
+
+Measured on the committed artefacts (seed 20261129): **44 files and 5120
+instructions scanned; 0 entity hits, 0 hash hits, 0 word-8-gram hits, 0
+char-Jaccard hits, 0 near-duplicate hits** — see `train/DECONTAM_REPORT.md`.
+
+The in-domain `tools.py`/policies are copied from the frozen domains, but their
+example ids in docstrings/descriptions are rewritten to train ranges by
+`build_train_dbs.py` so no test entity survives in a train file. Tool *logic*
+is unchanged.
+
 ## Roadmap
 
-Phases 2–8 add decontamination, SFT export, rejection sampling, DPO, training
-scripts, local evaluation and novel metrics. This README is updated with
-measured results as each phase lands.
+Phases 3–8 add SFT export, rejection sampling, DPO, training scripts, local
+evaluation and novel metrics. This README is updated with measured results as
+each phase lands.
