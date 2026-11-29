@@ -113,8 +113,30 @@ available (not measured here — no GPU/model download in CI).
 Bangla-condition user turn combines a Bangla opener with the English goal; the
 realism engine does not translate. Assistant replies are fully localised.
 
+## Rejection sampling (Phase 4)
+
+```bash
+export HOSTED_VLLM_API_BASE=http://localhost:8000/v1   # set by the user, never in code
+python scripts/train/rejection_sample.py \
+  --agent hosted_vllm/teacher --user hosted_vllm/simulator \
+  --samples 4 --max-episodes 2000 \
+  --cache-dir train/rejection/cache
+```
+
+The entrypoint is a thin wrapper around `banglatau.runner.run_episode` on
+**train tasks only**. A trajectory is kept only when reward = 1, script/address
+form/numerals are faithful and all non-DONE user turns comply with the
+condition. Failures are written to `failed.jsonl` with taxonomy labels for
+Phase 5. The plan is deterministic, resumable through `progress.jsonl` plus the
+existing `ResponseCache`, and capped by `--max-episodes` (local compute, no USD
+budget). Non-local model ids are rejected.
+
+The decision logic (`rejection_logic.py`) is unit-tested on CPU, and `--dry-run`
+runs the full pipeline with mock models. **Teacher acceptance rates are not
+measured** here: no local vLLM server or model weights were available in this
+environment.
+
 ## Roadmap
 
-Phases 4–8 add rejection sampling, DPO, training scripts, local evaluation and
-novel metrics. This README is updated with measured results as each phase
-lands.
+Phases 5–8 add DPO pairs, training scripts, local evaluation and novel metrics.
+This README is updated with measured results as each phase lands.
