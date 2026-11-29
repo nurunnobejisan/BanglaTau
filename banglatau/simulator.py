@@ -122,5 +122,6 @@ class LLMUserSimulator:
 
     def respond(self, history: list[dict[str, str]]) -> str:
         messages = [{"role": "system", "content": self._system}, *history]
-        content = self.model.complete(messages, temperature=self.temperature)  # type: ignore[attr-defined]
-        return content.strip()
+        reply = self.model.complete(messages, temperature=self.temperature)  # type: ignore[attr-defined]
+        content = reply.get("content") if isinstance(reply, dict) else reply
+        return str(content or "").strip()

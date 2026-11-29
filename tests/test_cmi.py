@@ -144,8 +144,10 @@ def test_ids_codes_amounts_ordinals_are_universal(code: str) -> None:
 def test_500_taka_splits_number_and_word() -> None:
     tokens = tokenize("500 taka")
     assert tokens == ["500", "taka"]
-    tagged = tag_tokens(tokens)
-    assert [t.tag for t in tagged] == ["univ", "bn"]
+    bn_tagged = tag_tokens(tokenize("kemon 500 taka"))
+    assert [t.tag for t in bn_tagged] == ["bn", "univ", "bn"]
+    en_tagged = tag_tokens(tokenize("confirm 500 taka"))
+    assert [t.tag for t in en_tagged] == ["en", "univ", "en"]
 
 
 def test_possessives_and_contractions() -> None:

@@ -11,6 +11,7 @@ The runner is deliberately small and deterministic:
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
 import os
 import uuid
@@ -19,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+from banglatau import __version__
 from banglatau.agent import (
     AgentReply,
     CachedChatModel,
@@ -27,12 +29,14 @@ from banglatau.agent import (
     MockAgent,
     NativeToolAgent,
     ReActAgent,
+    ResponseCache,
 )
+from banglatau.cmi import compute_cmi
 from banglatau.conditions import Condition, get_condition
 from banglatau.domain_api import ToolError, ToolSpec
-from banglatau.domains import Domain, load_domain
+from banglatau.domains import Domain, list_domains, load_domain
 from banglatau.metrics import aggregate
-from banglatau.realism import RealismProfile
+from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
 from banglatau.schema import Task
 from banglatau.scoring import Episode, ScoreResult, ToolCall, score_episode
@@ -128,7 +132,13 @@ class LLMAgentAdapter:
         return impl.act(history, system, tools, lang=cond.tool_desc_lang)
 
 
-def make_agent(spec: str, domain: Domain, condition: Condition) -> AgentLike:
+def make_agent(
+    spec: str,
+    domain: Domain,
+    condition: Condition,
+    *,
+    cache: ResponseCache | None = None,
+) -> AgentLike:
     """Build an agent from a CLI spec: ``mock/perfect`` or ``<provider>/<model>``."""
     if spec in {"mock/lazy", "lazy"}:
         return MockAgent(mode="lazy", language=condition.user_dialogue)
@@ -140,18 +150,25 @@ def make_agent(spec: str, domain: Domain, condition: Condition) -> AgentLike:
         spec = spec[len("react:") :]
     model = LiteLLMModel(spec)
     return LLMAgentAdapter(
-        model=CachedChatModel(model),
+        model=CachedChatModel(model, cache=cache),
         strategy=strategy,
         condition=condition,
         domain=domain,
     )
 
 
-def make_simulator(spec: str, engine: BanglaRealismEngine | None = None) -> SimulatorLike:
+def make_simulator(
+    spec: str,
+    engine: BanglaRealismEngine | None = None,
+    *,
+    cache: ResponseCache | None = None,
+) -> SimulatorLike:
     engine = engine or BanglaRealismEngine()
     if is_mock_simulator(spec):
         return MockUserSimulator(engine=engine)
-    return LLMUserSimulator(model=CachedChatModel(LiteLLMModel(spec)), engine=engine)
+    return LLMUserSimulator(
+        model=CachedChatModel(LiteLLMModel(spec), cache=cache), engine=engine
+    )
 
 
 def _profile_for(task: Task, condition: Condition) -> RealismProfile:
@@ -196,6 +213,24 @@ def _execute(
     return json.dumps(result, ensure_ascii=False)
 
 
+def _set_trial_context(obj: object, trial_index: int, namespace: str) -> None:
+    model = getattr(obj, "model", None)
+    if model is not None and hasattr(model, "set_trial"):
+        model.set_trial(trial_index, namespace=namespace)
+
+
+def _charge_model_cost(obj: object, budget: BudgetGuard | None, prev_spent: float) -> float:
+    if budget is None:
+        return prev_spent
+    model = getattr(obj, "model", None)
+    inner = getattr(model, "inner", model)
+    total = float(getattr(inner, "total_cost_usd", 0.0) or 0.0)
+    delta = max(0.0, total - prev_spent)
+    if delta > 0.0:
+        budget.charge(delta)
+    return total
+
+
 def run_episode(
     task: Task,
     domain: Domain,
@@ -214,13 +249,25 @@ def run_episode(
     agent.reset(task)
     simulator.reset(task, profile)
 
+    agent_cost_seen = float(getattr(getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)), "total_cost_usd", 0.0) or 0.0)
+    sim_cost_seen = float(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "total_cost_usd", 0.0) or 0.0)
+
     user_message = simulator.respond(transcript)
+    sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
-        return Episode(task=task, transcript=transcript, tool_calls=tool_log, final_db=db)
+        return Episode(
+            task=task,
+            transcript=transcript,
+            tool_calls=tool_log,
+            final_db=db,
+            expected_script=profile.script,
+        )
 
+    hit_step_limit = True
     for _ in range(max_steps):
         reply = agent.act(transcript)
+        agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
         if reply.content:
             transcript.append({"role": "assistant", "content": reply.content})
         for call in reply.tool_calls:
@@ -232,14 +279,30 @@ def run_episode(
                     "content": observation,
                 }
             )
-        if budget is not None:
-            budget.charge(0.0)  # real cost is charged by LiteLLMModel below
         if not reply.tool_calls:
             user_message = simulator.respond(transcript)
+            sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
             transcript.append({"role": "user", "content": user_message})
             if DONE_TOKEN in user_message:
+                hit_step_limit = False
                 break
-    return Episode(task=task, transcript=transcript, tool_calls=tool_log, final_db=db)
+    return Episode(
+        task=task,
+        transcript=transcript,
+        tool_calls=tool_log,
+        final_db=db,
+        expected_script=profile.script,
+        hit_step_limit=hit_step_limit,
+    )
+
+
+def _user_turn_compliant(condition_id: str, text: str) -> bool:
+    actual = detect_script(text)
+    if condition_id == "C0":
+        return actual == "english"
+    if condition_id == "C2":
+        return actual == "banglish"
+    return actual in {"bangla", "mixed"}
 
 
 def run_trials(
@@ -256,9 +319,21 @@ def run_trials(
     scores: list[ScoreResult] = []
     replies: list[tuple[str, str, str]] = []
     profile = _profile_for(task, condition)
-    for _ in range(trials):
+    for trial_idx in range(trials):
+        _set_trial_context(agent, trial_idx, task.id)
+        _set_trial_context(simulator, trial_idx, task.id)
         episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
-        scores.append(score_episode(task, episode))
+        score = score_episode(task, episode)
+        user_cmis = []
+        comp_flags = []
+        for m in episode.transcript:
+            if m["role"] == "user" and DONE_TOKEN not in m["content"]:
+                cmi_stat = compute_cmi(m["content"], field="runtime.user_turn")
+                user_cmis.append(cmi_stat.model_dump())
+                comp_flags.append(_user_turn_compliant(condition.id, m["content"]))
+        score.detail["user_turns_cmi"] = user_cmis
+        score.detail["user_turns_compliant"] = comp_flags
+        scores.append(score)
         replies.extend(
             (profile.script, profile.address_form, m["content"])
             for m in episode.transcript
@@ -278,6 +353,8 @@ class RunConfig:
     max_steps: int = 30
     budget_usd: float = 5.0
     dry_run: bool = False
+    limit: int | None = None
+    cache_dir: Path | None = None
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
@@ -287,17 +364,34 @@ def _prompt_hash(payload: str) -> str:
     return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
-def run_experiment(config: RunConfig, out: Path | None = None) -> dict[str, Any]:
+def _litellm_version() -> str | None:
+    try:
+        return importlib.metadata.version("litellm")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def run_experiment(
+    config: RunConfig,
+    out: Path | None = None,
+    *,
+    budget: BudgetGuard | None = None,
+    cache: ResponseCache | None = None,
+) -> dict[str, Any]:
     """Run a full experiment (all tasks of a domain) and return the result JSON."""
     domain = load_domain(config.domain)
     condition = config.condition_obj()
-    agent = make_agent(config.agent, domain, condition)
-    simulator = make_simulator(config.user)
-    budget = BudgetGuard(limit_usd=config.budget_usd)
+    shared_cache = cache or (ResponseCache(config.cache_dir) if config.cache_dir else None)
+    agent = make_agent(config.agent, domain, condition, cache=shared_cache)
+    simulator = make_simulator(config.user, cache=shared_cache)
+    guard = budget or BudgetGuard(limit_usd=config.budget_usd)
 
+    tasks = domain.tasks[: config.limit] if config.limit is not None else domain.tasks
     scores_by_task: dict[str, list[ScoreResult]] = {}
     replies: list[tuple[str, str, str]] = []
-    for task in domain.tasks:
+    all_compliance: list[bool] = []
+    all_turn_cmis: list[float] = []
+    for task in tasks:
         scores, task_replies = run_trials(
             task,
             domain,
@@ -306,33 +400,62 @@ def run_experiment(config: RunConfig, out: Path | None = None) -> dict[str, Any]
             condition,
             trials=config.trials,
             max_steps=config.max_steps,
-            budget=budget,
+            budget=guard,
         )
         scores_by_task[task.id] = scores
         replies.extend(task_replies)
+        for s in scores:
+            all_compliance.extend(s.detail.get("user_turns_compliant", []))
+            all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
 
     agg = aggregate(condition.key, domain.name, scores_by_task, replies)
+    compliance_rate = (
+        round(sum(all_compliance) / len(all_compliance), 4) if all_compliance else 1.0
+    )
+    noncompliant = bool(all_compliance) and compliance_rate < 0.90
+    mean_cmi = round(sum(all_turn_cmis) / len(all_turn_cmis), 2) if all_turn_cmis else 0.0
+    agg_dict = agg.as_dict()
+    agg_dict["simulator_compliance"] = compliance_rate
+    agg_dict["simulator_noncompliant"] = noncompliant
+    agg_dict["mean_runtime_cmi"] = mean_cmi
+
+    from banglatau.realism.fingerprint import condition_fingerprint_sha256
+    from banglatau.tasksets import _manifest_path, sha256_file
+
+    mpath = _manifest_path("v1.0")
+    manifest_sha = sha256_file(mpath) if mpath.exists() else None
     result = {
         "run_id": f"run-{uuid.uuid4().hex[:12]}",
         "created_at": datetime.now(timezone.utc).isoformat(),
+        "taskset_version": "v1.0",
+        "manifest_sha256": manifest_sha,
+        "condition_fingerprint_sha256": condition_fingerprint_sha256(),
+        "banglatau_version": __version__,
+        "litellm_version": _litellm_version(),
         "domain": domain.name,
         "condition": condition.key,
         "condition_id": condition.id,
         "agent_model": config.agent,
         "user_model": config.user,
+        "agent_temperature": getattr(agent, "temperature", 0.0),
+        "user_temperature": getattr(simulator, "temperature", 0.0),
+        "max_steps": config.max_steps,
         "seed": config.seed,
         "trials": config.trials,
         # Mock specs are deterministic scaffolding; marking them here keeps
         # collect_results() from promoting a perfect mock score to the
         # verified leaderboard.
         "dry_run": config.dry_run or is_mock_agent(config.agent) or is_mock_simulator(config.user),
+        "simulator_compliance": compliance_rate,
+        "simulator_noncompliant": noncompliant,
+        "mean_runtime_cmi": mean_cmi,
         "prompt_hashes": {
             "policy_en": _prompt_hash(domain.policy_en),
             "policy_bn": _prompt_hash(domain.policy_bn),
             "tools": _prompt_hash(json.dumps(sorted(domain.tools), ensure_ascii=False)),
         },
-        "cost_usd": round(budget.spent_usd, 6),
-        "aggregate": agg.as_dict(),
+        "cost_usd": round(guard.spent_usd, 6),
+        "aggregate": agg_dict,
         "tasks": {
             task_id: [s.as_dict() for s in scores]
             for task_id, scores in scores_by_task.items()
@@ -342,6 +465,69 @@ def run_experiment(config: RunConfig, out: Path | None = None) -> dict[str, Any]
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
+
+
+def run_suite(
+    *,
+    agent: str,
+    user: str,
+    trials: int = 1,
+    domains: list[str] | None = None,
+    conditions: list[str] | None = None,
+    budget_usd: float = 5.0,
+    out_dir: Path,
+    cache_dir: Path | None = None,
+    max_steps: int = 30,
+    seed: int = 0,
+    dry_run: bool = False,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support."""
+    dom_list = domains or list_domains()
+    cond_list = [get_condition(c).id for c in (conditions or ["C0", "C1", "C2", "C3"])]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shared_budget = BudgetGuard(limit_usd=budget_usd)
+    shared_cache = ResponseCache(cache_dir) if cache_dir is not None else None
+
+    completed: list[str] = []
+    skipped: list[str] = []
+    aborted = False
+
+    for dom_name in dom_list:
+        for cond_id in cond_list:
+            cell_file = out_dir / f"{dom_name}_{cond_id}.json"
+            if cell_file.exists():
+                skipped.append(str(cell_file))
+                continue
+            cfg = RunConfig(
+                domain=dom_name,
+                condition=cond_id,
+                agent=agent,
+                user=user,
+                trials=trials,
+                seed=seed,
+                max_steps=max_steps,
+                budget_usd=budget_usd,
+                dry_run=dry_run,
+                limit=limit,
+                cache_dir=cache_dir,
+            )
+            try:
+                run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)
+                completed.append(str(cell_file))
+            except BudgetExceeded:
+                aborted = True
+                break
+        if aborted:
+            break
+
+    return {
+        "out_dir": str(out_dir),
+        "completed": completed,
+        "skipped": skipped,
+        "aborted_on_budget": aborted,
+        "cost_usd": round(shared_budget.spent_usd, 6),
+    }
 
 
 def summarize_result(result: dict[str, Any]) -> dict[str, Any]:

@@ -9,13 +9,16 @@ where ``u = n_ne + n_universal + n_unknown``.  No tokenizer subwords are used.
 
 Tagging & Loanword Policy
 -------------------------
-* **Matrix language resolution:** Ambiguous Latin-script tokens (present in
-  both the Banglish lexicon and the English wordlist) are resolved to the
-  utterance's **matrix language** — the majority language among its unambiguous
-  ``bn`` and ``en`` tokens (ties break to ``en`` for Latin script).
-* **Integrated loanwords:** Because loanwords in the Banglish lexicon (e.g.
-  ``order``, ``balance``, ``account``) are also in the English wordlist, they
-  take the matrix language and do **not** count as code-switches.
+* **Script-aware loanwords:** In a Bengali-script matrix (utterance contains
+  Bengali-script tokens), Latin-script English tokens (e.g. ``আমার order টা``)
+  are script switches and are tagged ``en``.
+* **Matrix language resolution:** In a Latin-script matrix (English or
+  Banglish), ambiguous tokens (present in both the Banglish lexicon and
+  Tier-1 common English) are resolved to the utterance's **matrix language**
+  (majority of unambiguous ``bn`` vs ``en`` tokens; ties break to ``en``).
+* **Two-tier English lexicon:** Tier 1 (``en_common.txt`` + ``extra_en_words``)
+  determines English/ambiguous status; Tier 2 (``en_wordlist.txt`` / web2) is
+  used only as an ``unk`` fallback and never outvotes ``LEXICON``.
 * **Bengali-script loanwords:** English loanwords written in Bengali script
   (e.g. ``অ্যাকাউন্ট``) are tagged ``bn``.
 * **Named entities (``ne``) and universal tokens (``univ``):** Excluded from
@@ -170,7 +173,6 @@ class CMIConfig:
     default_field: str
     entities: frozenset[str]
     extra_bn_words: frozenset[str]
-    bn_priority_words: frozenset[str]
     extra_en_words: frozenset[str]
 
 
@@ -186,7 +188,6 @@ def load_cmi_config() -> CMIConfig:
         default_field=str(raw["default_field"]),
         entities=frozenset(str(x).lower() for x in raw.get("entities", [])),
         extra_bn_words=frozenset(str(x).lower() for x in raw.get("extra_bn_words", [])),
-        bn_priority_words=frozenset(str(x).lower() for x in raw.get("bn_priority_words", [])),
         extra_en_words=frozenset(str(x).lower() for x in raw.get("extra_en_words", [])),
     )
 
@@ -236,24 +237,36 @@ def _extract_db_entities(en_words: frozenset[str]) -> frozenset[str]:
 @dataclass(frozen=True)
 class _Lexicons:
     bn_words: frozenset[str]
-    bn_priority_words: frozenset[str]
-    en_words: frozenset[str]
+    en_tier1: frozenset[str]
+    en_tier2: frozenset[str]
     ne_words: frozenset[str]
     lexicon_sha: str
 
 
 @lru_cache(maxsize=1)
 def _load_lexicons() -> _Lexicons:
-    """Load and cache Banglish, English, and NE wordlists and compute 12-hex SHA."""
+    """Load and cache Banglish, Tier-1/2 English, and NE wordlists."""
     cfg = load_cmi_config()
-    bn: set[str] = set(cfg.extra_bn_words) | set(cfg.bn_priority_words)
+    bn: set[str] = set(cfg.extra_bn_words)
     for base, variants in LEXICON.items():
         for phrase in (base, *variants):
             for part in phrase.lower().split():
                 if re.fullmatch(r"[a-z]+", part):
                     bn.add(part)
 
-    en: set[str] = set(cfg.extra_en_words)
+    tier1: set[str] = set(cfg.extra_en_words)
+    common_text = (
+        pkg_resources.files("banglatau.data")
+        .joinpath("en_common.txt")
+        .read_text(encoding="utf-8")
+    )
+    for line in common_text.splitlines():
+        word = line.strip().lower()
+        if word and not word.startswith("#"):
+            tier1.add(word)
+    tier1_frozen = frozenset(tier1)
+
+    tier2: set[str] = set()
     wordlist_text = (
         pkg_resources.files("banglatau.data")
         .joinpath("en_wordlist.txt")
@@ -262,18 +275,22 @@ def _load_lexicons() -> _Lexicons:
     for line in wordlist_text.splitlines():
         word = line.strip().lower()
         if word and not word.startswith("#"):
-            en.add(word)
-    en_frozen = frozenset(en)
+            tier2.add(word)
+    tier2_frozen = frozenset(tier2)
 
-    ne = set(cfg.entities) | set(_extract_db_entities(en_frozen))
+    ne = set(cfg.entities) | set(_extract_db_entities(tier1_frozen | tier2_frozen))
 
     h = hashlib.sha256()
     for w in sorted(bn):
         h.update(b"bn:")
         h.update(w.encode("utf-8"))
         h.update(b"\n")
-    for w in sorted(en_frozen):
-        h.update(b"en:")
+    for w in sorted(tier1_frozen):
+        h.update(b"t1:")
+        h.update(w.encode("utf-8"))
+        h.update(b"\n")
+    for w in sorted(tier2_frozen):
+        h.update(b"t2:")
         h.update(w.encode("utf-8"))
         h.update(b"\n")
     for w in sorted(ne):
@@ -283,8 +300,8 @@ def _load_lexicons() -> _Lexicons:
 
     return _Lexicons(
         bn_words=frozenset(bn),
-        bn_priority_words=cfg.bn_priority_words,
-        en_words=en_frozen,
+        en_tier1=tier1_frozen,
+        en_tier2=tier2_frozen,
         ne_words=frozenset(ne),
         lexicon_sha=h.hexdigest()[:12],
     )
@@ -361,20 +378,22 @@ def _classify_token(tok: str, lex: _Lexicons) -> Literal["bn", "en", "ne", "univ
         return "en"
 
     for cand in _collapse_elongation_candidates(lowered):
-        if cand in lex.bn_priority_words:
-            return "bn"
         in_bn = cand in lex.bn_words
-        in_en = cand in lex.en_words
-        if in_bn and in_en:
+        in_t1 = cand in lex.en_tier1
+        if in_bn and in_t1:
             return "ambig"
         if in_bn:
             return "bn"
-        if in_en:
+        if in_t1:
             return "en"
 
     for stem in _en_inflection_candidates(lowered):
-        if stem in lex.en_words:
+        if stem in lex.en_tier1:
             return "en"
+
+    # Tier-2 fallback (web2): rescues words that would otherwise be 'unk', never outvotes LEXICON.
+    if lowered in lex.en_tier2 or any(s in lex.en_tier2 for s in _en_inflection_candidates(lowered)):
+        return "en"
 
     return "unk"
 
@@ -385,10 +404,14 @@ def _tag_tokens_internal(tokens: list[str]) -> tuple[list[TaggedToken], int]:
     raw_tags = [_classify_token(tok, lex) for tok in tokens]
     n_ambiguous = sum(1 for t in raw_tags if t == "ambig")
 
+    has_bangla_script = any(_BANGLA_LETTER_RE.search(tok) for tok in tokens)
     unambig_counts = Counter(t for t in raw_tags if t in {"bn", "en"})
-    # Matrix language: majority of unambiguous bn/en tokens; ties break to 'en' for Latin script.
+    # In a Bengali-script matrix, Latin-script loanwords are script switches -> 'en'.
+    # In a Latin-script matrix, ambiguous tokens resolve to the majority unambiguous language.
     matrix_lang: Literal["bn", "en"] = (
-        "bn" if unambig_counts["bn"] > unambig_counts["en"] else "en"
+        "en"
+        if has_bangla_script
+        else ("bn" if unambig_counts["bn"] > unambig_counts["en"] else "en")
     )
 
     resolved: list[TaggedToken] = []

@@ -27,12 +27,17 @@ from typing import Any
 
 from banglatau import __version__
 from banglatau.cmi import CMIStats, compute_cmi, load_cmi_config
+from banglatau.compare import (
+    compare_results,
+    export_summary_csv,
+    render_compare_markdown,
+)
 from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
 from banglatau.paths import results_dir
-from banglatau.runner import RunConfig, run_experiment, summarize_result
+from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
 from banglatau.schema import load_tasks
 from banglatau.tasksets import load_manifest, verify_taskset
 
@@ -79,6 +84,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         max_steps=args.max_steps,
         budget_usd=args.budget,
         dry_run=args.dry_run,
+        limit=args.limit,
     )
     result = run_experiment(config, out=out)
     summary = summarize_result(result)
@@ -242,6 +248,63 @@ def cmd_verify_taskset(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
+def cmd_run_suite(args: argparse.Namespace) -> int:
+    dom_list = list_domains() if args.domains == "all" else [d.strip() for d in args.domains.split(",") if d.strip()]
+    cond_list = [c.strip() for c in args.conditions.split(",") if c.strip()]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out_dir = Path(args.out_dir) if args.out_dir else (results_dir() / stamp)
+    cache_dir = Path(args.cache_dir) if args.cache_dir else None
+
+    total_tasks = sum(
+        min(len(load_tasks(d)), args.limit) if args.limit is not None else len(load_tasks(d))
+        for d in dom_list
+    )
+    plan = {
+        "cells": len(dom_list) * len(cond_list),
+        "domains": dom_list,
+        "conditions": cond_list,
+        "tasks": total_tasks,
+        "trials": args.trials,
+        "total_episodes": total_tasks * len(cond_list) * args.trials,
+        "out_dir": str(out_dir),
+    }
+    print(json.dumps({"plan": plan}, ensure_ascii=False))
+    summary = run_suite(
+        agent=args.agent,
+        user=args.user,
+        trials=args.trials,
+        domains=dom_list,
+        conditions=cond_list,
+        budget_usd=args.budget,
+        out_dir=out_dir,
+        cache_dir=cache_dir,
+        max_steps=args.max_steps,
+        seed=args.seed,
+        dry_run=args.dry_run,
+        limit=args.limit,
+    )
+    _print_json(summary)
+    return 1 if summary["aborted_on_budget"] else 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    paths = [Path(p) for p in args.paths] if args.paths else [results_dir()]
+    report = compare_results(paths, n_resamples=args.resamples, seed=args.seed)
+    out_json = Path(args.out) if args.out else (results_dir() / "compare.json")
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(render_compare_markdown(report))
+    return 0
+
+
+def cmd_export_summary(args: argparse.Namespace) -> int:
+    paths = [Path(p) for p in args.paths] if args.paths else [results_dir()]
+    out_csv = Path(args.out) if args.out else (results_dir() / "summary.csv")
+    written = export_summary_csv(paths, out_csv=out_csv)
+    _print_json({"summary_csv": str(written)})
+    return 0
+
+
 def cmd_export_hf(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -331,6 +394,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--max-steps", type=int, default=30)
     p_run.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
+    p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
     p_run.add_argument("--out", help="result JSON path")
     p_run.set_defaults(func=cmd_run)
 
@@ -368,6 +432,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_vt = sub.add_parser("verify-taskset", help="verify frozen taskset hashes, counts, and uniqueness")
     p_vt.add_argument("taskset_version", nargs="?", default="v1.0", help="taskset version (default: v1.0)")
     p_vt.set_defaults(func=cmd_verify_taskset)
+
+    p_rs = sub.add_parser("run-suite", help="run domain x condition suite with shared budget and resume")
+    p_rs.add_argument("--agent", default="mock/perfect")
+    p_rs.add_argument("--user", default="mock/user")
+    p_rs.add_argument("--trials", type=int, default=1)
+    p_rs.add_argument("--domains", default="all", help="comma-separated domains or 'all'")
+    p_rs.add_argument("--conditions", default="C0,C1,C2,C3", help="comma-separated conditions")
+    p_rs.add_argument("--budget", type=float, default=5.0)
+    p_rs.add_argument("--out-dir", default=None)
+    p_rs.add_argument("--cache-dir", default=None)
+    p_rs.add_argument("--max-steps", type=int, default=30)
+    p_rs.add_argument("--seed", type=int, default=0)
+    p_rs.add_argument("--limit", type=int, default=None)
+    p_rs.add_argument("--dry-run", action="store_true")
+    p_rs.set_defaults(func=cmd_run_suite)
+
+    p_cmp = sub.add_parser("compare", help="paired cross-condition comparison with bootstrap 95% CI")
+    p_cmp.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
+    p_cmp.add_argument("--resamples", type=int, default=10_000)
+    p_cmp.add_argument("--seed", type=int, default=0)
+    p_cmp.add_argument("--out", default=None)
+    p_cmp.set_defaults(func=cmd_compare)
+
+    p_es = sub.add_parser("export-summary", help="export summary.csv from result JSON files")
+    p_es.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
+    p_es.add_argument("--out", default=None)
+    p_es.set_defaults(func=cmd_export_summary)
 
     return parser
 

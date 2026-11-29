@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Protocol
 
 from banglatau.domain_api import ToolSpec
@@ -212,38 +213,114 @@ class ReActAgent:
 
 
 class ResponseCache:
-    """Disk-free response cache keyed by (model, prompt hash)."""
+    """In-memory (and optional disk) response cache keyed by model, prompt, tools, temp, trial."""
 
-    def __init__(self) -> None:
+    def __init__(self, cache_dir: Path | None = None) -> None:
         self._store: dict[str, str] = {}
+        self.cache_dir = cache_dir
+        if self.cache_dir is not None:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.hits = 0
         self.misses = 0
 
     @staticmethod
-    def key(model_id: str, messages: list[dict[str, Any]]) -> str:
-        payload = json.dumps([model_id, messages], sort_keys=True, ensure_ascii=False)
+    def key(
+        model_id: str,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.0,
+        trial_index: int = 0,
+        namespace: str = "",
+    ) -> str:
+        payload = json.dumps(
+            {
+                "model_id": model_id,
+                "messages": messages,
+                "tools": tools or [],
+                "temperature": float(temperature),
+                "trial_index": int(trial_index),
+                "namespace": namespace,
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
-    def get(self, model_id: str, messages: list[dict[str, Any]]) -> str | None:
-        k = self.key(model_id, messages)
+    def get(
+        self,
+        model_id: str,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.0,
+        trial_index: int = 0,
+        namespace: str = "",
+    ) -> str | None:
+        k = self.key(
+            model_id,
+            messages,
+            tools=tools,
+            temperature=temperature,
+            trial_index=trial_index,
+            namespace=namespace,
+        )
         value = self._store.get(k)
+        if value is None and self.cache_dir is not None:
+            disk_path = self.cache_dir / f"{k}.json"
+            if disk_path.exists():
+                value = disk_path.read_text(encoding="utf-8")
+                self._store[k] = value
         if value is None:
             self.misses += 1
         else:
             self.hits += 1
         return value
 
-    def put(self, model_id: str, messages: list[dict[str, Any]], value: str) -> None:
-        self._store[self.key(model_id, messages)] = value
+    def put(
+        self,
+        model_id: str,
+        messages: list[dict[str, Any]],
+        value: str,
+        *,
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.0,
+        trial_index: int = 0,
+        namespace: str = "",
+    ) -> None:
+        k = self.key(
+            model_id,
+            messages,
+            tools=tools,
+            temperature=temperature,
+            trial_index=trial_index,
+            namespace=namespace,
+        )
+        self._store[k] = value
+        if self.cache_dir is not None:
+            (self.cache_dir / f"{k}.json").write_text(value, encoding="utf-8")
 
 
 class CachedChatModel:
-    """Wrap a ChatModel with the in-memory response cache."""
+    """Wrap a ChatModel with the response cache (isolated per trial_index)."""
 
-    def __init__(self, inner: ChatModel, cache: ResponseCache | None = None) -> None:
+    def __init__(
+        self,
+        inner: ChatModel,
+        cache: ResponseCache | None = None,
+        *,
+        trial_index: int = 0,
+        namespace: str = "",
+    ) -> None:
         self.inner = inner
         self.cache = cache or ResponseCache()
         self.model_id = getattr(inner, "model_id", "unknown")
+        self.trial_index = trial_index
+        self.namespace = namespace
+
+    def set_trial(self, trial_index: int, namespace: str = "") -> None:
+        self.trial_index = trial_index
+        self.namespace = namespace
 
     def complete(
         self,
@@ -251,11 +328,26 @@ class CachedChatModel:
         tools: list[dict[str, Any]] | None = None,
         temperature: float = 0.0,
     ) -> dict[str, Any]:
-        cached = self.cache.get(self.model_id, messages)
+        cached = self.cache.get(
+            self.model_id,
+            messages,
+            tools=tools,
+            temperature=temperature,
+            trial_index=self.trial_index,
+            namespace=self.namespace,
+        )
         if cached is not None:
             return json.loads(cached)
         reply = self.inner.complete(messages, tools=tools, temperature=temperature)
-        self.cache.put(self.model_id, messages, json.dumps(reply, ensure_ascii=False))
+        self.cache.put(
+            self.model_id,
+            messages,
+            json.dumps(reply, ensure_ascii=False),
+            tools=tools,
+            temperature=temperature,
+            trial_index=self.trial_index,
+            namespace=self.namespace,
+        )
         return reply
 
 

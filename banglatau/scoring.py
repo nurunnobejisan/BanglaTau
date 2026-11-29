@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from banglatau.hashing import db_hash
+from banglatau.realism.engine import address_form_of, detect_script
 from banglatau.schema import Task
 
 __all__ = [
@@ -45,6 +46,10 @@ class Episode:
     transcript: list[dict[str, str]] = field(default_factory=list)
     tool_calls: list[ToolCall] = field(default_factory=list)
     final_db: dict[str, Any] = field(default_factory=dict)
+    expected_script: str | None = None
+    hit_step_limit: bool = False
+    budget_aborted: bool = False
+    simulator_noncompliant: bool = False
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")
@@ -101,15 +106,36 @@ def _called_names(episode: Episode) -> list[str]:
     return [c.name for c in episode.tool_calls]
 
 
+def _script_matches(expected: str, reply: str) -> bool:
+    actual = detect_script(reply)
+    if expected in {"bangla", "banglish"}:
+        return actual in {expected, "mixed"}
+    if expected == "mixed":
+        return actual in {"bangla", "banglish", "mixed"}
+    return actual == expected
+
+
 def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
     """Label *why* an episode failed (best-effort, rule-based).
 
     The labels are deliberately coarse; the paper spot-checks them against
     human labels.  A passing episode gets no labels.
     """
-    if score.reward == 1:
-        return []
     labels: list[str] = []
+    agent_text = episode.agent_text()
+    if agent_text and address_form_of(agent_text) == "tui":
+        labels.append("address_violation")
+    if agent_text and episode.expected_script and not _script_matches(episode.expected_script, agent_text):
+        labels.append("wrong_language")
+    if episode.hit_step_limit:
+        labels.append("step_limit")
+    if episode.budget_aborted:
+        labels.append("budget_abort")
+    if episode.simulator_noncompliant:
+        labels.append("simulator_noncompliant")
+
+    if score.reward == 1:
+        return sorted(set(labels))
     if score.forbidden_called:
         labels.append("policy_violation")
     if not score.db_match:

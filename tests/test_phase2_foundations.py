@@ -1,0 +1,254 @@
+"""Tests for Stage 3 (Phase 2 foundations): simulator/cache fixes, provenance, run-suite, taxonomy, compare, summary."""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+from typing import Any
+
+from banglatau.agent import CachedChatModel, MockAgent, ResponseCache
+from banglatau.cli import main as cli_main
+from banglatau.compare import compare_results, export_summary_csv, render_compare_markdown
+from banglatau.conditions import get_condition
+from banglatau.domains import load_domain
+from banglatau.leaderboard import build_leaderboard
+from banglatau.realism import RealismProfile
+from banglatau.runner import (
+    BudgetGuard,
+    RunConfig,
+    run_episode,
+    run_experiment,
+    run_suite,
+    run_trials,
+)
+from banglatau.scoring import Episode, score_episode
+from banglatau.simulator import DONE_TOKEN, LLMUserSimulator
+
+
+class _FakeUserChatModel:
+    """Deterministic fake ChatModel returning dict responses with incrementing counter."""
+
+    model_id = "fake/user"
+
+    def __init__(self, *, none_first: bool = False) -> None:
+        self.calls = 0
+        self.none_first = none_first
+
+    def complete(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.0,
+    ) -> dict[str, Any]:
+        self.calls += 1
+        user_turns = sum(1 for m in messages if m["role"] == "assistant")
+        if self.none_first and self.calls == 1:
+            return {"content": None, "tool_calls": []}
+        if user_turns >= 1:
+            return {"content": DONE_TOKEN, "tool_calls": []}
+        return {"content": f"bhai amar balance koto taka? (call={self.calls}, temp={temperature})", "tool_calls": []}
+
+
+# ---------------------------------------------------------------------------
+# 3.1 Regression tests
+# ---------------------------------------------------------------------------
+
+
+def test_llm_simulator_episode_completes_end_to_end() -> None:
+    dom = load_domain("bank")
+    task = dom.tasks[0]
+    cond = get_condition("C2")
+    fake = _FakeUserChatModel()
+    sim = LLMUserSimulator(model=CachedChatModel(fake))
+    agent = MockAgent(mode="perfect", language=cond.user_dialogue)
+    ep = run_episode(task, dom, agent, sim, cond, max_steps=10)
+    assert ep.transcript[0]["role"] == "user"
+    assert "call=1" in ep.transcript[0]["content"]
+    assert DONE_TOKEN in ep.transcript[-1]["content"]
+    assert score_episode(task, ep).reward == 1
+
+    # None content handled gracefully without AttributeError
+    sim_none = LLMUserSimulator(model=CachedChatModel(_FakeUserChatModel(none_first=True)))
+    sim_none.reset(task, RealismProfile(script="english", address_form="apni", noise="low", seed=task.id))
+    assert sim_none.respond([]) == ""
+
+
+def test_k_trials_at_nonzero_temp_make_k_distinct_calls_and_resume_hits_cache() -> None:
+    dom = load_domain("bank")
+    task = dom.tasks[0]
+    cond = get_condition("C2")
+    fake = _FakeUserChatModel()
+    cache = ResponseCache()
+    sim = LLMUserSimulator(model=CachedChatModel(fake, cache=cache), temperature=0.7)
+    agent = MockAgent(mode="perfect", language=cond.user_dialogue)
+
+    scores, _ = run_trials(task, dom, agent, sim, cond, trials=3, max_steps=10)
+    assert len(scores) == 3
+    assert fake.calls == 6  # 2 user turns x 3 trials (distinct inner calls!)
+    assert cache.misses == 6
+    assert cache.hits == 0
+
+    # Re-running the same trials (e.g. resume) hits the cache with 0 new inner calls
+    scores2, _ = run_trials(task, dom, agent, sim, cond, trials=3, max_steps=10)
+    assert len(scores2) == 3
+    assert fake.calls == 6
+    assert cache.hits == 6
+
+
+def test_cache_keys_differ_on_tools_and_temperature() -> None:
+    msgs = [{"role": "user", "content": "hi"}]
+    k_base = ResponseCache.key("m", msgs, tools=None, temperature=0.0, trial_index=0)
+    k_temp = ResponseCache.key("m", msgs, tools=None, temperature=0.7, trial_index=0)
+    k_tool = ResponseCache.key("m", msgs, tools=[{"name": "t"}], temperature=0.0, trial_index=0)
+    k_trial = ResponseCache.key("m", msgs, tools=None, temperature=0.7, trial_index=1)
+    assert len({k_base, k_temp, k_tool, k_trial}) == 4
+
+
+# ---------------------------------------------------------------------------
+# 3.2 Provenance & leaderboard validation
+# ---------------------------------------------------------------------------
+
+
+def test_result_provenance_and_leaderboard_rejection(tmp_path: Path) -> None:
+    res = run_experiment(
+        RunConfig(domain="bank", condition="C0", limit=2, trials=2),
+        out=tmp_path / "ok.json",
+    )
+    assert res["taskset_version"] == "v1.0"
+    assert res["manifest_sha256"]
+    assert res["condition_fingerprint_sha256"]
+    assert res["banglatau_version"]
+    assert res["trials"] == 2
+    assert "user_turns_cmi" in res["tasks"][next(iter(res["tasks"]))][0]["detail"]
+
+    # Promote a copy with dry_run=False, plus two invalid copies
+    valid_path = tmp_path / "real_ok.json"
+    real_ok = {**res, "dry_run": False, "simulator_noncompliant": False}
+    valid_path.write_text(json.dumps(real_ok), encoding="utf-8")
+
+    stale_path = tmp_path / "stale.json"
+    stale_path.write_text(json.dumps({**real_ok, "manifest_sha256": "sha256:bad"}), encoding="utf-8")
+
+    noncomp_path = tmp_path / "noncomp.json"
+    noncomp_path.write_text(json.dumps({**real_ok, "simulator_noncompliant": True}), encoding="utf-8")
+
+    entries = build_leaderboard(tmp_path)
+    assert len(entries) == 1
+    lb = json.loads((tmp_path / "leaderboard.json").read_text(encoding="utf-8"))
+    assert "v1.0" in lb["by_version"]
+    assert len(lb["rejected"]) == 2
+
+
+# ---------------------------------------------------------------------------
+# 3.3 run-suite & resume
+# ---------------------------------------------------------------------------
+
+
+def test_run_suite_and_resume_with_mocks(tmp_path: Path) -> None:
+    out_dir = tmp_path / "suite"
+    cache_dir = tmp_path / "cache"
+    summary1 = run_suite(
+        agent="mock/perfect",
+        user="mock/user",
+        trials=1,
+        domains=["bank", "mfs"],
+        conditions=["C0", "C2"],
+        budget_usd=5.0,
+        out_dir=out_dir,
+        cache_dir=cache_dir,
+        limit=2,
+    )
+    assert len(summary1["completed"]) == 4
+    assert summary1["aborted_on_budget"] is False
+
+    # Re-running skips all 4 completed cells
+    summary2 = run_suite(
+        agent="mock/perfect",
+        user="mock/user",
+        trials=1,
+        domains=["bank", "mfs"],
+        conditions=["C0", "C2"],
+        budget_usd=5.0,
+        out_dir=out_dir,
+        cache_dir=cache_dir,
+        limit=2,
+    )
+    assert len(summary2["skipped"]) == 4
+    assert len(summary2["completed"]) == 0
+
+
+# ---------------------------------------------------------------------------
+# 3.5 Failure taxonomy additions
+# ---------------------------------------------------------------------------
+
+
+def test_failure_taxonomy_new_labels() -> None:
+    dom = load_domain("bank")
+    task = dom.tasks[0]
+    ep = Episode(
+        task=task,
+        transcript=[{"role": "assistant", "content": "tui ki chas?"}],
+        tool_calls=[],
+        final_db=dom.fresh_db(),
+        expected_script="bangla",
+        hit_step_limit=True,
+        budget_aborted=True,
+        simulator_noncompliant=True,
+    )
+    score = score_episode(task, ep)
+    for label in (
+        "address_violation",
+        "wrong_language",
+        "step_limit",
+        "budget_abort",
+        "simulator_noncompliant",
+    ):
+        assert label in score.failure_labels
+
+
+# ---------------------------------------------------------------------------
+# 3.6 & 3.7 compare & export-summary
+# ---------------------------------------------------------------------------
+
+
+def test_compare_and_export_summary_cli(tmp_path: Path) -> None:
+    suite_dir = tmp_path / "suite"
+    assert (
+        cli_main(
+            [
+                "run-suite",
+                "--domains",
+                "bank,mfs",
+                "--conditions",
+                "C0,C1,C2,C3",
+                "--trials",
+                "2",
+                "--limit",
+                "3",
+                "--out-dir",
+                str(suite_dir),
+            ]
+        )
+        == 0
+    )
+
+    cmp_out = tmp_path / "compare.json"
+    assert cli_main(["compare", str(suite_dir), "--resamples", "200", "--out", str(cmp_out)]) == 0
+    cmp_data = json.loads(cmp_out.read_text(encoding="utf-8"))
+    assert len(cmp_data["pairs"]) == 1
+    assert "C1_vs_C0" in cmp_data["pairs"][0]["overall"]["deltas"]
+    assert "C3_vs_C1" in cmp_data["pairs"][0]["overall"]["deltas"]
+    md = render_compare_markdown(cmp_data)
+    assert "C1−C0 (95% CI)" in md
+
+    csv_out = tmp_path / "summary.csv"
+    assert cli_main(["export-summary", str(suite_dir), "--out", str(csv_out)]) == 0
+    with csv_out.open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 8  # 2 domains x 4 conditions
+    assert "simulator_compliance" in rows[0]
+    assert "mean_runtime_cmi" in rows[0]
+    assert compare_results([suite_dir], n_resamples=50)["pairs"]
+    assert export_summary_csv([suite_dir], out_csv=tmp_path / "s2.csv").exists()
+    assert BudgetGuard(limit_usd=1.0).limit_usd == 1.0

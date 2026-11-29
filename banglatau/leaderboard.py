@@ -14,11 +14,13 @@ by anyone who has it.
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from banglatau.paths import results_dir
+from banglatau.tasksets import _manifest_path, load_manifest, sha256_file
 
 __all__ = [
     "LeaderboardEntry",
@@ -47,6 +49,7 @@ class LeaderboardEntry:
     run_id: str
     created_at: str
     cost_usd: float = 0.0
+    taskset_version: str = "v1.0"
     notes: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -69,6 +72,7 @@ class LeaderboardEntry:
             "run_id": self.run_id,
             "created_at": self.created_at,
             "cost_usd": self.cost_usd,
+            "taskset_version": self.taskset_version,
             "notes": self.notes,
             **({"extra": self.extra} if self.extra else {}),
         }
@@ -96,20 +100,44 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
             run_id=str(data["run_id"]),
             created_at=str(data["created_at"]),
             cost_usd=float(data.get("cost_usd", 0.0)),
+            taskset_version=str(data.get("taskset_version", "v1.0")),
         )
     except (TypeError, ValueError, AttributeError):
         # One malformed artifact must not break the whole leaderboard build.
         return None
 
 
-def collect_results(directory: Path | None = None) -> list[LeaderboardEntry]:
+def _validate_provenance(data: dict[str, Any]) -> str | None:
+    if data.get("simulator_noncompliant"):
+        return "simulator_noncompliant"
+    ver = data.get("taskset_version")
+    if not ver:
+        return "missing taskset_version"
+    mpath = _manifest_path(str(ver))
+    if not mpath.exists():
+        return f"unknown taskset_version {ver!r}"
+    manifest = load_manifest(str(ver), manifest_file=mpath)
+    expected_msha = sha256_file(mpath)
+    if data.get("manifest_sha256") != expected_msha:
+        return "manifest_sha256 mismatch"
+    if data.get("condition_fingerprint_sha256") != manifest.get("condition_fingerprint_sha256"):
+        return "condition_fingerprint_sha256 mismatch"
+    return None
+
+
+def collect_results(
+    directory: Path | None = None,
+    *,
+    rejected: list[dict[str, str]] | None = None,
+    validate_provenance: bool = False,
+) -> list[LeaderboardEntry]:
     """Scan ``results/*.json`` for real (non-dry-run) run files."""
     base = directory or results_dir()
     if not base.exists():
         return []
     entries: list[LeaderboardEntry] = []
     for path in sorted(base.glob("*.json")):
-        if path.name in {"leaderboard.json"}:
+        if path.name in {"leaderboard.json", "compare.json"}:
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -117,6 +145,16 @@ def collect_results(directory: Path | None = None) -> list[LeaderboardEntry]:
             continue
         if not isinstance(data, dict) or data.get("dry_run"):
             continue
+        if data.get("simulator_noncompliant"):
+            if rejected is not None:
+                rejected.append({"file": path.name, "reason": "simulator_noncompliant"})
+            continue
+        if validate_provenance:
+            reason = _validate_provenance(data)
+            if reason is not None:
+                if rejected is not None:
+                    rejected.append({"file": path.name, "reason": reason})
+                continue
         entry = _entry_from_result(data)
         if entry is not None:
             entry.extra["result_file"] = path.name
@@ -127,20 +165,25 @@ def collect_results(directory: Path | None = None) -> list[LeaderboardEntry]:
 def build_leaderboard(directory: Path | None = None) -> list[dict[str, Any]]:
     """Build and persist ``results/leaderboard.json``; returns the entries."""
     base = directory or results_dir()
-    entries = collect_results(base)
-    entries.sort(key=lambda e: (e.condition, e.domain, -e.pass1, e.model))
+    rejected: list[dict[str, str]] = []
+    entries = collect_results(base, rejected=rejected, validate_provenance=True)
+    entries.sort(key=lambda e: (e.taskset_version, e.condition, e.domain, -e.pass1, e.model))
+    entry_dicts = [e.as_dict() for e in entries]
+    by_version: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for ed in entry_dicts:
+        by_version[ed["taskset_version"]].append(ed)
     payload = {
         "schema_version": 1,
         "generated_from": "results/*.json (dry_run=false only)",
-        "entries": [e.as_dict() for e in entries],
+        "entries": entry_dicts,
+        "by_version": dict(by_version),
+        "rejected": rejected,
     }
     base.mkdir(parents=True, exist_ok=True)
     (base / "leaderboard.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    from typing import cast
-
-    return cast(list[dict[str, Any]], payload["entries"])
+    return entry_dicts
 
 
 def load_leaderboard(directory: Path | None = None) -> list[dict[str, Any]]:
@@ -171,22 +214,36 @@ def render_markdown(entries: list[dict[str, Any]] | None = None) -> str:
     )
     if not rows:
         return header + _EMPTY_STATE
+    c0_by_key: dict[tuple[str, str, str], float] = {}
+    for row in rows:
+        if row.get("condition") == "C0":
+            c0_by_key[(str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))] = float(
+                (row.get("pass_hat") or {}).get("pass^1", 0.0)
+            )
     lines = [
         header,
-        "| Model | User sim | Cond | Domain | pass^1 | pass^2 | pass^3 | Lang fidelity | Tasks | Date |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Model | User sim | Cond | Domain | pass^1 | Δ vs C0 | pass^2 | pass^3 | Lang fidelity | Tasks | Date |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in rows:
         ph = row.get("pass_hat") or {}
         fid = row.get("fidelity") or {}
         fidelity = fid.get("script_match")
+        p1_val = ph.get("pass^1")
+        c0_val = c0_by_key.get((str(row.get("model")), str(row.get("user_model")), str(row.get("domain"))))
+        delta_str = (
+            f"{float(p1_val) - c0_val:+.3f}"
+            if p1_val is not None and c0_val is not None and row.get("condition") != "C0"
+            else "—"
+        )
         lines.append(
-            "| {model} | {user} | {cond} | {domain} | {p1} | {p2} | {p3} | {fid} | {n} | {date} |".format(
+            "| {model} | {user} | {cond} | {domain} | {p1} | {delta} | {p2} | {p3} | {fid} | {n} | {date} |".format(
                 model=row.get("model", "?"),
                 user=row.get("user_model", "?"),
                 cond=row.get("condition", "?"),
                 domain=row.get("domain", "?"),
-                p1=_fmt(ph.get("pass^1")),
+                p1=_fmt(p1_val),
+                delta=delta_str,
                 p2=_fmt(ph.get("pass^2")),
                 p3=_fmt(ph.get("pass^3")),
                 fid=_fmt(fidelity),
