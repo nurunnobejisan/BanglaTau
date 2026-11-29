@@ -9,7 +9,7 @@ the policy document or the database.  It ends the conversation by emitting
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from banglatau.realism import BanglaRealismEngine, RealismProfile
 from banglatau.schema import Task
@@ -120,8 +120,43 @@ class LLMUserSimulator:
         self._system = build_simulator_prompt(task, profile, self.engine)
         self._history = []
 
-    def respond(self, history: list[dict[str, str]]) -> str:
-        messages = [{"role": "system", "content": self._system}, *history]
+    def respond(self, history: list[dict[str, Any]]) -> str:
+        messages = _build_customer_messages(self._system, history)
         reply = self.model.complete(messages, temperature=self.temperature)  # type: ignore[attr-defined]
         content = reply.get("content") if isinstance(reply, dict) else reply
         return str(content or "").strip()
+
+
+def _build_customer_messages(
+    system_prompt: str,
+    history: list[dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Build a customer-perspective message list for the user simulator.
+
+    In the agent transcript, customer turns are ``user`` and agent turns are
+    ``assistant``.  Inverting those roles (and dropping ``tool``/empty turns,
+    plus prepending a kickoff ``user`` message) ensures the simulator is always
+    prompted to continue as ``assistant`` after a ``user`` message.
+    """
+    messages: list[dict[str, str]] = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": "Start the conversation with the support agent."},
+    ]
+    for msg in history:
+        role = msg.get("role")
+        if role == "tool":
+            continue
+        content = str(msg.get("content") or "").strip()
+        if not content:
+            continue
+        if role == "user":
+            mapped_role = "assistant"
+        elif role == "assistant":
+            mapped_role = "user"
+        else:
+            continue
+        if messages[-1]["role"] == mapped_role:
+            messages[-1]["content"] = f"{messages[-1]['content']}\n\n{content}"
+        else:
+            messages.append({"role": mapped_role, "content": content})
+    return messages

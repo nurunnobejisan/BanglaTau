@@ -49,3 +49,42 @@ def test_llm_user_simulator_reset():
     sim.reset(task, profile)
     out = sim.respond([{"role": "user", "content": "hi"}])
     assert out == "hello"
+
+
+def test_llm_user_simulator_role_inversion_contract():
+    """Ollama-like model returns empty string when last message is assistant."""
+    captured: list[list[dict[str, str]]] = []
+
+    class OllamaLikeUserModel:
+        model_id = "ollama_chat/fake"
+
+        def complete(self, messages, tools=None, temperature=0.0):
+            captured.append(messages)
+            if messages[-1]["role"] == "assistant":
+                return {"content": "", "tool_calls": []}
+            return {"content": "Amar number 01000000001.", "tool_calls": []}
+
+    task = load_tasks("mfs")[0]
+    profile = RealismProfile(script="banglish", address_form="apni", noise="low", seed=task.id)
+    sim = LLMUserSimulator(model=OllamaLikeUserModel())
+    sim.reset(task, profile)
+
+    # Turn 1: empty history -> kickoff user message
+    t1 = sim.respond([])
+    assert t1 == "Amar number 01000000001."
+    assert captured[-1][0]["role"] == "system"
+    assert captured[-1][1]["role"] == "user"
+
+    # Turn 2: history has user, empty tool-call assistant, tool result, agent reply
+    history = [
+        {"role": "user", "content": "Balance check korbo"},
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "c1"}]},
+        {"role": "tool", "name": "get_balance", "tool_call_id": "c1", "content": "{}"},
+        {"role": "assistant", "content": "Apnar phone number din."},
+    ]
+    t2 = sim.respond(history)
+    assert t2 == "Amar number 01000000001."
+    msgs = captured[-1]
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert msgs[2]["content"] == "Balance check korbo"
+    assert msgs[3]["content"] == "Apnar phone number din."
