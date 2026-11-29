@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 (2026-11-29)
+
+> **Task set:** unchanged — still taskset **v1.0** (192 frozen scenarios, identical manifest/fingerprint hashes).
+> This minor release adds the local-only BanglaTau-Train pipeline; it does **not** change the v2 result JSON schema.
+
+- **Train-only data tree** under `train/` (never enters the manifest, fingerprint or `results/`): 2560 deterministic, oracle-replayable tasks (2080 in-domain + 480 OOD across `utility_bill`, `rideshare`, `eticket`), trap share 32.4%, balanced address forms/scripts/noise. New synthetic entity ranges disjoint from frozen test entities.
+- **Decontamination checker** enforced in CI (test entities, hashes, word 8-grams, char 13-grams, MinHash); report with measured counts in `train/DECONTAM_REPORT.md`.
+- **SFT export** of 10240 C0–C3 trajectories with real tool results; abstract tool calls convert to a model's native chat template at training time.
+- **Rejection sampling** with local `hosted_vllm/` teacher/simulator, resumable, episode-capped; **DPO** with 10240 balanced preference pairs and ten programmatic corruptions.
+- **Training configs and scripts** with a lightweight `[train]` extra, assistant-only loss mask, configurable data mix, CMI curriculum, and CPU-tested standalone GRPO reward + env.
+- **Base model:** `Qwen/Qwen2.5-7B-Instruct`, chosen after measured tokenizer-fertility comparison; zero-shot baselines explicitly not measured (no local vLLM server).
+- **CI:** `oracle --all` 192/192, `verify-taskset v1.0` OK, decontam clean, CPU tests only (`-m "not slow"`), coverage ≥ 85%.
+
 ## 2.0.0 (2026-11-29)
 
 > **Task set:** unchanged — still taskset **v1.0** (192 scenarios, same manifest/fingerprint hashes).

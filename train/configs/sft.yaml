@@ -1,0 +1,35 @@
+# Phase 6b SFT config (base model chosen in Phase 6a)
+base_model: Qwen/Qwen2.5-7B-Instruct
+served_name: banglatau-sft
+output_dir: train/models/sft
+seed: 20261129
+
+# LoRA / QLoRA
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj]
+load_in_4bit: true
+bf16: true
+
+learning_rate: 0.0002
+epochs: 2
+per_device_batch_size: 2
+gradient_accumulation_steps: 8
+max_length: 2048
+warmup_ratio: 0.03
+
+# Data mix: BanglaTau SFT is always included. General datasets are optional
+# local JSONL files with {"messages": [...]} rows; they are skipped (and
+# recorded as skipped) when absent.
+mix:
+  banglatau_weight: 0.75
+  general_bangla_weight: 0.15
+  general_bangla_path: train/data/general_bangla.jsonl
+  general_bangla_license: "not included — supply a licensed local JSONL"
+  general_tools_weight: 0.10
+  general_tools_path: train/data/general_tools.jsonl
+  general_tools_license: "not included — supply a licensed local JSONL"
+
+cmi_curriculum: false   # flag-controlled; low -> high CMI batch ordering
+max_samples: null       # null = all available samples

@@ -1,0 +1,13 @@
+# Phase 6c DPO: starts from the SFT adapter produced by Phase 6b.
+base_model: Qwen/Qwen2.5-7B-Instruct
+sft_adapter_dir: train/models/sft
+output_dir: train/models/dpo
+seed: 20261129
+
+beta: 0.1
+learning_rate: 0.00005
+epochs: 1
+per_device_batch_size: 1
+gradient_accumulation_steps: 8
+max_length: 2048
+max_prompt_length: 1536

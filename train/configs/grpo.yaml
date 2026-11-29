@@ -1,0 +1,25 @@
+# Phase 6d multi-turn GRPO
+base_model: Qwen/Qwen2.5-7B-Instruct
+sft_dpo_adapter_dir: train/models/dpo
+output_dir: train/models/grpo
+seed: 20261129
+
+learning_rate: 0.00001
+epochs: 1
+per_device_batch_size: 1
+gradient_accumulation_steps: 4
+num_generations: 4
+max_completion_length: 512
+max_steps: 30
+temperature: 0.9
+dev_tasks_per_domain: 5
+conditions: [C0, C1, C2, C3]
+
+reward_weights:
+  task_success: 1.0
+  correct_tool_sequence_prefix: 0.1
+  kyc_in_policy_order: 0.1
+  used_tui_to_customer: -0.3
+  script_mismatch: -0.1
+  wrong_fee_or_number: -0.2
+  forbidden_action: -0.5

@@ -71,7 +71,7 @@ instruction or `required_outputs`, char 13-gram Jaccard above a configurable
 limit (default `0.35`), or a MinHash near-duplicate of a test instruction
 (threshold `0.80`). All thresholds are CLI flags. CI runs it on every PR.
 
-Measured on the current committed artefacts (seed 20261129): **61 files and
+Measured on the current committed artefacts (seed 20261129): **64 files and
 43621 instructions/user-turns scanned; 0 entity hits, 0 hash hits, 0
 word-8-gram hits, 0 char-Jaccard hits, 0 near-duplicate hits** — see
 `train/DECONTAM_REPORT.md`.
@@ -179,8 +179,44 @@ baselines are not measured** — no local vLLM server or weights were available.
 Install the training stack with `uv pip install -e ".[train]"` on a GPU Linux
 host. The default/dev install and CI remain CPU-only.
 
+## Training: SFT / DPO / GRPO (Phase 6)
+
+Base model (chosen after 6a): **`Qwen/Qwen2.5-7B-Instruct`**. Install the heavy
+stack only on the GPU host with `uv pip install -e ".[train]"`.
+
+```bash
+python scripts/train/sft.py  --dry-run   # CPU: data mix + card, no weights
+python scripts/train/dpo.py  --dry-run   # CPU: pair provenance + card
+python scripts/train/grpo.py --dry-run   # CPU: real env rollouts with a mock policy
+# On a GPU host, drop --dry-run to run PEFT/TRL training.
+```
+
+- **6b SFT** (`configs/sft.yaml`): LoRA/QLoRA, loss **only** on assistant tokens
+  (including tool-call tokens). `sft_logic.assistant_token_mask` is unit-tested
+  with a stub tokenizer. General Bangla/tool data are optional local JSONL
+  files; missing files are recorded as shortfalls rather than fabricated.
+  Measured dry-run: **7680 rows** (75% BanglaTau sample of 10240) from the
+  configured mix, 0 fabricated general rows. `--config` supports the
+  flag-controlled low→high CMI curriculum (`cmi_curriculum: true`).
+- **6c DPO** (`configs/dpo.yaml`): starts from the SFT adapter; β/LR/epochs in
+  config. Measured dry-run: **10240 pairs**, 10 pair types.
+- **6d GRPO** (`configs/grpo.yaml`): `grpo_env.py` is a real multi-turn env
+  (reset → fresh DB + simulator, step → tool execution, done → standalone
+  CPU-tested `reward.py` score). All seven reward weights are configurable.
+  Measured CPU dry-run: **140 episodes** on train dev tasks, **140 successes**,
+  mean reward **1.17**. TRL GRPO was chosen over verl/ART because its trainer
+  accepts a reward function directly and lets our env drive multi-turn rollouts
+  on a single node without a separate rollout service.
+
+Every stage writes `model_card.json` with base model, data hashes, mix,
+hyperparameters, seed and git SHA. GPU-only smoke tests are marked `slow` and
+excluded from CI (`pytest -m "not slow"`).
+
+**Hardware notes:** QLoRA 8B-class ≈ one 24 GB GPU; GRPO ≈ 1–2 A100/H100-class
+GPUs for comfortable multi-turn rollouts. **Actual training and evaluation on
+GPU are not measured** in this environment (Apple M5, no CUDA/vLLM/weights).
+
 ## Roadmap
 
-Phases 6b–6d add SFT/DPO/GRPO training scripts; Phases 7–8 add local evaluation
-and novel metrics. This README is updated with measured results as each phase
-lands.
+Phases 7–8 add local evaluation on frozen v1.0 and novel metrics. This README
+is updated with measured results as each phase lands.

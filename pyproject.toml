@@ -57,6 +57,7 @@ train = [
   "unsloth>=2024.11; sys_platform == 'linux'",
 ]
 dev = [
+  "pyyaml>=6.0",
   "pytest>=8.0",
   "pytest-cov>=5.0",
   "ruff>=0.6",
