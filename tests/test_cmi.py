@@ -1,18 +1,25 @@
-"""Tests for word-level Code-Mixing Index (banglatau.cmi), backfill, and CLI."""
+"""Tests for word-level Code-Mixing Index (banglatau.cmi) and gold set."""
 
 from __future__ import annotations
 
 import json
-import shutil
 import unicodedata
 from pathlib import Path
 
 import pytest
 from banglatau.cli import main as cli_main
-from banglatau.cmi import compute_cmi, tag_tokens, tokenize
-from banglatau.schema import CMIStats, Task, TaskMeta
+from banglatau.cmi import CMIStats, compute_cmi, load_cmi_config, tag_tokens, tokenize
 from pydantic import ValidationError
-from scripts.backfill_cmi import backfill_all
+
+_GOLD_PATH = Path(__file__).resolve().parent / "data" / "cmi_gold.jsonl"
+
+
+def _load_gold() -> list[dict[str, object]]:
+    return [
+        json.loads(line)
+        for line in _GOLD_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
 
 def test_empty_string() -> None:
@@ -39,12 +46,27 @@ def test_pure_bangla() -> None:
     assert stats.dominant == "bn"
 
 
-def test_pure_english() -> None:
-    stats = compute_cmi("Please check my current balance and send the statement.")
+def test_pure_english_fcommerce_0004_gives_zero() -> None:
+    text = "Ask for the status and tracking number of your order O1001."
+    stats = compute_cmi(text)
     assert stats.cmi == 0.0
-    assert stats.n_en > 0
+    assert stats.n_bn == 0
+    assert stats.n_universal == 1
+    assert stats.dominant == "en"
+
+
+def test_pure_english_with_many_lexicon_words_gives_zero() -> None:
+    text = "Check your account balance, order number, delivery address, and phone bill."
+    stats = compute_cmi(text)
+    assert stats.cmi == 0.0
     assert stats.n_bn == 0
     assert stats.dominant == "en"
+
+
+def test_matrix_language_tie_breaks_to_en_for_latin() -> None:
+    # "to" and "na" are ambiguous; 0 unambiguous bn and 0 unambiguous en -> tie -> en
+    tagged = tag_tokens(tokenize("to na"))
+    assert all(t.tag == "en" for t in tagged)
 
 
 def test_pure_banglish_is_bn_and_zero_cmi() -> None:
@@ -90,7 +112,7 @@ def test_upper_bound_le_50(sample: str) -> None:
 
 
 def test_hasanta_zwj_zwnj_preserved_inside_token() -> None:
-    tok_hasanta = "র‍্যাব"  # includes য-ফলা with hasanta + ZWJ
+    tok_hasanta = "র\u200d্যাব"
     tok_zwnj = "বাংলা\u200cদেশ"
     assert tokenize(tok_hasanta) == [tok_hasanta]
     assert tokenize(tok_zwnj) == [tok_zwnj]
@@ -107,63 +129,69 @@ def test_bangla_digits_are_universal() -> None:
     assert tagged[0].tag == "univ"
 
 
-def test_amounts_bangla_and_tk() -> None:
-    t1 = tokenize("৳৫০০")
-    t2 = tokenize("500tk")
-    t3 = tokenize("500 taka")
-    assert t1 == ["৳৫০০"]
-    assert t2 == ["500tk"]
-    assert t3 == ["500", "taka"]
-    assert tag_tokens(t1)[0].tag == "univ"
-    assert tag_tokens(t2)[0].tag == "univ"
-    tagged3 = tag_tokens(t3)
-    assert tagged3[0].tag == "univ"
-    assert tagged3[1].tag == "bn"
+@pytest.mark.parametrize(
+    "code",
+    ["O1004", "A1006001", "TXN-9008", "LN-3001", "FD-5003", "SKU-1002", "৳15000", "৳৫০০", "500tk", "1st", "2nd", "3rd"],
+)
+def test_ids_codes_amounts_ordinals_are_universal(code: str) -> None:
+    tokens = tokenize(code)
+    assert tokens == [code]
+    tagged = tag_tokens(tokens)
+    assert len(tagged) == 1
+    assert tagged[0].tag == "univ"
 
 
-def test_phone_number_single_univ_token() -> None:
-    tokens = tokenize("আমার নম্বর 01712345678")
-    assert "01712345678" in tokens
-    tagged = {t.token: t.tag for t in tag_tokens(tokens)}
-    assert tagged["01712345678"] == "univ"
+def test_500_taka_splits_number_and_word() -> None:
+    tokens = tokenize("500 taka")
+    assert tokens == ["500", "taka"]
+    tagged = tag_tokens(tokens)
+    assert [t.tag for t in tagged] == ["univ", "bn"]
 
 
-def test_url_and_email_single_univ_token() -> None:
-    tokens = tokenize("visit https://example.com/help or mail support@example.com")
-    assert "https://example.com/help" in tokens
-    assert "support@example.com" in tokens
-    tagged = {t.token: t.tag for t in tag_tokens(tokens)}
-    assert tagged["https://example.com/help"] == "univ"
-    assert tagged["support@example.com"] == "univ"
+def test_possessives_and_contractions() -> None:
+    assert tokenize("bank's fee") == ["bank", "fee"]
+    assert tokenize("bank’s fee") == ["bank", "fee"]
+    tagged = tag_tokens(tokenize("don't check bank's fee"))
+    assert all(t.tag == "en" for t in tagged)
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["refuses", "damaged", "newest", "arrived", "orders", "units", "digits", "shipped"],
+)
+def test_english_inflection_fallback(word: str) -> None:
+    tagged = tag_tokens([word])
+    assert tagged[0].tag == "en"
+
+
+@pytest.mark.parametrize(
+    "entity",
+    ["Rahim", "Uddin", "Shirin", "Tanbazar", "Narayanganj", "Saree", "bKash", "Nagad", "Grameenphone", "Daraz"],
+)
+def test_named_entities_are_ne(entity: str) -> None:
+    tagged = tag_tokens(tokenize(entity))
+    assert len(tagged) == 1
+    assert tagged[0].tag == "ne"
+
+
+def test_ne_excluded_from_denominator() -> None:
+    s1 = compute_cmi("আমি verify")
+    s2 = compute_cmi("Rahim আমি verify Narayanganj")
+    assert s2.n_ne == 2
+    assert s2.cmi == s1.cmi == 50.0
+
+
+def test_phone_number_url_email_single_univ_token() -> None:
+    tokens = tokenize("01712345678 https://example.com/a-b support@example.com")
+    assert tokens == ["01712345678", "https://example.com/a-b", "support@example.com"]
+    assert all(t.tag == "univ" for t in tag_tokens(tokens))
 
 
 def test_script_boundary_split_bkash_bangla() -> None:
     tokens = tokenize("bKash-এ")
     assert tokens == ["bKash", "এ"]
     tagged = tag_tokens(tokens)
-    assert tagged[0].tag == "univ"
-    assert tagged[1].tag == "bn"
-
-
-@pytest.mark.parametrize("brand", ["bKash", "Nagad", "Rocket", "Grameenphone", "Robi", "Daraz"])
-def test_brand_entities_are_universal(brand: str) -> None:
-    tagged = tag_tokens(tokenize(brand))
-    assert len(tagged) == 1
-    assert tagged[0].tag == "univ"
-
-
-def test_ambiguous_to_resolved_both_ways_by_context() -> None:
-    bn_ctx = tag_tokens(tokenize("kemon to achen"))
-    en_ctx = tag_tokens(tokenize("speak to someone"))
-    assert bn_ctx[1].token == "to" and bn_ctx[1].tag == "bn"
-    assert en_ctx[1].token == "to" and en_ctx[1].tag == "en"
-
-
-def test_ambiguous_na_resolved_both_ways_by_context() -> None:
-    bn_ctx = tag_tokens(tokenize("kemon achen na"))
-    en_ctx = tag_tokens(tokenize("sodium na symbol"))
-    assert bn_ctx[2].token == "na" and bn_ctx[2].tag == "bn"
-    assert en_ctx[1].token == "na" and en_ctx[1].tag == "en"
+    assert [t.tag for t in tagged] == ["ne", "bn"]
 
 
 def test_unk_counted_but_excluded_from_denominator() -> None:
@@ -175,13 +203,10 @@ def test_unk_counted_but_excluded_from_denominator() -> None:
 
 def test_elongation_collapsing() -> None:
     tagged = tag_tokens(tokenize("pleeease plzzz goooood"))
-    # "pleeease" -> "please" (ambig: in lexicon + en_wordlist, resolved to en),
-    # "plzzz" -> "plz" (in lexicon -> bn), "goooood" -> "good" (ambig)
     assert all(t.tag != "unk" for t in tagged)
 
 
 def test_switch_point_count() -> None:
-    # bn -> en -> bn -> en = 3 switch points (univ ignored)
     stats = compute_cmi("আমি 500 confirm করে verify")
     assert stats.switch_points == 3
 
@@ -199,60 +224,60 @@ def test_nfc_vs_nfd_identical() -> None:
     assert compute_cmi(nfc) == compute_cmi(nfd)
 
 
-def test_cmistats_round_trip_through_task_json_extra_forbid() -> None:
+def test_cmistats_extra_forbid() -> None:
     stats = compute_cmi("Ask for the current balance.")
-    task = Task(
-        id="bank-9999",
-        domain="bank",
-        user={
-            "persona": "Test User",
-            "address_form": "apni",
-            "script": "bangla",
-            "noise": "low",
-            "instructions": "Ask for the current balance.",
-        },
-        final_db_hash="sha256:" + "0" * 64,
-        meta=TaskMeta(cmi=stats),
-    )
-    raw = task.model_dump_json()
-    reloaded = Task.model_validate_json(raw)
-    assert reloaded.meta.cmi == stats
-
     with pytest.raises(ValidationError):
         CMIStats.model_validate({**stats.model_dump(), "extra_field": 1})
-    with pytest.raises(ValidationError):
-        TaskMeta.model_validate({"cmi": stats.model_dump(), "extra_field": 1})
 
 
-def test_backfill_idempotent_on_tmp_copy(tmp_path: Path) -> None:
-    src = Path(__file__).resolve().parent.parent / "domains" / "bank" / "tasks.jsonl"
-    dom_dir = tmp_path / "bank"
-    dom_dir.mkdir()
-    dst = dom_dir / "tasks.jsonl"
-    shutil.copy2(src, dst)
-
-    first = backfill_all(tmp_path)
-    assert first["bank"][0] > 0
-    content_after_first = dst.read_text(encoding="utf-8")
-
-    second = backfill_all(tmp_path)
-    assert second["bank"] == (first["bank"][0], False)
-    assert dst.read_text(encoding="utf-8") == content_after_first
+def test_config_loads_from_package_resources() -> None:
+    cfg = load_cmi_config()
+    assert cfg.tagger_version
+    assert cfg.default_field == "user.instructions"
 
 
-def test_cli_cmi_check_passes_and_fails_on_tamper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert cli_main(["cmi", "--check"]) == 0
+def test_cli_cmi_report_and_field(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli_main(["cmi", "--report", "--domain", "bank"]) == 0
+    out = capsys.readouterr().out
+    assert "bank/bangla" in out
+    assert cli_main(["cmi", "--domain", "bank", "--field", "user.persona"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["field"] == "user.persona"
 
-    # Copy one domain to tmp_path, tamper meta.cmi, point BANGLATAU_DOMAINS there
-    src = Path(__file__).resolve().parent.parent / "domains" / "bank"
-    dst = tmp_path / "bank"
-    shutil.copytree(src, dst)
-    tasks_file = dst / "tasks.jsonl"
-    lines = tasks_file.read_text(encoding="utf-8").splitlines()
-    first = json.loads(lines[0])
-    first["meta"]["cmi"]["cmi"] = 49.99
-    lines[0] = json.dumps(first, ensure_ascii=False, separators=(",", ":"))
-    tasks_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    monkeypatch.setenv("BANGLATAU_DOMAINS", str(tmp_path))
-    assert cli_main(["cmi", "--check", "--domain", "bank"]) == 1
+# ---------------------------------------------------------------------------
+# Gold set validation (tests/data/cmi_gold.jsonl)
+# ---------------------------------------------------------------------------
+
+
+def test_gold_set_token_accuracy_bn_en() -> None:
+    rows = _load_gold()
+    assert len(rows) >= 60
+    correct = 0
+    total = 0
+    for row in rows:
+        tok_objs = row["tokens"]
+        assert isinstance(tok_objs, list)
+        tokens = [str(item["token"]) for item in tok_objs]
+        gold_labels = [str(item["label"]) for item in tok_objs]
+        pred = tag_tokens(tokens)
+        for p, g in zip(pred, gold_labels, strict=True):
+            if g in {"bn", "en"}:
+                total += 1
+                if p.tag == g:
+                    correct += 1
+    accuracy = correct / total
+    assert accuracy >= 0.90, f"gold bn/en token accuracy {accuracy:.3f} < 0.90"
+
+
+def test_gold_set_cmi_invariants() -> None:
+    for row in _load_gold():
+        text = str(row["text"])
+        cat = str(row["category"])
+        stats = compute_cmi(text)
+        assert 0.0 <= stats.cmi <= 50.0
+        assert compute_cmi(text) == stats
+        if cat in {"en_pure", "bn_pure"}:
+            assert stats.cmi == 0.0, f"{row['id']} ({cat}) expected CMI=0, got {stats.cmi}"
+        elif cat == "banglish_mixed":
+            assert stats.cmi > 0.0, f"{row['id']} ({cat}) expected CMI>0, got {stats.cmi}"

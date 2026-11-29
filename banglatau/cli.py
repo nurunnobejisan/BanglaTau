@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from banglatau import __version__
-from banglatau.cmi import compute_cmi, load_cmi_config
+from banglatau.cmi import CMIStats, compute_cmi, load_cmi_config
 from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
@@ -176,13 +176,20 @@ def _percentile(sorted_vals: list[float], p: float) -> float:
     return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
 
 
-def _cmi_summary_row(label: str, tasks: list[Any]) -> dict[str, Any]:
-    cmis = sorted(float(t.meta.cmi.cmi) for t in tasks)
-    switches = [int(t.meta.cmi.switch_points) for t in tasks]
-    total_toks = sum(int(t.meta.cmi.n_tokens) for t in tasks)
-    total_unk = sum(int(t.meta.cmi.n_unknown) for t in tasks)
-    total_amb = sum(int(t.meta.cmi.n_ambiguous) for t in tasks)
-    n = len(tasks)
+def _resolve_dotted_field(obj: Any, dotted: str) -> str:
+    cur = obj
+    for part in dotted.split("."):
+        cur = cur[part] if isinstance(cur, dict) else getattr(cur, part)
+    return str(cur)
+
+
+def _cmi_summary_row(label: str, stats_list: list[CMIStats]) -> dict[str, Any]:
+    cmis = sorted(float(s.cmi) for s in stats_list)
+    switches = [int(s.switch_points) for s in stats_list]
+    total_toks = sum(int(s.n_tokens) for s in stats_list)
+    total_unk = sum(int(s.n_unknown) for s in stats_list)
+    total_amb = sum(int(s.n_ambiguous) for s in stats_list)
+    n = len(stats_list)
     return {
         "group": label,
         "n": n,
@@ -198,39 +205,20 @@ def _cmi_summary_row(label: str, tasks: list[Any]) -> dict[str, Any]:
 def cmd_cmi(args: argparse.Namespace) -> int:
     names = [args.domain] if args.domain else list_domains()
     cfg = load_cmi_config()
-    if args.check:
-        mismatches: list[dict[str, Any]] = []
-        checked = 0
-        for name in names:
-            for task in load_tasks(name):
-                checked += 1
-                expected = compute_cmi(task.user.instructions, field=cfg.default_field)
-                actual = task.meta.cmi
-                if actual is None or actual != expected:
-                    mismatches.append(
-                        {
-                            "task_id": task.id,
-                            "actual": actual.model_dump() if actual else None,
-                            "expected": expected.model_dump(),
-                        }
-                    )
-        _print_json({"checked": checked, "mismatches": len(mismatches), "ok": not mismatches, "details": mismatches[:10]})
-        return 0 if not mismatches else 1
+    field = args.field or cfg.default_field
 
-    all_tasks = []
+    all_stats: list[CMIStats] = []
     by_domain_script: list[dict[str, Any]] = []
     for name in names:
         tasks = load_tasks(name)
-        for t in tasks:
-            if t.meta.cmi is None:
-                t.meta.cmi = compute_cmi(t.user.instructions, field=cfg.default_field)
-        all_tasks.extend(tasks)
+        task_stats = [compute_cmi(_resolve_dotted_field(t, field), field=field) for t in tasks]
+        all_stats.extend(task_stats)
         for script in ("bangla", "banglish", "mixed"):
-            subset = [t for t in tasks if t.user.script == script]
+            subset = [s for t, s in zip(tasks, task_stats, strict=True) if t.user.script == script]
             if subset:
                 by_domain_script.append(_cmi_summary_row(f"{name}/{script}", subset))
 
-    overall = _cmi_summary_row("overall", all_tasks)
+    overall = _cmi_summary_row("overall", all_stats)
     if args.report:
         print(f"{'Group':<20} {'N':>4} {'Mean':>6} {'Med':>6} {'P90':>6} {'SwPt':>6} {'Unk%':>7} {'Amb%':>7}")
         print("-" * 68)
@@ -243,7 +231,7 @@ def cmd_cmi(args: argparse.Namespace) -> int:
             )
         return 0
 
-    _print_json({"rows": by_domain_script, "overall": overall})
+    _print_json({"field": field, "rows": by_domain_script, "overall": overall})
     return 0
 
 
@@ -356,9 +344,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_inv.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
     p_inv.set_defaults(func=cmd_inventory)
 
-    p_cmi = sub.add_parser("cmi", help="check or report Code-Mixing Index (CMI) stats")
+    p_cmi = sub.add_parser("cmi", help="report Code-Mixing Index (CMI) stats")
     p_cmi.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
-    p_cmi.add_argument("--check", action="store_true", help="exit 1 if any task meta.cmi is missing or stale")
+    p_cmi.add_argument("--field", default=None, help="dotted task field to measure (default: user.instructions)")
     p_cmi.add_argument("--report", action="store_true", help="print domain x script CMI summary table")
     p_cmi.set_defaults(func=cmd_cmi)
 

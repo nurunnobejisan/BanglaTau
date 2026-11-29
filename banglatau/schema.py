@@ -19,12 +19,10 @@ from banglatau.paths import domains_dir
 
 __all__ = [
     "AddressForm",
-    "CMIStats",
     "Difficulty",
     "ExpectedAction",
     "Script",
     "Task",
-    "TaskMeta",
     "TaskUser",
     "load_tasks",
     "validate_tasks",
@@ -64,31 +62,6 @@ class ExpectedAction(BaseModel):
     model_config = {"extra": "forbid"}
 
 
-class CMIStats(BaseModel):
-    """Token-level Code-Mixing Index (Gambäck & Das, 2014) statistics."""
-
-    cmi: float = Field(ge=0.0, le=100.0)
-    switch_points: int = Field(ge=0)
-    n_tokens: int = Field(ge=0)
-    n_bn: int = Field(ge=0)
-    n_en: int = Field(ge=0)
-    n_universal: int = Field(ge=0)
-    n_unknown: int = Field(ge=0)
-    n_ambiguous: int = Field(ge=0)
-    dominant: Literal["bn", "en", "none"]
-    field: str
-    tagger_version: str
-    lexicon_sha: str
-    model_config = {"extra": "forbid"}
-
-
-class TaskMeta(BaseModel):
-    """Typed optional metadata attached to a benchmark task."""
-
-    cmi: CMIStats | None = None
-    model_config = {"extra": "forbid"}
-
-
 class Task(BaseModel):
     """A single benchmark task (one user goal + ground truth)."""
 
@@ -101,7 +74,6 @@ class Task(BaseModel):
     final_db_hash: str
     difficulty: Difficulty = "easy"
     notes: str = ""
-    meta: TaskMeta = Field(default_factory=TaskMeta)
     model_config = {"extra": "forbid"}
 
     @field_validator("id")
