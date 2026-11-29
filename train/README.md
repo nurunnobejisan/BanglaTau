@@ -71,17 +71,50 @@ instruction or `required_outputs`, char 13-gram Jaccard above a configurable
 limit (default `0.35`), or a MinHash near-duplicate of a test instruction
 (threshold `0.80`). All thresholds are CLI flags. CI runs it on every PR.
 
-Measured on the committed artefacts (seed 20261129): **44 files and 5120
-instructions scanned; 0 entity hits, 0 hash hits, 0 word-8-gram hits, 0
-char-Jaccard hits, 0 near-duplicate hits** — see `train/DECONTAM_REPORT.md`.
+Measured after Phase 3 on the committed artefacts (seed 20261129): **52 files
+and 18040 instructions/user-turns scanned; 0 entity hits, 0 hash hits, 0
+word-8-gram hits, 0 char-Jaccard hits, 0 near-duplicate hits** — see
+`train/DECONTAM_REPORT.md`.
 
 The in-domain `tools.py`/policies are copied from the frozen domains, but their
 example ids in docstrings/descriptions are rewritten to train ranges by
 `build_train_dbs.py` so no test entity survives in a train file. Tool *logic*
 is unchanged.
 
+## Deterministic SFT export (Phase 3)
+
+```bash
+python scripts/train/export_sft.py --seed 20261129
+```
+
+Each of the 2560 train tasks is rendered under **C0–C3** (1 variant each),
+giving **10240 samples** in `train/sft/<domain>.jsonl` plus `stats.json`.
+User turns are produced by `BanglaRealismEngine` (opening, address form,
+respelling, noise, digits/currency); C3 uses `policy.bn.md` and Bangla tool
+descriptions. Assistant turns replay the golden actions on a fresh DB and
+insert the **real** tool results, then state every `required_output` using one
+of several per-language templates. Every sample is tagged with `task_id`,
+`condition`, a `cmi` block and trap metadata.
+
+Measured (`train/sft/stats.json`): address forms tui/tumi/apni =
+3432/3404/3404; scripts bangla/mixed = 5148/5092; trap/non-trap = 3320/6920.
+Assistant turns never use তুই and state all required outputs (checked by
+`tests/test_export_sft.py`).
+
+Tool calls are stored in an abstract `{"name","args"}` form. Phase 6b converts
+them with `scripts/train/chat_template.py` → `to_openai_calls()` →
+`tokenizer.apply_chat_template(..., tools=...)` so the token sequence matches
+the vLLM tool-call parser; `tests/test_export_sft.py` round-trips the converter
+and a stub tokenizer back to the same calls. A real model's own parser must be
+supplied to `parse_native_tool_calls(parser=...)` when that tokenizer is
+available (not measured here — no GPU/model download in CI).
+
+**Known limitation:** the train instructions are English source strings, so a
+Bangla-condition user turn combines a Bangla opener with the English goal; the
+realism engine does not translate. Assistant replies are fully localised.
+
 ## Roadmap
 
-Phases 3–8 add SFT export, rejection sampling, DPO, training scripts, local
-evaluation and novel metrics. This README is updated with measured results as
-each phase lands.
+Phases 4–8 add rejection sampling, DPO, training scripts, local evaluation and
+novel metrics. This README is updated with measured results as each phase
+lands.

@@ -1,0 +1,33 @@
+{
+  "address_form": {
+    "apni": 3404,
+    "tui": 3432,
+    "tumi": 3404
+  },
+  "conditions": {
+    "C0": 2560,
+    "C1": 2560,
+    "C2": 2560,
+    "C3": 2560
+  },
+  "domains": {
+    "bank": 2080,
+    "eticket": 640,
+    "fcommerce": 2080,
+    "mfs": 2080,
+    "rideshare": 640,
+    "telecom": 2080,
+    "utility_bill": 640
+  },
+  "script": {
+    "bangla": 5148,
+    "mixed": 5092
+  },
+  "seed": 20261129,
+  "total": 10240,
+  "trap": {
+    "non_trap": 6920,
+    "trap": 3320
+  },
+  "variants": 1
+}
