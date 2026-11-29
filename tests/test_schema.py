@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import pytest
 from banglatau.schema import Task, load_tasks, validate_tasks
+from banglatau.tasksets import load_manifest
 
 
 def test_validate_tasks_all():
     result = validate_tasks()
     assert set(result) == {"mfs", "fcommerce", "bank", "telecom"}
     total = sum(len(v) for v in result.values())
-    assert total == 242
+    manifest = load_manifest("v1.0")
+    assert total == manifest["total_tasks"]
 
 
 def test_load_tasks_mfs_count():
     tasks = load_tasks("mfs")
-    assert len(tasks) == 60
+    assert len(tasks) == load_manifest("v1.0")["per_domain_counts"]["mfs"]
 
 
 def test_task_id_format():

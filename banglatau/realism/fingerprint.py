@@ -35,6 +35,7 @@ _NOISE_LEVELS = ("low", "med", "high")
 
 _PLACEHOLDER_TASK = Task(
     id="fingerprint-0000",
+    scenario_id="fingerprint-s000",
     domain="fingerprint",
     user=TaskUser(
         persona="Placeholder User",

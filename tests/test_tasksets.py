@@ -17,12 +17,13 @@ from banglatau.realism.fingerprint import (
     condition_fingerprint_sha256,
 )
 from banglatau.schema import Task, TaskUser, load_tasks
-from banglatau.tasksets import find_duplicates, verify_taskset
+from banglatau.tasksets import find_duplicates, load_manifest, verify_taskset
 
 
-def _make_task(tid: str, script: str, instructions: str) -> Task:
+def _make_task(tid: str, script: str, instructions: str, sid: str = "bank-s001") -> Task:
     return Task(
         id=tid,
+        scenario_id=sid,
         domain="bank",
         user=TaskUser(
             persona="Test",
@@ -45,13 +46,45 @@ def test_find_duplicates_same_script_vs_cross_script() -> None:
 
 
 def test_repo_has_zero_duplicates_and_balanced_cells() -> None:
+    manifest = load_manifest("v1.0")
     by_dom = {d: load_tasks(d) for d in list_domains()}
     assert find_duplicates(by_dom) == []
     for dom, tasks in by_dom.items():
-        assert len(tasks) >= 60, f"{dom} has {len(tasks)} < 60"
-        for script in ("bangla", "banglish", "mixed"):
+        assert len(tasks) == manifest["per_domain_counts"][dom]
+        for script in manifest["conditions"]:
             cell = sum(1 for t in tasks if t.user.script == script)
-            assert cell >= 20, f"{dom}/{script} has {cell} < 20"
+            assert cell == manifest["per_cell_counts"][dom][script]
+            assert cell == manifest["scenarios_per_domain"][dom]
+
+
+def test_readme_counts_match_manifest() -> None:
+    repo = Path(__file__).resolve().parent.parent
+    manifest = load_manifest("v1.0")
+    readme = (repo / "README.md").read_text(encoding="utf-8")
+    total = manifest["total_tasks"]
+    assert f"**{total}/{total}**" in readme
+    per_dom = next(iter(manifest["per_domain_counts"].values()))
+    per_scen = next(iter(manifest["scenarios_per_domain"].values()))
+    n_conds = len(manifest["conditions"])
+    assert f"{per_dom} per domain: {per_scen} paired scenarios × {n_conds} conditions" in readme
+
+
+def test_verify_taskset_fails_on_incomplete_or_mismatched_scenario(tmp_path: Path) -> None:
+    repo = Path(__file__).resolve().parent.parent
+    dom_copy = tmp_path / "domains"
+    shutil.copytree(repo / "domains", dom_copy)
+    manifest = repo / "banglatau" / "tasksets" / "v1.0" / "manifest.json"
+
+    p = dom_copy / "bank" / "tasks.jsonl"
+    lines = p.read_text(encoding="utf-8").splitlines()
+    first = json.loads(lines[0])
+    first["user"]["address_form"] = "apni" if first["user"]["address_form"] != "apni" else "tui"
+    lines[0] = json.dumps(first, ensure_ascii=False, separators=(",", ":"))
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    res = verify_taskset("v1.0", manifest_file=manifest, dom_root=dom_copy)
+    assert res["ok"] is False
+    assert any("user.address_form differs" in e for e in res["errors"])
 
 
 def test_verify_taskset_v1_passes() -> None:

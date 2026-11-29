@@ -8,7 +8,7 @@ COPY pyproject.toml uv.lock README.md LICENSE LICENSE-DATA ./
 COPY banglatau ./banglatau
 COPY domains ./domains
 
-RUN uv sync --locked --no-dev --no-editable \
+RUN uv sync --locked --no-dev --no-editable --extra litellm \
     && useradd --create-home --uid 1000 banglatau \
     && mkdir -p /app/results \
     && chown -R banglatau:banglatau /app

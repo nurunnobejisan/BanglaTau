@@ -14,6 +14,7 @@ from banglatau.runner import (
     run_experiment,
 )
 from banglatau.schema import load_tasks
+from banglatau.tasksets import load_manifest
 
 
 def test_budget_guard():
@@ -50,7 +51,7 @@ def test_run_experiment_mock(tmp_path):
     out = tmp_path / "result.json"
     result = run_experiment(config, out=out)
     assert out.exists()
-    assert result["aggregate"]["n_tasks"] == 60
+    assert result["aggregate"]["n_tasks"] == load_manifest("v1.0")["per_domain_counts"]["mfs"]
     assert result["cost_usd"] == 0.0
     assert result["dry_run"] is True
 

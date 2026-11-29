@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from banglatau.domains import list_domains, load_domain
+from banglatau.tasksets import load_manifest
 
 
 def test_list_domains():
@@ -28,7 +29,7 @@ def test_policy_files_loaded(mfs):
 
 
 def test_tasks_loaded(mfs):
-    assert len(mfs.tasks) == 60
+    assert len(mfs.tasks) == load_manifest("v1.0")["per_domain_counts"]["mfs"]
     assert all(t.domain == "mfs" for t in mfs.tasks)
 
 

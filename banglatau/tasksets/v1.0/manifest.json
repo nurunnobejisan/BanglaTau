@@ -2,31 +2,49 @@
   "version": "v1.0",
   "created": "2026-11-29",
   "schema_version": "1.0",
-  "generator_commit": "3435316",
-  "total_tasks": 242,
+  "package_version": "0.1.0",
+  "git_commit": "17e04ce",
+  "paired": true,
+  "conditions": [
+    "english",
+    "bangla",
+    "banglish",
+    "mixed"
+  ],
+  "scenarios_per_domain": {
+    "bank": 20,
+    "fcommerce": 20,
+    "mfs": 20,
+    "telecom": 20
+  },
+  "total_tasks": 320,
   "per_domain_counts": {
-    "bank": 60,
-    "fcommerce": 62,
-    "mfs": 60,
-    "telecom": 60
+    "bank": 80,
+    "fcommerce": 80,
+    "mfs": 80,
+    "telecom": 80
   },
   "per_cell_counts": {
     "bank": {
+      "english": 20,
       "bangla": 20,
       "banglish": 20,
       "mixed": 20
     },
     "fcommerce": {
-      "bangla": 22,
+      "english": 20,
+      "bangla": 20,
       "banglish": 20,
       "mixed": 20
     },
     "mfs": {
+      "english": 20,
       "bangla": 20,
       "banglish": 20,
       "mixed": 20
     },
     "telecom": {
+      "english": 20,
       "bangla": 20,
       "banglish": 20,
       "mixed": 20
@@ -35,28 +53,30 @@
   "condition_fingerprint_sha256": "sha256:bbc303b5e2e25b0d2a1c53515b549e9b8b8fed5afa925abcfe7fb106fca8caa0",
   "simulator_defaults": {
     "default_user_spec": "mock/user",
+    "reference_user_spec": null,
+    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
     "llm_temperature": 0.7,
     "mock_max_turns": 3,
     "episode_max_steps": 30,
     "seed_scheme": "sha256(task.id)[:8]"
   },
   "files": {
-    "domains/bank/tasks.jsonl": "sha256:31e74861a3c69534f4aa897e569e7e4867deaf49ee9b2f2f0d2ec8a62a329060",
+    "domains/bank/tasks.jsonl": "sha256:3f57e85e9abe81a4dbef6e2c7ccff76eee09fcdb2ae46e4206257f94511cd2a2",
     "domains/bank/db.json": "sha256:889636a07be8f12baf5cebd23df2ba0076f745f8b38114383d2bc0a5e53883f6",
     "domains/bank/policy.en.md": "sha256:49723eb0e1b00dd3a3cd645b1241957505c69f2e425d5a50ff5963198e21f087",
     "domains/bank/policy.bn.md": "sha256:a9dfad04f75fd954b90deca9cbeef8016093f97eb47e7d2c1f2b3b2b55797a97",
     "domains/bank/tools.py": "sha256:b47c3dde5008f37ba2a6f91aa6dc7b4b61cc4d43a2987e72d30a5372c8ff5e3b",
-    "domains/fcommerce/tasks.jsonl": "sha256:091adf88730199f03e3de872678b19c99607abe7f5015c104814131ca756bf40",
+    "domains/fcommerce/tasks.jsonl": "sha256:fef605672c4b2faff737ff66aa2f8f48b2204d1cc81ac4a380058b9961611b78",
     "domains/fcommerce/db.json": "sha256:405840b679920526bbd256bae5173f226610af26f30a659b062284acb2c641e8",
     "domains/fcommerce/policy.en.md": "sha256:5a6d70d67879e388343d4ac05cec75f0c10bada9addb807443710ab0ad0b91a0",
     "domains/fcommerce/policy.bn.md": "sha256:44a660daa92f50cd3a5e7a58c80b7e07d8cdcbc8b4209527fdefa23f7024fa5f",
     "domains/fcommerce/tools.py": "sha256:5c8ca395970524bcc2695f3cf53d98d8f73b7d4dc062422ebd641ade531f1faa",
-    "domains/mfs/tasks.jsonl": "sha256:a429cdc8cee11539bb56e4e3e77f460da6dac794b4499a94e14d5949b9f73fb5",
+    "domains/mfs/tasks.jsonl": "sha256:c1a287ea3ce89ca17727ce851fbd88cd2f4982390bc4c206feae1a5a3e35f4bb",
     "domains/mfs/db.json": "sha256:fc95fbfaa2f2d697656c5cb02ef2664b0da1f562e32ecaaec7730dba9b933cd5",
     "domains/mfs/policy.en.md": "sha256:50838d7ea16a82476b78a0adc5eeff40fefca25a600f61216de805c917248cf6",
     "domains/mfs/policy.bn.md": "sha256:d6876c730998c06b2c602e19a4dd2c016b080a6121e689ad9b19d1d2dd3ea80a",
     "domains/mfs/tools.py": "sha256:2064ce3eb1edb336935307c267412b986add296ff7450da994fd538f09abc05a",
-    "domains/telecom/tasks.jsonl": "sha256:87d97925ae2c476c1512a84c450a81fb58168f516be7a9095cc66358b0ac1a8c",
+    "domains/telecom/tasks.jsonl": "sha256:dcf413b36542605b3fefeb84d118656b430747442eafd2257e1e5ac0f8796a6c",
     "domains/telecom/db.json": "sha256:fa6beca6305f945de3f21d67094807f193ff43941ba7ed90e84d90cc3558f704",
     "domains/telecom/policy.en.md": "sha256:7fe76806f8a368815d896aad77d6cf65fc1927d747ac222a0d31c5a4e5e52ed4",
     "domains/telecom/policy.bn.md": "sha256:7dc8ed5c280de00e82ec46276da12223120efc3a51b4823c68591f8c5a774b11",

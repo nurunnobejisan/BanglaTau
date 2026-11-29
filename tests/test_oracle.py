@@ -11,6 +11,7 @@ from banglatau.oracle import (
     summarize,
 )
 from banglatau.schema import ExpectedAction, load_tasks
+from banglatau.tasksets import load_manifest
 
 
 def test_oracle_all_ok():
@@ -18,12 +19,12 @@ def test_oracle_all_ok():
     summary = summarize(report)
     assert summary["ok"] is True
     assert summary["failed_tasks"] == 0
-    assert summary["total_tasks"] == 242
+    assert summary["total_tasks"] == load_manifest("v1.0")["total_tasks"]
 
 
 def test_oracle_single_domain():
     results = run_oracle("mfs")
-    assert len(results) == 60
+    assert len(results) == load_manifest("v1.0")["per_domain_counts"]["mfs"]
     assert all(r.ok for r in results)
 
 
