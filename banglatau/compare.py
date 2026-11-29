@@ -10,7 +10,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from banglatau.metrics import pass_hat_k
+from banglatau.metrics import (
+    action_consistency,
+    address_violation_breakdown,
+    pass_hat_k,
+)
 from banglatau.paths import results_dir
 
 __all__ = [
@@ -168,12 +172,39 @@ def _compare_pair(
         for cond, m in overall_pass1_by_cond.items()
         if m
     }
+    # Novel metrics: cross-condition action consistency with a paired
+    # bootstrap CI over tasks, and address-form violations per condition/form.
+    by_task: dict[str, dict[str, list[list[dict[str, Any]]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for doc in docs:
+        condition = str(doc.get("condition_id") or doc.get("condition") or "")
+        domain = str(doc.get("domain") or "")
+        for task_id, trials in (doc.get("tasks") or {}).items():
+            for trial in trials:
+                detail = trial.get("detail") or {}
+                specs = detail.get("tool_call_specs")
+                calls = specs if isinstance(specs, list) and specs else [
+                    {"name": name, "args": {}} for name in (detail.get("tool_calls") or [])
+                ]
+                by_task[f"{domain}:{task_id}"][condition].append(calls)
+    shares = [
+        action_consistency(per_condition)["action_consistency"]
+        for per_condition in by_task.values()
+    ]
+    action_report = {
+        "action_consistency": round(sum(shares) / len(shares), 4) if shares else 0.0,
+        "bootstrap_ci": paired_bootstrap_ci(shares, n_resamples=n_resamples, seed=seed),
+        "n_tasks": len(shares),
+    }
     return {
         "per_domain": per_domain,
         "overall": {
             "pass^1": overall_p1,
             "deltas": overall_deltas,
             "failures": {c: dict(cnt) for c, cnt in overall_failures.items()},
+            "action_consistency": action_report,
+            "address_violation": address_violation_breakdown(docs),
         },
     }
 
@@ -235,6 +266,19 @@ def render_compare_markdown(report: dict[str, Any]) -> str:
                 d31=_fmt_ci(od.get("C3_vs_C1")),
             )
         )
+        ac = ov.get("action_consistency") or {}
+        av = ov.get("address_violation") or {}
+        lines.append(
+            f"- Action consistency (C0–C3): **{ac.get('action_consistency', 0.0):.3f}** "
+            f"over {ac.get('n_tasks', 0)} tasks; paired bootstrap 95% CI "
+            f"[{ac.get('bootstrap_ci', {}).get('ci_low', 0.0):+.3f}, "
+            f"{ac.get('bootstrap_ci', {}).get('ci_high', 0.0):+.3f}]"
+        )
+        lines.append(
+            f"- Address-form violation rate: **{av.get('overall', 0.0):.3f}**; "
+            f"per condition {av.get('by_condition', {})}; "
+            f"per form {av.get('by_address_form', {})}"
+        )
         lines.append("")
     return "\n".join(lines)
 
@@ -266,12 +310,31 @@ _SUMMARY_FIELDS = [
     "numeral_consistency",
     "simulator_compliance",
     "mean_runtime_cmi",
+    "action_consistency",
+    "address_violation_rate",
     "failures",
     "infra_retries",
     "infra_errors",
     "cost_usd",
     "taskset_version",
 ]
+
+
+def _doc_action_consistency(doc: dict[str, Any]) -> float:
+    """Within-document action consistency (modal sequence per task)."""
+    condition = str(doc.get("condition_id") or doc.get("condition") or "")
+    by_task: dict[str, list[list[dict[str, Any]]]] = defaultdict(list)
+    for task_id, trials in (doc.get("tasks") or {}).items():
+        for trial in trials:
+            detail = trial.get("detail") or {}
+            specs = detail.get("tool_call_specs")
+            calls = specs if isinstance(specs, list) and specs else [
+                {"name": name, "args": {}} for name in (detail.get("tool_calls") or [])
+            ]
+            by_task[task_id].append(calls)
+    values = [action_consistency({condition: seqs})["action_consistency"]
+              for seqs in by_task.values()]
+    return round(sum(values) / len(values), 4) if values else 0.0
 
 
 def export_summary_csv(paths: Sequence[Path], out_csv: Path | None = None) -> Path:
@@ -308,6 +371,8 @@ def export_summary_csv(paths: Sequence[Path], out_csv: Path | None = None) -> Pa
                     "mean_runtime_cmi": d.get(
                         "mean_runtime_cmi", agg.get("mean_runtime_cmi", "")
                     ),
+                    "action_consistency": _doc_action_consistency(d),
+                    "address_violation_rate": address_violation_breakdown([d])["overall"],
                     "failures": json.dumps(agg.get("failures") or {}, ensure_ascii=False),
                     "infra_retries": d.get("infra_retries", d.get("rate_limit_429_count", 0)),
                     "infra_errors": d.get("infra_errors", d.get("infra_error_count", 0)),

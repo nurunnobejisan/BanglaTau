@@ -178,7 +178,16 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
         forbidden_called=forbidden_called,
         missing_outputs=missing,
         failure_labels=[],
-        detail={"tool_calls": called, "n_turns": len(episode.transcript)},
+        detail={
+            "tool_calls": called,
+            "n_turns": len(episode.transcript),
+            # Additive inside the existing free-form `detail` dict: the public
+            # result-JSON top-level schema is unchanged. This lets the Phase 8
+            # action-consistency metric compare names *and* normalised args.
+            "tool_call_specs": [
+                {"name": call.name, "args": call.args} for call in episode.tool_calls
+            ],
+        },
     )
     score.failure_labels = failure_taxonomy(episode, score)
     return score

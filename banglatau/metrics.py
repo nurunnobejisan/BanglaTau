@@ -13,18 +13,25 @@ and keep numerals/currency consistent?
 from __future__ import annotations
 
 import math
-from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
+from banglatau.hashing import canonical_json
 from banglatau.realism import address_form_of, detect_script
+from banglatau.schema import load_tasks
 from banglatau.scoring import ScoreResult
 
 __all__ = [
     "FidelityResult",
+    "action_consistency",
+    "action_consistency_from_results",
     "address_form_match",
+    "address_violation_breakdown",
     "aggregate",
+    "normalise_action_sequence",
     "numeral_consistency",
     "pass_hat_k",
     "script_match",
@@ -171,3 +178,155 @@ def aggregate(
 
 def aggregate_many(aggregates: Iterable[Aggregate]) -> list[dict[str, Any]]:
     return [a.as_dict() for a in aggregates]
+
+
+# --------------------------------------------------------------------------- #
+# Novel metrics: cross-condition action consistency + address-form violations
+# --------------------------------------------------------------------------- #
+_BN_TO_ASCII = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+
+def _normalise_value(value: Any) -> Any:
+    if isinstance(value, str):
+        return value.translate(_BN_TO_ASCII).strip().lower()
+    if isinstance(value, list):
+        return [_normalise_value(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _normalise_value(item) for key, item in value.items()}
+    return value
+
+
+def normalise_action_sequence(calls: Sequence[Any]) -> tuple[tuple[str, str], ...]:
+    """Normalise a tool-call sequence to comparable ``(name, args)`` pairs.
+
+    Bangla digits are transliterated, keys sorted and whitespace/lower-casing
+    applied, so ``{"phone": "০১..."}`` and ``{"phone": "01..."}`` compare equal.
+    """
+    out: list[tuple[str, str]] = []
+    for call in calls:
+        args: Any = {}
+        if isinstance(call, str):
+            name, args = call, {}
+        elif isinstance(call, dict):
+            name = str(call.get("name") or call.get("tool") or "")
+            args = call.get("args") or {}
+        else:
+            continue
+        out.append((name, canonical_json(_normalise_value(args))))
+    return tuple(out)
+
+
+def action_consistency(
+    per_condition: Mapping[str, Sequence[Sequence[Any]]],
+) -> dict[str, float]:
+    """Share of trials whose tool-call sequence is identical across C0–C3.
+
+    For each condition the modal normalised sequence is its representative.
+    A task is consistent only when all four representatives are equal; the
+    trial-level share is the fraction of all trials matching that common
+    sequence (0 when the conditions disagree).
+    """
+    if not per_condition:
+        return {"action_consistency": 0.0, "tasks_consistent_share": 0.0,
+                "n_tasks": 0, "n_trials": 0}
+    representatives: dict[str, tuple[tuple[str, str], ...]] = {}
+    for condition, sequences in per_condition.items():
+        normalised = [normalise_action_sequence(seq) for seq in sequences]
+        if normalised:
+            representatives[condition] = Counter(normalised).most_common(1)[0][0]
+    values = set(representatives.values())
+    consistent = len(values) == 1 and len(representatives) >= 4
+    common = next(iter(values)) if len(values) == 1 else None
+    matching = total = 0
+    for sequences in per_condition.values():
+        for seq in sequences:
+            total += 1
+            if common is not None and normalise_action_sequence(seq) == common:
+                matching += 1
+    return {
+        "action_consistency": round(matching / total, 4) if total else 0.0,
+        "tasks_consistent_share": 1.0 if consistent else 0.0,
+        "n_conditions": len(representatives),
+        "n_trials": total,
+    }
+
+
+def _trial_calls(trial: dict[str, Any]) -> list[dict[str, Any]]:
+    detail = trial.get("detail") or {}
+    specs = detail.get("tool_call_specs")
+    if isinstance(specs, list) and specs:
+        return [call for call in specs if isinstance(call, dict)]
+    return [{"name": name, "args": {}} for name in (detail.get("tool_calls") or [])]
+
+
+def action_consistency_from_results(
+    results: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    """Aggregate cross-condition action consistency from v2 result documents."""
+    by_task: dict[str, dict[str, list[list[dict[str, Any]]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for doc in results:
+        condition = str(doc.get("condition_id") or doc.get("condition") or "")
+        domain = str(doc.get("domain") or "")
+        for task_id, trials in (doc.get("tasks") or {}).items():
+            key = f"{domain}:{task_id}"
+            for trial in trials:
+                by_task[key][condition].append(_trial_calls(trial))
+    scores = [action_consistency(per_condition) for per_condition in by_task.values()]
+    if not scores:
+        return {"action_consistency": 0.0, "tasks_consistent_share": 0.0,
+                "n_tasks": 0, "n_trials": 0}
+    n_trials = sum(int(s.get("n_trials", 0)) for s in scores)
+    return {
+        "action_consistency": round(
+            sum(s["action_consistency"] for s in scores) / len(scores), 4
+        ),
+        "tasks_consistent_share": round(
+            sum(s["tasks_consistent_share"] for s in scores) / len(scores), 4
+        ),
+        "n_tasks": len(scores),
+        "n_trials": n_trials,
+    }
+
+
+def address_violation_breakdown(
+    results: Sequence[dict[str, Any]],
+    *,
+    domains_root: Path | None = None,
+) -> dict[str, Any]:
+    """Address-form violation rate per condition and per expected address form.
+
+    A violation is the rule-based ``address_violation`` failure label recorded
+    by ``scoring.failure_taxonomy`` (including the never-তুই rule).
+    """
+    by_condition: dict[str, Counter[str]] = defaultdict(Counter)
+    by_form: dict[str, Counter[str]] = defaultdict(Counter)
+    for doc in results:
+        condition = str(doc.get("condition_id") or doc.get("condition") or "")
+        domain = str(doc.get("domain") or "")
+        try:
+            tasks = {task.id: task for task in load_tasks(domain, root=domains_root)}
+        except (FileNotFoundError, ValueError):
+            tasks = {}
+        for task_id, trials in (doc.get("tasks") or {}).items():
+            form = (
+                tasks[task_id].user.address_form if task_id in tasks else "unknown"
+            )
+            for trial in trials:
+                violation = "address_violation" in (trial.get("failure_labels") or [])
+                by_condition[condition]["total"] += 1
+                by_condition[condition]["violations"] += int(violation)
+                by_form[form]["total"] += 1
+                by_form[form]["violations"] += int(violation)
+
+    def rate(counter: Counter[str]) -> float:
+        return round(counter["violations"] / counter["total"], 4) if counter["total"] else 0.0
+
+    return {
+        "by_condition": {c: rate(v) for c, v in sorted(by_condition.items())},
+        "by_address_form": {f: rate(v) for f, v in sorted(by_form.items())},
+        "overall": rate(Counter(
+            {key: sum(c[key] for c in by_condition.values()) for key in ("total", "violations")}
+        )),
+    }

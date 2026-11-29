@@ -61,6 +61,8 @@ def _prepare(config: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:
     )
     if config.get("cmi_curriculum"):
         rows = sl.order_by_cmi(rows, ascending=True)
+    if config.get("paired_conditions"):
+        rows = sl.group_paired_conditions(rows, enabled=True)
     batches = sl.make_batches(rows, int(config.get("per_device_batch_size", 2)))
     return {
         "rows": rows,

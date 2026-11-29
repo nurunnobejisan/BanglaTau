@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
@@ -125,6 +126,36 @@ def order_by_cmi(
         return (float(cmi.get("cmi", 0.0)), str(row.get("task_id", "")))
 
     return sorted(rows, key=key, reverse=not ascending)
+
+
+def group_paired_conditions(
+    rows: Sequence[dict[str, Any]],
+    *,
+    enabled: bool,
+    conditions: tuple[str, ...] = ("C0", "C1", "C2", "C3"),
+) -> list[dict[str, Any]]:
+    """Keep all C0–C3 variants of a train task adjacent for the same batch.
+
+    With a batch size that is a multiple of four, each task's paired samples
+    land in one batch. Disabled by default so existing ablations are unchanged.
+    """
+    if not enabled:
+        return list(rows)
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    others: list[dict[str, Any]] = []
+    for row in rows:
+        condition = row.get("condition")
+        if condition in conditions:
+            groups[str(row.get("task_id", ""))].append(row)
+        else:
+            others.append(row)
+    ordered: list[dict[str, Any]] = []
+    for task_id in sorted(groups):
+        ordered.extend(
+            sorted(groups[task_id], key=lambda row: conditions.index(row["condition"]))
+        )
+    ordered.extend(others)
+    return ordered
 
 
 def make_batches(rows: Sequence[dict[str, Any]], batch_size: int) -> list[list[dict[str, Any]]]:

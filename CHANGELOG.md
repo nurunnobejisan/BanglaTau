@@ -10,6 +10,7 @@
 - **SFT export** of 10240 C0–C3 trajectories with real tool results; abstract tool calls convert to a model's native chat template at training time.
 - **Rejection sampling** with local `hosted_vllm/` teacher/simulator, resumable, episode-capped; **DPO** with 10240 balanced preference pairs and ten programmatic corruptions.
 - **Training configs and scripts** with a lightweight `[train]` extra, assistant-only loss mask, configurable data mix, CMI curriculum, and CPU-tested standalone GRPO reward + env.
+- **Novel metrics:** rule-based cross-condition action consistency (names + normalised args) in `metrics.py`, `compare` (paired bootstrap CI) and `export-summary`; address-form violation rate per condition and per user form. `ScoreResult.detail` gains an additive `tool_call_specs` key inside its existing free-form dict; top-level result schema unchanged.
 - **Base model:** `Qwen/Qwen2.5-7B-Instruct`, chosen after measured tokenizer-fertility comparison; zero-shot baselines explicitly not measured (no local vLLM server).
 - **CI:** `oracle --all` 192/192, `verify-taskset v1.0` OK, decontam clean, CPU tests only (`-m "not slow"`), coverage ≥ 85%.
 

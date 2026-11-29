@@ -243,7 +243,32 @@ decision). **No evaluation numbers are reported here: no local vLLM model
 server or weights were available**, so the harness's dry-run and sidecar logic
 are tested but scores are "not measured".
 
-## Roadmap
+## Novel metrics (Phase 8)
 
-Phase 8 adds the action-consistency and address-form-violation metrics. This
-README is updated with measured results as it lands.
+- **Action consistency across C0–C3:** `banglatau.metrics.action_consistency`
+  compares each task's tool-call sequences as `(name, canonical(args))` pairs —
+  Bangla digits are transliterated and keys sorted, so cosmetic differences do
+  not count. A task is consistent only when the modal sequence agrees in all
+  four conditions; the reported `action_consistency` is the mean trial-level
+  share of trials matching that common sequence. It is aggregated from v2
+  result files and included in `compare` with a paired bootstrap 95% CI over
+  tasks and as a `summary.csv` column.
+- **Address-form violation rate:** `address_violation_breakdown` reports the
+  rule-based `address_violation` label (including never-তুই) separately per
+  condition **and** per expected user address form, and appears in `compare`.
+
+To support name+args comparison, `scoring.ScoreResult.detail` now also includes
+an additive `tool_call_specs` list inside its existing free-form `detail` dict;
+the **top-level v2 result JSON schema is unchanged** and older result files
+fall back to name-only sequences. The training-side signal is flag-controlled
+`paired_conditions: true` in `configs/sft.yaml`, which keeps C0–C3 samples of a
+task in the same batch (use a batch size that is a multiple of four).
+
+Both metrics are deterministic and rule-based; unit tests cover normalisation,
+agreement/disagreement, CSV/compare integration and paired batching.
+
+## Status
+
+All phases 0–8 are implemented. Measured numbers in this README and
+`train/reports/` come from files produced by the scripts above; anything that
+required GPU weights or a local vLLM server is marked **not measured**.

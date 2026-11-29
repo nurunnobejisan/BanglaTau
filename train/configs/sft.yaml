@@ -32,4 +32,5 @@ mix:
   general_tools_license: "not included — supply a licensed local JSONL"
 
 cmi_curriculum: false   # flag-controlled; low -> high CMI batch ordering
+paired_conditions: false # flag-controlled; keep C0-C3 of a task in one batch
 max_samples: null       # null = all available samples
