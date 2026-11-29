@@ -64,6 +64,25 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
   --condition banglish-user --trials 4
 ```
 
+### Docker
+
+Build the image and verify the frozen v1.0 taskset (no API keys baked in):
+
+```bash
+docker build -t banglatau:v1.0 .
+docker run --rm -w /tmp banglatau:v1.0 oracle --all
+docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
+```
+
+Run an evaluation with an API key passed at runtime (`-e`) and mount `results/`:
+
+```bash
+docker run --rm \
+  -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+  -v "$PWD/results:/app/results" \
+  banglatau:v1.0 run --domain bank --condition C2 --agent openai/gpt-4o-mini --trials 4
+```
+
 ## Domains
 
 All brands, people, accounts and transactions are **synthetic and fictional**.

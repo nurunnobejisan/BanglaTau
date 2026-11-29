@@ -8,12 +8,12 @@ def test_validate_tasks_all():
     result = validate_tasks()
     assert set(result) == {"mfs", "fcommerce", "bank", "telecom"}
     total = sum(len(v) for v in result.values())
-    assert total == 251
+    assert total == 242
 
 
 def test_load_tasks_mfs_count():
     tasks = load_tasks("mfs")
-    assert len(tasks) == 57
+    assert len(tasks) == 60
 
 
 def test_task_id_format():

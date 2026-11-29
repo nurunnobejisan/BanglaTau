@@ -28,7 +28,7 @@ def test_policy_files_loaded(mfs):
 
 
 def test_tasks_loaded(mfs):
-    assert len(mfs.tasks) == 57
+    assert len(mfs.tasks) == 60
     assert all(t.domain == "mfs" for t in mfs.tasks)
 
 

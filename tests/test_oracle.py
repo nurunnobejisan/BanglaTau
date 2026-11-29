@@ -18,12 +18,12 @@ def test_oracle_all_ok():
     summary = summarize(report)
     assert summary["ok"] is True
     assert summary["failed_tasks"] == 0
-    assert summary["total_tasks"] == 251
+    assert summary["total_tasks"] == 242
 
 
 def test_oracle_single_domain():
     results = run_oracle("mfs")
-    assert len(results) == 57
+    assert len(results) == 60
     assert all(r.ok for r in results)
 
 

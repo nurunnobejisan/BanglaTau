@@ -28,7 +28,7 @@ def test_main_tasks(capsys):
     rc = main(["tasks", "--domain", "mfs"])
     assert rc == 0
     data = json.loads(capsys.readouterr().out)
-    assert data["mfs"]["total"] == 57
+    assert data["mfs"]["total"] == 60
 
 
 def test_main_run_dry(tmp_path, capsys):
@@ -70,7 +70,7 @@ def test_main_oracle_single_domain(capsys):
     assert rc == 0
     data = json.loads(capsys.readouterr().out)
     assert data["domain"] == "mfs"
-    assert data["total"] == 57
+    assert data["total"] == 60
 
 
 def test_main_score_missing(capsys, tmp_path):

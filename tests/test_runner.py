@@ -50,7 +50,7 @@ def test_run_experiment_mock(tmp_path):
     out = tmp_path / "result.json"
     result = run_experiment(config, out=out)
     assert out.exists()
-    assert result["aggregate"]["n_tasks"] == 57
+    assert result["aggregate"]["n_tasks"] == 60
     assert result["cost_usd"] == 0.0
     assert result["dry_run"] is True
 
