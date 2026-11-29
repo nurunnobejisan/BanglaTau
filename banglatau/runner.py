@@ -272,6 +272,7 @@ def run_episode(
             infra_error=True,
         )
     sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
+    consecutive_empty_user = 0 if user_message.strip() else 1
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
         return Episode(
@@ -354,7 +355,18 @@ def run_episode(
                     infra_error=True,
                 )
             sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
+            consecutive_empty_user = 0 if user_message.strip() else consecutive_empty_user + 1
             transcript.append({"role": "user", "content": user_message})
+            if consecutive_empty_user >= 3:
+                return Episode(
+                    task=task,
+                    transcript=transcript,
+                    tool_calls=tool_log,
+                    final_db=db,
+                    expected_script=profile.script,
+                    simulator_empty=True,
+                    infra_error=True,
+                )
             if DONE_TOKEN in user_message:
                 hit_step_limit = False
                 break
@@ -386,6 +398,7 @@ def run_trials(
     trials: int,
     max_steps: int = 30,
     budget: BudgetGuard | None = None,
+    episodes_out: list[tuple[int, Episode, ScoreResult]] | None = None,
 ) -> tuple[list[ScoreResult], list[tuple[str, str, str]]]:
     """Run ``trials`` episodes of one task; return scores and fidelity triples."""
     scores: list[ScoreResult] = []
@@ -396,6 +409,8 @@ def run_trials(
         _set_trial_context(simulator, trial_idx, task.id)
         episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
         score = score_episode(task, episode)
+        if episodes_out is not None:
+            episodes_out.append((trial_idx, episode, score))
         user_cmis = []
         comp_flags = []
         for m in episode.transcript:
@@ -428,6 +443,7 @@ class RunConfig:
     limit: int | None = None
     cache_dir: Path | None = None
     max_total_wait_s: float | None = None
+    save_transcripts: bool | None = None
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
@@ -479,6 +495,12 @@ def run_experiment(
         except (OSError, json.JSONDecodeError):
             existing_tasks = {}
 
+    should_save_transcripts = (
+        config.save_transcripts if config.save_transcripts is not None else (config.limit is not None)
+    )
+    recorded_episodes: list[tuple[int, Episode, ScoreResult]] | None = (
+        [] if should_save_transcripts else None
+    )
     scores_by_task: dict[str, list[ScoreResult]] = {}
     replies: list[tuple[str, str, str]] = []
     all_compliance: list[bool] = []
@@ -516,6 +538,7 @@ def run_experiment(
             trials=config.trials,
             max_steps=config.max_steps,
             budget=guard,
+            episodes_out=recorded_episodes,
         )
         scores_by_task[task.id] = scores
         replies.extend(task_replies)
@@ -598,6 +621,39 @@ def run_experiment(
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    if recorded_episodes is not None:
+        if out is not None:
+            transcripts_path = out.with_suffix(".transcripts.jsonl")
+        else:
+            from banglatau.paths import results_dir
+
+            transcripts_path = results_dir() / f"{result['run_id']}.transcripts.jsonl"
+        transcripts_path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [
+            json.dumps(
+                {
+                    "task_id": ep.task.id,
+                    "trial": trial_idx,
+                    "reward": sc.reward,
+                    "failure_labels": sc.failure_labels,
+                    "infra_error": ep.infra_error,
+                    "transcript": ep.transcript,
+                    "tool_log": [
+                        {
+                            "name": tc.name,
+                            "args": tc.args,
+                            "result": tc.result,
+                            "error": tc.error,
+                        }
+                        for tc in ep.tool_calls
+                    ],
+                },
+                ensure_ascii=False,
+            )
+            for trial_idx, ep, sc in recorded_episodes
+        ]
+        transcripts_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+        result["transcripts_file"] = str(transcripts_path)
     return result
 
 

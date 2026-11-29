@@ -290,3 +290,64 @@ def test_empty_reasoning_content_marks_infra_error():
     agent = LLMAgentAdapter(model=ReasoningOnlyModel(), strategy="native", condition=cond, domain=domain)
     ep = run_episode(task, domain, agent, OneTurnSim(), cond, max_steps=5)
     assert ep.infra_error is True
+
+
+def test_simulator_empty_fails_fast():
+    """Three consecutive empty user turns must abort early with simulator_empty."""
+    from banglatau.conditions import get_condition
+    from banglatau.domains import load_domain
+    from banglatau.runner import make_agent, run_episode
+    from banglatau.schema import load_tasks
+    from banglatau.scoring import score_episode
+
+    class EmptySim:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def reset(self, task, profile):
+            self.calls = 0
+
+        def respond(self, history):
+            self.calls += 1
+            return ""
+
+    domain = load_domain("mfs")
+    cond = get_condition("C2")
+    task = load_tasks("mfs")[0]
+    agent = make_agent("mock/perfect", domain, cond)
+    sim = EmptySim()
+    ep = run_episode(task, domain, agent, sim, cond, max_steps=30)
+    assert ep.infra_error is True
+    assert ep.simulator_empty is True
+    assert sim.calls == 3
+    scored = score_episode(task, ep)
+    assert "infra_error" in scored.failure_labels
+    assert "simulator_empty" in scored.failure_labels
+
+
+def test_save_transcripts_default_on_limit_and_cli_doctor(tmp_path):
+    """--limit defaults to saving transcripts JSONL; doctor exits 0 on valid mock."""
+    import json
+
+    from banglatau.cli import main
+
+    out_json = tmp_path / "run.json"
+    rc = main([
+        "run",
+        "--domain", "mfs",
+        "--condition", "C2",
+        "--agent", "mock/perfect",
+        "--user", "mock/user",
+        "--limit", "2",
+        "--budget", "0",
+        "--out", str(out_json),
+    ])
+    assert rc == 0
+    t_path = out_json.with_suffix(".transcripts.jsonl")
+    assert t_path.exists()
+    rows = [json.loads(line) for line in t_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(rows) == 2
+    assert all("transcript" in r and "tool_log" in r for r in rows)
+
+    rc_doc = main(["doctor", "--agent", "mock/perfect", "--user", "mock/user", "--domain", "mfs", "--condition", "C2"])
+    assert rc_doc == 0

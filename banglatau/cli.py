@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime, timezone
@@ -37,7 +38,17 @@ from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
 from banglatau.paths import results_dir
-from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
+from banglatau.realism.engine import detect_script
+from banglatau.runner import (
+    BudgetGuard,
+    RunConfig,
+    make_agent,
+    make_simulator,
+    run_episode,
+    run_experiment,
+    run_suite,
+    summarize_result,
+)
 from banglatau.schema import load_tasks
 from banglatau.tasksets import load_manifest, verify_taskset
 
@@ -86,12 +97,62 @@ def cmd_run(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         limit=args.limit,
         max_total_wait_s=args.max_wait,
+        save_transcripts=args.save_transcripts,
     )
     result = run_experiment(config, out=out)
     summary = summarize_result(result)
     summary["result_file"] = str(out)
+    if result.get("transcripts_file"):
+        summary["transcripts_file"] = result["transcripts_file"]
     _print_json(summary)
     return 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """Run a 1-task smoke check and exit non-zero if it fails the validity gate."""
+    from banglatau.conditions import get_condition
+    from banglatau.runner import _user_turn_compliant
+    from banglatau.simulator import DONE_TOKEN
+
+    domain = load_domain(args.domain)
+    condition = get_condition(args.condition)
+    task = domain.tasks[0]
+    agent = make_agent(args.agent, domain, condition, max_total_wait_s=args.max_wait)
+    simulator = make_simulator(args.user, max_total_wait_s=args.max_wait)
+    guard = BudgetGuard(limit_usd=args.budget)
+
+    t0 = time.perf_counter()
+    ep = run_episode(task, domain, agent, simulator, condition, max_steps=args.max_steps, budget=guard)
+    elapsed_s = round(time.perf_counter() - t0, 3)
+
+    user_msgs = [m for m in ep.transcript if m.get("role") == "user" and DONE_TOKEN not in str(m.get("content") or "")]
+    empty_turns = sum(1 for m in user_msgs if not str(m.get("content") or "").strip())
+    comp = [_user_turn_compliant(condition.id, str(m.get("content") or "")) for m in user_msgs]
+    compliance = round(sum(comp) / len(comp), 4) if comp else 1.0
+    agent_scripts = [
+        detect_script(str(m.get("content") or ""))
+        for m in ep.transcript
+        if m.get("role") == "assistant" and str(m.get("content") or "").strip()
+    ]
+    valid = compliance >= 0.90 and not ep.infra_error
+
+    payload = {
+        "domain": domain.name,
+        "condition": condition.key,
+        "task_id": task.id,
+        "agent": args.agent,
+        "user": args.user,
+        "simulator_compliance": compliance,
+        "tool_calls": len(ep.tool_calls),
+        "empty_turns": empty_turns,
+        "agent_scripts": agent_scripts,
+        "seconds_per_task": elapsed_s,
+        "infra_error": ep.infra_error,
+        "simulator_empty": ep.simulator_empty,
+        "valid": valid,
+    }
+    _print_json(payload)
+    return 0 if valid else 1
 
 
 def _default_out_path(args: argparse.Namespace) -> Path:
@@ -398,8 +459,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
     p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
     p_run.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
+    p_run.add_argument(
+        "--save-transcripts",
+        action="store_true",
+        default=None,
+        help="save per-episode transcripts and tool logs to JSONL (default for --limit runs)",
+    )
+    p_run.add_argument(
+        "--no-save-transcripts",
+        dest="save_transcripts",
+        action="store_false",
+        help="disable saving per-episode transcripts",
+    )
     p_run.add_argument("--out", help="result JSON path")
     p_run.set_defaults(func=cmd_run)
+
+    p_doc = sub.add_parser("doctor", help="1-task smoke check for agent/simulator validity")
+    p_doc.add_argument("--agent", default="mock/perfect", help="mock/perfect or a LiteLLM model id")
+    p_doc.add_argument("--user", default="mock/user", help="mock/user or a LiteLLM model id")
+    p_doc.add_argument("--domain", default="mfs", choices=list_domains())
+    p_doc.add_argument("--condition", default="C2")
+    p_doc.add_argument("--max-steps", type=int, default=30)
+    p_doc.add_argument("--budget", type=float, default=0.0, help="USD budget guard (default: 0.0)")
+    p_doc.add_argument("--max-wait", type=float, default=None)
+    p_doc.set_defaults(func=cmd_doctor)
 
     p_score = sub.add_parser("score", help="summarise a result file")
     p_score.add_argument("result")
