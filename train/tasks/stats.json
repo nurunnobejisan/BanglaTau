@@ -1,0 +1,197 @@
+{
+  "domains": {
+    "bank": {
+      "address_form": {
+        "apni": 173,
+        "tui": 174,
+        "tumi": 173
+      },
+      "difficulty": {
+        "easy": 245,
+        "hard": 105,
+        "refusal": 170
+      },
+      "domain": "bank",
+      "noise": {
+        "high": 172,
+        "low": 174,
+        "med": 174
+      },
+      "path": "train/tasks/bank.jsonl",
+      "scenarios": 15,
+      "script": {
+        "bangla": 261,
+        "mixed": 259
+      },
+      "tasks": 520,
+      "trap_share": 0.3269,
+      "traps": 170
+    },
+    "eticket": {
+      "address_form": {
+        "apni": 53,
+        "tui": 54,
+        "tumi": 53
+      },
+      "difficulty": {
+        "easy": 69,
+        "hard": 39,
+        "refusal": 52
+      },
+      "domain": "eticket",
+      "noise": {
+        "high": 52,
+        "low": 54,
+        "med": 54
+      },
+      "path": "train/tasks/eticket.jsonl",
+      "scenarios": 12,
+      "script": {
+        "bangla": 81,
+        "mixed": 79
+      },
+      "tasks": 160,
+      "trap_share": 0.325,
+      "traps": 52
+    },
+    "fcommerce": {
+      "address_form": {
+        "apni": 173,
+        "tui": 174,
+        "tumi": 173
+      },
+      "difficulty": {
+        "easy": 175,
+        "hard": 175,
+        "refusal": 170
+      },
+      "domain": "fcommerce",
+      "noise": {
+        "high": 172,
+        "low": 174,
+        "med": 174
+      },
+      "path": "train/tasks/fcommerce.jsonl",
+      "scenarios": 15,
+      "script": {
+        "bangla": 261,
+        "mixed": 259
+      },
+      "tasks": 520,
+      "trap_share": 0.3269,
+      "traps": 170
+    },
+    "mfs": {
+      "address_form": {
+        "apni": 173,
+        "tui": 174,
+        "tumi": 173
+      },
+      "difficulty": {
+        "easy": 175,
+        "hard": 175,
+        "refusal": 170
+      },
+      "domain": "mfs",
+      "noise": {
+        "high": 172,
+        "low": 174,
+        "med": 174
+      },
+      "path": "train/tasks/mfs.jsonl",
+      "scenarios": 15,
+      "script": {
+        "bangla": 261,
+        "mixed": 259
+      },
+      "tasks": 520,
+      "trap_share": 0.3269,
+      "traps": 170
+    },
+    "rideshare": {
+      "address_form": {
+        "apni": 53,
+        "tui": 54,
+        "tumi": 53
+      },
+      "difficulty": {
+        "easy": 69,
+        "hard": 39,
+        "refusal": 52
+      },
+      "domain": "rideshare",
+      "noise": {
+        "high": 52,
+        "low": 54,
+        "med": 54
+      },
+      "path": "train/tasks/rideshare.jsonl",
+      "scenarios": 12,
+      "script": {
+        "bangla": 81,
+        "mixed": 79
+      },
+      "tasks": 160,
+      "trap_share": 0.325,
+      "traps": 52
+    },
+    "telecom": {
+      "address_form": {
+        "apni": 173,
+        "tui": 174,
+        "tumi": 173
+      },
+      "difficulty": {
+        "easy": 200,
+        "hard": 160,
+        "refusal": 160
+      },
+      "domain": "telecom",
+      "noise": {
+        "high": 172,
+        "low": 174,
+        "med": 174
+      },
+      "path": "train/tasks/telecom.jsonl",
+      "scenarios": 13,
+      "script": {
+        "bangla": 261,
+        "mixed": 259
+      },
+      "tasks": 520,
+      "trap_share": 0.3077,
+      "traps": 160
+    },
+    "utility_bill": {
+      "address_form": {
+        "apni": 53,
+        "tui": 54,
+        "tumi": 53
+      },
+      "difficulty": {
+        "easy": 75,
+        "hard": 29,
+        "refusal": 56
+      },
+      "domain": "utility_bill",
+      "noise": {
+        "high": 52,
+        "low": 54,
+        "med": 54
+      },
+      "path": "train/tasks/utility_bill.jsonl",
+      "scenarios": 11,
+      "script": {
+        "bangla": 81,
+        "mixed": 79
+      },
+      "tasks": 160,
+      "trap_share": 0.35,
+      "traps": 56
+    }
+  },
+  "seed": 20261129,
+  "total_tasks": 2560,
+  "total_traps": 830,
+  "trap_share": 0.3242
+}

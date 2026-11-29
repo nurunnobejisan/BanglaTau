@@ -33,7 +33,9 @@ Script = Literal["bangla", "mixed"]
 Noise = Literal["low", "med", "high"]
 Difficulty = Literal["easy", "hard", "refusal"]
 
-_TASK_ID_RE = re.compile(r"^(?P<domain>[a-z]+)-(?P<num>\d{4,})$")
+# Underscores are allowed for train-only OOD domains (e.g. utility_bill-5001);
+# the frozen v1.0 ids remain unchanged.
+_TASK_ID_RE = re.compile(r"^(?P<domain>[a-z_]+)-(?P<num>\d{4,})$")
 _HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 

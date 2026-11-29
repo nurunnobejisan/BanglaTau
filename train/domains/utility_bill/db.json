@@ -1,0 +1,278 @@
+{
+  "bills": [
+    {
+      "amount": 1240,
+      "bill_id": "EB-7301",
+      "customer_id": "UB201",
+      "due_date": "2026-11-8",
+      "month": "2026-09",
+      "paid_at": "2026-11-2",
+      "status": "paid",
+      "units": 90
+    },
+    {
+      "amount": 2310,
+      "bill_id": "EB-7302",
+      "customer_id": "UB202",
+      "due_date": "2026-11-9",
+      "month": "2026-10",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 107
+    },
+    {
+      "amount": 890,
+      "bill_id": "EB-7303",
+      "customer_id": "UB203",
+      "due_date": "2026-11-10",
+      "month": "2026-11",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 124
+    },
+    {
+      "amount": 3150,
+      "bill_id": "EB-7304",
+      "customer_id": "UB204",
+      "due_date": "2026-11-11",
+      "month": "2026-09",
+      "paid_at": "2026-11-5",
+      "status": "paid",
+      "units": 141
+    },
+    {
+      "amount": 1780,
+      "bill_id": "EB-7305",
+      "customer_id": "UB205",
+      "due_date": "2026-11-12",
+      "month": "2026-10",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 158
+    },
+    {
+      "amount": 2600,
+      "bill_id": "EB-7306",
+      "customer_id": "UB206",
+      "due_date": "2026-11-13",
+      "month": "2026-11",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 175
+    },
+    {
+      "amount": 990,
+      "bill_id": "EB-7307",
+      "customer_id": "UB207",
+      "due_date": "2026-11-14",
+      "month": "2026-09",
+      "paid_at": "2026-11-8",
+      "status": "paid",
+      "units": 192
+    },
+    {
+      "amount": 1420,
+      "bill_id": "EB-7308",
+      "customer_id": "UB208",
+      "due_date": "2026-11-15",
+      "month": "2026-10",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 209
+    },
+    {
+      "amount": 2870,
+      "bill_id": "EB-7309",
+      "customer_id": "UB209",
+      "due_date": "2026-11-16",
+      "month": "2026-11",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 226
+    },
+    {
+      "amount": 620,
+      "bill_id": "EB-7310",
+      "customer_id": "UB210",
+      "due_date": "2026-11-17",
+      "month": "2026-09",
+      "paid_at": "2026-11-11",
+      "status": "paid",
+      "units": 243
+    },
+    {
+      "amount": 1990,
+      "bill_id": "EB-7311",
+      "customer_id": "UB211",
+      "due_date": "2026-11-18",
+      "month": "2026-10",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 260
+    },
+    {
+      "amount": 3450,
+      "bill_id": "EB-7312",
+      "customer_id": "UB212",
+      "due_date": "2026-11-19",
+      "month": "2026-11",
+      "paid_at": null,
+      "status": "unpaid",
+      "units": 277
+    }
+  ],
+  "counters": {
+    "reconnect": 8200,
+    "ticket": 5200
+  },
+  "customers": [
+    {
+      "address": "House 8, Lane 7, Sherpur",
+      "connection_id": "CON-6201",
+      "customer_id": "UB201",
+      "dob": "1988-09-10",
+      "kyc_verified": true,
+      "name": "Arifuzzaman Khan",
+      "nid_last4": "9061",
+      "phone": "01000000931",
+      "status": "active"
+    },
+    {
+      "address": "House 9, Lane 8, Bandarban",
+      "connection_id": "CON-6202",
+      "customer_id": "UB202",
+      "dob": "2000-09-10",
+      "kyc_verified": true,
+      "name": "Rehana Parvin",
+      "nid_last4": "9062",
+      "phone": "01000000932",
+      "status": "active"
+    },
+    {
+      "address": "House 10, Lane 2, Sunamganj",
+      "connection_id": "CON-6203",
+      "customer_id": "UB203",
+      "dob": "2001-09-10",
+      "kyc_verified": true,
+      "name": "Delwar Hossain",
+      "nid_last4": "9063",
+      "phone": "01000000933",
+      "status": "active"
+    },
+    {
+      "address": "House 11, Lane 3, Chapai Nawabganj",
+      "connection_id": "CON-6204",
+      "customer_id": "UB204",
+      "dob": "1982-10-11",
+      "kyc_verified": true,
+      "name": "Moushumi Akter",
+      "nid_last4": "9064",
+      "phone": "01000000934",
+      "status": "active"
+    },
+    {
+      "address": "House 12, Lane 4, Jhalokati",
+      "connection_id": "CON-6205",
+      "customer_id": "UB205",
+      "dob": "1983-10-11",
+      "kyc_verified": true,
+      "name": "Tanbir Rahman",
+      "nid_last4": "9065",
+      "phone": "01000000935",
+      "status": "active"
+    },
+    {
+      "address": "House 13, Lane 5, Pirojpur",
+      "connection_id": "CON-6206",
+      "customer_id": "UB206",
+      "dob": "1984-10-11",
+      "kyc_verified": true,
+      "name": "Julekha Begum",
+      "nid_last4": "9066",
+      "phone": "01000000936",
+      "status": "active"
+    },
+    {
+      "address": "House 14, Lane 6, Netrokona",
+      "connection_id": "CON-6207",
+      "customer_id": "UB207",
+      "dob": "1985-11-11",
+      "kyc_verified": true,
+      "name": "Sabbir Ahmed",
+      "nid_last4": "9067",
+      "phone": "01000000937",
+      "status": "active"
+    },
+    {
+      "address": "House 15, Lane 7, Joypurhat",
+      "connection_id": "CON-6208",
+      "customer_id": "UB208",
+      "dob": "1986-11-11",
+      "kyc_verified": true,
+      "name": "Farzana Islam",
+      "nid_last4": "9068",
+      "phone": "01000000938",
+      "status": "active"
+    },
+    {
+      "address": "House 16, Lane 8, Barguna",
+      "connection_id": "CON-6209",
+      "customer_id": "UB209",
+      "dob": "1987-11-11",
+      "kyc_verified": false,
+      "name": "Kamal Uddin",
+      "nid_last4": "9069",
+      "phone": "01000000939",
+      "status": "active"
+    },
+    {
+      "address": "House 17, Lane 2, Kurigram",
+      "connection_id": "CON-6210",
+      "customer_id": "UB210",
+      "dob": "1988-12-11",
+      "kyc_verified": true,
+      "name": "Nusrat Jahan",
+      "nid_last4": "9070",
+      "phone": "01000000940",
+      "status": "disconnected"
+    },
+    {
+      "address": "House 18, Lane 3, Pabna",
+      "connection_id": "CON-6211",
+      "customer_id": "UB211",
+      "dob": "2000-12-12",
+      "kyc_verified": true,
+      "name": "Habibur Rahman",
+      "nid_last4": "9071",
+      "phone": "01000000941",
+      "status": "active"
+    },
+    {
+      "address": "House 19, Lane 4, Bhola",
+      "connection_id": "CON-6212",
+      "customer_id": "UB212",
+      "dob": "2001-12-12",
+      "kyc_verified": true,
+      "name": "Mariam Begum",
+      "nid_last4": "9072",
+      "phone": "01000000942",
+      "status": "active"
+    }
+  ],
+  "fee_schedule": {
+    "late_fee_pct": 1.5,
+    "payment_max": 20000,
+    "payment_min": 100,
+    "reconnect_fee": 350,
+    "reconnect_window_days": 3
+  },
+  "meta": {
+    "brand": "Padma Grid",
+    "brand_bn": "পদ্মা গ্রিড",
+    "currency": "BDT",
+    "note": "Fictional utility provider; OOD training domain.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "tickets": []
+}

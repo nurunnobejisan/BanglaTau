@@ -1,0 +1,312 @@
+{
+  "accounts": [
+    {
+      "balance": 18450,
+      "cash_out_today": 12000,
+      "daily_send_limit": 50000,
+      "dob": "1982-01-02",
+      "joined": "2019-01-10",
+      "kyc_verified": true,
+      "name": "Nazmul Karim",
+      "nid_last4": "9001",
+      "phone": "01000000901",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 6200,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1983-01-02",
+      "joined": "2020-02-11",
+      "kyc_verified": true,
+      "name": "Shamima Begum",
+      "nid_last4": "9002",
+      "phone": "01000000902",
+      "sent_today": 4000,
+      "status": "active"
+    },
+    {
+      "balance": 33750,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1984-01-02",
+      "joined": "2021-03-12",
+      "kyc_verified": true,
+      "name": "Arifuzzaman Khan",
+      "nid_last4": "9003",
+      "phone": "01000000903",
+      "sent_today": 24500,
+      "status": "active"
+    },
+    {
+      "balance": 990,
+      "cash_out_today": 12000,
+      "daily_send_limit": 25000,
+      "dob": "1985-02-02",
+      "joined": "2022-04-13",
+      "kyc_verified": true,
+      "name": "Rehana Parvin",
+      "nid_last4": "9004",
+      "phone": "01000000904",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 42100,
+      "cash_out_today": 0,
+      "daily_send_limit": 50000,
+      "dob": "1986-02-02",
+      "joined": "2023-05-14",
+      "kyc_verified": true,
+      "name": "Delwar Hossain",
+      "nid_last4": "9005",
+      "phone": "01000000905",
+      "sent_today": 9000,
+      "status": "active"
+    },
+    {
+      "balance": 7500,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1987-02-02",
+      "joined": "2019-06-15",
+      "kyc_verified": true,
+      "name": "Moushumi Akter",
+      "nid_last4": "9006",
+      "phone": "01000000906",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 15800,
+      "cash_out_today": 12000,
+      "daily_send_limit": 25000,
+      "dob": "1988-03-02",
+      "joined": "2020-07-16",
+      "kyc_verified": true,
+      "name": "Tanbir Rahman",
+      "nid_last4": "9007",
+      "phone": "01000000907",
+      "sent_today": 1000,
+      "status": "active"
+    },
+    {
+      "balance": 26000,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "2000-03-03",
+      "joined": "2021-08-17",
+      "kyc_verified": false,
+      "name": "Julekha Begum",
+      "nid_last4": "9008",
+      "phone": "01000000908",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 1250,
+      "cash_out_today": 0,
+      "daily_send_limit": 50000,
+      "dob": "2001-03-03",
+      "joined": "2022-09-18",
+      "kyc_verified": true,
+      "name": "Sabbir Ahmed",
+      "nid_last4": "9009",
+      "phone": "01000000909",
+      "sent_today": 24900,
+      "status": "active"
+    },
+    {
+      "balance": 30500,
+      "cash_out_today": 12000,
+      "daily_send_limit": 25000,
+      "dob": "1982-04-03",
+      "joined": "2023-01-10",
+      "kyc_verified": true,
+      "name": "Farzana Islam",
+      "nid_last4": "9010",
+      "phone": "01000000910",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 8800,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1983-04-03",
+      "joined": "2019-02-11",
+      "kyc_verified": true,
+      "name": "Kamal Uddin",
+      "nid_last4": "9011",
+      "phone": "01000000911",
+      "sent_today": 3500,
+      "status": "active"
+    },
+    {
+      "balance": 47200,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1984-04-03",
+      "joined": "2020-03-12",
+      "kyc_verified": true,
+      "name": "Nusrat Jahan",
+      "nid_last4": "9012",
+      "phone": "01000000912",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 640,
+      "cash_out_today": 12000,
+      "daily_send_limit": 50000,
+      "dob": "1985-05-03",
+      "joined": "2021-04-13",
+      "kyc_verified": false,
+      "name": "Habibur Rahman",
+      "nid_last4": "9013",
+      "phone": "01000000913",
+      "sent_today": 0,
+      "status": "dormant"
+    },
+    {
+      "balance": 21300,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1986-05-03",
+      "joined": "2022-05-14",
+      "kyc_verified": true,
+      "name": "Mariam Begum",
+      "nid_last4": "9014",
+      "phone": "01000000914",
+      "sent_today": 18000,
+      "status": "active"
+    },
+    {
+      "balance": 11900,
+      "cash_out_today": 0,
+      "daily_send_limit": 25000,
+      "dob": "1987-05-04",
+      "joined": "2023-06-15",
+      "kyc_verified": true,
+      "name": "Iqbal Hossain",
+      "nid_last4": "9015",
+      "phone": "01000000915",
+      "sent_today": 0,
+      "status": "active"
+    },
+    {
+      "balance": 28900,
+      "cash_out_today": 12000,
+      "daily_send_limit": 25000,
+      "dob": "1988-06-04",
+      "joined": "2019-07-16",
+      "kyc_verified": true,
+      "name": "Sultana Razia",
+      "nid_last4": "9016",
+      "phone": "01000000916",
+      "sent_today": 600,
+      "status": "active"
+    }
+  ],
+  "counters": {
+    "dispute": 6000,
+    "reset": 800,
+    "txn": 8800
+  },
+  "disputes": [],
+  "fee_schedule": {
+    "add_money_fee": 0,
+    "add_money_per_txn_cap": 50000,
+    "cash_out_daily_cap": 25000,
+    "cash_out_tiers": [
+      {
+        "max": 999,
+        "min": 1,
+        "min_fee": 15,
+        "rate_bp": 150
+      },
+      {
+        "max": 4999,
+        "min": 1000,
+        "min_fee": 0,
+        "rate_bp": 125
+      },
+      {
+        "max": 25000,
+        "min": 5000,
+        "min_fee": 0,
+        "rate_bp": 100
+      }
+    ],
+    "send_money_fee": 0
+  },
+  "meta": {
+    "brand": "Ruposhi Pay",
+    "brand_note": "Fictional wallet used only by BanglaTau-Train.",
+    "currency": "BDT",
+    "domain": "mfs",
+    "phone_pattern": "01000000xxx",
+    "today": "2026-11-29",
+    "train_seed": 20261129,
+    "version": "train-1.0"
+  },
+  "pin_resets": [],
+  "transactions": [
+    {
+      "amount": 1500,
+      "at": "2026-11-27T09:12:00",
+      "fee": 0,
+      "from": "01000000901",
+      "note": "",
+      "status": "completed",
+      "to": "01000000904",
+      "txn_id": "T8801",
+      "type": "send_money"
+    },
+    {
+      "amount": 4000,
+      "at": "2026-11-26T16:40:00",
+      "fee": 50,
+      "from": "01000000902",
+      "note": "",
+      "status": "completed",
+      "to": "AGENT-COUNTER",
+      "txn_id": "T8802",
+      "type": "cash_out"
+    },
+    {
+      "amount": 999,
+      "at": "2026-11-25T11:05:00",
+      "fee": 0,
+      "from": "01000000903",
+      "note": "recipient mistyped",
+      "status": "completed",
+      "to": "01000000910",
+      "txn_id": "T8803",
+      "type": "send_money"
+    },
+    {
+      "amount": 10000,
+      "at": "2026-11-24T08:30:00",
+      "fee": 0,
+      "from": "BANK",
+      "note": "",
+      "status": "completed",
+      "to": "01000000905",
+      "txn_id": "T8804",
+      "type": "add_money"
+    },
+    {
+      "amount": 2500,
+      "at": "2026-11-23T14:18:00",
+      "fee": 0,
+      "from": "01000000906",
+      "note": "",
+      "status": "completed",
+      "to": "01000000902",
+      "txn_id": "T8805",
+      "type": "send_money"
+    }
+  ]
+}

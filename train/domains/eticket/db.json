@@ -1,0 +1,352 @@
+{
+  "bookings": [
+    {
+      "booked_at": "2026-11-05",
+      "booking_id": "BK-9401",
+      "cancelled_at": null,
+      "fare": 450,
+      "journey_id": "JY-5101",
+      "passenger_id": "PS401",
+      "seat": "1A",
+      "status": "cancelled"
+    },
+    {
+      "booked_at": "2026-11-06",
+      "booking_id": "BK-9402",
+      "cancelled_at": null,
+      "fare": 720,
+      "journey_id": "JY-5102",
+      "passenger_id": "PS402",
+      "seat": "2B",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-07",
+      "booking_id": "BK-9403",
+      "cancelled_at": null,
+      "fare": 310,
+      "journey_id": "JY-5103",
+      "passenger_id": "PS403",
+      "seat": "3C",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-08",
+      "booking_id": "BK-9404",
+      "cancelled_at": null,
+      "fare": 980,
+      "journey_id": "JY-5104",
+      "passenger_id": "PS404",
+      "seat": "4D",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-09",
+      "booking_id": "BK-9405",
+      "cancelled_at": null,
+      "fare": 560,
+      "journey_id": "JY-5105",
+      "passenger_id": "PS405",
+      "seat": "5A",
+      "status": "cancelled"
+    },
+    {
+      "booked_at": "2026-11-10",
+      "booking_id": "BK-9406",
+      "cancelled_at": null,
+      "fare": 810,
+      "journey_id": "JY-5106",
+      "passenger_id": "PS406",
+      "seat": "6B",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-11",
+      "booking_id": "BK-9407",
+      "cancelled_at": null,
+      "fare": 390,
+      "journey_id": "JY-5107",
+      "passenger_id": "PS407",
+      "seat": "7C",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-12",
+      "booking_id": "BK-9408",
+      "cancelled_at": null,
+      "fare": 640,
+      "journey_id": "JY-5108",
+      "passenger_id": "PS408",
+      "seat": "8D",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-13",
+      "booking_id": "BK-9409",
+      "cancelled_at": null,
+      "fare": 1120,
+      "journey_id": "JY-5109",
+      "passenger_id": "PS409",
+      "seat": "1A",
+      "status": "cancelled"
+    },
+    {
+      "booked_at": "2026-11-14",
+      "booking_id": "BK-9410",
+      "cancelled_at": null,
+      "fare": 480,
+      "journey_id": "JY-5110",
+      "passenger_id": "PS410",
+      "seat": "2B",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-15",
+      "booking_id": "BK-9411",
+      "cancelled_at": null,
+      "fare": 730,
+      "journey_id": "JY-5111",
+      "passenger_id": "PS411",
+      "seat": "3C",
+      "status": "confirmed"
+    },
+    {
+      "booked_at": "2026-11-16",
+      "booking_id": "BK-9412",
+      "cancelled_at": null,
+      "fare": 590,
+      "journey_id": "JY-5112",
+      "passenger_id": "PS412",
+      "seat": "4D",
+      "status": "confirmed"
+    }
+  ],
+  "counters": {
+    "refund": 9500,
+    "ticket": 7500
+  },
+  "fee_schedule": {
+    "cancel_cutoff_hours": 24,
+    "cancel_fee_pct": 10.0,
+    "refund_days": "7-10 working days",
+    "reschedule_fee": 150
+  },
+  "journeys": [
+    {
+      "base_fare": 450,
+      "departure": "2026-12-01T06:00:00",
+      "destination": "Sherpur",
+      "journey_id": "JY-5101",
+      "operator": "Bornali Paribahan",
+      "origin": "Pabna",
+      "seats_left": 3
+    },
+    {
+      "base_fare": 720,
+      "departure": "2026-12-02T07:00:00",
+      "destination": "Bandarban",
+      "journey_id": "JY-5102",
+      "operator": "Bornali Paribahan",
+      "origin": "Bhola",
+      "seats_left": 4
+    },
+    {
+      "base_fare": 310,
+      "departure": "2026-12-03T08:00:00",
+      "destination": "Sunamganj",
+      "journey_id": "JY-5103",
+      "operator": "Bornali Paribahan",
+      "origin": "Meherpur",
+      "seats_left": 5
+    },
+    {
+      "base_fare": 980,
+      "departure": "2026-12-04T06:00:00",
+      "destination": "Chapai Nawabganj",
+      "journey_id": "JY-5104",
+      "operator": "Bornali Paribahan",
+      "origin": "Naogaon",
+      "seats_left": 6
+    },
+    {
+      "base_fare": 560,
+      "departure": "2026-12-05T07:00:00",
+      "destination": "Jhalokati",
+      "journey_id": "JY-5105",
+      "operator": "Bornali Paribahan",
+      "origin": "Gopalganj",
+      "seats_left": 7
+    },
+    {
+      "base_fare": 810,
+      "departure": "2026-12-06T08:00:00",
+      "destination": "Pirojpur",
+      "journey_id": "JY-5106",
+      "operator": "Bornali Paribahan",
+      "origin": "Sherpur",
+      "seats_left": 8
+    },
+    {
+      "base_fare": 390,
+      "departure": "2026-12-07T06:00:00",
+      "destination": "Netrokona",
+      "journey_id": "JY-5107",
+      "operator": "Bornali Paribahan",
+      "origin": "Bandarban",
+      "seats_left": 9
+    },
+    {
+      "base_fare": 640,
+      "departure": "2026-12-08T07:00:00",
+      "destination": "Joypurhat",
+      "journey_id": "JY-5108",
+      "operator": "Bornali Paribahan",
+      "origin": "Sunamganj",
+      "seats_left": 10
+    },
+    {
+      "base_fare": 1120,
+      "departure": "2026-12-09T08:00:00",
+      "destination": "Barguna",
+      "journey_id": "JY-5109",
+      "operator": "Bornali Paribahan",
+      "origin": "Chapai Nawabganj",
+      "seats_left": 11
+    },
+    {
+      "base_fare": 480,
+      "departure": "2026-12-10T06:00:00",
+      "destination": "Kurigram",
+      "journey_id": "JY-5110",
+      "operator": "Bornali Paribahan",
+      "origin": "Jhalokati",
+      "seats_left": 12
+    },
+    {
+      "base_fare": 730,
+      "departure": "2026-12-11T07:00:00",
+      "destination": "Pabna",
+      "journey_id": "JY-5111",
+      "operator": "Bornali Paribahan",
+      "origin": "Pirojpur",
+      "seats_left": 13
+    },
+    {
+      "base_fare": 590,
+      "departure": "2026-12-12T08:00:00",
+      "destination": "Bhola",
+      "journey_id": "JY-5112",
+      "operator": "Bornali Paribahan",
+      "origin": "Netrokona",
+      "seats_left": 14
+    }
+  ],
+  "meta": {
+    "brand": "Bornali Ticketing",
+    "brand_bn": "বর্ণালী টিকেটিং",
+    "currency": "BDT",
+    "note": "Fictional bus/train ticketing; OOD training domain.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "passengers": [
+    {
+      "dob": "2001-03-13",
+      "kyc_verified": true,
+      "name": "Mariam Begum",
+      "nid_last4": "9081",
+      "passenger_id": "PS401",
+      "phone": "01810000931"
+    },
+    {
+      "dob": "1982-04-13",
+      "kyc_verified": true,
+      "name": "Iqbal Hossain",
+      "nid_last4": "9082",
+      "passenger_id": "PS402",
+      "phone": "01810000932"
+    },
+    {
+      "dob": "1983-04-13",
+      "kyc_verified": true,
+      "name": "Sultana Razia",
+      "nid_last4": "9083",
+      "passenger_id": "PS403",
+      "phone": "01810000933"
+    },
+    {
+      "dob": "1984-04-13",
+      "kyc_verified": true,
+      "name": "Rakibul Hasan",
+      "nid_last4": "9084",
+      "passenger_id": "PS404",
+      "phone": "01810000934"
+    },
+    {
+      "dob": "1985-05-14",
+      "kyc_verified": true,
+      "name": "Ayesha Siddika",
+      "nid_last4": "9085",
+      "passenger_id": "PS405",
+      "phone": "01810000935"
+    },
+    {
+      "dob": "1986-05-14",
+      "kyc_verified": true,
+      "name": "Mahfuzur Rahman",
+      "nid_last4": "9086",
+      "passenger_id": "PS406",
+      "phone": "01810000936"
+    },
+    {
+      "dob": "1987-05-14",
+      "kyc_verified": false,
+      "name": "Parveen Akter",
+      "nid_last4": "9087",
+      "passenger_id": "PS407",
+      "phone": "01810000937"
+    },
+    {
+      "dob": "1988-06-14",
+      "kyc_verified": true,
+      "name": "Nazmul Karim",
+      "nid_last4": "9088",
+      "passenger_id": "PS408",
+      "phone": "01810000938"
+    },
+    {
+      "dob": "2000-06-14",
+      "kyc_verified": true,
+      "name": "Shamima Begum",
+      "nid_last4": "9089",
+      "passenger_id": "PS409",
+      "phone": "01810000939"
+    },
+    {
+      "dob": "2001-06-14",
+      "kyc_verified": true,
+      "name": "Arifuzzaman Khan",
+      "nid_last4": "9090",
+      "passenger_id": "PS410",
+      "phone": "01810000940"
+    },
+    {
+      "dob": "1982-07-14",
+      "kyc_verified": true,
+      "name": "Rehana Parvin",
+      "nid_last4": "9091",
+      "passenger_id": "PS411",
+      "phone": "01810000941"
+    },
+    {
+      "dob": "1983-07-15",
+      "kyc_verified": true,
+      "name": "Delwar Hossain",
+      "nid_last4": "9092",
+      "passenger_id": "PS412",
+      "phone": "01810000942"
+    }
+  ],
+  "refunds": [],
+  "tickets": []
+}

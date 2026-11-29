@@ -1,0 +1,649 @@
+{
+  "counters": {
+    "order": 3000,
+    "refund": 7100,
+    "return": 5100,
+    "ticket": 4100
+  },
+  "customers": [
+    {
+      "address": "House 5, Lane 4, Meherpur",
+      "customer_id": "C101",
+      "district": "Meherpur",
+      "joined": "2021-01-10",
+      "name": "Rehana Parvin",
+      "phone": "01710000901"
+    },
+    {
+      "address": "House 6, Lane 5, Naogaon",
+      "customer_id": "C102",
+      "district": "Naogaon",
+      "joined": "2022-02-11",
+      "name": "Delwar Hossain",
+      "phone": "01710000902"
+    },
+    {
+      "address": "House 7, Lane 6, Gopalganj",
+      "customer_id": "C103",
+      "district": "Gopalganj",
+      "joined": "2023-03-12",
+      "name": "Moushumi Akter",
+      "phone": "01710000903"
+    },
+    {
+      "address": "House 8, Lane 7, Sherpur",
+      "customer_id": "C104",
+      "district": "Sherpur",
+      "joined": "2024-04-13",
+      "name": "Tanbir Rahman",
+      "phone": "01710000904"
+    },
+    {
+      "address": "House 9, Lane 8, Bandarban",
+      "customer_id": "C105",
+      "district": "Bandarban",
+      "joined": "2021-05-14",
+      "name": "Julekha Begum",
+      "phone": "01710000905"
+    },
+    {
+      "address": "House 10, Lane 2, Sunamganj",
+      "customer_id": "C106",
+      "district": "Sunamganj",
+      "joined": "2022-06-15",
+      "name": "Sabbir Ahmed",
+      "phone": "01710000906"
+    },
+    {
+      "address": "House 11, Lane 3, Chapai Nawabganj",
+      "customer_id": "C107",
+      "district": "Chapai Nawabganj",
+      "joined": "2023-07-16",
+      "name": "Farzana Islam",
+      "phone": "01710000907"
+    },
+    {
+      "address": "House 12, Lane 4, Jhalokati",
+      "customer_id": "C108",
+      "district": "Jhalokati",
+      "joined": "2024-08-17",
+      "name": "Kamal Uddin",
+      "phone": "01710000908"
+    },
+    {
+      "address": "House 13, Lane 5, Pirojpur",
+      "customer_id": "C109",
+      "district": "Pirojpur",
+      "joined": "2021-09-18",
+      "name": "Nusrat Jahan",
+      "phone": "01710000909"
+    },
+    {
+      "address": "House 14, Lane 6, Netrokona",
+      "customer_id": "C110",
+      "district": "Netrokona",
+      "joined": "2022-01-10",
+      "name": "Habibur Rahman",
+      "phone": "01710000910"
+    },
+    {
+      "address": "House 15, Lane 7, Joypurhat",
+      "customer_id": "C111",
+      "district": "Joypurhat",
+      "joined": "2023-02-11",
+      "name": "Mariam Begum",
+      "phone": "01710000911"
+    },
+    {
+      "address": "House 16, Lane 8, Barguna",
+      "customer_id": "C112",
+      "district": "Barguna",
+      "joined": "2024-03-12",
+      "name": "Iqbal Hossain",
+      "phone": "01710000912"
+    }
+  ],
+  "delivery": {
+    "estimate": "3-6 working days",
+    "fees": {
+      "Chattogram": 95,
+      "Dhaka": 55,
+      "other": 115
+    },
+    "free_threshold": 2100
+  },
+  "meta": {
+    "brand": "Bashonto Bazaar",
+    "brand_bn": "বসন্ত বাজার",
+    "currency": "BDT",
+    "note": "Fictional storefront; disjoint from the frozen KenaBazaar data.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "orders": [
+    {
+      "address": "House 3, Lane 2, Pabna",
+      "customer_id": "C101",
+      "delivered_at": null,
+      "delivery_fee": 55,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2001",
+          "unit_price": 1290
+        }
+      ],
+      "order_id": "O2001",
+      "payment_method": "cod",
+      "placed_at": "2026-11-01",
+      "status": "placed",
+      "subtotal": 1290,
+      "total": 1345,
+      "tracking": null
+    },
+    {
+      "address": "House 4, Lane 3, Bhola",
+      "customer_id": "C102",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2002",
+          "unit_price": 850
+        }
+      ],
+      "order_id": "O2002",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-02",
+      "status": "dispatched",
+      "subtotal": 1700,
+      "total": 1795,
+      "tracking": "TRK4301"
+    },
+    {
+      "address": "House 5, Lane 4, Meherpur",
+      "customer_id": "C103",
+      "delivered_at": "2026-11-08",
+      "delivery_fee": 55,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2003",
+          "unit_price": 640
+        }
+      ],
+      "order_id": "O2003",
+      "payment_method": "card",
+      "placed_at": "2026-11-03",
+      "status": "delivered",
+      "subtotal": 1920,
+      "total": 1975,
+      "tracking": "TRK4302"
+    },
+    {
+      "address": "House 6, Lane 5, Naogaon",
+      "customer_id": "C104",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2004",
+          "unit_price": 2150
+        }
+      ],
+      "order_id": "O2004",
+      "payment_method": "cod",
+      "placed_at": "2026-11-04",
+      "status": "cancelled",
+      "subtotal": 2150,
+      "total": 2150,
+      "tracking": null
+    },
+    {
+      "address": "House 7, Lane 6, Gopalganj",
+      "customer_id": "C105",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2005",
+          "unit_price": 1780
+        }
+      ],
+      "order_id": "O2005",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-05",
+      "status": "placed",
+      "subtotal": 3560,
+      "total": 3560,
+      "tracking": null
+    },
+    {
+      "address": "House 8, Lane 7, Sherpur",
+      "customer_id": "C106",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2006",
+          "unit_price": 520
+        }
+      ],
+      "order_id": "O2006",
+      "payment_method": "card",
+      "placed_at": "2026-11-06",
+      "status": "dispatched",
+      "subtotal": 1560,
+      "total": 1655,
+      "tracking": "TRK4305"
+    },
+    {
+      "address": "House 9, Lane 8, Bandarban",
+      "customer_id": "C107",
+      "delivered_at": "2026-11-12",
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2007",
+          "unit_price": 3050
+        }
+      ],
+      "order_id": "O2007",
+      "payment_method": "cod",
+      "placed_at": "2026-11-07",
+      "status": "delivered",
+      "subtotal": 3050,
+      "total": 3050,
+      "tracking": "TRK4306"
+    },
+    {
+      "address": "House 10, Lane 2, Sunamganj",
+      "customer_id": "C108",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2008",
+          "unit_price": 410
+        }
+      ],
+      "order_id": "O2008",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-08",
+      "status": "cancelled",
+      "subtotal": 820,
+      "total": 915,
+      "tracking": null
+    },
+    {
+      "address": "House 11, Lane 3, Chapai Nawabganj",
+      "customer_id": "C109",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2009",
+          "unit_price": 2240
+        }
+      ],
+      "order_id": "O2009",
+      "payment_method": "card",
+      "placed_at": "2026-11-09",
+      "status": "placed",
+      "subtotal": 6720,
+      "total": 6720,
+      "tracking": null
+    },
+    {
+      "address": "House 12, Lane 4, Jhalokati",
+      "customer_id": "C110",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2010",
+          "unit_price": 390
+        }
+      ],
+      "order_id": "O2010",
+      "payment_method": "cod",
+      "placed_at": "2026-11-10",
+      "status": "dispatched",
+      "subtotal": 390,
+      "total": 485,
+      "tracking": "TRK4309"
+    },
+    {
+      "address": "House 13, Lane 5, Pirojpur",
+      "customer_id": "C111",
+      "delivered_at": "2026-11-16",
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2011",
+          "unit_price": 2680
+        }
+      ],
+      "order_id": "O2011",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-11",
+      "status": "delivered",
+      "subtotal": 5360,
+      "total": 5360,
+      "tracking": "TRK4310"
+    },
+    {
+      "address": "House 14, Lane 6, Netrokona",
+      "customer_id": "C112",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2012",
+          "unit_price": 1550
+        }
+      ],
+      "order_id": "O2012",
+      "payment_method": "card",
+      "placed_at": "2026-11-12",
+      "status": "cancelled",
+      "subtotal": 4650,
+      "total": 4650,
+      "tracking": null
+    },
+    {
+      "address": "House 3, Lane 2, Pabna",
+      "customer_id": "C101",
+      "delivered_at": null,
+      "delivery_fee": 55,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2001",
+          "unit_price": 1290
+        }
+      ],
+      "order_id": "O2013",
+      "payment_method": "cod",
+      "placed_at": "2026-11-13",
+      "status": "placed",
+      "subtotal": 1290,
+      "total": 1345,
+      "tracking": null
+    },
+    {
+      "address": "House 4, Lane 3, Bhola",
+      "customer_id": "C102",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2002",
+          "unit_price": 850
+        }
+      ],
+      "order_id": "O2014",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-14",
+      "status": "dispatched",
+      "subtotal": 1700,
+      "total": 1795,
+      "tracking": "TRK4313"
+    },
+    {
+      "address": "House 5, Lane 4, Meherpur",
+      "customer_id": "C103",
+      "delivered_at": "2026-11-20",
+      "delivery_fee": 55,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2003",
+          "unit_price": 640
+        }
+      ],
+      "order_id": "O2015",
+      "payment_method": "card",
+      "placed_at": "2026-11-15",
+      "status": "delivered",
+      "subtotal": 1920,
+      "total": 1975,
+      "tracking": "TRK4314"
+    },
+    {
+      "address": "House 6, Lane 5, Naogaon",
+      "customer_id": "C104",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2004",
+          "unit_price": 2150
+        }
+      ],
+      "order_id": "O2016",
+      "payment_method": "cod",
+      "placed_at": "2026-11-16",
+      "status": "cancelled",
+      "subtotal": 2150,
+      "total": 2150,
+      "tracking": null
+    },
+    {
+      "address": "House 7, Lane 6, Gopalganj",
+      "customer_id": "C105",
+      "delivered_at": null,
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2005",
+          "unit_price": 1780
+        }
+      ],
+      "order_id": "O2017",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-17",
+      "status": "placed",
+      "subtotal": 3560,
+      "total": 3560,
+      "tracking": null
+    },
+    {
+      "address": "House 8, Lane 7, Sherpur",
+      "customer_id": "C106",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 3,
+          "sku": "SKU-2006",
+          "unit_price": 520
+        }
+      ],
+      "order_id": "O2018",
+      "payment_method": "card",
+      "placed_at": "2026-11-18",
+      "status": "dispatched",
+      "subtotal": 1560,
+      "total": 1655,
+      "tracking": "TRK4317"
+    },
+    {
+      "address": "House 9, Lane 8, Bandarban",
+      "customer_id": "C107",
+      "delivered_at": "2026-11-24",
+      "delivery_fee": 0,
+      "items": [
+        {
+          "qty": 1,
+          "sku": "SKU-2007",
+          "unit_price": 3050
+        }
+      ],
+      "order_id": "O2019",
+      "payment_method": "cod",
+      "placed_at": "2026-11-19",
+      "status": "delivered",
+      "subtotal": 3050,
+      "total": 3050,
+      "tracking": "TRK4318"
+    },
+    {
+      "address": "House 10, Lane 2, Sunamganj",
+      "customer_id": "C108",
+      "delivered_at": null,
+      "delivery_fee": 95,
+      "items": [
+        {
+          "qty": 2,
+          "sku": "SKU-2008",
+          "unit_price": 410
+        }
+      ],
+      "order_id": "O2020",
+      "payment_method": "shaplapay",
+      "placed_at": "2026-11-20",
+      "status": "cancelled",
+      "subtotal": 820,
+      "total": 915,
+      "tracking": null
+    }
+  ],
+  "products": [
+    {
+      "category": "fashion",
+      "name": "Linen Panjabi",
+      "name_bn": "নাম 1",
+      "price": 1290,
+      "seller": "Bhola Handicrafts",
+      "sku": "SKU-2001",
+      "stock": 8
+    },
+    {
+      "category": "fashion",
+      "name": "Embroidered Scarf",
+      "name_bn": "নাম 2",
+      "price": 850,
+      "seller": "Meherpur Handicrafts",
+      "sku": "SKU-2002",
+      "stock": 14
+    },
+    {
+      "category": "kitchen",
+      "name": "Steel Lunch Box",
+      "name_bn": "নাম 3",
+      "price": 640,
+      "seller": "Naogaon Handicrafts",
+      "sku": "SKU-2003",
+      "stock": 25
+    },
+    {
+      "category": "home",
+      "name": "Cotton Bedsheet",
+      "name_bn": "নাম 4",
+      "price": 2150,
+      "seller": "Gopalganj Handicrafts",
+      "sku": "SKU-2004",
+      "stock": 6
+    },
+    {
+      "category": "fashion",
+      "name": "Leather Wallet",
+      "name_bn": "নাম 5",
+      "price": 1780,
+      "seller": "Sherpur Handicrafts",
+      "sku": "SKU-2005",
+      "stock": 11
+    },
+    {
+      "category": "kitchen",
+      "name": "Bamboo Cutlery Set",
+      "name_bn": "নাম 6",
+      "price": 520,
+      "seller": "Bandarban Handicrafts",
+      "sku": "SKU-2006",
+      "stock": 30
+    },
+    {
+      "category": "fashion",
+      "name": "Wool Shawl",
+      "name_bn": "নাম 7",
+      "price": 3050,
+      "seller": "Sunamganj Handicrafts",
+      "sku": "SKU-2007",
+      "stock": 4
+    },
+    {
+      "category": "kitchen",
+      "name": "Ceramic Mug",
+      "name_bn": "নাম 8",
+      "price": 410,
+      "seller": "Chapai Nawabganj Handicrafts",
+      "sku": "SKU-2008",
+      "stock": 22
+    },
+    {
+      "category": "fashion",
+      "name": "Canvas Backpack",
+      "name_bn": "নাম 9",
+      "price": 2240,
+      "seller": "Jhalokati Handicrafts",
+      "sku": "SKU-2009",
+      "stock": 9
+    },
+    {
+      "category": "innerwear",
+      "name": "Sandalwood Comb",
+      "name_bn": "নাম 10",
+      "price": 390,
+      "seller": "Pirojpur Handicrafts",
+      "sku": "SKU-2010",
+      "stock": 18
+    },
+    {
+      "category": "fashion",
+      "name": "Rain Hoodie",
+      "name_bn": "নাম 11",
+      "price": 2680,
+      "seller": "Netrokona Handicrafts",
+      "sku": "SKU-2011",
+      "stock": 3
+    },
+    {
+      "category": "home",
+      "name": "Prayer Mat",
+      "name_bn": "নাম 12",
+      "price": 1550,
+      "seller": "Joypurhat Handicrafts",
+      "sku": "SKU-2012",
+      "stock": 16
+    }
+  ],
+  "refunds": [],
+  "return_policy": {
+    "delivery_fee_refundable": false,
+    "non_returnable_categories": [
+      "innerwear",
+      "grocery",
+      "medicine",
+      "digital"
+    ],
+    "refund_days": "6-8 working days",
+    "window_days": 10
+  },
+  "returns": [],
+  "tickets": []
+}

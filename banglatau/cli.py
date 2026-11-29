@@ -53,13 +53,33 @@ def _print_json(obj: Any) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _domains_root(root: str | None) -> Path | None:
+    """Resolve ``--root`` to a directory of domain folders.
+
+    ``--root train`` points at the train project root (which holds
+    ``train/domains/``); a direct domains directory also works.  ``None`` keeps
+    the frozen benchmark behaviour exactly as before.
+    """
+    if root is None:
+        return None
+    path = Path(root).expanduser().resolve()
+    if (path / "domains").is_dir():
+        return path / "domains"
+    return path
+
+
 def cmd_oracle(args: argparse.Namespace) -> int:
+    root = _domains_root(getattr(args, "root", None))
     if args.all or not args.domain:
-        report = run_oracle_all()
+        report = run_oracle_all(root=root)
         summary = summarize(report)
         _print_json(summary)
         return 0 if summary["ok"] else 1
-    results = run_oracle(args.domain)
+    try:
+        results = run_oracle(args.domain, root=root)
+    except KeyError as exc:
+        _print_json({"error": str(exc)})
+        return 1
     failed = [r.as_dict() for r in results if not r.ok]
     summary = {
         "domain": args.domain,
@@ -378,8 +398,13 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_oracle = sub.add_parser("oracle", help="replay golden actions and verify DB hashes")
-    p_oracle.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
+    p_oracle.add_argument("--domain", help="one domain (default: all)")
     p_oracle.add_argument("--all", action="store_true", help="run every domain (default)")
+    p_oracle.add_argument(
+        "--root",
+        help="alternate domains root (e.g. 'train' for BanglaTau-Train); "
+             "omitted means the frozen v1.0 benchmark",
+    )
     p_oracle.set_defaults(func=cmd_oracle)
 
     p_run = sub.add_parser("run", help="run an experiment")

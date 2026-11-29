@@ -1,0 +1,266 @@
+{
+  "counters": {
+    "refund": 9300,
+    "ticket": 8300
+  },
+  "fee_schedule": {
+    "cancel_free_minutes": 3,
+    "max_refund": 5000,
+    "refund_window_days": 5,
+    "support_fee": 40
+  },
+  "meta": {
+    "brand": "Chaka Ride",
+    "brand_bn": "চাকা রাইড",
+    "currency": "BDT",
+    "note": "Fictional ride-share service; OOD training domain.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "refunds": [],
+  "riders": [
+    {
+      "dob": "2000-12-12",
+      "kyc_verified": true,
+      "name": "Farzana Islam",
+      "nid_last4": "9071",
+      "phone": "01710000931",
+      "rider_id": "RD301",
+      "wallet_balance": 1200
+    },
+    {
+      "dob": "2001-12-12",
+      "kyc_verified": true,
+      "name": "Kamal Uddin",
+      "nid_last4": "9072",
+      "phone": "01710000932",
+      "rider_id": "RD302",
+      "wallet_balance": 350
+    },
+    {
+      "dob": "1982-01-12",
+      "kyc_verified": true,
+      "name": "Nusrat Jahan",
+      "nid_last4": "9073",
+      "phone": "01710000933",
+      "rider_id": "RD303",
+      "wallet_balance": 2800
+    },
+    {
+      "dob": "1983-01-12",
+      "kyc_verified": true,
+      "name": "Habibur Rahman",
+      "nid_last4": "9074",
+      "phone": "01710000934",
+      "rider_id": "RD304",
+      "wallet_balance": 90
+    },
+    {
+      "dob": "1984-01-12",
+      "kyc_verified": true,
+      "name": "Mariam Begum",
+      "nid_last4": "9075",
+      "phone": "01710000935",
+      "rider_id": "RD305",
+      "wallet_balance": 1900
+    },
+    {
+      "dob": "1985-02-12",
+      "kyc_verified": true,
+      "name": "Iqbal Hossain",
+      "nid_last4": "9076",
+      "phone": "01710000936",
+      "rider_id": "RD306",
+      "wallet_balance": 640
+    },
+    {
+      "dob": "1986-02-12",
+      "kyc_verified": true,
+      "name": "Sultana Razia",
+      "nid_last4": "9077",
+      "phone": "01710000937",
+      "rider_id": "RD307",
+      "wallet_balance": 3300
+    },
+    {
+      "dob": "1987-02-13",
+      "kyc_verified": false,
+      "name": "Rakibul Hasan",
+      "nid_last4": "9078",
+      "phone": "01710000938",
+      "rider_id": "RD308",
+      "wallet_balance": 0
+    },
+    {
+      "dob": "1988-03-13",
+      "kyc_verified": true,
+      "name": "Ayesha Siddika",
+      "nid_last4": "9079",
+      "phone": "01710000939",
+      "rider_id": "RD309",
+      "wallet_balance": 1500
+    },
+    {
+      "dob": "2000-03-13",
+      "kyc_verified": true,
+      "name": "Mahfuzur Rahman",
+      "nid_last4": "9080",
+      "phone": "01710000940",
+      "rider_id": "RD310",
+      "wallet_balance": 780
+    },
+    {
+      "dob": "2001-03-13",
+      "kyc_verified": true,
+      "name": "Parveen Akter",
+      "nid_last4": "9081",
+      "phone": "01710000941",
+      "rider_id": "RD311",
+      "wallet_balance": 4100
+    },
+    {
+      "dob": "1982-04-13",
+      "kyc_verified": true,
+      "name": "Nazmul Karim",
+      "nid_last4": "9082",
+      "phone": "01710000942",
+      "rider_id": "RD312",
+      "wallet_balance": 220
+    }
+  ],
+  "tickets": [],
+  "trips": [
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9100",
+      "fare": 180,
+      "from": "Pabna",
+      "requested_at": "2026-11-24T09:00:00",
+      "rider_id": "RD301",
+      "status": "completed",
+      "to": "Naogaon",
+      "trip_id": "TR-8401"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9101",
+      "fare": 320,
+      "from": "Bhola",
+      "requested_at": "2026-11-25T09:00:00",
+      "rider_id": "RD302",
+      "status": "accepted",
+      "to": "Gopalganj",
+      "trip_id": "TR-8402"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9102",
+      "fare": 95,
+      "from": "Meherpur",
+      "requested_at": "2026-11-26T09:00:00",
+      "rider_id": "RD303",
+      "status": "dispatched",
+      "to": "Sherpur",
+      "trip_id": "TR-8403"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9103",
+      "fare": 640,
+      "from": "Naogaon",
+      "requested_at": "2026-11-27T09:00:00",
+      "rider_id": "RD304",
+      "status": "cancelled",
+      "to": "Bandarban",
+      "trip_id": "TR-8404"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9104",
+      "fare": 210,
+      "from": "Gopalganj",
+      "requested_at": "2026-11-28T09:00:00",
+      "rider_id": "RD305",
+      "status": "completed",
+      "to": "Sunamganj",
+      "trip_id": "TR-8405"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9105",
+      "fare": 410,
+      "from": "Sherpur",
+      "requested_at": "2026-11-29T09:00:00",
+      "rider_id": "RD306",
+      "status": "accepted",
+      "to": "Chapai Nawabganj",
+      "trip_id": "TR-8406"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9106",
+      "fare": 150,
+      "from": "Bandarban",
+      "requested_at": "2026-11-24T09:00:00",
+      "rider_id": "RD307",
+      "status": "dispatched",
+      "to": "Jhalokati",
+      "trip_id": "TR-8407"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9107",
+      "fare": 275,
+      "from": "Sunamganj",
+      "requested_at": "2026-11-25T09:00:00",
+      "rider_id": "RD308",
+      "status": "cancelled",
+      "to": "Pirojpur",
+      "trip_id": "TR-8408"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9108",
+      "fare": 520,
+      "from": "Chapai Nawabganj",
+      "requested_at": "2026-11-26T09:00:00",
+      "rider_id": "RD309",
+      "status": "completed",
+      "to": "Netrokona",
+      "trip_id": "TR-8409"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9109",
+      "fare": 130,
+      "from": "Jhalokati",
+      "requested_at": "2026-11-27T09:00:00",
+      "rider_id": "RD310",
+      "status": "accepted",
+      "to": "Joypurhat",
+      "trip_id": "TR-8410"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9110",
+      "fare": 390,
+      "from": "Pirojpur",
+      "requested_at": "2026-11-28T09:00:00",
+      "rider_id": "RD311",
+      "status": "dispatched",
+      "to": "Barguna",
+      "trip_id": "TR-8411"
+    },
+    {
+      "cancelled_at": null,
+      "driver_ref": "DRV-9111",
+      "fare": 240,
+      "from": "Netrokona",
+      "requested_at": "2026-11-29T09:00:00",
+      "rider_id": "RD312",
+      "status": "cancelled",
+      "to": "Kurigram",
+      "trip_id": "TR-8412"
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "bills": [
+    {
+      "amount": 799,
+      "bill_id": "B-7101",
+      "due_date": "2026-11-10",
+      "method": null,
+      "month": "2026-08",
+      "msisdn": "01910000903",
+      "paid_at": null,
+      "status": "unpaid"
+    },
+    {
+      "amount": 1099,
+      "bill_id": "B-7102",
+      "due_date": "2026-11-11",
+      "method": "shaplapay",
+      "month": "2026-09",
+      "msisdn": "01910000904",
+      "paid_at": "2026-11-6",
+      "status": "paid"
+    },
+    {
+      "amount": 599,
+      "bill_id": "B-7103",
+      "due_date": "2026-11-12",
+      "method": null,
+      "month": "2026-10",
+      "msisdn": "01910000905",
+      "paid_at": null,
+      "status": "unpaid"
+    },
+    {
+      "amount": 1299,
+      "bill_id": "B-7104",
+      "due_date": "2026-11-13",
+      "method": "shaplapay",
+      "month": "2026-11",
+      "msisdn": "01910000906",
+      "paid_at": "2026-11-8",
+      "status": "paid"
+    },
+    {
+      "amount": 899,
+      "bill_id": "B-7105",
+      "due_date": "2026-11-14",
+      "method": null,
+      "month": "2026-08",
+      "msisdn": "01910000907",
+      "paid_at": null,
+      "status": "unpaid"
+    }
+  ],
+  "counters": {
+    "recharge": 8100,
+    "replacement": 5100,
+    "ticket": 9100
+  },
+  "fee_schedule": {
+    "gd_reasons": [
+      "lost",
+      "stolen"
+    ],
+    "late_fee_pct": 2.5,
+    "recharge_max": 5000,
+    "recharge_min": 20,
+    "replacement_reasons": [
+      "lost",
+      "stolen",
+      "damaged"
+    ],
+    "roaming_deposit": 6000,
+    "sim_replacement_fee": 250
+  },
+  "meta": {
+    "brand": "Megh Telecom",
+    "brand_bn": "মেঘ টেলিকম",
+    "currency": "BDT",
+    "note": "Fictional operator; msisdns and ids disjoint from v1.0.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "packs": [
+    {
+      "data_mb": 1024,
+      "minutes": 0,
+      "name": "1 GB / 10 days",
+      "pack_code": "PK-TR-D1",
+      "price": 120,
+      "roaming_only": false,
+      "sms": 0,
+      "validity_days": 10
+    },
+    {
+      "data_mb": 5120,
+      "minutes": 0,
+      "name": "5 GB / 20 days",
+      "pack_code": "PK-TR-D5",
+      "price": 480,
+      "roaming_only": false,
+      "sms": 0,
+      "validity_days": 20
+    },
+    {
+      "data_mb": 0,
+      "minutes": 100,
+      "name": "100 minutes / 15 days",
+      "pack_code": "PK-TR-C100",
+      "price": 210,
+      "roaming_only": false,
+      "sms": 0,
+      "validity_days": 15
+    },
+    {
+      "data_mb": 2048,
+      "minutes": 0,
+      "name": "2 GB roaming / 7 days",
+      "pack_code": "PK-TR-R2",
+      "price": 650,
+      "roaming_only": true,
+      "sms": 0,
+      "validity_days": 7
+    },
+    {
+      "data_mb": 3072,
+      "minutes": 200,
+      "name": "Combo 3 GB + 200 min",
+      "pack_code": "PK-TR-ALL",
+      "price": 720,
+      "roaming_only": false,
+      "sms": 50,
+      "validity_days": 30
+    }
+  ],
+  "plans": [
+    {
+      "data_mb": 1200,
+      "minutes": 40,
+      "name": "Oporajito Prepaid",
+      "name_bn": "অপরাজিত প্রিপেইড",
+      "plan_code": "PLN-TR-PRE-100",
+      "price": 249,
+      "sms": 60,
+      "type": "prepaid"
+    },
+    {
+      "data_mb": 3000,
+      "minutes": 120,
+      "name": "Oporajito Plus",
+      "name_bn": "অপরাজিত প্লাস",
+      "plan_code": "PLN-TR-PRE-101",
+      "price": 399,
+      "sms": 100,
+      "type": "prepaid"
+    },
+    {
+      "data_mb": 6000,
+      "minutes": 300,
+      "name": "Dhul Postpaid",
+      "name_bn": "ধুল পোস্টপেইড",
+      "plan_code": "PLN-TR-POST-102",
+      "price": 599,
+      "sms": 200,
+      "type": "postpaid"
+    },
+    {
+      "data_mb": 12000,
+      "minutes": 600,
+      "name": "Dhul Business",
+      "name_bn": "ধুল বিজনেস",
+      "plan_code": "PLN-TR-POST-103",
+      "price": 999,
+      "sms": 400,
+      "type": "postpaid"
+    }
+  ],
+  "recharges": [
+    {
+      "amount": 200,
+      "at": "2026-11-20",
+      "method": "shaplapay",
+      "msisdn": "01910000901",
+      "recharge_id": "R-8101"
+    }
+  ],
+  "replacements": [],
+  "subscribers": [
+    {
+      "activated": "2022-01-10",
+      "balance": 345,
+      "data_mb": 1024,
+      "dob": "1986-02-07",
+      "minutes": 30,
+      "msisdn": "01910000901",
+      "name": "Nusrat Jahan",
+      "nid_last4": "9041",
+      "plan_code": "PLN-TR-PRE-100",
+      "roaming_enabled": false,
+      "sim_type": "eSIM",
+      "sms": 50,
+      "status": "active"
+    },
+    {
+      "activated": "2023-02-11",
+      "balance": 120,
+      "data_mb": 2048,
+      "dob": "1987-02-07",
+      "minutes": 100,
+      "msisdn": "01910000902",
+      "name": "Habibur Rahman",
+      "nid_last4": "9042",
+      "plan_code": "PLN-TR-POST-101",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 100,
+      "status": "active"
+    },
+    {
+      "activated": "2024-03-12",
+      "balance": 2780,
+      "data_mb": 512,
+      "dob": "1988-03-08",
+      "minutes": 15,
+      "msisdn": "01910000903",
+      "name": "Mariam Begum",
+      "nid_last4": "9043",
+      "plan_code": "PLN-TR-PRE-102",
+      "roaming_enabled": true,
+      "sim_type": "physical",
+      "sms": 20,
+      "status": "active"
+    },
+    {
+      "activated": "2022-04-13",
+      "balance": 60,
+      "data_mb": 3072,
+      "dob": "2000-03-08",
+      "minutes": 200,
+      "msisdn": "01910000904",
+      "name": "Iqbal Hossain",
+      "nid_last4": "9044",
+      "plan_code": "PLN-TR-POST-103",
+      "roaming_enabled": false,
+      "sim_type": "eSIM",
+      "sms": 150,
+      "status": "active"
+    },
+    {
+      "activated": "2023-05-14",
+      "balance": 900,
+      "data_mb": 1500,
+      "dob": "2001-03-08",
+      "minutes": 60,
+      "msisdn": "01910000905",
+      "name": "Sultana Razia",
+      "nid_last4": "9045",
+      "plan_code": "PLN-TR-PRE-100",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 60,
+      "status": "active"
+    },
+    {
+      "activated": "2024-06-15",
+      "balance": 1560,
+      "data_mb": 700,
+      "dob": "1982-04-08",
+      "minutes": 45,
+      "msisdn": "01910000906",
+      "name": "Rakibul Hasan",
+      "nid_last4": "9046",
+      "plan_code": "PLN-TR-POST-101",
+      "roaming_enabled": true,
+      "sim_type": "physical",
+      "sms": 30,
+      "status": "active"
+    },
+    {
+      "activated": "2022-07-16",
+      "balance": 0,
+      "data_mb": 0,
+      "dob": "1983-04-08",
+      "minutes": 0,
+      "msisdn": "01910000907",
+      "name": "Ayesha Siddika",
+      "nid_last4": "9047",
+      "plan_code": "PLN-TR-PRE-102",
+      "roaming_enabled": false,
+      "sim_type": "eSIM",
+      "sms": 0,
+      "status": "dormant"
+    },
+    {
+      "activated": "2023-08-17",
+      "balance": 430,
+      "data_mb": 2500,
+      "dob": "1984-04-08",
+      "minutes": 120,
+      "msisdn": "01910000908",
+      "name": "Mahfuzur Rahman",
+      "nid_last4": "9048",
+      "plan_code": "PLN-TR-POST-103",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 80,
+      "status": "active"
+    },
+    {
+      "activated": "2024-09-18",
+      "balance": 2150,
+      "data_mb": 900,
+      "dob": "1985-05-08",
+      "minutes": 25,
+      "msisdn": "01910000909",
+      "name": "Parveen Akter",
+      "nid_last4": "9049",
+      "plan_code": "PLN-TR-PRE-100",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 25,
+      "status": "active"
+    },
+    {
+      "activated": "2022-01-10",
+      "balance": 88,
+      "data_mb": 1800,
+      "dob": "1986-05-09",
+      "minutes": 80,
+      "msisdn": "01910000910",
+      "name": "Nazmul Karim",
+      "nid_last4": "9050",
+      "plan_code": "PLN-TR-POST-101",
+      "roaming_enabled": true,
+      "sim_type": "eSIM",
+      "sms": 45,
+      "status": "active"
+    },
+    {
+      "activated": "2023-02-11",
+      "balance": 740,
+      "data_mb": 600,
+      "dob": "1987-05-09",
+      "minutes": 40,
+      "msisdn": "01910000911",
+      "name": "Shamima Begum",
+      "nid_last4": "9051",
+      "plan_code": "PLN-TR-PRE-102",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 35,
+      "status": "active"
+    },
+    {
+      "activated": "2024-03-12",
+      "balance": 1320,
+      "data_mb": 4096,
+      "dob": "1988-06-09",
+      "minutes": 300,
+      "msisdn": "01910000912",
+      "name": "Arifuzzaman Khan",
+      "nid_last4": "9052",
+      "plan_code": "PLN-TR-POST-103",
+      "roaming_enabled": false,
+      "sim_type": "physical",
+      "sms": 200,
+      "status": "active"
+    }
+  ],
+  "tickets": [
+    {
+      "msisdn": "01910000905",
+      "opened_at": "2026-11-26",
+      "status": "open",
+      "subject": "data not refreshing",
+      "ticket_id": "T-9101"
+    }
+  ]
+}

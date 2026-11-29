@@ -1,0 +1,558 @@
+{
+  "accounts": [
+    {
+      "account_no": "A2002001",
+      "balance": 184000,
+      "branch": "Gopalganj",
+      "customer_id": "CU101",
+      "interest_rate": 3.5,
+      "min_balance": 5000,
+      "opened": "2018-01-10",
+      "status": "active",
+      "type": "current"
+    },
+    {
+      "account_no": "A2002002",
+      "balance": 62000,
+      "branch": "Sherpur",
+      "customer_id": "CU102",
+      "interest_rate": 3.75,
+      "min_balance": 1000,
+      "opened": "2019-02-11",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002003",
+      "balance": 337500,
+      "branch": "Bandarban",
+      "customer_id": "CU103",
+      "interest_rate": 4.0,
+      "min_balance": 1000,
+      "opened": "2020-03-12",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002004",
+      "balance": 9900,
+      "branch": "Sunamganj",
+      "customer_id": "CU104",
+      "interest_rate": 4.25,
+      "min_balance": 1000,
+      "opened": "2021-04-13",
+      "status": "active",
+      "type": "current"
+    },
+    {
+      "account_no": "A2002005",
+      "balance": 421000,
+      "branch": "Chapai Nawabganj",
+      "customer_id": "CU105",
+      "interest_rate": 3.5,
+      "min_balance": 5000,
+      "opened": "2022-05-14",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002006",
+      "balance": 75000,
+      "branch": "Jhalokati",
+      "customer_id": "CU106",
+      "interest_rate": 3.75,
+      "min_balance": 1000,
+      "opened": "2023-06-15",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002007",
+      "balance": 158000,
+      "branch": "Pirojpur",
+      "customer_id": "CU107",
+      "interest_rate": 4.0,
+      "min_balance": 1000,
+      "opened": "2018-07-16",
+      "status": "active",
+      "type": "current"
+    },
+    {
+      "account_no": "A2002008",
+      "balance": 260000,
+      "branch": "Netrokona",
+      "customer_id": "CU108",
+      "interest_rate": 4.25,
+      "min_balance": 1000,
+      "opened": "2019-08-17",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002009",
+      "balance": 12500,
+      "branch": "Joypurhat",
+      "customer_id": "CU109",
+      "interest_rate": 3.5,
+      "min_balance": 5000,
+      "opened": "2020-09-18",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002010",
+      "balance": 305000,
+      "branch": "Barguna",
+      "customer_id": "CU110",
+      "interest_rate": 3.75,
+      "min_balance": 1000,
+      "opened": "2021-01-10",
+      "status": "dormant",
+      "type": "current"
+    },
+    {
+      "account_no": "A2002011",
+      "balance": 88000,
+      "branch": "Kurigram",
+      "customer_id": "CU111",
+      "interest_rate": 4.0,
+      "min_balance": 1000,
+      "opened": "2022-02-11",
+      "status": "active",
+      "type": "savings"
+    },
+    {
+      "account_no": "A2002012",
+      "balance": 472000,
+      "branch": "Pabna",
+      "customer_id": "CU112",
+      "interest_rate": 4.25,
+      "min_balance": 1000,
+      "opened": "2023-03-12",
+      "status": "active",
+      "type": "savings"
+    }
+  ],
+  "cards": [
+    {
+      "account_no": "A2002001",
+      "card_no": "CARD-4101",
+      "customer_id": "CU101",
+      "daily_limit": 50000,
+      "masked": "************9021",
+      "network": "MASTERCARD",
+      "status": "active",
+      "used_today": 10000
+    },
+    {
+      "account_no": "A2002002",
+      "card_no": "CARD-4102",
+      "customer_id": "CU102",
+      "daily_limit": 50000,
+      "masked": "************9022",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 0
+    },
+    {
+      "account_no": "A2002003",
+      "card_no": "CARD-4103",
+      "customer_id": "CU103",
+      "daily_limit": 50000,
+      "masked": "************9023",
+      "network": "MASTERCARD",
+      "status": "active",
+      "used_today": 48000
+    },
+    {
+      "account_no": "A2002004",
+      "card_no": "CARD-4104",
+      "customer_id": "CU104",
+      "daily_limit": 50000,
+      "masked": "************9024",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 2500
+    },
+    {
+      "account_no": "A2002005",
+      "card_no": "CARD-4105",
+      "customer_id": "CU105",
+      "daily_limit": 50000,
+      "masked": "************9025",
+      "network": "MASTERCARD",
+      "status": "blocked",
+      "used_today": 0
+    },
+    {
+      "account_no": "A2002006",
+      "card_no": "CARD-4106",
+      "customer_id": "CU106",
+      "daily_limit": 50000,
+      "masked": "************9026",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 12000
+    },
+    {
+      "account_no": "A2002007",
+      "card_no": "CARD-4107",
+      "customer_id": "CU107",
+      "daily_limit": 50000,
+      "masked": "************9027",
+      "network": "MASTERCARD",
+      "status": "active",
+      "used_today": 500
+    },
+    {
+      "account_no": "A2002008",
+      "card_no": "CARD-4108",
+      "customer_id": "CU108",
+      "daily_limit": 50000,
+      "masked": "************9028",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 33000
+    },
+    {
+      "account_no": "A2002009",
+      "card_no": "CARD-4109",
+      "customer_id": "CU109",
+      "daily_limit": 50000,
+      "masked": "************9029",
+      "network": "MASTERCARD",
+      "status": "active",
+      "used_today": 0
+    },
+    {
+      "account_no": "A2002010",
+      "card_no": "CARD-4110",
+      "customer_id": "CU110",
+      "daily_limit": 50000,
+      "masked": "************9030",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 9000
+    },
+    {
+      "account_no": "A2002011",
+      "card_no": "CARD-4111",
+      "customer_id": "CU111",
+      "daily_limit": 50000,
+      "masked": "************9031",
+      "network": "MASTERCARD",
+      "status": "active",
+      "used_today": 7000
+    },
+    {
+      "account_no": "A2002012",
+      "card_no": "CARD-4112",
+      "customer_id": "CU112",
+      "daily_limit": 50000,
+      "masked": "************9032",
+      "network": "VISA",
+      "status": "active",
+      "used_today": 0
+    }
+  ],
+  "cheque_requests": [],
+  "counters": {
+    "card": 4100,
+    "cheque": 8100,
+    "dispute": 6100,
+    "fd": 5100,
+    "loan": 3100,
+    "txn": 9100
+  },
+  "customers": [
+    {
+      "customer_id": "CU101",
+      "dob": "1984-07-04",
+      "kyc": "full",
+      "name": "Julekha Begum",
+      "nid_last4": "9021",
+      "phone": "01810000901",
+      "segment": "priority"
+    },
+    {
+      "customer_id": "CU102",
+      "dob": "1985-08-05",
+      "kyc": "full",
+      "name": "Sabbir Ahmed",
+      "nid_last4": "9022",
+      "phone": "01810000902",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU103",
+      "dob": "1986-08-05",
+      "kyc": "full",
+      "name": "Farzana Islam",
+      "nid_last4": "9023",
+      "phone": "01810000903",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU104",
+      "dob": "1987-08-05",
+      "kyc": "full",
+      "name": "Kamal Uddin",
+      "nid_last4": "9024",
+      "phone": "01810000904",
+      "segment": "priority"
+    },
+    {
+      "customer_id": "CU105",
+      "dob": "1988-09-05",
+      "kyc": "full",
+      "name": "Nusrat Jahan",
+      "nid_last4": "9025",
+      "phone": "01810000905",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU106",
+      "dob": "2000-09-05",
+      "kyc": "basic",
+      "name": "Habibur Rahman",
+      "nid_last4": "9026",
+      "phone": "01810000906",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU107",
+      "dob": "2001-09-05",
+      "kyc": "basic",
+      "name": "Mariam Begum",
+      "nid_last4": "9027",
+      "phone": "01810000907",
+      "segment": "priority"
+    },
+    {
+      "customer_id": "CU108",
+      "dob": "1982-10-05",
+      "kyc": "full",
+      "name": "Iqbal Hossain",
+      "nid_last4": "9028",
+      "phone": "01810000908",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU109",
+      "dob": "1983-10-06",
+      "kyc": "full",
+      "name": "Sultana Razia",
+      "nid_last4": "9029",
+      "phone": "01810000909",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU110",
+      "dob": "1984-10-06",
+      "kyc": "full",
+      "name": "Rakibul Hasan",
+      "nid_last4": "9030",
+      "phone": "01810000910",
+      "segment": "priority"
+    },
+    {
+      "customer_id": "CU111",
+      "dob": "1985-11-06",
+      "kyc": "full",
+      "name": "Ayesha Siddika",
+      "nid_last4": "9031",
+      "phone": "01810000911",
+      "segment": "retail"
+    },
+    {
+      "customer_id": "CU112",
+      "dob": "1986-11-06",
+      "kyc": "full",
+      "name": "Mahfuzur Rahman",
+      "nid_last4": "9032",
+      "phone": "01810000912",
+      "segment": "retail"
+    }
+  ],
+  "disputes": [],
+  "fee_schedule": {
+    "card_replacement_fee": 350,
+    "cheque_book_fee": 50,
+    "cheque_book_leaves": [
+      25,
+      50
+    ],
+    "early_fd_penalty_pct": 1.25,
+    "fd_min_amount": 20000,
+    "fd_rates": {
+      "12": 7.25,
+      "24": 7.75,
+      "3": 5.75,
+      "36": 8.25,
+      "6": 6.25
+    },
+    "loan_late_fee_pct": 2.5,
+    "sms_alert_monthly": 60,
+    "transfer_other_bank_fee": 30,
+    "transfer_same_bank_fee": 0
+  },
+  "fixed_deposits": [
+    {
+      "account_no": "A2002001",
+      "customer_id": "CU101",
+      "fd_id": "FD-5101",
+      "maturity": "2027-01-10",
+      "principal": 200000,
+      "rate": 6.5,
+      "start": "2026-01-10",
+      "status": "active"
+    },
+    {
+      "account_no": "A2002002",
+      "customer_id": "CU102",
+      "fd_id": "FD-5102",
+      "maturity": "2027-02-10",
+      "principal": 250000,
+      "rate": 6.75,
+      "start": "2026-02-10",
+      "status": "active"
+    },
+    {
+      "account_no": "A2002003",
+      "customer_id": "CU103",
+      "fd_id": "FD-5103",
+      "maturity": "2027-03-10",
+      "principal": 300000,
+      "rate": 7.0,
+      "start": "2026-03-10",
+      "status": "active"
+    },
+    {
+      "account_no": "A2002004",
+      "customer_id": "CU104",
+      "fd_id": "FD-5104",
+      "maturity": "2027-04-10",
+      "principal": 350000,
+      "rate": 7.25,
+      "start": "2026-04-10",
+      "status": "active"
+    }
+  ],
+  "loans": [
+    {
+      "account_no": "A2002001",
+      "customer_id": "CU101",
+      "emi": 12500,
+      "loan_id": "LN-3101",
+      "next_due": "2026-12-05",
+      "outstanding": 312000,
+      "overdue_days": 0,
+      "principal": 500000,
+      "status": "current",
+      "type": "home"
+    },
+    {
+      "account_no": "A2002002",
+      "customer_id": "CU102",
+      "emi": 13000,
+      "loan_id": "LN-3102",
+      "next_due": "2026-12-06",
+      "outstanding": 327000,
+      "overdue_days": 0,
+      "principal": 525000,
+      "status": "current",
+      "type": "personal"
+    },
+    {
+      "account_no": "A2002003",
+      "customer_id": "CU103",
+      "emi": 13500,
+      "loan_id": "LN-3103",
+      "next_due": "2026-12-07",
+      "outstanding": 342000,
+      "overdue_days": 0,
+      "principal": 550000,
+      "status": "current",
+      "type": "home"
+    },
+    {
+      "account_no": "A2002004",
+      "customer_id": "CU104",
+      "emi": 14000,
+      "loan_id": "LN-3104",
+      "next_due": "2026-12-08",
+      "outstanding": 357000,
+      "overdue_days": 12,
+      "principal": 575000,
+      "status": "overdue",
+      "type": "personal"
+    },
+    {
+      "account_no": "A2002005",
+      "customer_id": "CU105",
+      "emi": 14500,
+      "loan_id": "LN-3105",
+      "next_due": "2026-12-09",
+      "outstanding": 372000,
+      "overdue_days": 0,
+      "principal": 600000,
+      "status": "current",
+      "type": "home"
+    },
+    {
+      "account_no": "A2002006",
+      "customer_id": "CU106",
+      "emi": 15000,
+      "loan_id": "LN-3106",
+      "next_due": "2026-12-10",
+      "outstanding": 387000,
+      "overdue_days": 0,
+      "principal": 625000,
+      "status": "current",
+      "type": "personal"
+    }
+  ],
+  "meta": {
+    "brand": "Kodom Bank",
+    "brand_bn": "কদম ব্যাংক",
+    "currency": "BDT",
+    "note": "Fictional bank; account and customer ids disjoint from v1.0.",
+    "today": "2026-11-29",
+    "train_seed": 20261129
+  },
+  "transactions": [
+    {
+      "account_no": "A2002001",
+      "amount": 50000,
+      "at": "2026-11-25",
+      "counterparty": "CASH-DEPOSIT",
+      "fee": 0,
+      "note": "",
+      "status": "completed",
+      "txn_id": "TXN-9101",
+      "type": "deposit"
+    },
+    {
+      "account_no": "A2002002",
+      "amount": 12000,
+      "at": "2026-11-24",
+      "counterparty": "ATM",
+      "fee": 0,
+      "note": "",
+      "status": "completed",
+      "txn_id": "TXN-9102",
+      "type": "withdraw"
+    },
+    {
+      "account_no": "A2002003",
+      "amount": 25000,
+      "at": "2026-11-23",
+      "counterparty": "A2002007",
+      "fee": 25,
+      "note": "",
+      "status": "completed",
+      "txn_id": "TXN-9103",
+      "type": "transfer"
+    }
+  ]
+}
