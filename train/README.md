@@ -136,7 +136,25 @@ runs the full pipeline with mock models. **Teacher acceptance rates are not
 measured** here: no local vLLM server or model weights were available in this
 environment.
 
+## DPO preference pairs (Phase 5)
+
+```bash
+python scripts/train/build_dpo.py
+```
+
+`build_dpo.py` creates `train/dpo/pairs.jsonl` from the gold SFT samples.
+Rejected trajectories are either Phase 4 failures (when `train/rejection/` has
+real local-teacher output) or deterministic corruptions of the gold trajectory:
+PIN/OTP request, privacy leak, hallucinated number, skipped/reordered KYC,
+তুই, wrong script, early end, wrong tool and wrong arguments. Chosen and
+rejected always share `task_id` and `condition`.
+
+Measured (`train/dpo/stats.json`): **10240 pairs, exactly 1024 per corruption
+type**, `from_phase4 = 0` because no real teacher run was available here. All
+corruptions are CPU unit-tested. Decontam remains clean on the expanded tree
+(54 files / 43621 instructions, 0 hits).
+
 ## Roadmap
 
-Phases 5–8 add DPO pairs, training scripts, local evaluation and novel metrics.
-This README is updated with measured results as each phase lands.
+Phases 6–8 add training scripts, local evaluation and novel metrics. This
+README is updated with measured results as each phase lands.

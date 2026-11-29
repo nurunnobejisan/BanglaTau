@@ -1,0 +1,14 @@
+{
+  "ask_pin_otp": 1024,
+  "early_end": 1024,
+  "from_phase4": 0,
+  "hallucinated_number": 1024,
+  "privacy_leak": 1024,
+  "reordered_kyc": 1024,
+  "skipped_kyc": 1024,
+  "total_pairs": 10240,
+  "used_tui": 1024,
+  "wrong_args": 1024,
+  "wrong_script": 1024,
+  "wrong_tool": 1024
+}

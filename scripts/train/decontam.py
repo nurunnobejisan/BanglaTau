@@ -157,13 +157,15 @@ def collect_instructions(train_root: Path) -> list[tuple[str, str]]:
             for key in ("instructions", "instruction", "prompt"):
                 if isinstance(item.get(key), str) and item[key].strip():
                     out.append((source, item[key]))
-            messages = item.get("messages") or item.get("transcript") or []
-            if isinstance(messages, list):
+            for message_field in ("messages", "transcript", "chosen", "rejected"):
+                messages = item.get(message_field) or []
+                if not isinstance(messages, list):
+                    continue
                 for msg in messages:
                     if isinstance(msg, dict) and msg.get("role") == "user":
                         text = str(msg.get("content") or "")
                         if text.strip() and not text.startswith("###DONE###"):
-                            out.append((source, text))
+                            out.append((f"{source}:{message_field}", text))
     return out
 
 
