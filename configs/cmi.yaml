@@ -1,0 +1,156 @@
+# Configuration for BanglaTau word/token-level Code-Mixing Index (CMI).
+# All thresholds and wordlists are centralized here (no magic numbers in code).
+
+tagger_version: "1.0.0"
+
+# Number of unambiguous neighbours to inspect on each side of an ambiguous token.
+neighbour_window: 2
+
+# Warning threshold for unknown-token rate (unk / total tokens).
+unk_warn_threshold: 0.10
+
+# Canonical task field measured for static CMI backfill.
+default_field: "user.instructions"
+
+# Brand and entity names treated as universal (`univ`) tokens (lowercased).
+# Derived from domains/{bank,fcommerce,mfs,telecom}/db.json and common BD services.
+entities:
+  - bkash
+  - nagad
+  - rocket
+  - upay
+  - shapla
+  - shaplapay
+  - kodom
+  - kenabazaar
+  - megh
+  - grameenphone
+  - gp
+  - robi
+  - banglalink
+  - teletalk
+  - airtel
+  - daraz
+  - pathao
+  - steadfast
+  - redx
+  - sundarban
+  - visa
+  - mastercard
+  - dhaka
+  - chattogram
+  - chittagong
+  - mirpur
+  - uttara
+  - dhanmondi
+  - gulshan
+  - motijheel
+  - bogura
+  - cumilla
+  - narsingdi
+  - jashore
+  - sylhet
+  - rangpur
+
+# Extra romanized Bangla (Banglish) tokens not in banglatau/realism/lexicon.py.
+extra_bn_words:
+  - to
+  - toh
+  - are
+  - arre
+  - ekta
+  - ektukhani
+  - kintu
+  - aro
+  - kono
+  - kisu
+  - kichhu
+  - kotha
+  - ta
+  - te
+  - er
+  - ke
+  - re
+  - ni
+  - di
+  - dibo
+  - diben
+  - nibo
+  - niben
+  - korechi
+  - korbo
+  - korben
+  - korte
+  - bolbo
+  - bolben
+  - dekhbo
+  - dekhben
+  - parbo
+  - parben
+  - lagbe
+  - lagbo
+  - ache
+  - achhe
+  - asche
+  - geche
+  - hoye
+  - hoyeche
+  - hoise
+  - hobe
+  - hbe
+  - vai
+  - bhaiya
+  - apu
+  - dada
+  - didi
+  - taka
+  - tk
+  - poisa
+
+# Extra English tokens missing from the 1934 web2 wordlist (modern tech/banking/telecom).
+extra_en_words:
+  - email
+  - internet
+  - online
+  - offline
+  - app
+  - apps
+  - sms
+  - otp
+  - tracking
+  - website
+  - login
+  - logout
+  - password
+  - username
+  - esim
+  - cashback
+  - emi
+  - kyc
+  - nid
+  - cvv
+  - atm
+  - pos
+  - qr
+  - api
+  - url
+  - pdf
+  - csv
+  - json
+  - whatsapp
+  - facebook
+  - messenger
+  - ok
+  - okay
+  - hi
+  - hey
+  - thx
+  - plc
+  - ltd
+  - mfs
+  - fd
+  - sku
+  - msisdn
+  - dob
+  - pin
+  - txn

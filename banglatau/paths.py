@@ -13,12 +13,20 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-__all__ = ["domains_dir", "repo_root", "results_dir"]
+__all__ = ["configs_dir", "domains_dir", "repo_root", "results_dir"]
 
 
 def repo_root() -> Path:
     """Return the repository root (the directory containing ``pyproject.toml``)."""
     return Path(__file__).resolve().parent.parent
+
+
+def configs_dir() -> Path:
+    """Return the directory holding benchmark configuration files."""
+    env = os.environ.get("BANGLATAU_CONFIGS")
+    if env:
+        return Path(env).expanduser().resolve()
+    return repo_root() / "configs"
 
 
 def domains_dir() -> Path:
