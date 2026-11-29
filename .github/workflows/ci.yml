@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t banglatau:ci .
-      - run: docker image inspect -f 'Docker image size (bytes): {{.Size}}' banglatau:ci
+      - run: "docker image inspect -f 'Docker image size (bytes): ${{ '{{.Size}}' }}' banglatau:ci"
       - run: docker run --rm -w /tmp --entrypoint /app/.venv/bin/python banglatau:ci -c "import litellm; print(litellm.__file__)"
       - run: docker run --rm -w /tmp banglatau:ci oracle --all
       - run: docker run --rm -w /tmp banglatau:ci verify-taskset v1.0
