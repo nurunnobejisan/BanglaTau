@@ -71,8 +71,8 @@ instruction or `required_outputs`, char 13-gram Jaccard above a configurable
 limit (default `0.35`), or a MinHash near-duplicate of a test instruction
 (threshold `0.80`). All thresholds are CLI flags. CI runs it on every PR.
 
-Measured after Phase 3 on the committed artefacts (seed 20261129): **52 files
-and 18040 instructions/user-turns scanned; 0 entity hits, 0 hash hits, 0
+Measured on the current committed artefacts (seed 20261129): **61 files and
+43621 instructions/user-turns scanned; 0 entity hits, 0 hash hits, 0
 word-8-gram hits, 0 char-Jaccard hits, 0 near-duplicate hits** — see
 `train/DECONTAM_REPORT.md`.
 
@@ -154,7 +154,33 @@ type**, `from_phase4 = 0` because no real teacher run was available here. All
 corruptions are CPU unit-tested. Decontam remains clean on the expanded tree
 (54 files / 43621 instructions, 0 hits).
 
+## Base-model selection (Phase 6a)
+
+```bash
+python scripts/train/tokenizer_fertility.py --emit-commands
+```
+
+Tokens per word measured on 150 train-derived user turns per script (only
+`tokenizer.json` was downloaded; no model weights, no paid APIs):
+
+| model | Bangla | Banglish | mixed |
+| --- | ---: | ---: | ---: |
+| qwen2.5-7b | 2.6551 | 2.2159 | 1.9438 |
+| qwen2.5-14b | 2.6551 | 2.2159 | 1.9438 |
+| llama3.1-8b | 2.6693 | 1.9159 | 1.6771 |
+| mistral-7b-v03 | 2.9098 | 2.3375 | 2.0376 |
+
+Qwen2.5-7B and 14B share a tokenizer (identical fertility); Llama-3.1-8B is
+slightly better on Banglish/mixed, Mistral worst on Bangla. **Zero-shot
+baselines are not measured** — no local vLLM server or weights were available.
+`--emit-commands` prints the exact `run-suite` commands to run them on a
+**train-split dev subset** (20 tasks/domain, C0–C3, fixed simulator).
+
+Install the training stack with `uv pip install -e ".[train]"` on a GPU Linux
+host. The default/dev install and CI remain CPU-only.
+
 ## Roadmap
 
-Phases 6–8 add training scripts, local evaluation and novel metrics. This
-README is updated with measured results as each phase lands.
+Phases 6b–6d add SFT/DPO/GRPO training scripts; Phases 7–8 add local evaluation
+and novel metrics. This README is updated with measured results as each phase
+lands.

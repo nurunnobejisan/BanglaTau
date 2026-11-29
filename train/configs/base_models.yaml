@@ -1,0 +1,32 @@
+# Candidate base models for Phase 6a.
+# All are open-weight 7B–14B instruct models with native tool calling.
+# Only tokenizer.json is downloaded for fertility measurement; weights are NOT
+# downloaded here. Zero-shot baselines use the train-split dev subset only.
+
+candidates:
+  - name: qwen2.5-7b
+    tokenizer_repo: Qwen/Qwen2.5-7B-Instruct
+    served_name: qwen2.5-7b
+    tool_parser: qwen
+  - name: qwen2.5-14b
+    tokenizer_repo: Qwen/Qwen2.5-14B-Instruct
+    served_name: qwen2.5-14b
+    tool_parser: qwen
+  - name: llama3.1-8b
+    tokenizer_repo: NousResearch/Meta-Llama-3.1-8B-Instruct
+    served_name: llama3.1-8b
+    tool_parser: llama
+  - name: mistral-7b-v03
+    tokenizer_repo: mistralai/Mistral-7B-Instruct-v0.3
+    served_name: mistral-7b-v03
+    tool_parser: mistral
+
+samples:
+  per_script: 150
+  scripts: [bangla, banglish, mixed]
+
+zero_shot:
+  simulator: hosted_vllm/fixed-simulator
+  dev_tasks_per_domain: 20
+  conditions: [C0, C1, C2, C3]
+  trials: 1

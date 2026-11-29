@@ -1,0 +1,96 @@
+{
+  "fertility": [
+    {
+      "bangla": {
+        "tokens": 8921,
+        "tokens_per_word": 2.6551,
+        "words": 3360
+      },
+      "banglish": {
+        "tokens": 7328,
+        "tokens_per_word": 2.2159,
+        "words": 3307
+      },
+      "mixed": {
+        "tokens": 6574,
+        "tokens_per_word": 1.9438,
+        "words": 3382
+      },
+      "name": "qwen2.5-7b",
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "status": "measured"
+    },
+    {
+      "bangla": {
+        "tokens": 8921,
+        "tokens_per_word": 2.6551,
+        "words": 3360
+      },
+      "banglish": {
+        "tokens": 7328,
+        "tokens_per_word": 2.2159,
+        "words": 3307
+      },
+      "mixed": {
+        "tokens": 6574,
+        "tokens_per_word": 1.9438,
+        "words": 3382
+      },
+      "name": "qwen2.5-14b",
+      "repo": "Qwen/Qwen2.5-14B-Instruct",
+      "status": "measured"
+    },
+    {
+      "bangla": {
+        "tokens": 8969,
+        "tokens_per_word": 2.6693,
+        "words": 3360
+      },
+      "banglish": {
+        "tokens": 6336,
+        "tokens_per_word": 1.9159,
+        "words": 3307
+      },
+      "mixed": {
+        "tokens": 5672,
+        "tokens_per_word": 1.6771,
+        "words": 3382
+      },
+      "name": "llama3.1-8b",
+      "repo": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "status": "measured"
+    },
+    {
+      "bangla": {
+        "tokens": 9777,
+        "tokens_per_word": 2.9098,
+        "words": 3360
+      },
+      "banglish": {
+        "tokens": 7730,
+        "tokens_per_word": 2.3375,
+        "words": 3307
+      },
+      "mixed": {
+        "tokens": 6891,
+        "tokens_per_word": 2.0376,
+        "words": 3382
+      },
+      "name": "mistral-7b-v03",
+      "repo": "mistralai/Mistral-7B-Instruct-v0.3",
+      "status": "measured"
+    }
+  ],
+  "note": "Fertility measured on BanglaTau-Train SFT user turns only; zero-shot baselines use the train-split dev subset, never the frozen test set.",
+  "samples_per_script": 150,
+  "zero_shot": {
+    "commands": [
+      "BANGLATAU_DOMAINS=$PWD/train/domains HOSTED_VLLM_API_BASE=$HOSTED_VLLM_API_BASE banglatau run-suite --agent hosted_vllm/qwen2.5-7b --user hosted_vllm/fixed-simulator --trials 1 --limit 20 --conditions C0,C1,C2,C3 --out-dir /Users/jisanjomadder/Documents/bangla-ai-stack/BanglaTau-train/train/reports/zero_shot/qwen2.5-7b",
+      "BANGLATAU_DOMAINS=$PWD/train/domains HOSTED_VLLM_API_BASE=$HOSTED_VLLM_API_BASE banglatau run-suite --agent hosted_vllm/qwen2.5-14b --user hosted_vllm/fixed-simulator --trials 1 --limit 20 --conditions C0,C1,C2,C3 --out-dir /Users/jisanjomadder/Documents/bangla-ai-stack/BanglaTau-train/train/reports/zero_shot/qwen2.5-14b",
+      "BANGLATAU_DOMAINS=$PWD/train/domains HOSTED_VLLM_API_BASE=$HOSTED_VLLM_API_BASE banglatau run-suite --agent hosted_vllm/llama3.1-8b --user hosted_vllm/fixed-simulator --trials 1 --limit 20 --conditions C0,C1,C2,C3 --out-dir /Users/jisanjomadder/Documents/bangla-ai-stack/BanglaTau-train/train/reports/zero_shot/llama3.1-8b",
+      "BANGLATAU_DOMAINS=$PWD/train/domains HOSTED_VLLM_API_BASE=$HOSTED_VLLM_API_BASE banglatau run-suite --agent hosted_vllm/mistral-7b-v03 --user hosted_vllm/fixed-simulator --trials 1 --limit 20 --conditions C0,C1,C2,C3 --out-dir /Users/jisanjomadder/Documents/bangla-ai-stack/BanglaTau-train/train/reports/zero_shot/mistral-7b-v03"
+    ],
+    "reason": "no local vLLM model server or weights available in this environment",
+    "status": "not_measured"
+  }
+}

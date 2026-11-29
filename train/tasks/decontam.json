@@ -11,7 +11,7 @@
     "test_personas": 75,
     "test_phones": 38,
     "test_reference_texts": 610,
-    "train_files_scanned": 54,
+    "train_files_scanned": 61,
     "train_instructions_scanned": 43621,
     "word_ngram_hits": 0
   },
