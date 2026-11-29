@@ -29,12 +29,11 @@ __all__ = [
 ]
 
 AddressForm = Literal["tui", "tumi", "apni"]
-Script = Literal["english", "bangla", "banglish", "mixed"]
+Script = Literal["bangla", "mixed"]
 Noise = Literal["low", "med", "high"]
 Difficulty = Literal["easy", "hard", "refusal"]
 
 _TASK_ID_RE = re.compile(r"^(?P<domain>[a-z]+)-(?P<num>\d{4,})$")
-_SCENARIO_ID_RE = re.compile(r"^(?P<domain>[a-z]+)-s(?P<num>\d{3,})$")
 _HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
@@ -67,7 +66,6 @@ class Task(BaseModel):
     """A single benchmark task (one user goal + ground truth)."""
 
     id: str
-    scenario_id: str
     domain: str
     user: TaskUser
     expected_actions: list[ExpectedAction] = Field(default_factory=list)
@@ -83,13 +81,6 @@ class Task(BaseModel):
     def _id_format(cls, v: str) -> str:
         if not _TASK_ID_RE.match(v):
             raise ValueError(f"task id {v!r} must look like 'mfs-0042'")
-        return v
-
-    @field_validator("scenario_id")
-    @classmethod
-    def _scenario_id_format(cls, v: str) -> str:
-        if not _SCENARIO_ID_RE.match(v):
-            raise ValueError(f"scenario_id {v!r} must look like 'mfs-s001'")
         return v
 
     @field_validator("final_db_hash")
@@ -136,10 +127,6 @@ def load_tasks(domain: str, root: Path | None = None) -> list[Task]:
             expected_id = f"{domain}-{task.id.split('-', 1)[1]}"
             if task.id != expected_id:
                 raise ValueError(f"{path}:{lineno}: task id {task.id} must start with '{domain}-'")
-            if not task.scenario_id.startswith(f"{domain}-s"):
-                raise ValueError(
-                    f"{path}:{lineno}: scenario_id {task.scenario_id} must start with '{domain}-s'"
-                )
             tasks.append(task)
     return tasks
 

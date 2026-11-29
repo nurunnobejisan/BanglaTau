@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -30,16 +30,15 @@ __all__ = [
 ]
 
 SCHEMA_VERSION = "1.0"
-CONDITIONS: tuple[str, ...] = ("english", "bangla", "banglish", "mixed")
+CONDITIONS: tuple[str, ...] = ("C0", "C1", "C2", "C3")
 
 
 @dataclass(frozen=True)
 class DuplicateGroup:
-    """Tasks sharing ``(domain, script, normalized_instructions)``."""
+    """Tasks within a domain sharing instructions or expected actions."""
 
     domain: str
-    script: str
-    instructions: str
+    reason: str
     task_ids: tuple[str, ...]
 
 
@@ -49,76 +48,51 @@ def normalize_instructions(text: str) -> str:
 
 
 def find_duplicates(tasks_by_domain: dict[str, list[Task]]) -> list[DuplicateGroup]:
-    """Return duplicate groups within each ``(domain, script)`` pair."""
-    buckets: dict[tuple[str, str, str], list[str]] = defaultdict(list)
-    raw_by_key: dict[tuple[str, str, str], str] = {}
-    for domain, tasks in sorted(tasks_by_domain.items()):
-        for task in tasks:
-            norm = normalize_instructions(task.user.instructions)
-            key: tuple[str, str, str] = (domain, str(task.user.script), norm)
-            buckets[key].append(task.id)
-            raw_by_key.setdefault(key, task.user.instructions)
+    """Return duplicate groups per domain (ignoring language):
 
+    1. identical normalized ``user.instructions``
+    2. identical ``expected_actions``
+    """
     dups: list[DuplicateGroup] = []
-    for key, ids in sorted(buckets.items()):
-        if len(ids) > 1:
-            dups.append(
-                DuplicateGroup(
-                    domain=key[0],
-                    script=key[1],
-                    instructions=raw_by_key[key],
-                    task_ids=tuple(ids),
+    for domain, tasks in sorted(tasks_by_domain.items()):
+        by_inst: dict[str, list[str]] = defaultdict(list)
+        by_act: dict[str, list[str]] = defaultdict(list)
+        for task in tasks:
+            by_inst[normalize_instructions(task.user.instructions)].append(task.id)
+            if task.expected_actions:
+                act_key = json.dumps(
+                    [a.model_dump() for a in task.expected_actions], sort_keys=True
                 )
-            )
+                by_act[act_key].append(task.id)
+
+        for _, ids in sorted(by_inst.items()):
+            if len(ids) > 1:
+                dups.append(DuplicateGroup(domain=domain, reason="instructions", task_ids=tuple(ids)))
+        for _, ids in sorted(by_act.items()):
+            if len(ids) > 1:
+                dups.append(DuplicateGroup(domain=domain, reason="expected_actions", task_ids=tuple(ids)))
     return dups
 
 
-def _check_paired_scenarios(tasks_by_domain: dict[str, list[Task]]) -> list[str]:
-    """Verify paired completeness, profile consistency, and scenario uniqueness."""
+def _domain_splits(tasks: list[Task]) -> dict[str, dict[str, int]]:
+    return {
+        "script": dict(sorted(Counter(str(t.user.script) for t in tasks).items())),
+        "address_form": dict(sorted(Counter(str(t.user.address_form) for t in tasks).items())),
+        "noise": dict(sorted(Counter(str(t.user.noise) for t in tasks).items())),
+        "difficulty": dict(sorted(Counter(str(t.difficulty) for t in tasks).items())),
+    }
+
+
+def _check_balance(domain: str, splits: dict[str, dict[str, int]]) -> list[str]:
     errors: list[str] = []
-    expected_scripts = set(CONDITIONS)
-    for domain, tasks in sorted(tasks_by_domain.items()):
-        by_sid: dict[str, list[Task]] = defaultdict(list)
-        for t in tasks:
-            by_sid[t.scenario_id].append(t)
-
-        seen_scenarios: dict[tuple[str, str], str] = {}
-        for sid, group in sorted(by_sid.items()):
-            scripts = [str(t.user.script) for t in group]
-            if len(group) != len(CONDITIONS) or set(scripts) != expected_scripts:
-                errors.append(
-                    f"scenario {sid} has scripts {sorted(scripts)}, expected {list(CONDITIONS)}"
-                )
-                continue
-            ref = group[0]
-            sc_key = (
-                normalize_instructions(ref.user.instructions),
-                json.dumps([a.model_dump() for a in ref.expected_actions], sort_keys=True),
-            )
-            if sc_key in seen_scenarios:
-                errors.append(
-                    f"duplicate scenario in {domain}: {sid} matches {seen_scenarios[sc_key]}"
-                )
-            else:
-                seen_scenarios[sc_key] = sid
-
-            for other in group[1:]:
-                for attr in ("address_form", "noise", "instructions", "known_info"):
-                    if getattr(other.user, attr) != getattr(ref.user, attr):
-                        errors.append(
-                            f"scenario {sid}: {other.id} user.{attr} differs from {ref.id}"
-                        )
-                for attr in (
-                    "expected_actions",
-                    "required_outputs",
-                    "forbidden_actions",
-                    "final_db_hash",
-                    "difficulty",
-                ):
-                    if getattr(other, attr) != getattr(ref, attr):
-                        errors.append(
-                            f"scenario {sid}: {other.id}.{attr} differs from {ref.id}"
-                        )
+    for field_name, keys in (
+        ("script", ("bangla", "mixed")),
+        ("address_form", ("tui", "tumi", "apni")),
+        ("noise", ("low", "med", "high")),
+    ):
+        counts = [splits[field_name].get(k, 0) for k in keys]
+        if max(counts) - min(counts) > 1:
+            errors.append(f"{domain}: unbalanced {field_name} counts {splits[field_name]}")
     return errors
 
 
@@ -143,24 +117,18 @@ def _benchmark_files(dom_root: Path) -> list[tuple[str, Path]]:
 def build_manifest(
     version: str = "v1.0",
     *,
-    generator_commit: str = "unknown",
     dom_root: Path | None = None,
     created: str | None = None,
 ) -> dict[str, Any]:
     """Build a frozen taskset manifest dict from the current domains."""
     root = dom_root or domains_dir()
     per_domain: dict[str, int] = {}
-    per_cell: dict[str, dict[str, int]] = {}
-    scenarios_per_domain: dict[str, int] = {}
+    per_domain_splits: dict[str, dict[str, dict[str, int]]] = {}
 
     for name in list_domains(root=root):
         tasks = load_tasks(name, root=root)
         per_domain[name] = len(tasks)
-        scenarios_per_domain[name] = len({t.scenario_id for t in tasks})
-        cells: dict[str, int] = dict.fromkeys(CONDITIONS, 0)
-        for t in tasks:
-            cells[t.user.script] = cells.get(t.user.script, 0) + 1
-        per_cell[name] = cells
+        per_domain_splits[name] = _domain_splits(tasks)
 
     files = {rel: sha256_file(fpath) for rel, fpath in _benchmark_files(root)}
 
@@ -169,13 +137,10 @@ def build_manifest(
         "created": created or date.today().isoformat(),
         "schema_version": SCHEMA_VERSION,
         "package_version": __version__,
-        "git_commit": generator_commit,
-        "paired": True,
         "conditions": list(CONDITIONS),
-        "scenarios_per_domain": scenarios_per_domain,
         "total_tasks": sum(per_domain.values()),
         "per_domain_counts": per_domain,
-        "per_cell_counts": per_cell,
+        "per_domain_splits": per_domain_splits,
         "condition_fingerprint_sha256": condition_fingerprint_sha256(),
         "simulator_defaults": {
             "default_user_spec": "mock/user",
@@ -183,6 +148,9 @@ def build_manifest(
             "reference_user_spec_note": (
                 "Phase 2 pins the official simulator model; leaderboard results must use "
                 "reference_user_spec, not mock/user."
+            ),
+            "episodes_per_leaderboard_run_note": (
+                "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials."
             ),
             "llm_temperature": 0.7,
             "mock_max_turns": 3,
@@ -210,19 +178,19 @@ def verify_taskset(
     manifest_file: Path | None = None,
     dom_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Verify hashes, counts, condition fingerprint, uniqueness, and paired completeness."""
+    """Verify hashes, counts, condition fingerprint, uniqueness, and balance."""
     mpath = manifest_file or _manifest_path(version)
     if not mpath.exists():
         return {"ok": False, "version": version, "errors": [f"missing manifest: {mpath}"]}
 
     manifest = load_manifest(version, manifest_file=mpath)
     root = dom_root or domains_dir()
-    base_parent = root.parent
     errors: list[str] = []
 
     expected_files: dict[str, str] = manifest.get("files", {})
     for rel, expected_hash in sorted(expected_files.items()):
-        fpath = base_parent / rel
+        sub = rel.removeprefix("domains/")
+        fpath = root / sub
         if not fpath.exists():
             errors.append(f"missing file: {rel}")
             continue
@@ -241,35 +209,26 @@ def verify_taskset(
 
     tasks_by_domain: dict[str, list[Task]] = {}
     actual_domain_counts: dict[str, int] = {}
-    actual_cell_counts: dict[str, dict[str, int]] = {}
-    actual_scenarios: dict[str, int] = {}
+    actual_splits: dict[str, dict[str, dict[str, int]]] = {}
     for name in list_domains(root=root):
         tasks = load_tasks(name, root=root)
         tasks_by_domain[name] = tasks
         actual_domain_counts[name] = len(tasks)
-        actual_scenarios[name] = len({t.scenario_id for t in tasks})
-        cells = dict.fromkeys(CONDITIONS, 0)
-        for t in tasks:
-            cells[t.user.script] = cells.get(t.user.script, 0) + 1
-        actual_cell_counts[name] = cells
+        splits = _domain_splits(tasks)
+        actual_splits[name] = splits
+        errors.extend(_check_balance(name, splits))
 
     if actual_domain_counts != manifest.get("per_domain_counts"):
         errors.append(
             f"per_domain_counts mismatch: expected {manifest.get('per_domain_counts')}, got {actual_domain_counts}"
         )
-    if actual_cell_counts != manifest.get("per_cell_counts"):
+    if actual_splits != manifest.get("per_domain_splits"):
         errors.append(
-            f"per_cell_counts mismatch: expected {manifest.get('per_cell_counts')}, got {actual_cell_counts}"
-        )
-    if actual_scenarios != manifest.get("scenarios_per_domain"):
-        errors.append(
-            f"scenarios_per_domain mismatch: expected {manifest.get('scenarios_per_domain')}, got {actual_scenarios}"
+            f"per_domain_splits mismatch: expected {manifest.get('per_domain_splits')}, got {actual_splits}"
         )
 
     for d in find_duplicates(tasks_by_domain):
-        errors.append(f"duplicate task in {d.domain}/{d.script}: {list(d.task_ids)}")
-
-    errors.extend(_check_paired_scenarios(tasks_by_domain))
+        errors.append(f"duplicate {d.reason} in {d.domain}: {list(d.task_ids)}")
 
     return {
         "ok": not errors,

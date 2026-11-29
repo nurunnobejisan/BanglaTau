@@ -21,7 +21,7 @@ uv run banglatau oracle --all
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **320/320** tasks locally (80 per domain: 20 paired scenarios × 4 conditions). Model scores: **not measured yet**.
+**Example result:** oracle replay passes **192/192** tasks locally (one unique scenario per task across C0–C3). Model scores: **not measured yet**.
 
 ## Why BanglaTau?
 

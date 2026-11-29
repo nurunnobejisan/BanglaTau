@@ -22,10 +22,17 @@ def repo_root() -> Path:
 
 
 def domains_dir() -> Path:
-    """Return the directory holding the four benchmark domains."""
+    """Return the directory holding the four benchmark domains.
+
+    Resolution order: ``BANGLATAU_DOMAINS`` env -> ``banglatau/domains`` (wheel)
+    -> ``<repo_root>/domains`` (editable install).
+    """
     env = os.environ.get("BANGLATAU_DOMAINS")
     if env:
         return Path(env).expanduser().resolve()
+    pkg_domains = Path(__file__).resolve().parent / "domains"
+    if pkg_domains.is_dir():
+        return pkg_domains
     return repo_root() / "domains"
 
 

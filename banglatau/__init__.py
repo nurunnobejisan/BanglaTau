@@ -9,7 +9,7 @@ Everything in this repository (brands, people, accounts, transactions) is
 synthetic and fictional. See README.md and LICENSE-DATA.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 from banglatau.schema import ExpectedAction, Task, TaskUser, load_tasks, validate_tasks
 
