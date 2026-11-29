@@ -20,6 +20,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy banglatau
       - run: uv run pytest --cov=banglatau --cov-report=term --cov-fail-under=85
+      - run: uv run banglatau cmi --check
 
   oracle:
     runs-on: ubuntu-latest
