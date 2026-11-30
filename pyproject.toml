@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "banglatau"
-version = "2.0.0"
+version = "2.1.0"
 description = "BanglaTau: a fully localized, executable Tool-Agent-User benchmark for Bangla and Banglish customer-service agents"
 readme = "README.md"
 license = { file = "LICENSE" }

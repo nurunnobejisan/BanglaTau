@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.0 (2026-11-30)
+
+> **Task set:** unchanged — still frozen taskset **v2.0** (240 scenarios). This is a harness + reporting release.
+
+### Added
+- **Concurrent evaluation:** `--workers N` on `banglatau run` and `banglatau run-suite`. With `workers > 1`, tasks within a cell run on a thread pool, each with its own agent/simulator pair sharing a thread-safe `ResponseCache` and `BudgetGuard`; `workers = 1` keeps the exact prior sequential path.
+- **Latency metrics:** per-episode `duration_s` in score detail and transcripts; `aggregate.mean_episode_s` and run-level `duration_s` / `workers` in result JSONs; `mean_episode_s` in `banglatau score` summaries.
+- **`banglatau report`:** Markdown failure-breakdown report from `results/` — cell summary (pass^1, mean reward, mean episode seconds, compliance, cost), failure-taxonomy totals derived from per-task trials, failing-episode listing, and rejected/quarantined files with provenance reasons (`--json` for machine-readable output).
+- Deterministic transcript ordering (sorted by task id, trial) and per-episode `duration_s` in transcripts.
+
+### Fixed
+- `BudgetGuard.charge()` and `ResponseCache.get()/put()` are now lock-guarded for concurrent workers.
+- README: added Mermaid architecture diagram, dataset schema specification, sweep/report recipes; failure-taxonomy docs now match the implemented labels.
+- Minor ruff cleanups in `banglatau/webexport.py`.
+
 ## 2.0.0 (2026-11-29)
 
 > **Task set:** unchanged — still taskset **v1.0** (192 scenarios, same manifest/fingerprint hashes).
