@@ -10,3 +10,7 @@ Latin-script Banglish turns inside C1/C3 episodes whose profile requires
 Bangla/mixed (e.g. fcommerce-0003 in C1: six consecutive banglish turns).
 bank_C1 passed its re-run at exactly 0.90, so the drift is stochastic.
 Details in docs/decision-reference-user.md (Evidence log).
+
+- telecom_C2  infra_errors 2 (episodes crashed at 48/50 turns: Ollama 500/EOF
+  after exhausted ServerError retries; one episode already reward=1). Cell is
+  infra-contaminated -> re-run queued (workers=1).
