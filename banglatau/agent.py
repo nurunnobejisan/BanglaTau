@@ -14,6 +14,7 @@ import os
 import random
 import shutil
 import subprocess
+import threading
 import time
 import warnings
 from collections.abc import Callable
@@ -238,6 +239,8 @@ class ResponseCache:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.hits = 0
         self.misses = 0
+        # Guarded so concurrent workers (run_suite --workers > 1) can share one cache.
+        self._lock = threading.Lock()
 
     @staticmethod
     def key(
@@ -281,16 +284,17 @@ class ResponseCache:
             trial_index=trial_index,
             namespace=namespace,
         )
-        value = self._store.get(k)
-        if value is None and self.cache_dir is not None:
-            disk_path = self.cache_dir / f"{k}.json"
-            if disk_path.exists():
-                value = disk_path.read_text(encoding="utf-8")
-                self._store[k] = value
-        if value is None:
-            self.misses += 1
-        else:
-            self.hits += 1
+        with self._lock:
+            value = self._store.get(k)
+            if value is None and self.cache_dir is not None:
+                disk_path = self.cache_dir / f"{k}.json"
+                if disk_path.exists():
+                    value = disk_path.read_text(encoding="utf-8")
+                    self._store[k] = value
+            if value is None:
+                self.misses += 1
+            else:
+                self.hits += 1
         return value
 
     def put(
@@ -312,7 +316,8 @@ class ResponseCache:
             trial_index=trial_index,
             namespace=namespace,
         )
-        self._store[k] = value
+        with self._lock:
+            self._store[k] = value
         if self.cache_dir is not None:
             (self.cache_dir / f"{k}.json").write_text(value, encoding="utf-8")
 

@@ -16,7 +16,6 @@ Run:  ``banglatau export-web --out web/public/data/banglatau-data.json``
 from __future__ import annotations
 
 import json
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,7 +23,7 @@ from typing import Any
 from banglatau.paths import results_dir
 from banglatau.tasksets import load_manifest
 
-__all__ = ["export_web", "collect_results", "collect_trajectories"]
+__all__ = ["collect_results", "collect_trajectories", "export_web"]
 
 _SKIP_NAMES = {"leaderboard.json", "summary.csv", "LEADERBOARD.md"}
 _CONDITION_IDS = ("C0", "C1", "C2", "C3")
@@ -111,9 +110,7 @@ def collect_trajectories(
                     continue
                 turns = obj.get("transcript") or []
                 if len(turns) > _MAX_TURNS_IN_TRAJECTORY:
-                    turns = turns[:_MAX_TURNS_IN_TRAJECTORY] + [
-                        {"role": "system", "content": f"… ({len(turns)} turns total, truncated)"}
-                    ]
+                    turns = [*turns[:_MAX_TURNS_IN_TRAJECTORY], {"role": "system", "content": f"… ({len(turns)} turns total, truncated)"}]
                 out.append(
                     {
                         "source": meta.get("agent_model", path.stem),

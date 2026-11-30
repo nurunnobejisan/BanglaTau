@@ -351,3 +351,73 @@ def test_save_transcripts_default_on_limit_and_cli_doctor(tmp_path):
 
     rc_doc = main(["doctor", "--agent", "mock/perfect", "--user", "mock/user", "--domain", "mfs", "--condition", "C2"])
     assert rc_doc == 0
+
+
+def test_budget_guard_thread_safety():
+    import threading
+
+    b = BudgetGuard(limit_usd=10.0)
+    threads = [threading.Thread(target=b.charge, args=(0.001,)) for _ in range(100)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert abs(b.spent_usd - 0.1) < 1e-9
+
+
+def test_run_experiment_workers_concurrent_mock(tmp_path):
+    """workers > 1 must produce the same task coverage as the sequential path."""
+    config = RunConfig(
+        domain="mfs",
+        condition="C2",
+        agent="mock/perfect",
+        user="mock/user",
+        trials=2,
+        dry_run=True,
+        workers=3,
+    )
+    out = tmp_path / "concurrent.json"
+    result = run_experiment(config, out=out)
+    assert result["workers"] == 3
+    assert result["aggregate"]["n_tasks"] == load_manifest("v2.0")["per_domain_counts"]["mfs"]
+    # every task scored with the full trial count
+    assert all(len(v) == 2 for v in result["tasks"].values())
+    assert result["aggregate"]["mean_reward"] == 1.0
+
+
+def test_run_experiment_workers_matches_sequential(tmp_path):
+    seq = run_experiment(
+        RunConfig(domain="bank", condition="C1", agent="mock/perfect", user="mock/user",
+                  trials=1, dry_run=True, limit=4, seed=7),
+    )
+    conc = run_experiment(
+        RunConfig(domain="bank", condition="C1", agent="mock/perfect", user="mock/user",
+                  trials=1, dry_run=True, limit=4, seed=7, workers=2),
+    )
+    assert seq["tasks"].keys() == conc["tasks"].keys()
+    assert seq["aggregate"]["mean_reward"] == conc["aggregate"]["mean_reward"]
+    assert seq["aggregate"]["pass_hat"] == conc["aggregate"]["pass_hat"]
+
+
+def test_run_experiment_records_duration(tmp_path):
+    result = run_experiment(
+        RunConfig(domain="mfs", condition="C2", agent="mock/perfect", user="mock/user",
+                  trials=1, dry_run=True, limit=3),
+    )
+    assert result["aggregate"]["mean_episode_s"] >= 0.0
+    assert result["duration_s"] >= 0.0
+    for trial in result["tasks"].values():
+        assert isinstance(trial[0]["detail"]["duration_s"], float)
+
+
+def test_transcripts_sorted_and_have_duration(tmp_path):
+    config = RunConfig(
+        domain="mfs", condition="C2", agent="mock/perfect", user="mock/user",
+        trials=1, dry_run=True, limit=3, save_transcripts=True,
+    )
+    out = tmp_path / "r.json"
+    run_experiment(config, out=out)
+    lines = [json.loads(row) for row in (tmp_path / "r.transcripts.jsonl").read_text(encoding="utf-8").splitlines()]
+    ids = [row["task_id"] for row in lines]
+    assert ids == sorted(ids)
+    assert all("duration_s" in row for row in lines)

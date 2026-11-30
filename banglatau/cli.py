@@ -345,6 +345,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         limit=args.limit,
         max_total_wait_s=args.max_wait,
+        workers=args.workers,
     )
     _print_json(summary)
     return 1 if summary["aborted_on_budget"] else 0
@@ -469,6 +470,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
     p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
     p_run.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
+    p_run.add_argument("--workers", type=int, default=1, help="concurrent tasks within the run (default: 1)")
     p_run.add_argument(
         "--save-transcripts",
         action="store_true",
@@ -542,6 +544,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--seed", type=int, default=0)
     p_rs.add_argument("--limit", type=int, default=None)
     p_rs.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
+    p_rs.add_argument("--workers", type=int, default=1, help="concurrent tasks within each cell (default: 1)")
     p_rs.add_argument("--dry-run", action="store_true")
     p_rs.set_defaults(func=cmd_run_suite)
 

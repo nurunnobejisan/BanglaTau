@@ -14,7 +14,10 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import threading
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -70,12 +73,17 @@ class BudgetExceeded(RuntimeError):
 class BudgetGuard:
     limit_usd: float
     spent_usd: float = 0.0
+    # Lock makes charges atomic when cells/tasks run on concurrent workers.
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def charge(self, amount: float) -> None:
-        self.spent_usd += amount
-        if self.limit_usd >= 0 and self.spent_usd > self.limit_usd:
+        with self._lock:
+            self.spent_usd += amount
+            spent = self.spent_usd
+            exceeded = self.limit_usd >= 0 and spent > self.limit_usd
+        if exceeded:
             raise BudgetExceeded(
-                f"budget exceeded: spent ${self.spent_usd:.4f} of ${self.limit_usd:.2f}"
+                f"budget exceeded: spent ${spent:.4f} of ${self.limit_usd:.2f}"
             )
 
     @classmethod
@@ -407,8 +415,10 @@ def run_trials(
     for trial_idx in range(trials):
         _set_trial_context(agent, trial_idx, task.id)
         _set_trial_context(simulator, trial_idx, task.id)
+        episode_started = time.monotonic()
         episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
         score = score_episode(task, episode)
+        score.detail["duration_s"] = round(time.monotonic() - episode_started, 3)
         if episodes_out is not None:
             episodes_out.append((trial_idx, episode, score))
         user_cmis = []
@@ -444,6 +454,7 @@ class RunConfig:
     cache_dir: Path | None = None
     max_total_wait_s: float | None = None
     save_transcripts: bool | None = None
+    workers: int = 1
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
@@ -484,6 +495,7 @@ def run_experiment(
         max_total_wait_s=config.max_total_wait_s,
     )
     guard = budget or BudgetGuard(limit_usd=config.budget_usd)
+    experiment_started = time.monotonic()
 
     tasks = domain.tasks[: config.limit] if config.limit is not None else domain.tasks
     existing_tasks: dict[str, list[dict[str, Any]]] = {}
@@ -505,6 +517,14 @@ def run_experiment(
     replies: list[tuple[str, str, str]] = []
     all_compliance: list[bool] = []
     all_turn_cmis: list[float] = []
+
+    def _absorb(scores: list[ScoreResult], task_replies: list[tuple[str, str, str]]) -> None:
+        replies.extend(task_replies)
+        for s in scores:
+            all_compliance.extend(s.detail.get("user_turns_compliant", []))
+            all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
+
+    pending: list[Task] = []
     for task in tasks:
         prev_trials = existing_tasks.get(task.id)
         if prev_trials and all(
@@ -524,27 +544,61 @@ def run_experiment(
                 for t in prev_trials
             ]
             scores_by_task[task.id] = restored
-            for s in restored:
-                all_compliance.extend(s.detail.get("user_turns_compliant", []))
-                all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
+            _absorb(restored, [])
             continue
+        pending.append(task)
 
-        scores, task_replies = run_trials(
-            task,
-            domain,
-            agent,
-            simulator,
-            condition,
-            trials=config.trials,
-            max_steps=config.max_steps,
-            budget=guard,
-            episodes_out=recorded_episodes,
-        )
-        scores_by_task[task.id] = scores
-        replies.extend(task_replies)
-        for s in scores:
-            all_compliance.extend(s.detail.get("user_turns_compliant", []))
-            all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
+    if config.workers > 1 and pending:
+        # Concurrent path: one agent/simulator pair per task (they are stateful),
+        # sharing the response cache and the budget guard (both thread-safe).
+        episodes_lock = threading.Lock()
+
+        def _run_one(task: Task) -> tuple[Task, list[ScoreResult], list[tuple[str, str, str]], list[tuple[int, Episode, ScoreResult]]]:
+            task_agent = make_agent(
+                config.agent, domain, condition,
+                cache=shared_cache, max_total_wait_s=config.max_total_wait_s,
+            )
+            task_simulator = make_simulator(
+                config.user, cache=shared_cache, max_total_wait_s=config.max_total_wait_s,
+            )
+            task_episodes: list[tuple[int, Episode, ScoreResult]] = []
+            scores, task_replies = run_trials(
+                task,
+                domain,
+                task_agent,
+                task_simulator,
+                condition,
+                trials=config.trials,
+                max_steps=config.max_steps,
+                budget=guard,
+                episodes_out=task_episodes,
+            )
+            if recorded_episodes is not None:
+                with episodes_lock:
+                    recorded_episodes.extend(task_episodes)
+            return task, scores, task_replies, task_episodes
+
+        with ThreadPoolExecutor(max_workers=config.workers) as pool:
+            futures = [pool.submit(_run_one, t) for t in pending]
+            for fut in as_completed(futures):
+                task, scores, task_replies, _ = fut.result()
+                scores_by_task[task.id] = scores
+                _absorb(scores, task_replies)
+    else:
+        for task in pending:
+            scores, task_replies = run_trials(
+                task,
+                domain,
+                agent,
+                simulator,
+                condition,
+                trials=config.trials,
+                max_steps=config.max_steps,
+                budget=guard,
+                episodes_out=recorded_episodes,
+            )
+            scores_by_task[task.id] = scores
+            _absorb(scores, task_replies)
 
     agg = aggregate(condition.key, domain.name, scores_by_task, replies)
     compliance_rate = (
@@ -556,6 +610,17 @@ def run_experiment(
     agg_dict["simulator_compliance"] = compliance_rate
     agg_dict["simulator_noncompliant"] = noncompliant
     agg_dict["mean_runtime_cmi"] = mean_cmi
+
+    durations = [
+        s.detail["duration_s"]
+        for scores in scores_by_task.values()
+        for s in scores
+        if isinstance(s.detail.get("duration_s"), (int, float))
+    ]
+    mean_episode_s = round(sum(durations) / len(durations), 2) if durations else None
+    if mean_episode_s is not None:
+        agg_dict["mean_episode_s"] = mean_episode_s
+    total_wall_s = round(time.monotonic() - experiment_started, 2)
 
     from banglatau.realism.fingerprint import condition_fingerprint_sha256
     from banglatau.tasksets import _manifest_path, sha256_file
@@ -612,6 +677,8 @@ def run_experiment(
             "tools": _prompt_hash(json.dumps(sorted(domain.tools), ensure_ascii=False)),
         },
         "cost_usd": round(guard.spent_usd, 6),
+        "duration_s": total_wall_s,
+        "workers": config.workers,
         "aggregate": agg_dict,
         "tasks": {
             task_id: [s.as_dict() for s in scores]
@@ -629,6 +696,9 @@ def run_experiment(
 
             transcripts_path = results_dir() / f"{result['run_id']}.transcripts.jsonl"
         transcripts_path.parent.mkdir(parents=True, exist_ok=True)
+        ordered_episodes = sorted(
+            recorded_episodes, key=lambda t: (t[1].task.id, t[0])
+        )
         lines = [
             json.dumps(
                 {
@@ -637,6 +707,7 @@ def run_experiment(
                     "reward": sc.reward,
                     "failure_labels": sc.failure_labels,
                     "infra_error": ep.infra_error,
+                    "duration_s": sc.detail.get("duration_s"),
                     "transcript": ep.transcript,
                     "tool_log": [
                         {
@@ -650,7 +721,7 @@ def run_experiment(
                 },
                 ensure_ascii=False,
             )
-            for trial_idx, ep, sc in recorded_episodes
+            for trial_idx, ep, sc in ordered_episodes
         ]
         transcripts_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
         result["transcripts_file"] = str(transcripts_path)
@@ -672,8 +743,13 @@ def run_suite(
     dry_run: bool = False,
     limit: int | None = None,
     max_total_wait_s: float | None = None,
+    workers: int = 1,
 ) -> dict[str, Any]:
-    """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support."""
+    """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support.
+
+    ``workers`` fans out *tasks within each cell* across a thread pool; cells
+    themselves stay sequential so budget trips and quota aborts stay orderly.
+    """
     dom_list = domains or list_domains()
     cond_list = [get_condition(c).id for c in (conditions or ["C0", "C1", "C2", "C3"])]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -710,6 +786,7 @@ def run_suite(
                 limit=limit,
                 cache_dir=cache_dir,
                 max_total_wait_s=max_total_wait_s,
+                workers=workers,
             )
             try:
                 run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)
@@ -746,4 +823,5 @@ def summarize_result(result: dict[str, Any]) -> dict[str, Any]:
         "fidelity": agg["fidelity"],
         "failures": agg["failures"],
         "cost_usd": result["cost_usd"],
+        "mean_episode_s": agg.get("mean_episode_s"),
     }
