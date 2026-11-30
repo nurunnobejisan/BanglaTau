@@ -68,15 +68,24 @@ cd web && npm install && npm run dev # leaderboard, C0→C3 degradation view,
 cd web && npm run build              # static export -> web/out (GitHub Pages ready)
 ```
 
-Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, `mfs` first-3 tasks, k=1, $0.00) — recorded under the superseded condition fingerprint, re-sweep in progress; numbers below are the real C1–C3 measurements (C1–C3 prompts unchanged by the fix):
+Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, first-3 tasks per domain, k=1, $0.00, fingerprint `b2eabfb8…`):
 
-| Condition | pass^1 | Script fidelity | Address-form match | Numerals | Top failures |
+| Cell | pass^1 | Script fidelity | Address-form match | Numerals | Top failures |
 |---|---|---|---|---|---|
-| C1 Bangla user | 0.000 | 100% | 50.0% | 100% | missing_output ×3 |
-| C2 Banglish user | 0.000 | 0% | 8.8% | 100% | missing_output ×3, wrong_language ×3, step_limit ×1 |
-| C3 full Bangla stack | 0.000 | 100% | 31.3% | 100% | missing_output ×3 |
+| mfs C0 (English user) | **0.333** | 100% | 100% | 100% | missing_output ×2 |
+| mfs C1 (Bangla user) | 0.000 | 100% | 66.7% | 100% | missing_output ×3 |
+| mfs C2 (Banglish user) | 0.000 | 0% | 40% | 100% | missing_output ×3, wrong_language ×3 |
+| bank C0 | 0.000 | 100% | 100% | 100% | missing_output ×3 |
+| bank C2 | 0.000 | 0% | 70.6% | 100% | missing_output ×3, wrong_language ×3 |
+| bank C3 | 0.000 | 93.8% | 37.5% | 100% | missing_output ×3 |
 
-The C0 leg was **rejected by the harness itself**: the 9B user simulator broke its English-user profile in all 3 episodes (compliance 0.0) — root cause fixed in the simulator prompt (see `git log` "Fix C0 user-simulator English compliance"), C0 re-sweep running. The strict leaderboard provenance gate requires runs to match the current manifest fingerprint, so superseded runs live in [`results/invalid/`](results/invalid/) with reasons — kept as provenance, not scores. Every measured agent episode failed on **database end-state / missing required outputs** even when it sounded polite and answered in the right script. This is a 3-task pilot with a small local model — it establishes the pipeline works end-to-end on real runs; it is **not** a leaderboard claim.
+Every number comes from `results/*.json`; the full table (with Δ vs C0) is in [`results/LEADERBOARD.md`](results/LEADERBOARD.md). Reading it honestly:
+
+- **The Banglish tax is visible even at n=3**: mfs C0 → C2 drops the agent from pass^1 0.333 to 0.000, and script fidelity from 100% to 0% — under noisy Banglish the agent answers in the wrong language entirely (wrong_language ×3) while still failing on required outputs.
+- **DB end-state is the wall**: every cell's dominant failure is `missing_output` — agents produce plausible conversations and still miss the required tool outputs (fees, limits, confirmation IDs).
+- **Small local user sims are unstable**: two cells (mfs C3, bank C1) were flagged `simulator_noncompliant` mid-episode and rejected by the provenance gate — kept in [`results/invalid/`](results/invalid/) as provenance (see [`docs/decision-reference-user.md`](docs/decision-reference-user.md)).
+
+This is a pipeline-validation pilot (n=3 tasks, k=1, a 9B model both sides) — **not** a leaderboard claim. Scale-up: `--limit 10` next, then full-domain sweeps.
 
 Live site (once published): `https://nurunnobejisan.github.io/BanglaTau/`
 

@@ -1,0 +1,302 @@
+{
+  "run_id": "run-3831249e881c",
+  "created_at": "2026-11-30T03:38:08.701827+00:00",
+  "taskset_version": "v2.0",
+  "manifest_sha256": "sha256:c7a05b7c2733463e9b76c4ff78b1d4a54effa1abddfa5472be4c6e174807f2d8",
+  "condition_fingerprint_sha256": "sha256:b2eabfb89dcb0b6e5e9b5f68dee04f3b6cb5fe990c7f1c2609ec1acf307320b7",
+  "banglatau_version": "2.0.0",
+  "litellm_version": "1.111.1",
+  "domain": "bank",
+  "condition": "banglish-user",
+  "condition_id": "C2",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 0,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 1.0,
+  "simulator_noncompliant": false,
+  "mean_runtime_cmi": 17.11,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:49723eb0e1b00dd3",
+    "policy_bn": "sha256:a9dfad04f75fd954",
+    "tools": "sha256:07b3eea3ab63cfc4"
+  },
+  "cost_usd": 0.0,
+  "aggregate": {
+    "condition": "banglish-user",
+    "domain": "bank",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 0.0
+    },
+    "mean_reward": 0.0,
+    "failures": {
+      "missing_output": 3,
+      "wrong_language": 3
+    },
+    "fidelity": {
+      "n": 17,
+      "script_match": 0.0,
+      "address_form_match": 0.7059,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 1.0,
+    "simulator_noncompliant": false,
+    "mean_runtime_cmi": 17.11
+  },
+  "tasks": {
+    "bank-0001": [
+      {
+        "task_id": "bank-0001",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "154000"
+        ],
+        "failure_labels": [
+          "missing_output",
+          "wrong_language"
+        ],
+        "detail": {
+          "tool_calls": [
+            "verify_identity",
+            "get_balance"
+          ],
+          "n_turns": 11,
+          "user_turns_cmi": [
+            {
+              "cmi": 9.09,
+              "switch_points": 2,
+              "n_tokens": 16,
+              "n_bn": 10,
+              "n_en": 1,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 3,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 9.09,
+              "switch_points": 2,
+              "n_tokens": 16,
+              "n_bn": 10,
+              "n_en": 1,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 3,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 28.57,
+              "switch_points": 4,
+              "n_tokens": 24,
+              "n_bn": 10,
+              "n_en": 4,
+              "n_ne": 0,
+              "n_universal": 4,
+              "n_unknown": 6,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "bank-0002": [
+      {
+        "task_id": "bank-0002",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "61000"
+        ],
+        "failure_labels": [
+          "missing_output",
+          "wrong_language"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_customer",
+            "get_account",
+            "verify_identity",
+            "get_customer"
+          ],
+          "n_turns": 19,
+          "user_turns_cmi": [
+            {
+              "cmi": 18.18,
+              "switch_points": 3,
+              "n_tokens": 16,
+              "n_bn": 9,
+              "n_en": 2,
+              "n_ne": 0,
+              "n_universal": 3,
+              "n_unknown": 2,
+              "n_ambiguous": 4,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 16.67,
+              "switch_points": 5,
+              "n_tokens": 28,
+              "n_bn": 15,
+              "n_en": 3,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 9,
+              "n_ambiguous": 5,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 15.38,
+              "switch_points": 3,
+              "n_tokens": 26,
+              "n_bn": 11,
+              "n_en": 2,
+              "n_ne": 4,
+              "n_universal": 2,
+              "n_unknown": 7,
+              "n_ambiguous": 5,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 11.11,
+              "switch_points": 2,
+              "n_tokens": 16,
+              "n_bn": 8,
+              "n_en": 1,
+              "n_ne": 2,
+              "n_universal": 1,
+              "n_unknown": 4,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 16.67,
+              "switch_points": 1,
+              "n_tokens": 14,
+              "n_bn": 5,
+              "n_en": 1,
+              "n_ne": 0,
+              "n_universal": 6,
+              "n_unknown": 2,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "bank-0003": [
+      {
+        "task_id": "bank-0003",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "9500"
+        ],
+        "failure_labels": [
+          "missing_output",
+          "wrong_language"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_transaction"
+          ],
+          "n_turns": 7,
+          "user_turns_cmi": [
+            {
+              "cmi": 36.36,
+              "switch_points": 6,
+              "n_tokens": 14,
+              "n_bn": 7,
+              "n_en": 4,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 2,
+              "n_ambiguous": 1,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 10.0,
+              "switch_points": 2,
+              "n_tokens": 18,
+              "n_bn": 9,
+              "n_en": 1,
+              "n_ne": 0,
+              "n_universal": 4,
+              "n_unknown": 4,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true
+          ]
+        }
+      }
+    ]
+  }
+}

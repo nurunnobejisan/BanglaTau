@@ -1,0 +1,6 @@
+mfs C3 (compliance 0.60) and bank C1 (compliance 0.58) from the 2026-11-30
+re-sweep: the ollama_chat/qwen3.5:9b user simulator drifted off its language
+profile mid-episode in these cells, so the harness flagged
+simulator_noncompliant and the leaderboard rejected them. Kept as provenance.
+This instability of small user sims across conditions is itself a recorded
+finding (see docs/decision-reference-user.md).

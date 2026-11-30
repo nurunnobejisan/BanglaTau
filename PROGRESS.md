@@ -37,13 +37,16 @@
 
 ## Next Up
 
-1. Bank-domain pilot C1/C2/C3: **running** (see Results Log).
-2. Re-run the mfs C0 leg under the fixed English-only simulator prompt and update the
-   pilot table if it now passes compliance.
-3. Scale mfs to `--limit 10`, then full-domain runs (72 tasks × C0–C3 is ~6 h local).
-4. Re-run `uv run banglatau export-web` + rebuild `web/` after each sweep.
-5. Publish static arena to GitHub Pages (`NEXT_PUBLIC_BASE_PATH=/BanglaTau npm run build`).
-6. Add a Week-1-scale real-user-simulator decision note (pin reference_user_spec in v2.0 manifest).
+1. Scale the sweep: `--limit 10` per domain (all `--budget 0`), then full-domain runs
+   (240 tasks × C0–C3 ≈ 960 episodes; run in scheduled chunks).
+2. Decide the reference user sim from re-sweep compliance data
+   (`docs/decision-reference-user.md` criteria) — candidates: keep qwen3.5:9b
+   (compliant in mfs C0/C1/C2 and bank C0/C2/C3) or upgrade the user sim only.
+3. Re-run `uv run banglatau export-web` + rebuild `web/` after each sweep chunk.
+4. Publish static arena to GitHub Pages — `.github/workflows/deploy-web-arena.yml`
+   handles base path + data regen; just push to main.
+5. Investigate `missing_output` dominance: are the required outputs fair, or is the
+   9B agent under-informing? Sample 5 failing transcripts and tag causes.
 
 ## Decisions
 
@@ -78,4 +81,4 @@
 | `results/invalid/qwen35-mfs-c0-fewshot-attempt1-noncompliant.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C0` | Detector false-positive | User turns were fully English, but `_has_banglish_marker` classified "…amount in taka" turns as banglish → compliance 0.167. Root cause: currency words counted as Banglish markers. Fixed in `71e0937`; turns are actually compliant. |
 | `results/invalid/qwen35-mfs-c{1,2,3}-superseded-fingerprint.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C1–C3` | Superseded | Real measurements (pass^1 0.0 in all; fidelity C1 100/50.0/100, C2 0/8.8/100, C3 100/31.3/100) recorded under superseded fingerprint `7ab8c965…`; provenance gate rejects vs current manifest `a06efb95…`. Re-running under new fingerprint. |
 | `results/invalid/bank-c1-partial-superseded-fingerprint.json` | `ollama_chat/qwen3.5:9b` | `bank` | `C1` | Superseded | Partial suite run killed at fingerprint switch; same provenance reason. |
-| mfs+bank × C0–C3 re-sweep | `ollama_chat/qwen3.5:9b` | `mfs`,`bank` | `C0–C3` | In progress | 24 episodes under fingerprint `b2eabfb8…` with English few-shot C0 prompt + detector fix; doctor C0 pre-check: **valid, compliance 1.0** |
+| mfs+bank × C0–C3 re-sweep | `ollama_chat/qwen3.5:9b` | `mfs`,`bank` | `C0–C3` | 6 valid, 2 rejected | **mfs C0 pass^1 0.333** (first passing cell); mfs C1/C2, bank C0/C2/C3 pass^1 0.0; mfs C3 (0.60) & bank C1 (0.58) rejected: simulator drift → `results/invalid/qwen35-sweep-sim-noncompliant.reason.txt`. Leaderboard: 7 provenance-valid rows. |
