@@ -1,0 +1,8 @@
+These runs are real measurements, but were recorded under the superseded
+condition fingerprint sha256:7ab8c965… (before the C0 English-only
+user-simulator fix). The strict leaderboard provenance gate rejects any run
+whose manifest_sha256 / condition_fingerprint_sha256 does not match the
+current v2.0 manifest (sha256:a06efb95…), so they are excluded and re-run
+under the new fingerprint. Kept as provenance. The C1–C3 prompt text is
+byte-identical before/after the fix, so their scores were valid
+measurements of those conditions.

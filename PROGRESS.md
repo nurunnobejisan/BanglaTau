@@ -73,6 +73,6 @@
 | `results/invalid/test-mfs-c2-ollama.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Invalid | Pre-fix harness run: simulator role inversion, 0 tool calls |
 | `results/week1-mfs-c2-limit3.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Valid | Post-fix harness, n=3: pass^1 0.0, fidelity 57.9/52.6/100, failures: missing_output×2, wrong_language×1, wrong_args×1 |
 | `results/invalid/qwen35-mfs-c0-sim-noncompliant.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C0` | Invalid | User sim broke English profile (compliance 0.0) in all 3 episodes; excluded, kept as provenance |
-| `results/qwen35-mfs-c1-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C1` | Valid | n=3: pass^1 0.0, fidelity 100/50.0/100, failures: missing_output×3 |
-| `results/qwen35-mfs-c2-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C2` | Valid | n=3: pass^1 0.0, fidelity 0/8.8/100, failures: missing_output×3, wrong_language×3, step_limit×1 |
-| `results/qwen35-mfs-c3-qwen35.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C3` | Valid | n=3: pass^1 0.0, fidelity 100/31.3/100, failures: missing_output×3 |
+| `results/invalid/qwen35-mfs-c{1,2,3}-superseded-fingerprint.json` | `ollama_chat/qwen3.5:9b` | `mfs` | `C1–C3` | Superseded | Real measurements (pass^1 0.0 in all; fidelity C1 100/50.0/100, C2 0/8.8/100, C3 100/31.3/100) recorded under superseded fingerprint `7ab8c965…`; provenance gate rejects vs current manifest `a06efb95…`. Re-running under new fingerprint. |
+| `results/invalid/bank-c1-partial-superseded-fingerprint.json` | `ollama_chat/qwen3.5:9b` | `bank` | `C1` | Superseded | Partial suite run killed at fingerprint switch; same provenance reason. |
+| mfs+bank × C0–C3 re-sweep | `ollama_chat/qwen3.5:9b` | `mfs`,`bank` | `C0–C3` | In progress | 24 episodes under new fingerprint; validates the C0 English-only simulator fix |
