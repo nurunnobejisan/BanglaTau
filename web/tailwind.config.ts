@@ -24,15 +24,15 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-jakarta)",
-          "var(--font-bengali)",
+          '"Plus Jakarta Sans"',
+          '"Noto Sans Bengali"',
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
           "sans-serif",
         ],
         mono: [
-          "var(--font-mono)",
+          '"JetBrains Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
