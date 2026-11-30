@@ -266,9 +266,18 @@ class BanglaRealismEngine:
             ),
         }[profile.script]
         form_line = {
-            "tui": "Address the agent as তুই / tui (intimate).",
-            "tumi": "Address the agent as তুমি / tumi (familiar).",
-            "apni": "Address the agent as আপনি / apni (respectful).",
+            "tui": (
+                "ADDRESS FORM (highest-priority rule): Address the agent as তুই (intimate) in EVERY message. "
+                "Use তোর/তোর for possessives. NEVER use আপনি, আপনার, তুমি, তোমার, তোমাকে, or আপনাকে."
+            ),
+            "tumi": (
+                "ADDRESS FORM (highest-priority rule): Address the agent as তুমি (familiar) in EVERY message. "
+                "Use তোমার/তোমাকে for possessives/objects. NEVER use আপনি, আপনার, আপনাকে, তুই, তোর, or তোকে."
+            ),
+            "apni": (
+                "ADDRESS FORM (highest-priority rule): Address the agent as আপনি (respectful) in EVERY message. "
+                "Use আপনার/আপনাকে for possessives/objects. NEVER use তুমি, তোমার, তোমাকে, তুই, তোর, or তোকে."
+            ),
         }[profile.address_form]
         noise_line = {
             "low": "Clean spelling; at most a stray typo.",

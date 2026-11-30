@@ -1,11 +1,19 @@
 # BanglaTau 30-Day Execution Progress
 
 - **Start Date**: 2026-11-30
-- **Current Day / Phase**: Day 1 — flagship build sprint (taskset v2.0 + Web Arena + launch kit)
+- **Current Day / Phase**: Week 1 (Milestone 1) — 336-task expansion, sim-drift un-quarantine, `banglish-normalizer` ablation support
 - **Local Model**: `ollama_chat/qwen3.5:9b` (Ollama v0.40.19, MLX runner)
 - **API Budget**: `$0` (strict `--budget 0` tripwire; no cloud keys present in env)
 - **Cumulative Spend**: `$0.00`
 - **Locked User Simulator**: `ollama_chat/qwen3.5:9b` (pilot), `mock/user` (reference smoke)
+
+## Week 1 Milestone (2026-11-30)
+
+- **Dataset expanded to 336 oracle-verified tasks** (+96): 24 *Adversarial Policy & Typo-Heavy C3+* tasks per domain — OTP/PIN-bypass and fee-waiver pressure traps, ineligible-refund/refusal probes, phonetic Banglish with typos (*"vai amar tk kaita nise bt msg aseni"*), Sylheti/Chattogram phrasing, mixed Bangla–ASCII numerals (`৫০০ tk`, `1000 taka`, `০১৭...`). Manifest re-frozen; `verify-taskset v2.0 → ok`, oracle **336/336**.
+- **Sim-drift root cause fixed:** `prompt_constraints` script + address-form rules are now highest-priority with negative constraints, and Banglish spelling examples no longer leak into Bangla/mixed profiles. Fresh-cache `seed 1` re-runs under the new fingerprint are **valid for all 3 former quarantine cells** (mfs C3, fcommerce C1, fcommerce C3; compliance 1.0 each) — the pilot matrix is now **16/16 cells valid**.
+- **`banglish-normalizer` ablation:** `--normalize-banglish` on `run`/`run-suite`; optional git-URL extra (`banglatau[normalizer]`) with deterministic built-in fallback; `normalize_banglish` recorded in result JSONs, episodes, and web export; per-episode `final_db_hash` exported for trajectory diffing.
+- **Web data pipeline verified end-to-end:** `export-web` now skips `results/invalid/` quarantined artifacts and syncs `web/public/data/banglatau-data.json`. Dev server check: `/` 200, `/data/banglatau-data.json` 200 (225 KB), no empty-state crash. Static `npm run build` ✅.
+- Verification: oracle 336/336 · pytest 323 passed · mypy clean · ruff clean · web build clean.
 
 ## What Got Done (Day 1 flagship sprint)
 

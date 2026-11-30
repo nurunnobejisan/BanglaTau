@@ -54,3 +54,5 @@ paper/main.pdf
 Thumbs.db
 results/*.log
 results/bank_*.transcripts.jsonl
+.cache-fp2/
+.cache-*

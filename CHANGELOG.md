@@ -2,15 +2,18 @@
 
 ## 2.1.0 (2026-11-30)
 
-> **Task set:** unchanged — still frozen taskset **v2.0** (240 scenarios). This is a harness + reporting release.
+> **Task set:** expanded — frozen taskset **v2.0** now holds **336 scenarios** (mfs 96 / fcommerce 90 / bank 79 / telecom 71). Harness + dataset + reporting release.
 
 ### Added
+- **Dataset expansion to 336 tasks (+96):** 24 new *Adversarial Policy & Typo-Heavy C3+* tasks per domain (OTP/PIN-bypass and fee-waiver social-engineering traps, ineligible-refusal probes, phonetic Banglish with typos, Sylheti/Chattogram phrasing, mixed Bangla–ASCII numerals). Oracle replay **336/336**; manifest re-frozen (`scripts/gen_v21_expansion.py`, idempotent).
+- **`banglish-normalizer` ablation support:** optional `--normalize-banglish` flag on `run`/`run-suite`; uses `nurunnobejisan/banglish-normalizer` when installed (`pip install "banglatau[normalizer]"`, git direct-reference) with a graceful deterministic built-in lexicon fallback (`banglatau/normalizer.py`). Normalization is recorded per run and per episode (`normalize_banglish: bool`) so raw-vs-normalized `pass^k` gains are measurable; per-episode `final_db_hash` is now exported for trajectory diffing.
 - **Concurrent evaluation:** `--workers N` on `banglatau run` and `banglatau run-suite`. With `workers > 1`, tasks within a cell run on a thread pool, each with its own agent/simulator pair sharing a thread-safe `ResponseCache` and `BudgetGuard`; `workers = 1` keeps the exact prior sequential path.
 - **Latency metrics:** per-episode `duration_s` in score detail and transcripts; `aggregate.mean_episode_s` and run-level `duration_s` / `workers` in result JSONs; `mean_episode_s` in `banglatau score` summaries.
 - **`banglatau report`:** Markdown failure-breakdown report from `results/` — cell summary (pass^1, mean reward, mean episode seconds, compliance, cost), failure-taxonomy totals derived from per-task trials, failing-episode listing, and rejected/quarantined files with provenance reasons (`--json` for machine-readable output).
 - Deterministic transcript ordering (sorted by task id, trial) and per-episode `duration_s` in transcripts.
 
 ### Fixed
+- **Simulator script/address-form drift fixed — full 16/16 matrix un-quarantined:** `prompt_constraints` now marks the script rule *and* the address-form rule as highest-priority with explicit negative constraints (e.g. "NEVER use আপনি/তুমি..."), and no longer injects romanized-spelling examples into Bangla/mixed profiles. Root cause of the quarantined cells was the 9B user simulator mirroring romanized spellings and drifting address forms mid-episode. Fresh-cache `seed 1` re-runs under the new fingerprint are **valid for all three former quarantine cells** (mfs C3, fcommerce C1, fcommerce C3 — compliance 1.0 each): the 16-cell pilot matrix is fully measured.
 - `BudgetGuard.charge()` and `ResponseCache.get()/put()` are now lock-guarded for concurrent workers.
 - README: added Mermaid architecture diagram, dataset schema specification, sweep/report recipes; failure-taxonomy docs now match the implemented labels.
 - Minor ruff cleanups in `banglatau/webexport.py`.
