@@ -369,6 +369,19 @@ def cmd_export_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    from banglatau.report import build_report, write_report
+
+    base = Path(args.results_dir) if args.results_dir else results_dir()
+    out = Path(args.out) if args.out else None
+    if args.json:
+        _print_json(build_report(base))
+        return 0
+    written = write_report(base, out=out)
+    print(f"wrote {written}")
+    return 0
+
+
 def cmd_export_web(args: argparse.Namespace) -> int:
     from banglatau.webexport import export_web
 
@@ -564,6 +577,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_ew.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_ew.add_argument("--out", default=None, help="output JSON path (default: results/web-data.json)")
     p_ew.set_defaults(func=cmd_export_web)
+
+    p_rep = sub.add_parser("report", help="write a Markdown failure-breakdown report from results/")
+    p_rep.add_argument("--results-dir", default=None, help="directory of result JSONs (default: results/)")
+    p_rep.add_argument("--out", default=None, help="output Markdown path (default: results/REPORT.md)")
+    p_rep.add_argument("--json", action="store_true", help="print the machine-readable report instead")
+    p_rep.set_defaults(func=cmd_report)
 
     return parser
 
