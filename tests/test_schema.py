@@ -40,22 +40,39 @@ def test_task_hash_format():
 
 def test_task_invalid_id():
     with pytest.raises(ValueError):
-        Task.model_validate({
-            "id": "bad",
-            "domain": "mfs",
-            "user": {"persona": "p", "address_form": "tumi", "script": "bangla", "noise": "low", "instructions": "x"},
-            "final_db_hash": "sha256:" + "0" * 64,
-        })
+        Task.model_validate(
+            {
+                "id": "bad",
+                "domain": "mfs",
+                "user": {
+                    "persona": "p",
+                    "address_form": "tumi",
+                    "script": "bangla",
+                    "noise": "low",
+                    "instructions": "x",
+                },
+                "final_db_hash": "sha256:" + "0" * 64,
+            }
+        )
 
 
 def test_task_extra_forbidden():
     with pytest.raises(ValueError):
-        Task.model_validate({
-            "id": "mfs-0001",
-            "domain": "mfs",
-            "user": {"persona": "p", "address_form": "tumi", "script": "bangla", "noise": "low", "instructions": "x", "extra": 1},
-            "final_db_hash": "sha256:" + "0" * 64,
-        })
+        Task.model_validate(
+            {
+                "id": "mfs-0001",
+                "domain": "mfs",
+                "user": {
+                    "persona": "p",
+                    "address_form": "tumi",
+                    "script": "bangla",
+                    "noise": "low",
+                    "instructions": "x",
+                    "extra": 1,
+                },
+                "final_db_hash": "sha256:" + "0" * 64,
+            }
+        )
 
 
 def test_load_tasks_missing_file(tmp_path):
@@ -65,10 +82,18 @@ def test_load_tasks_missing_file(tmp_path):
 
 def test_task_required_outputs_nonempty():
     with pytest.raises(ValueError):
-        Task.model_validate({
-            "id": "mfs-0001",
-            "domain": "mfs",
-            "user": {"persona": "p", "address_form": "tumi", "script": "bangla", "noise": "low", "instructions": "x"},
-            "required_outputs": [""],
-            "final_db_hash": "sha256:" + "0" * 64,
-        })
+        Task.model_validate(
+            {
+                "id": "mfs-0001",
+                "domain": "mfs",
+                "user": {
+                    "persona": "p",
+                    "address_form": "tumi",
+                    "script": "bangla",
+                    "noise": "low",
+                    "instructions": "x",
+                },
+                "required_outputs": [""],
+                "final_db_hash": "sha256:" + "0" * 64,
+            }
+        )

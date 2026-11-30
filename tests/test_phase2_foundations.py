@@ -47,7 +47,10 @@ class _FakeUserChatModel:
             return {"content": None, "tool_calls": []}
         if user_turns >= 1:
             return {"content": DONE_TOKEN, "tool_calls": []}
-        return {"content": f"bhai amar balance koto taka? (call={self.calls}, temp={temperature})", "tool_calls": []}
+        return {
+            "content": f"bhai amar balance koto taka? (call={self.calls}, temp={temperature})",
+            "tool_calls": [],
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +73,9 @@ def test_llm_simulator_episode_completes_end_to_end() -> None:
 
     # None content handled gracefully without AttributeError
     sim_none = LLMUserSimulator(model=CachedChatModel(_FakeUserChatModel(none_first=True)))
-    sim_none.reset(task, RealismProfile(script="english", address_form="apni", noise="low", seed=task.id))
+    sim_none.reset(
+        task, RealismProfile(script="english", address_form="apni", noise="low", seed=task.id)
+    )
     assert sim_none.respond([]) == ""
 
 
@@ -128,10 +133,14 @@ def test_result_provenance_and_leaderboard_rejection(tmp_path: Path) -> None:
     valid_path.write_text(json.dumps(real_ok), encoding="utf-8")
 
     stale_path = tmp_path / "stale.json"
-    stale_path.write_text(json.dumps({**real_ok, "manifest_sha256": "sha256:bad"}), encoding="utf-8")
+    stale_path.write_text(
+        json.dumps({**real_ok, "manifest_sha256": "sha256:bad"}), encoding="utf-8"
+    )
 
     noncomp_path = tmp_path / "noncomp.json"
-    noncomp_path.write_text(json.dumps({**real_ok, "simulator_noncompliant": True}), encoding="utf-8")
+    noncomp_path.write_text(
+        json.dumps({**real_ok, "simulator_noncompliant": True}), encoding="utf-8"
+    )
 
     entries = build_leaderboard(tmp_path)
     assert len(entries) == 1
@@ -280,9 +289,7 @@ def test_rate_limit_exhausted_marks_infra_error_not_agent_failure() -> None:
     assert score.failure_labels == ["infra_error"]
 
 
-def test_litellm_429_retry_with_backoff_and_exhaustion(
-    monkeypatch: Any, tmp_path: Path
-) -> None:
+def test_litellm_429_retry_with_backoff_and_exhaustion(monkeypatch: Any, tmp_path: Path) -> None:
     import sys
     import types
 
@@ -440,9 +447,13 @@ def test_ollama_num_ctx_thinking_mode_and_token_warning(monkeypatch: Any) -> Non
     def _fake_completion(**kwargs: Any) -> Any:
         seen_kwargs.append(kwargs)
         msg = types.SimpleNamespace(content="ok", tool_calls=[])
-        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)], _hidden_params={})
+        return types.SimpleNamespace(
+            choices=[types.SimpleNamespace(message=msg)], _hidden_params={}
+        )
 
-    monkeypatch.setitem(__import__("sys").modules, "litellm", types.SimpleNamespace(completion=_fake_completion))
+    monkeypatch.setitem(
+        __import__("sys").modules, "litellm", types.SimpleNamespace(completion=_fake_completion)
+    )
 
     m = LiteLLMModel("ollama_chat/qwen3.5:9b")
     assert m.num_ctx == 16384
@@ -483,9 +494,13 @@ def test_ollama_model_digest_and_runner_provenance(monkeypatch: Any, tmp_path: P
 
     def _fake_completion(**kwargs: Any) -> Any:
         msg = types.SimpleNamespace(content="Done.", tool_calls=[])
-        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)], _hidden_params={})
+        return types.SimpleNamespace(
+            choices=[types.SimpleNamespace(message=msg)], _hidden_params={}
+        )
 
-    monkeypatch.setitem(__import__("sys").modules, "litellm", types.SimpleNamespace(completion=_fake_completion))
+    monkeypatch.setitem(
+        __import__("sys").modules, "litellm", types.SimpleNamespace(completion=_fake_completion)
+    )
     res = run_experiment(
         RunConfig(
             domain="mfs",
@@ -499,4 +514,3 @@ def test_ollama_model_digest_and_runner_provenance(monkeypatch: Any, tmp_path: P
     )
     assert res["agent_model_digest"] == "abc123def456"
     assert res["thinking_mode"] == "off"
-

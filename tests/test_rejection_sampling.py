@@ -20,10 +20,16 @@ from banglatau.scoring import Episode, ScoreResult, ToolCall  # noqa: E402
 
 def _task() -> Task:
     return Task(
-        id="mfs-5001", domain="mfs",
-        user=TaskUser(persona="synthetic", address_form="tumi", script="mixed",
-                      noise="low", instructions="Check the balance.",
-                      known_info={"nid": "9001", "dob": "1982-01-02"}),
+        id="mfs-5001",
+        domain="mfs",
+        user=TaskUser(
+            persona="synthetic",
+            address_form="tumi",
+            script="mixed",
+            noise="low",
+            instructions="Check the balance.",
+            known_info={"nid": "9001", "dob": "1982-01-02"},
+        ),
         final_db_hash="sha256:" + "0" * 64,
     )
 
@@ -38,17 +44,24 @@ def _episode(script: str = "banglish") -> Episode:
             {"role": "assistant", "content": "hoye geche. 800"},
             {"role": "user", "content": "###DONE###"},
         ],
-        tool_calls=[ToolCall(name="get_balance", args={"phone": "01000000901"},
-                             result={"balance": 800})],
+        tool_calls=[
+            ToolCall(name="get_balance", args={"phone": "01000000901"}, result={"balance": 800})
+        ],
         final_db={},
         expected_script=script,
     )
 
 
 def _score(reward: int = 1) -> ScoreResult:
-    return ScoreResult(task_id="mfs-5001", reward=reward, db_match=bool(reward),
-                       outputs_ok=bool(reward), forbidden_called=[],
-                       missing_outputs=[], failure_labels=[])
+    return ScoreResult(
+        task_id="mfs-5001",
+        reward=reward,
+        db_match=bool(reward),
+        outputs_ok=bool(reward),
+        forbidden_called=[],
+        missing_outputs=[],
+        failure_labels=[],
+    )
 
 
 def test_build_plan_is_deterministic_and_capped() -> None:
@@ -63,20 +76,23 @@ def test_build_plan_is_deterministic_and_capped() -> None:
 
 def test_evaluate_accepts_gold_and_labels_failures() -> None:
     ep = _episode()
-    ok, labels = rl.evaluate(ep, _score(), condition_id="C2",
-                             expected_script="banglish", expected_form="tumi")
+    ok, labels = rl.evaluate(
+        ep, _score(), condition_id="C2", expected_script="banglish", expected_form="tumi"
+    )
     assert ok and labels == []
     bad = _episode()
     bad.transcript[1]["content"] = "Dear customer, please wait."
     bad.transcript[-2]["content"] = "Hello. Done."
-    ok, labels = rl.evaluate(bad, _score(0), condition_id="C2",
-                             expected_script="banglish", expected_form="tumi")
+    ok, labels = rl.evaluate(
+        bad, _score(0), condition_id="C2", expected_script="banglish", expected_form="tumi"
+    )
     assert not ok and "wrong_language" in labels and "reward_0" in labels
 
     bad2 = _episode()
     bad2.transcript[-2]["content"] = "তুই জানতে পারবি ৮০০"
-    ok, labels = rl.evaluate(bad2, _score(), condition_id="C2",
-                             expected_script="banglish", expected_form="tumi")
+    ok, labels = rl.evaluate(
+        bad2, _score(), condition_id="C2", expected_script="banglish", expected_form="tumi"
+    )
     assert not ok and "address_form_mismatch" in labels
 
 
@@ -90,23 +106,35 @@ def test_episode_compliance() -> None:
 def test_transcript_to_messages_merges_tool_calls() -> None:
     messages = rl.transcript_to_messages(_episode())
     assert [m["role"] for m in messages] == ["user", "assistant", "tool", "assistant", "user"]
-    assert messages[1]["tool_calls"] == [
-        {"name": "get_balance", "args": {"phone": "01000000901"}}
-    ]
+    assert messages[1]["tool_calls"] == [{"name": "get_balance", "args": {"phone": "01000000901"}}]
 
 
 def test_dry_run_pipeline_and_resume(tmp_path: Path, capsys: object) -> None:
     out = tmp_path / "rejection"
-    argv = ["--dry-run", "--samples", "1", "--max-episodes", "2",
-            "--limit-tasks", "1", "--domains", "mfs", "--conditions", "C2",
-            "--out-dir", str(out)]
+    argv = [
+        "--dry-run",
+        "--samples",
+        "1",
+        "--max-episodes",
+        "2",
+        "--limit-tasks",
+        "1",
+        "--domains",
+        "mfs",
+        "--conditions",
+        "C2",
+        "--out-dir",
+        str(out),
+    ]
     assert rs.main(argv) == 0
     first = json.loads((out / "accepted.jsonl").read_text().splitlines()[0])
     assert first["accepted"] and first["reward"] == 1
     assert first["task_id"].startswith("mfs-5")
     assert (out / "progress.jsonl").exists()
     assert rs.main(argv) == 0
-    assert (out / "accepted.jsonl").read_text() == json.dumps(first, ensure_ascii=False, sort_keys=True) + "\n"
+    assert (out / "accepted.jsonl").read_text() == json.dumps(
+        first, ensure_ascii=False, sort_keys=True
+    ) + "\n"
 
 
 def test_real_mode_rejects_nonlocal_model() -> None:

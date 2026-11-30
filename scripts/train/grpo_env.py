@@ -78,7 +78,9 @@ class BanglaTauGymEnv:
             "done": self.done,
         }
 
-    def step(self, call: dict[str, Any] | None, *, agent_text: str = "") -> tuple[dict[str, Any], dict[str, float], bool, dict[str, Any]]:
+    def step(
+        self, call: dict[str, Any] | None, *, agent_text: str = ""
+    ) -> tuple[dict[str, Any], dict[str, float], bool, dict[str, Any]]:
         """Execute one tool call, or finish with ``call=None``."""
         if self.done:
             raise RuntimeError("episode already finished; call reset() first")
@@ -118,7 +120,8 @@ class BanglaTauGymEnv:
             for match in _NUMBER_RE.finditer(turn.get("content") or "")
         ]
         values = [
-            value for key, value in (self.task.user.known_info or {}).items()
+            value
+            for key, value in (self.task.user.known_info or {}).items()
             if key in {"nid_last4", "nid", "dob", "phone_last4"}
         ]
         agent_text = "\n".join(

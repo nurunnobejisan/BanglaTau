@@ -134,8 +134,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--samples-per-script", type=int, default=None)
-    parser.add_argument("--emit-commands", action="store_true",
-                        help="print zero-shot commands for the train dev subset")
+    parser.add_argument(
+        "--emit-commands",
+        action="store_true",
+        help="print zero-shot commands for the train dev subset",
+    )
     parser.add_argument("--skip-download", action="store_true")
     args = parser.parse_args(argv)
 
@@ -153,10 +156,14 @@ def main(argv: list[str] | None = None) -> int:
         if path is None or not path.exists():
             path = args.cache_dir / f"{repo.replace('/', '__')}.json"
         if not path.exists():
-            rows.append({
-                "name": candidate["name"], "repo": repo, "status": "not_measured",
-                "reason": f"tokenizer.json not cached at {path}",
-            })
+            rows.append(
+                {
+                    "name": candidate["name"],
+                    "repo": repo,
+                    "status": "not_measured",
+                    "reason": f"tokenizer.json not cached at {path}",
+                }
+            )
             continue
         entry: dict[str, Any] = {"name": candidate["name"], "repo": repo, "status": "measured"}
         for script in scripts:
@@ -166,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = zero_shot_commands(config, args.report_dir)
     report = {
         "note": "Fertility measured on BanglaTau-Train SFT user turns only; "
-                "zero-shot baselines use the train-split dev subset, never the frozen test set.",
+        "zero-shot baselines use the train-split dev subset, never the frozen test set.",
         "samples_per_script": per_script,
         "fertility": rows,
         "zero_shot": {
@@ -177,21 +184,26 @@ def main(argv: list[str] | None = None) -> int:
     }
     args.report_dir.mkdir(parents=True, exist_ok=True)
     out = args.report_dir / "tokenizer_fertility.json"
-    out.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                   encoding="utf-8")
+    out.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     lines = [
         "| model | bangla | banglish | mixed |",
         "| --- | ---: | ---: | ---: |",
     ]
     for row in rows:
         if row["status"] == "measured":
-            lines.append("| {name} | {bangla} | {banglish} | {mixed} |".format(
-                name=row["name"],
-                **{s: row[s]["tokens_per_word"] for s in scripts},
-            ))
+            lines.append(
+                "| {name} | {bangla} | {banglish} | {mixed} |".format(
+                    name=row["name"],
+                    **{s: row[s]["tokens_per_word"] for s in scripts},
+                )
+            )
         else:
             lines.append(f"| {row['name']} | not measured | not measured | not measured |")
-    (args.report_dir / "tokenizer_fertility.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (args.report_dir / "tokenizer_fertility.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
     print(json.dumps({"report": str(out), "models": len(rows)}, ensure_ascii=False))
     if args.emit_commands:
         for command in commands:

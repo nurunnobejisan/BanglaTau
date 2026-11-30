@@ -69,7 +69,9 @@ class ChangePlanArgs(_IdentityArgs):
 
 class ReplaceSimArgs(_IdentityArgs):
     reason: Literal["lost", "stolen", "damaged"] = Field(description="Replacement reason")
-    gd_number: str = Field(default="", description="General diary number (required for lost/stolen)")
+    gd_number: str = Field(
+        default="", description="General diary number (required for lost/stolen)"
+    )
 
 
 class EnableRoamingArgs(_IdentityArgs):
@@ -293,8 +295,7 @@ def verify_identity(db: dict[str, Any], args: VerifyArgs) -> dict[str, Any]:
         "reactivates once its balance reaches 50 BDT."
     ),
     description_bn=(
-        "রিচার্জ করুন (১০–৫,০০০৳)। পরিচয় লাগে না; স্থগিত প্রিপেইড নম্বরের ব্যালেন্স ৫০৳ "
-        "হলে আবার সক্রিয় হয়।"
+        "রিচার্জ করুন (১০–৫,০০০৳)। পরিচয় লাগে না; স্থগিত প্রিপেইড নম্বরের ব্যালেন্স ৫০৳ " "হলে আবার সক্রিয় হয়।"
     ),
     mutating=True,
 )
@@ -500,9 +501,7 @@ def enable_roaming(db: dict[str, Any], args: EnableRoamingArgs) -> dict[str, Any
         )
     deposit = db["fee_schedule"]["roaming_deposit"]
     if sub["balance"] < deposit:
-        raise ToolError(
-            f"roaming deposit is {deposit} BDT but balance is {sub['balance']} BDT"
-        )
+        raise ToolError(f"roaming deposit is {deposit} BDT but balance is {sub['balance']} BDT")
     sub["balance"] -= deposit
     sub["roaming_enabled"] = True
     return {

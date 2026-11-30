@@ -131,7 +131,20 @@ def test_bangla_digits_are_universal() -> None:
 
 @pytest.mark.parametrize(
     "code",
-    ["O1004", "A1006001", "TXN-9008", "LN-3001", "FD-5003", "SKU-1002", "৳15000", "৳৫০০", "500tk", "1st", "2nd", "3rd"],
+    [
+        "O1004",
+        "A1006001",
+        "TXN-9008",
+        "LN-3001",
+        "FD-5003",
+        "SKU-1002",
+        "৳15000",
+        "৳৫০০",
+        "500tk",
+        "1st",
+        "2nd",
+        "3rd",
+    ],
 )
 def test_ids_codes_amounts_ordinals_are_universal(code: str) -> None:
     tokens = tokenize(code)
@@ -168,7 +181,18 @@ def test_english_inflection_fallback(word: str) -> None:
 
 @pytest.mark.parametrize(
     "entity",
-    ["Rahim", "Uddin", "Shirin", "Tanbazar", "Narayanganj", "Saree", "bKash", "Nagad", "Grameenphone", "Daraz"],
+    [
+        "Rahim",
+        "Uddin",
+        "Shirin",
+        "Tanbazar",
+        "Narayanganj",
+        "Saree",
+        "bKash",
+        "Nagad",
+        "Grameenphone",
+        "Daraz",
+    ],
 )
 def test_named_entities_are_ne(entity: str) -> None:
     tagged = tag_tokens(tokenize(entity))

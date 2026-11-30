@@ -114,19 +114,28 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--agent", default="hosted_vllm/banglatau-teacher")
     parser.add_argument("--user", default="hosted_vllm/banglatau-simulator")
-    parser.add_argument("--domains", default="mfs,fcommerce,bank,telecom,utility_bill,rideshare,eticket")
+    parser.add_argument(
+        "--domains", default="mfs,fcommerce,bank,telecom,utility_bill,rideshare,eticket"
+    )
     parser.add_argument("--conditions", default="C0,C1,C2,C3")
     parser.add_argument("--samples", type=int, default=4)
-    parser.add_argument("--max-episodes", type=int, default=2000,
-                        help="hard cap on episodes (local compute budget, not USD)")
+    parser.add_argument(
+        "--max-episodes",
+        type=int,
+        default=2000,
+        help="hard cap on episodes (local compute budget, not USD)",
+    )
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max-steps", type=int, default=30)
     parser.add_argument("--min-compliance", type=float, default=0.90)
     parser.add_argument("--limit-tasks", type=int, default=None)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--cache-dir", type=Path, default=None)
-    parser.add_argument("--dry-run", action="store_true",
-                        help="use mock agent + mock simulator; no model server needed")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="use mock agent + mock simulator; no model server needed",
+    )
     args = parser.parse_args(argv)
 
     if not args.dry_run:
@@ -174,13 +183,13 @@ def main(argv: list[str] | None = None) -> int:
         simulator = simulators[item.condition]
         _set_trial_context(agent, item.sample_index, task.id)
         _set_trial_context(simulator, item.sample_index, task.id)
-        episode = run_episode(task, domain, agent, simulator, condition,
-                              max_steps=args.max_steps)
+        episode = run_episode(task, domain, agent, simulator, condition, max_steps=args.max_steps)
         score = score_episode(task, episode)
         expected_script = episode.expected_script or _profile_for(task, condition).script
         compliance = rl.episode_compliance(condition.id, episode)
         accepted, labels = rl.evaluate(
-            episode, score,
+            episode,
+            score,
             condition_id=condition.id,
             expected_script=expected_script,
             expected_form=task.user.address_form,

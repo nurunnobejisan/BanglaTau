@@ -1,12 +1,18 @@
 repos:
+  # Frozen v1.0 benchmark files are byte-locked by the manifest: formatters and
+  # type checkers must never rewrite them.
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.6.9
     hooks:
       - id: ruff
         args: [--fix]
+        exclude: ^domains/
       - id: ruff-format
+        exclude: ^domains/
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.10.0
     hooks:
       - id: mypy
         additional_dependencies: [pydantic>=2.6]
+        files: ^banglatau/
+        exclude: ^domains/

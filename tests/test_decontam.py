@@ -33,11 +33,18 @@ def _roots(tmp_path: Path, instruction: str = INSTRUCTION) -> tuple[Path, Path]:
     task = {
         "id": "mfs-0001",
         "domain": "mfs",
-        "user": {"persona": PERSONA, "address_form": "tumi", "script": "bangla",
-                 "noise": "low", "instructions": instruction,
-                 "known_info": {"phone": PHONE, "nid_last4": NID, "dob": DOB}},
-        "expected_actions": [], "required_outputs": ["exact amount"],
-        "final_db_hash": HASH, "difficulty": "easy",
+        "user": {
+            "persona": PERSONA,
+            "address_form": "tumi",
+            "script": "bangla",
+            "noise": "low",
+            "instructions": instruction,
+            "known_info": {"phone": PHONE, "nid_last4": NID, "dob": DOB},
+        },
+        "expected_actions": [],
+        "required_outputs": ["exact amount"],
+        "final_db_hash": HASH,
+        "difficulty": "easy",
     }
     (domain / "tasks.jsonl").write_text(json.dumps(task) + "\n", encoding="utf-8")
     train = tmp_path / "train"
@@ -47,8 +54,12 @@ def _roots(tmp_path: Path, instruction: str = INSTRUCTION) -> tuple[Path, Path]:
 
 def _check(train: Path, test: Path, **overrides: object) -> dc.Report:
     kwargs: dict[str, object] = {
-        "word_n": 8, "char_n": 13, "char_jaccard": 0.35,
-        "minhash_threshold": 0.8, "num_perm": 64, "bands": 16,
+        "word_n": 8,
+        "char_n": 13,
+        "char_jaccard": 0.35,
+        "minhash_threshold": 0.8,
+        "num_perm": 64,
+        "bands": 16,
     }
     kwargs.update(overrides)
     return dc.check(train, test, **kwargs)  # type: ignore[arg-type]
@@ -68,8 +79,9 @@ def test_clean_corpus_passes(tmp_path: Path) -> None:
 
 def test_detects_entity_values(tmp_path: Path) -> None:
     train, test = _roots(tmp_path)
-    (train / "notes.py").write_text(f"phone={PHONE} nid={NID} dob={DOB} persona={PERSONA}\n",
-                                    encoding="utf-8")
+    (train / "notes.py").write_text(
+        f"phone={PHONE} nid={NID} dob={DOB} persona={PERSONA}\n", encoding="utf-8"
+    )
     report = _check(train, test)
     assert not report.ok
     assert report.counts["entity_hits"] >= 3  # phone, nid/dob pair, persona
@@ -103,8 +115,9 @@ def test_detects_char_jaccard_and_near_duplicate(tmp_path: Path) -> None:
         json.dumps({"user": {"instructions": near}}) + "\n", encoding="utf-8"
     )
     report = _check(
-        train, test,
-        word_n=64,          # disable word-8 overlap for this isolation test
+        train,
+        test,
+        word_n=64,  # disable word-8 overlap for this isolation test
         char_jaccard=0.10,
         minhash_threshold=0.60,
     )
@@ -116,8 +129,16 @@ def test_report_written_with_counts(tmp_path: Path) -> None:
     train, test = _roots(tmp_path)
     report_path = tmp_path / "DECONTAM_REPORT.md"
     json_path = tmp_path / "decontam.json"
-    args = ["--train-root", str(train), "--test-root", str(test),
-            "--report", str(report_path), "--json-out", str(json_path)]
+    args = [
+        "--train-root",
+        str(train),
+        "--test-root",
+        str(test),
+        "--report",
+        str(report_path),
+        "--json-out",
+        str(json_path),
+    ]
     assert dc.main(args) == 0
     text = report_path.read_text(encoding="utf-8")
     assert "Status: **PASS**" in text

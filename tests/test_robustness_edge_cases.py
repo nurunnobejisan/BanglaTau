@@ -81,8 +81,12 @@ def test_task_rejects_non_sha256_hash() -> None:
         "id": "mfs-9999",
         "domain": "mfs",
         "user": {
-            "persona": "Synthetic", "address_form": "tumi", "script": "bangla",
-            "noise": "low", "instructions": "Ask for the balance", "known_info": {},
+            "persona": "Synthetic",
+            "address_form": "tumi",
+            "script": "bangla",
+            "noise": "low",
+            "instructions": "Ask for the balance",
+            "known_info": {},
         },
         "expected_actions": [],
         "final_db_hash": "md5:abc",
@@ -107,8 +111,12 @@ def test_leaderboard_skips_result_with_unparseable_metric(tmp_path) -> None:
 
 def test_leaderboard_keeps_valid_result_next_to_bad_one(tmp_path) -> None:
     base = {
-        "run_id": "r", "created_at": "2026-01-01", "domain": "mfs",
-        "condition": "banglish-user", "agent_model": "mock", "dry_run": False,
+        "run_id": "r",
+        "created_at": "2026-01-01",
+        "domain": "mfs",
+        "condition": "banglish-user",
+        "agent_model": "mock",
+        "dry_run": False,
         "aggregate": {"n_tasks": 1, "pass_hat": {"pass^1": 0.5}, "mean_reward": 0.5},
     }
     (tmp_path / "bad.json").write_text(

@@ -336,7 +336,13 @@ def cash_out(db: dict[str, Any], args: CashOutArgs) -> dict[str, Any]:
         "note": "",
     }
     db["transactions"].append(txn)
-    return {"ok": True, "txn": txn, "fee": fee, "total_deducted": total, "new_balance": acc["balance"]}
+    return {
+        "ok": True,
+        "txn": txn,
+        "fee": fee,
+        "total_deducted": total,
+        "new_balance": acc["balance"],
+    }
 
 
 @tool(

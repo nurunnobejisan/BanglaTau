@@ -37,7 +37,9 @@ def test_reset_creates_fresh_state_and_user_turn() -> None:
 def test_step_executes_tool_and_done_scores() -> None:
     env = _env()
     env.reset()
-    _observation, _, done, info = env.step({"name": "get_balance", "args": {"phone": "01000000901"}})
+    _observation, _, done, info = env.step(
+        {"name": "get_balance", "args": {"phone": "01000000901"}}
+    )
     assert not done and env.calls == ["get_balance"]
     assert '"balance"' in info["observation"]
     final, reward, done, _ = env.step(None, agent_text=" ".join(env.task.required_outputs))

@@ -63,6 +63,7 @@ def test_variant_count():
 
 def test_realism_profile_validation():
     import pytest
+
     with pytest.raises(ValueError):
         RealismProfile(script="nope")
     with pytest.raises(ValueError):
@@ -113,11 +114,13 @@ def test_respell():
 
 def test_variants_for_unknown():
     from banglatau.realism.lexicon import variants_for
+
     assert variants_for("zzzznotaword") == ["zzzznotaword"]
 
 
 def test_entries():
     from banglatau.realism.lexicon import entries
+
     lst = list(entries())
     assert len(lst) > 0
     assert all(isinstance(b, str) and isinstance(v, list) for b, v in lst)

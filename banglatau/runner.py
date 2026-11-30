@@ -256,8 +256,22 @@ def run_episode(
     agent.reset(task)
     simulator.reset(task, profile)
 
-    agent_cost_seen = float(getattr(getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)), "total_cost_usd", 0.0) or 0.0)
-    sim_cost_seen = float(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "total_cost_usd", 0.0) or 0.0)
+    agent_cost_seen = float(
+        getattr(
+            getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)),
+            "total_cost_usd",
+            0.0,
+        )
+        or 0.0
+    )
+    sim_cost_seen = float(
+        getattr(
+            getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)),
+            "total_cost_usd",
+            0.0,
+        )
+        or 0.0
+    )
 
     try:
         user_message = simulator.respond(transcript)
@@ -489,9 +503,7 @@ def run_experiment(
             all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
 
     agg = aggregate(condition.key, domain.name, scores_by_task, replies)
-    compliance_rate = (
-        round(sum(all_compliance) / len(all_compliance), 4) if all_compliance else 1.0
-    )
+    compliance_rate = round(sum(all_compliance) / len(all_compliance), 4) if all_compliance else 1.0
     noncompliant = bool(all_compliance) and compliance_rate < 0.90
     mean_cmi = round(sum(all_turn_cmis) / len(all_turn_cmis), 2) if all_turn_cmis else 0.0
     agg_dict = agg.as_dict()
@@ -504,16 +516,24 @@ def run_experiment(
 
     agent_model_obj = getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None))
     agent_429 = int(getattr(agent_model_obj, "rate_limit_count", 0) or 0)
-    sim_429 = int(getattr(getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)), "rate_limit_count", 0) or 0)
+    sim_429 = int(
+        getattr(
+            getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)),
+            "rate_limit_count",
+            0,
+        )
+        or 0
+    )
     infra_retries = agent_429 + sim_429
     infra_errors = sum(
-        1
-        for scores in scores_by_task.values()
-        for s in scores
-        if "infra_error" in s.failure_labels
+        1 for scores in scores_by_task.values() for s in scores if "infra_error" in s.failure_labels
     )
-    agent_model_digest = ollama_model_digest(config.agent) if is_ollama_model(config.agent) else None
-    thinking_mode = getattr(agent_model_obj, "thinking_mode", None) if is_ollama_model(config.agent) else None
+    agent_model_digest = (
+        ollama_model_digest(config.agent) if is_ollama_model(config.agent) else None
+    )
+    thinking_mode = (
+        getattr(agent_model_obj, "thinking_mode", None) if is_ollama_model(config.agent) else None
+    )
 
     mpath = _manifest_path("v1.0")
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
@@ -556,8 +576,7 @@ def run_experiment(
         "cost_usd": round(guard.spent_usd, 6),
         "aggregate": agg_dict,
         "tasks": {
-            task_id: [s.as_dict() for s in scores]
-            for task_id, scores in scores_by_task.items()
+            task_id: [s.as_dict() for s in scores] for task_id, scores in scores_by_task.items()
         },
     }
     if out is not None:
@@ -600,7 +619,9 @@ def run_suite(
             if cell_file.exists():
                 try:
                     prev = json.loads(cell_file.read_text(encoding="utf-8"))
-                    prev_infra = int(prev.get("infra_errors", prev.get("infra_error_count", 0)) or 0)
+                    prev_infra = int(
+                        prev.get("infra_errors", prev.get("infra_error_count", 0)) or 0
+                    )
                 except (OSError, json.JSONDecodeError, TypeError, ValueError):
                     prev_infra = 1
                 if prev_infra == 0:

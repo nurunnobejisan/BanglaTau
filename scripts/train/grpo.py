@@ -88,8 +88,7 @@ def _resolve(path: str | Path) -> Path:
 def _tasks(config: dict[str, Any]) -> list[tuple[str, Any]]:
     out: list[tuple[str, Any]] = []
     limit = int(config.get("dev_tasks_per_domain", 5))
-    for name in ("mfs", "fcommerce", "bank", "telecom",
-                 "utility_bill", "rideshare", "eticket"):
+    for name in ("mfs", "fcommerce", "bank", "telecom", "utility_bill", "rideshare", "eticket"):
         domain = genv.load_domain(name, root=genv.DOMAINS)
         out.extend((name, task) for task in domain.tasks[:limit])
     return out
@@ -118,17 +117,25 @@ def _train(config: dict[str, Any]) -> None:
     trainer = GRPOTrainer(
         model=str(adapter),
         args=args,
-        reward_funcs=[lambda prompts, completions, **kw: [
-            rw.compute_reward(
-                rw.RewardInput(
-                    final_db={}, expected_db_hash="",
-                    required_outputs=[], forbidden_actions=[],
-                    expected_tool_names=[], actual_tool_names=[],
-                    agent_text=str(c), conversation_text=str(c), expected_script="mixed",
-                ),
-                rw.RewardWeights.from_dict(config.get("reward_weights")),
-            )["total"] for c in completions
-        ]],
+        reward_funcs=[
+            lambda prompts, completions, **kw: [
+                rw.compute_reward(
+                    rw.RewardInput(
+                        final_db={},
+                        expected_db_hash="",
+                        required_outputs=[],
+                        forbidden_actions=[],
+                        expected_tool_names=[],
+                        actual_tool_names=[],
+                        agent_text=str(c),
+                        conversation_text=str(c),
+                        expected_script="mixed",
+                    ),
+                    rw.RewardWeights.from_dict(config.get("reward_weights")),
+                )["total"]
+                for c in completions
+            ]
+        ],
     )
     trainer.train()
     trainer.save_model(str(_resolve(config.get("output_dir", "train/models/grpo"))))
@@ -149,7 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     for domain_name, task in tasks:
         for condition in conditions:
             env = genv.BanglaTauGymEnv(
-                domain_name, task, condition, weights=weights,
+                domain_name,
+                task,
+                condition,
+                weights=weights,
                 max_steps=int(config.get("max_steps", 30)),
             )
             reward = rollout(env, GoldenPolicy(task), int(config.get("max_steps", 30)))
@@ -165,14 +175,24 @@ def main(argv: list[str] | None = None) -> int:
         _train(config)
     out_dir = args.model_card_dir or _resolve(config.get("output_dir", "train/models/grpo"))
     card = write_model_card(
-        out_dir, stage="grpo", base_model=config["base_model"],
-        data={"cpu_rollout": summary, "status": "dry_run" if args.dry_run else "trained",
-              "reward_weights": weights.__dict__},
+        out_dir,
+        stage="grpo",
+        base_model=config["base_model"],
+        data={
+            "cpu_rollout": summary,
+            "status": "dry_run" if args.dry_run else "trained",
+            "reward_weights": weights.__dict__,
+        },
         hyperparams={k: v for k, v in config.items() if k not in {"base_model", "reward_weights"}},
-        seed=int(config.get("seed", 20261129)), root=ROOT,
+        seed=int(config.get("seed", 20261129)),
+        root=ROOT,
     )
-    print(json.dumps({"summary": summary, "dry_run": args.dry_run,
-                      "model_card": str(card)}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"summary": summary, "dry_run": args.dry_run, "model_card": str(card)},
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

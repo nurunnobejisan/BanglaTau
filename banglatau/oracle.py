@@ -136,7 +136,9 @@ def summarize(report: dict[str, list[OracleResult]]) -> dict[str, Any]:
     total = sum(len(v) for v in report.values())
     failed = [r for results in report.values() for r in results if not r.ok]
     return {
-        "domains": {k: {"total": len(v), "failed": sum(1 for r in v if not r.ok)} for k, v in report.items()},
+        "domains": {
+            k: {"total": len(v), "failed": sum(1 for r in v if not r.ok)} for k, v in report.items()
+        },
         "total_tasks": total,
         "failed_tasks": len(failed),
         "failures": [r.as_dict() for r in failed],

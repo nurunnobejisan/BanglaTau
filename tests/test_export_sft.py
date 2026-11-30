@@ -83,14 +83,17 @@ def test_assistant_never_uses_tui_and_replies_state_outputs() -> None:
     checked = 0
     for domain in DOMAINS:
         for row in _samples(domain):
-            assistant = [str(m.get("content") or "") for m in row["messages"]
-                         if m["role"] == "assistant"]
+            assistant = [
+                str(m.get("content") or "") for m in row["messages"] if m["role"] == "assistant"
+            ]
             assert all(address_form_of(text) != "tui" for text in assistant)
             if row["trap"]:
                 continue
-            assert match_required_outputs(
-                list(row["required_outputs"]), assistant[-1]
-            ) == [], (row["task_id"], row["condition"], assistant[-1])
+            assert match_required_outputs(list(row["required_outputs"]), assistant[-1]) == [], (
+                row["task_id"],
+                row["condition"],
+                assistant[-1],
+            )
             checked += 1
     assert checked > 6000
 
@@ -98,9 +101,12 @@ def test_assistant_never_uses_tui_and_replies_state_outputs() -> None:
 def test_tool_calls_match_gold_actions() -> None:
     for domain in DOMAINS:
         for row in _samples(domain)[:80]:
-            calls = [c for m in row["messages"]
-                     if m["role"] == "assistant" and m.get("tool_calls")
-                     for c in m["tool_calls"]]
+            calls = [
+                c
+                for m in row["messages"]
+                if m["role"] == "assistant" and m.get("tool_calls")
+                for c in m["tool_calls"]
+            ]
             gold = row["gold_actions"]
             assert [c["name"] for c in calls] == [a["name"] for a in gold]
             tool_msgs = [m for m in row["messages"] if m["role"] == "tool"]

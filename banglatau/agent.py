@@ -206,8 +206,7 @@ class ReActAgent:
     def system_prompt(self, domain_name: str, policy: str, tools: dict[str, ToolSpec]) -> str:
         base = build_agent_system_prompt(domain_name, policy, tools)
         return (
-            base
-            + "\n\nTo call a tool, reply with JSON only: "
+            base + "\n\nTo call a tool, reply with JSON only: "
             '{"tool": "<name>", "args": {...}}. One call per reply. '
             "After the tool result arrives, continue."
         )
@@ -582,7 +581,10 @@ class LiteLLMModel:
                 delay = (
                     retry_after
                     if retry_after is not None
-                    else (self.base_backoff_s * (2**attempt) + self._rng.uniform(0.0, 0.5 * self.base_backoff_s))
+                    else (
+                        self.base_backoff_s * (2**attempt)
+                        + self._rng.uniform(0.0, 0.5 * self.base_backoff_s)
+                    )
                 )
                 remaining = self.max_total_wait_s - waited
                 if remaining <= 0:

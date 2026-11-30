@@ -57,7 +57,9 @@ __all__ = [
 
 Tag = Literal["bn", "en", "ne", "univ", "unk"]
 
-_GENERIC_BRAND_WORDS = frozenset({"bank", "pay", "telecom", "plc", "ltd", "house", "corner", "store", "foods", "line"})
+_GENERIC_BRAND_WORDS = frozenset(
+    {"bank", "pay", "telecom", "plc", "ltd", "house", "corner", "store", "foods", "line"}
+)
 
 # Tokenization patterns (ordered by precedence).
 # Pre-tokenization matches IDs, codes, dates, phone numbers, URLs, emails, and
@@ -256,9 +258,7 @@ def _load_lexicons() -> _Lexicons:
 
     tier1: set[str] = set(cfg.extra_en_words)
     common_text = (
-        pkg_resources.files("banglatau.data")
-        .joinpath("en_common.txt")
-        .read_text(encoding="utf-8")
+        pkg_resources.files("banglatau.data").joinpath("en_common.txt").read_text(encoding="utf-8")
     )
     for line in common_text.splitlines():
         word = line.strip().lower()
@@ -392,7 +392,9 @@ def _classify_token(tok: str, lex: _Lexicons) -> Literal["bn", "en", "ne", "univ
             return "en"
 
     # Tier-2 fallback (web2): rescues words that would otherwise be 'unk', never outvotes LEXICON.
-    if lowered in lex.en_tier2 or any(s in lex.en_tier2 for s in _en_inflection_candidates(lowered)):
+    if lowered in lex.en_tier2 or any(
+        s in lex.en_tier2 for s in _en_inflection_candidates(lowered)
+    ):
         return "en"
 
     return "unk"

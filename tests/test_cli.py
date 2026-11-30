@@ -34,7 +34,20 @@ def test_main_tasks(capsys):
 
 def test_main_run_dry(tmp_path, capsys):
     out = tmp_path / "r.json"
-    rc = main(["run", "--domain", "mfs", "--condition", "C2", "--trials", "1", "--dry-run", "--out", str(out)])
+    rc = main(
+        [
+            "run",
+            "--domain",
+            "mfs",
+            "--condition",
+            "C2",
+            "--trials",
+            "1",
+            "--dry-run",
+            "--out",
+            str(out),
+        ]
+    )
     assert rc == 0
     assert out.exists()
 
@@ -61,6 +74,7 @@ def test_main_leaderboard_show(capsys):
 
 def test_main_version(capsys):
     import pytest
+
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0

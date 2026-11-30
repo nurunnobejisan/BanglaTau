@@ -91,10 +91,36 @@ def detect_script(text: str) -> str:
 def _has_banglish_marker(text: str) -> bool:
     lowered = text.lower()
     markers = (
-        " ami ", " tumi ", " apni ", " tui ", " kemon", " kmn", " taka", " tk ",
-        " kore", " korbo", " lagbe", " hobe", " chai", " bhai", " apu ", " na ",
-        " ki ", " keno", " kothay", " acha", " accha", " thik", " bhalo", " valo",
-        " hoye", " geche", " ache", " din ", " bolchi", " bolbo",
+        " ami ",
+        " tumi ",
+        " apni ",
+        " tui ",
+        " kemon",
+        " kmn",
+        " taka",
+        " tk ",
+        " kore",
+        " korbo",
+        " lagbe",
+        " hobe",
+        " chai",
+        " bhai",
+        " apu ",
+        " na ",
+        " ki ",
+        " keno",
+        " kothay",
+        " acha",
+        " accha",
+        " thik",
+        " bhalo",
+        " valo",
+        " hoye",
+        " geche",
+        " ache",
+        " din ",
+        " bolchi",
+        " bolbo",
     )
     padded = f" {lowered} "
     return any(m in padded for m in markers)
@@ -211,13 +237,9 @@ class BanglaRealismEngine:
     @staticmethod
     def _apply_address_form(line: str, form: str) -> str:
         if form == "apni":
-            return line.replace("তুমি", "আপনি").replace("tumi", "apni").replace(
-                "tomar", "apnar"
-            )
+            return line.replace("তুমি", "আপনি").replace("tumi", "apni").replace("tomar", "apnar")
         if form == "tui":
-            return line.replace("তুমি", "তুই").replace("tumi", "tui").replace(
-                "tomar", "tor"
-            )
+            return line.replace("তুমি", "তুই").replace("tumi", "tui").replace("tomar", "tor")
         return line
 
     def prompt_constraints(self, profile: RealismProfile) -> str:

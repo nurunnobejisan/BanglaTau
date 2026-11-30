@@ -46,7 +46,7 @@ def test_parse_tool_calls_array():
 
 
 def test_parse_tool_calls_fenced():
-    text = "```json\n{\"tool\":\"x\",\"args\":{}}\n```"
+    text = '```json\n{"tool":"x","args":{}}\n```'
     calls = parse_tool_calls(text)
     assert calls and calls[0]["name"] == "x"
 
@@ -75,11 +75,14 @@ def test_response_cache():
 def test_cached_chat_model():
     class FakeModel:
         model_id = "fake"
+
         def __init__(self):
             self.calls = 0
+
         def complete(self, messages, tools=None, temperature=0.0):
             self.calls += 1
             return {"content": "hi", "tool_calls": []}
+
     inner = FakeModel()
     cached = CachedChatModel(inner)
     r1 = cached.complete([{"role": "user", "content": "x"}])
@@ -91,8 +94,15 @@ def test_cached_chat_model():
 def test_native_tool_agent_act():
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
-            return {"content": "ok", "tool_calls": [{"function": {"name": "get_balance", "arguments": '{"phone":"01"}'}}]}
+            return {
+                "content": "ok",
+                "tool_calls": [
+                    {"function": {"name": "get_balance", "arguments": '{"phone":"01"}'}}
+                ],
+            }
+
     domain = load_domain("mfs")
     agent = NativeToolAgent(model=FakeModel())
     system = build_agent_system_prompt("mfs", domain.policy_en, domain.tools)
@@ -103,8 +113,10 @@ def test_native_tool_agent_act():
 def test_react_agent_act():
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
             return {"content": '{"tool": "get_balance", "args": {"phone": "01"}}', "tool_calls": []}
+
     domain = load_domain("mfs")
     agent = ReActAgent(model=FakeModel())
     system = build_agent_system_prompt("mfs", domain.policy_en, domain.tools)
@@ -120,12 +132,19 @@ def test_parse_tool_calls_invalid_json():
 def test_native_tool_agent_bad_args_str():
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
-            return {"content": "ok", "tool_calls": [{"function": {"name": "get_balance", "arguments": "not-json"}}]}
+            return {
+                "content": "ok",
+                "tool_calls": [{"function": {"name": "get_balance", "arguments": "not-json"}}],
+            }
+
     from banglatau.agent import build_agent_system_prompt
     from banglatau.domains import load_domain
+
     domain = load_domain("mfs")
     from banglatau.agent import NativeToolAgent
+
     agent = NativeToolAgent(model=FakeModel())
     system = build_agent_system_prompt("mfs", domain.policy_en, domain.tools)
     reply = agent.act([{"role": "user", "content": "hi"}], system, domain.tools)
@@ -134,8 +153,10 @@ def test_native_tool_agent_bad_args_str():
 
 def test_mock_agent_render_no_outputs():
     from banglatau.schema import load_tasks
+
     task = load_tasks("mfs")[0].model_copy(update={"required_outputs": []})
     from banglatau.agent import MockAgent
+
     agent = MockAgent(mode="perfect", language="bangla")
     agent.reset(task)
     agent.act([])

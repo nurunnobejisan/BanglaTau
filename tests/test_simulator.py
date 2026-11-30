@@ -40,8 +40,10 @@ def test_build_simulator_prompt():
 def test_llm_user_simulator_reset():
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
             return "hello"
+
     sim = LLMUserSimulator(model=FakeModel())
     task = load_tasks("mfs")[0]
     BanglaRealismEngine()

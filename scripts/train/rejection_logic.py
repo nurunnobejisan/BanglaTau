@@ -102,9 +102,7 @@ def evaluate(
 def transcript_to_messages(episode: Episode) -> list[dict[str, Any]]:
     """Convert a runner transcript into chat messages with merged tool calls."""
     calls = [
-        {"name": call.name, "args": call.args}
-        for call in episode.tool_calls
-        if call.error is None
+        {"name": call.name, "args": call.args} for call in episode.tool_calls if call.error is None
     ]
     messages: list[dict[str, Any]] = []
     used = 0
@@ -115,10 +113,13 @@ def transcript_to_messages(episode: Episode) -> list[dict[str, Any]]:
         if role == "assistant":
             message: dict[str, Any] = {"role": "assistant", "content": content}
             following = 0
-            while index + 1 + following < len(turns) and turns[index + 1 + following].get("role") == "tool":
+            while (
+                index + 1 + following < len(turns)
+                and turns[index + 1 + following].get("role") == "tool"
+            ):
                 following += 1
             if following:
-                message["tool_calls"] = calls[used:used + following]
+                message["tool_calls"] = calls[used : used + following]
                 used += following
             messages.append(message)
         elif role == "tool":

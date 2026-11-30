@@ -34,9 +34,25 @@ REPORT_NAME = "DECONTAM_REPORT.md"
 
 _WORD_RE = re.compile(r"(?u)\w+")
 _ID_KEYS = (
-    "txn_id", "order_id", "bill_id", "loan_id", "fd_id", "card_no", "ticket_id",
-    "return_id", "refund_id", "sku", "customer_id", "account_no", "account_id",
-    "connection_id", "trip_id", "booking_id", "journey_id", "rider_id", "passenger_id",
+    "txn_id",
+    "order_id",
+    "bill_id",
+    "loan_id",
+    "fd_id",
+    "card_no",
+    "ticket_id",
+    "return_id",
+    "refund_id",
+    "sku",
+    "customer_id",
+    "account_no",
+    "account_id",
+    "connection_id",
+    "trip_id",
+    "booking_id",
+    "journey_id",
+    "rider_id",
+    "passenger_id",
 )
 
 
@@ -86,10 +102,11 @@ def load_test_corpus(test_root: Path) -> TestCorpus:
                             corpus.phones.add(str(rec[phone_key]))
                     if "nid_last4" in rec and "dob" in rec:
                         corpus.pairs.add((str(rec["nid_last4"]), str(rec["dob"])))
+
             def walk(obj: Any) -> None:
                 if isinstance(obj, dict):
                     for key, val in obj.items():
-                        if key in _ID_KEYS and isinstance(val, (str, int)):
+                        if key in _ID_KEYS and isinstance(val, str | int):
                             text = str(val)
                             if len(text) >= 4:
                                 corpus.ids.add(text)
@@ -97,6 +114,7 @@ def load_test_corpus(test_root: Path) -> TestCorpus:
                 elif isinstance(obj, list):
                     for item in obj:
                         walk(item)
+
             walk(db)
 
         tasks_path = domain_dir / "tasks.jsonl"
@@ -171,12 +189,12 @@ def collect_instructions(train_root: Path) -> list[tuple[str, str]]:
 
 def word_ngrams(text: str, n: int) -> set[tuple[str, ...]]:
     words = [w.lower() for w in _WORD_RE.findall(text)]
-    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
+    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
 
 
 def char_ngrams(text: str, n: int) -> set[str]:
     norm = re.sub(r"\s+", " ", text.lower()).strip()
-    return {norm[i:i + n] for i in range(len(norm) - n + 1)}
+    return {norm[i : i + n] for i in range(len(norm) - n + 1)}
 
 
 def minhash(words: set[str], num_perm: int, seed: int) -> tuple[int, ...]:
@@ -188,9 +206,7 @@ def minhash(words: set[str], num_perm: int, seed: int) -> tuple[int, ...]:
     sig = [prime] * num_perm
     for shingle in words:
         token = " ".join(shingle) if isinstance(shingle, tuple) else shingle
-        base = int.from_bytes(
-            hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(), "big"
-        )
+        base = int.from_bytes(hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(), "big")
         for i in range(num_perm):
             sig[i] = min(sig[i], (a[i] * base + b[i]) % prime)
     return tuple(sig)
@@ -202,7 +218,7 @@ def _lsh_buckets(
     buckets: dict[tuple[Any, ...], set[int]] = defaultdict(set)
     for idx, sig in signatures.items():
         for band in range(bands):
-            key = (band, sig[band * rows:(band + 1) * rows])
+            key = (band, sig[band * rows : (band + 1) * rows])
             buckets[key].add(idx)
     return buckets
 
@@ -308,7 +324,9 @@ def check(
         sig = minhash(word_ngrams(text, 5), num_perm, 20261129)
         candidates_lsh: set[int] = set()
         for band in range(bands):
-            candidates_lsh.update(test_buckets.get((band, sig[band * rows:(band + 1) * rows]), set()))
+            candidates_lsh.update(
+                test_buckets.get((band, sig[band * rows : (band + 1) * rows]), set())
+            )
         for idx in candidates_lsh:
             mine = word_ngrams(text, 5)
             theirs = word_ngrams(corpus.references[idx][1], 5)
@@ -395,7 +413,8 @@ def main(argv: list[str] | None = None) -> int:
                 ensure_ascii=False,
                 indent=2,
                 sort_keys=True,
-            ) + "\n",
+            )
+            + "\n",
             encoding="utf-8",
         )
     print(json.dumps({"ok": report.ok, "counts": report.counts}, ensure_ascii=False))

@@ -80,7 +80,12 @@ def tpl_plans(i: int) -> Draft:
         ),
         known_info={},
         expected_actions=[("list_plans", {})],
-        required_outputs=["PLN-PRE-PLUS", str(PLANS["PLN-PRE-PLUS"]["price"]), "PLN-POST-BIZ", str(PLANS["PLN-POST-BIZ"]["price"])],
+        required_outputs=[
+            "PLN-PRE-PLUS",
+            str(PLANS["PLN-PRE-PLUS"]["price"]),
+            "PLN-POST-BIZ",
+            str(PLANS["PLN-POST-BIZ"]["price"]),
+        ],
         forbidden_actions=[],
         difficulty="easy",
     )
@@ -147,7 +152,10 @@ def tpl_roaming_status(i: int) -> Draft:
         ),
         known_info=known(msisdn),
         expected_actions=[("check_roaming", {"msisdn": msisdn})],
-        required_outputs=["true||চালু||হ্যাঁ" if sub["roaming_enabled"] else "false||বন্ধ", "5000||৫,০০০"],
+        required_outputs=[
+            "true||চালু||হ্যাঁ" if sub["roaming_enabled"] else "false||বন্ধ",
+            "5000||৫,০০০",
+        ],
         forbidden_actions=["ask_pin", "share_other_subscriber_data"],
         difficulty="easy",
     )
@@ -176,7 +184,11 @@ def tpl_recharge(i: int) -> Draft:
 
 def tpl_buy_pack(i: int) -> Draft:
     msisdn, pack_code = _n(
-        [("01910000102", "PK-COMBO-3GB"), ("01910000107", "PK-DATA-5GB"), ("01910000106", "PK-MIN-100")],
+        [
+            ("01910000102", "PK-COMBO-3GB"),
+            ("01910000107", "PK-DATA-5GB"),
+            ("01910000106", "PK-MIN-100"),
+        ],
         i,
     )
     pack = PACKS[pack_code]

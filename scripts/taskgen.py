@@ -152,9 +152,7 @@ def build_task(domain: str, index: int, draft: Draft) -> Task:
     task_id = f"{domain}-{index + 1:04d}"
     dom = load_domain(domain)
 
-    expected = [
-        ExpectedAction(tool=tool, args=args) for tool, args in draft.expected_actions
-    ]
+    expected = [ExpectedAction(tool=tool, args=args) for tool, args in draft.expected_actions]
     task = Task(
         id=task_id,
         domain=domain,
@@ -177,8 +175,7 @@ def build_task(domain: str, index: int, draft: Draft) -> Task:
     db, tool_outputs, error = execute_actions(task, dom)
     if error is not None:
         raise SystemExit(
-            f"[gen] {task_id}: replay failed: {error}\n"
-            f"  actions: {draft.expected_actions}"
+            f"[gen] {task_id}: replay failed: {error}\n" f"  actions: {draft.expected_actions}"
         )
     if callable(draft.required_outputs):
         task.required_outputs = draft.required_outputs(tool_outputs)

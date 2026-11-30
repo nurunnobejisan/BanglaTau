@@ -41,5 +41,6 @@ def test_domain_cache():
 
 def test_load_domain_missing():
     import pytest
+
     with pytest.raises(KeyError):
         load_domain("nope-domain-xyz")

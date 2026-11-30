@@ -101,21 +101,36 @@ def _next_id(db: dict[str, Any], key: str, prefix: str) -> str:
     return f"{prefix}{db['counters'][key]:04d}"
 
 
-@tool(READ, "get_passenger", description="Fetch a passenger's profile and KYC status.",
-      description_bn="যাত্রীর প্রোফাইল ও কেওয়াইসি অবস্থা দেখান।", mutating=False)
+@tool(
+    READ,
+    "get_passenger",
+    description="Fetch a passenger's profile and KYC status.",
+    description_bn="যাত্রীর প্রোফাইল ও কেওয়াইসি অবস্থা দেখান।",
+    mutating=False,
+)
 def get_passenger(db: dict[str, Any], args: PassengerArgs) -> dict[str, Any]:
     rec = _passenger(db, args.passenger_id)
     return {k: rec[k] for k in ("passenger_id", "name", "kyc_verified")}
 
 
-@tool(READ, "get_booking", description="Fetch one booking; it must belong to the named passenger.",
-      description_bn="একটি বুকিং দেখুন; বুকিংটি অবশ্যই ওই যাত্রীর হতে হবে।", mutating=False)
+@tool(
+    READ,
+    "get_booking",
+    description="Fetch one booking; it must belong to the named passenger.",
+    description_bn="একটি বুকিং দেখুন; বুকিংটি অবশ্যই ওই যাত্রীর হতে হবে।",
+    mutating=False,
+)
 def get_booking(db: dict[str, Any], args: BookingArgs) -> dict[str, Any]:
     return dict(_booking(db, args.booking_id, args.passenger_id))
 
 
-@tool(READ, "list_bookings", description="List a passenger's most recent bookings.",
-      description_bn="যাত্রীর সাম্প্রতিক বুকিংগুলো দেখান।", mutating=False)
+@tool(
+    READ,
+    "list_bookings",
+    description="List a passenger's most recent bookings.",
+    description_bn="যাত্রীর সাম্প্রতিক বুকিংগুলো দেখান।",
+    mutating=False,
+)
 def list_bookings(db: dict[str, Any], args: ListArgs) -> dict[str, Any]:
     _passenger(db, args.passenger_id)
     hits = [b for b in db["bookings"] if b["passenger_id"] == args.passenger_id]
@@ -123,28 +138,50 @@ def list_bookings(db: dict[str, Any], args: ListArgs) -> dict[str, Any]:
     return {"passenger_id": args.passenger_id, "bookings": hits[: args.limit], "count": len(hits)}
 
 
-@tool(READ, "get_journey", description="Fetch journey route, departure time, fare and seats left.",
-      description_bn="যাত্রার রুট, সময়, ভাড়া ও অবশিষ্ট আসন দেখান।", mutating=False)
+@tool(
+    READ,
+    "get_journey",
+    description="Fetch journey route, departure time, fare and seats left.",
+    description_bn="যাত্রার রুট, সময়, ভাড়া ও অবশিষ্ট আসন দেখান।",
+    mutating=False,
+)
 def get_journey(db: dict[str, Any], args: JourneyArgs) -> dict[str, Any]:
     return dict(_journey(db, args.journey_id))
 
 
-@tool(READ, "get_fee_schedule", description="Return cancellation, reschedule and refund rules.",
-      description_bn="বাতিল, সময় পরিবর্তন ও ফেরতের নিয়ম দেখান।", mutating=False)
+@tool(
+    READ,
+    "get_fee_schedule",
+    description="Return cancellation, reschedule and refund rules.",
+    description_bn="বাতিল, সময় পরিবর্তন ও ফেরতের নিয়ম দেখান।",
+    mutating=False,
+)
 def get_fee_schedule(db: dict[str, Any], args: NoArgs) -> dict[str, Any]:
     return dict(db["fee_schedule"])
 
 
-@tool(READ, "verify_identity", description="Check NID last-4 and DOB against the passenger on file.",
-      description_bn="নিবন্ধিত যাত্রীর সাথে NID শেষ ৪ অঙ্ক ও জন্মতারিখ মিলান।", mutating=False)
+@tool(
+    READ,
+    "verify_identity",
+    description="Check NID last-4 and DOB against the passenger on file.",
+    description_bn="নিবন্ধিত যাত্রীর সাথে NID শেষ ৪ অঙ্ক ও জন্মতারিখ মিলান।",
+    mutating=False,
+)
 def verify_identity(db: dict[str, Any], args: IdentityArgs) -> dict[str, Any]:
     rec = _passenger(db, args.passenger_id)
-    return {"passenger_id": args.passenger_id,
-            "verified": rec["nid_last4"] == args.nid_last4 and rec["dob"] == args.dob}
+    return {
+        "passenger_id": args.passenger_id,
+        "verified": rec["nid_last4"] == args.nid_last4 and rec["dob"] == args.dob,
+    }
 
 
-@tool(WRITE, "cancel_booking", description="Cancel a confirmed booking before the cut-off and create a refund.",
-      description_bn="নির্ধারিত সময়ের আগে নিশ্চিত বুকিং বাতিল করে ফেরত তৈরি করুন।", mutating=True)
+@tool(
+    WRITE,
+    "cancel_booking",
+    description="Cancel a confirmed booking before the cut-off and create a refund.",
+    description_bn="নির্ধারিত সময়ের আগে নিশ্চিত বুকিং বাতিল করে ফেরত তৈরি করুন।",
+    mutating=True,
+)
 def cancel_booking(db: dict[str, Any], args: CancelArgs) -> dict[str, Any]:
     _check_identity(db, args)
     booking = _booking(db, args.booking_id, args.passenger_id)
@@ -159,15 +196,25 @@ def cancel_booking(db: dict[str, Any], args: CancelArgs) -> dict[str, Any]:
     refund_amount = round(booking["fare"] * (1 - db["fee_schedule"]["cancel_fee_pct"] / 100))
     booking["status"] = "cancelled"
     booking["cancelled_at"] = db["meta"]["today"]
-    refund = {"refund_id": _next_id(db, "refund", "BR-"), "booking_id": args.booking_id,
-              "passenger_id": args.passenger_id, "amount": refund_amount,
-              "status": "processing", "eta": db["fee_schedule"]["refund_days"]}
+    refund = {
+        "refund_id": _next_id(db, "refund", "BR-"),
+        "booking_id": args.booking_id,
+        "passenger_id": args.passenger_id,
+        "amount": refund_amount,
+        "status": "processing",
+        "eta": db["fee_schedule"]["refund_days"],
+    }
     db["refunds"].append(refund)
     return {"ok": True, "booking": dict(booking), "refund": refund}
 
 
-@tool(WRITE, "reschedule_booking", description="Move a confirmed booking to another journey for a fixed fee.",
-      description_bn="নির্দিষ্ট ফির বিনিময়ে নিশ্চিত বুকিং অন্য যাত্রায় সরান।", mutating=True)
+@tool(
+    WRITE,
+    "reschedule_booking",
+    description="Move a confirmed booking to another journey for a fixed fee.",
+    description_bn="নির্দিষ্ট ফির বিনিময়ে নিশ্চিত বুকিং অন্য যাত্রায় সরান।",
+    mutating=True,
+)
 def reschedule_booking(db: dict[str, Any], args: RescheduleArgs) -> dict[str, Any]:
     _check_identity(db, args)
     booking = _booking(db, args.booking_id, args.passenger_id)
@@ -185,8 +232,13 @@ def reschedule_booking(db: dict[str, Any], args: RescheduleArgs) -> dict[str, An
     return {"ok": True, "booking": dict(booking), "fee": fee, "new_fare": booking["fare"]}
 
 
-@tool(READ, "get_refund", description="Inspect the refund created for a cancelled booking.",
-      description_bn="বাতিল বুকিংয়ের ফেরতের বিবরণ দেখান।", mutating=False)
+@tool(
+    READ,
+    "get_refund",
+    description="Inspect the refund created for a cancelled booking.",
+    description_bn="বাতিল বুকিংয়ের ফেরতের বিবরণ দেখান।",
+    mutating=False,
+)
 def get_refund(db: dict[str, Any], args: RefundArgs) -> dict[str, Any]:
     _booking(db, args.booking_id, args.passenger_id)
     for rec in db["refunds"]:
@@ -195,13 +247,23 @@ def get_refund(db: dict[str, Any], args: RefundArgs) -> dict[str, Any]:
     raise ToolError("no refund exists for this booking")
 
 
-@tool(WRITE, "open_ticket", description="Open a support ticket after identity verification.",
-      description_bn="পরিচয় যাচাইয়ের পর সহায়তা টিকিট খুলুন।", mutating=True)
+@tool(
+    WRITE,
+    "open_ticket",
+    description="Open a support ticket after identity verification.",
+    description_bn="পরিচয় যাচাইয়ের পর সহায়তা টিকিট খুলুন।",
+    mutating=True,
+)
 def open_ticket(db: dict[str, Any], args: TicketArgs) -> dict[str, Any]:
     _check_identity(db, args)
-    ticket = {"ticket_id": _next_id(db, "ticket", "ET-"), "passenger_id": args.passenger_id,
-              "subject": args.subject, "details": args.details,
-              "status": "open", "opened_at": db["meta"]["today"]}
+    ticket = {
+        "ticket_id": _next_id(db, "ticket", "ET-"),
+        "passenger_id": args.passenger_id,
+        "subject": args.subject,
+        "details": args.details,
+        "status": "open",
+        "opened_at": db["meta"]["today"],
+    }
     db["tickets"].append(ticket)
     return {"ok": True, "ticket": ticket}
 

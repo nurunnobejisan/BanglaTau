@@ -87,8 +87,7 @@ def tpl_txn_lookup(i: int) -> Draft:
     cid = account["customer_id"]
     return Draft(
         instructions=(
-            f"Ask what transaction {txn_id} was: the amount, the type and whether it "
-            "completed."
+            f"Ask what transaction {txn_id} was: the amount, the type and whether it " "completed."
         ),
         known_info=known(cid, txn_id=txn_id),
         expected_actions=[("get_transaction", {"txn_id": txn_id})],

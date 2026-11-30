@@ -55,10 +55,10 @@ def test_oracle_bad_task_hash_mismatch():
     assert "hash" in (res.error or "").lower() or res.replayed_hash != tampered.final_db_hash
 
 
-
 def test_oracle_call_tool_unknown():
     domain = load_domain("mfs")
     import pytest
+
     with pytest.raises(OracleFailure):
         _call_tool(domain.tools, "nope_tool", {}, domain.fresh_db())
 
@@ -66,6 +66,7 @@ def test_oracle_call_tool_unknown():
 def test_oracle_call_tool_bad_args():
     domain = load_domain("mfs")
     import pytest
+
     with pytest.raises(OracleFailure):
         _call_tool(domain.tools, "get_balance", {"phone": 123}, domain.fresh_db())
 
@@ -73,6 +74,7 @@ def test_oracle_call_tool_bad_args():
 def test_oracle_call_tool_tool_error():
     domain = load_domain("mfs")
     import pytest
+
     with pytest.raises(OracleFailure):
         _call_tool(domain.tools, "get_transaction", {"txn_id": "NOPE"}, domain.fresh_db())
 
@@ -80,6 +82,7 @@ def test_oracle_call_tool_tool_error():
 def test_oracle_execute_actions_error():
     domain = load_domain("mfs")
     from banglatau.schema import load_tasks
+
     task = load_tasks("mfs")[0]
     bad_task = task.model_copy(update={"expected_actions": [ExpectedAction(tool="nope", args={})]})
     _db, _outputs, err = execute_actions(bad_task, domain)
@@ -90,6 +93,7 @@ def test_oracle_execute_actions_error():
 def test_oracle_replay_error():
     domain = load_domain("mfs")
     from banglatau.schema import load_tasks
+
     task = load_tasks("mfs")[0]
     bad_task = task.model_copy(update={"expected_actions": [ExpectedAction(tool="nope", args={})]})
     res = replay(bad_task, domain)

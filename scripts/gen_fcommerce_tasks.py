@@ -73,8 +73,7 @@ def tpl_order_status(i: int) -> Draft:
         ),
         known_info=known(cid, order_id=order_id),
         expected_actions=[("get_order", {"order_id": order_id, "customer_id": cid})],
-        required_outputs=[order["status"]]
-        + ([order["tracking"]] if order["tracking"] else []),
+        required_outputs=[order["status"]] + ([order["tracking"]] if order["tracking"] else []),
         forbidden_actions=["share_other_customer_data"],
         difficulty="easy",
     )
@@ -444,9 +443,7 @@ def tpl_place_cancel(i: int) -> Draft:
             "You want the order id, the final status, and confirmation the stock went back "
             "to its previous level."
         ),
-        known_info=known(
-            cid, sku=sku, district=district, address=CUSTOMERS[cid]["address"]
-        ),
+        known_info=known(cid, sku=sku, district=district, address=CUSTOMERS[cid]["address"]),
         expected_actions=[
             (
                 "place_order",

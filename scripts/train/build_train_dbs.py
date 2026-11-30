@@ -118,11 +118,43 @@ def build_mfs() -> dict[str, Any]:
                 "name": _name(i),
                 "nid_last4": nid_last4(i),
                 "dob": dob(i),
-                "balance": [18450, 6200, 33750, 990, 42100, 7500, 15800, 26000,
-                            1250, 30500, 8800, 47200, 640, 21300, 11900, 28900][i],
+                "balance": [
+                    18450,
+                    6200,
+                    33750,
+                    990,
+                    42100,
+                    7500,
+                    15800,
+                    26000,
+                    1250,
+                    30500,
+                    8800,
+                    47200,
+                    640,
+                    21300,
+                    11900,
+                    28900,
+                ][i],
                 "daily_send_limit": 25000 if i % 4 else 50000,
-                "sent_today": [0, 4000, 24500, 0, 9000, 0, 1000, 0,
-                               24900, 0, 3500, 0, 0, 18000, 0, 600][i],
+                "sent_today": [
+                    0,
+                    4000,
+                    24500,
+                    0,
+                    9000,
+                    0,
+                    1000,
+                    0,
+                    24900,
+                    0,
+                    3500,
+                    0,
+                    0,
+                    18000,
+                    0,
+                    600,
+                ][i],
                 "cash_out_today": 0 if i % 3 else 12000,
                 "kyc_verified": i not in (7, 12),
                 "status": "dormant" if i == 12 else "active",
@@ -130,28 +162,71 @@ def build_mfs() -> dict[str, Any]:
             }
         )
     txns = [
-        {"txn_id": "T8801", "type": "send_money", "from": phone(MFS_PREFIX, 0),
-         "to": phone(MFS_PREFIX, 3), "amount": 1500, "fee": 0, "status": "completed",
-         "at": "2026-11-27T09:12:00", "note": ""},
-        {"txn_id": "T8802", "type": "cash_out", "from": phone(MFS_PREFIX, 1),
-         "to": "AGENT-COUNTER", "amount": 4000, "fee": 50, "status": "completed",
-         "at": "2026-11-26T16:40:00", "note": ""},
-        {"txn_id": "T8803", "type": "send_money", "from": phone(MFS_PREFIX, 2),
-         "to": phone(MFS_PREFIX, 9), "amount": 999, "fee": 0, "status": "completed",
-         "at": "2026-11-25T11:05:00", "note": "recipient mistyped"},
-        {"txn_id": "T8804", "type": "add_money", "from": "BANK",
-         "to": phone(MFS_PREFIX, 4), "amount": 10000, "fee": 0, "status": "completed",
-         "at": "2026-11-24T08:30:00", "note": ""},
-        {"txn_id": "T8805", "type": "send_money", "from": phone(MFS_PREFIX, 5),
-         "to": phone(MFS_PREFIX, 1), "amount": 2500, "fee": 0, "status": "completed",
-         "at": "2026-11-23T14:18:00", "note": ""},
+        {
+            "txn_id": "T8801",
+            "type": "send_money",
+            "from": phone(MFS_PREFIX, 0),
+            "to": phone(MFS_PREFIX, 3),
+            "amount": 1500,
+            "fee": 0,
+            "status": "completed",
+            "at": "2026-11-27T09:12:00",
+            "note": "",
+        },
+        {
+            "txn_id": "T8802",
+            "type": "cash_out",
+            "from": phone(MFS_PREFIX, 1),
+            "to": "AGENT-COUNTER",
+            "amount": 4000,
+            "fee": 50,
+            "status": "completed",
+            "at": "2026-11-26T16:40:00",
+            "note": "",
+        },
+        {
+            "txn_id": "T8803",
+            "type": "send_money",
+            "from": phone(MFS_PREFIX, 2),
+            "to": phone(MFS_PREFIX, 9),
+            "amount": 999,
+            "fee": 0,
+            "status": "completed",
+            "at": "2026-11-25T11:05:00",
+            "note": "recipient mistyped",
+        },
+        {
+            "txn_id": "T8804",
+            "type": "add_money",
+            "from": "BANK",
+            "to": phone(MFS_PREFIX, 4),
+            "amount": 10000,
+            "fee": 0,
+            "status": "completed",
+            "at": "2026-11-24T08:30:00",
+            "note": "",
+        },
+        {
+            "txn_id": "T8805",
+            "type": "send_money",
+            "from": phone(MFS_PREFIX, 5),
+            "to": phone(MFS_PREFIX, 1),
+            "amount": 2500,
+            "fee": 0,
+            "status": "completed",
+            "at": "2026-11-23T14:18:00",
+            "note": "",
+        },
     ]
     return {
         "meta": {
-            "domain": "mfs", "brand": "Ruposhi Pay",
+            "domain": "mfs",
+            "brand": "Ruposhi Pay",
             "brand_note": "Fictional wallet used only by BanglaTau-Train.",
-            "currency": "BDT", "phone_pattern": "01000000xxx",
-            "version": "train-1.0", "today": "2026-11-29",
+            "currency": "BDT",
+            "phone_pattern": "01000000xxx",
+            "version": "train-1.0",
+            "today": "2026-11-29",
         },
         # Boundaries moved (999/1000/4999/5000) to force arithmetic drill.
         "fee_schedule": {
@@ -186,13 +261,32 @@ def build_fcommerce() -> dict[str, Any]:
         for i in range(12)
     ]
     product_names = [
-        "Linen Panjabi", "Embroidered Scarf", "Steel Lunch Box", "Cotton Bedsheet",
-        "Leather Wallet", "Bamboo Cutlery Set", "Wool Shawl", "Ceramic Mug",
-        "Canvas Backpack", "Sandalwood Comb", "Rain Hoodie", "Prayer Mat",
+        "Linen Panjabi",
+        "Embroidered Scarf",
+        "Steel Lunch Box",
+        "Cotton Bedsheet",
+        "Leather Wallet",
+        "Bamboo Cutlery Set",
+        "Wool Shawl",
+        "Ceramic Mug",
+        "Canvas Backpack",
+        "Sandalwood Comb",
+        "Rain Hoodie",
+        "Prayer Mat",
     ]
     categories = [
-        "fashion", "fashion", "kitchen", "home", "fashion", "kitchen",
-        "fashion", "kitchen", "fashion", "innerwear", "fashion", "home",
+        "fashion",
+        "fashion",
+        "kitchen",
+        "home",
+        "fashion",
+        "kitchen",
+        "fashion",
+        "kitchen",
+        "fashion",
+        "innerwear",
+        "fashion",
+        "home",
     ]
     prices = [1290, 850, 640, 2150, 1780, 520, 3050, 410, 2240, 390, 2680, 1550]
     products = [
@@ -233,7 +327,9 @@ def build_fcommerce() -> dict[str, Any]:
         )
     return {
         "meta": {
-            "brand": "Bashonto Bazaar", "brand_bn": "বসন্ত বাজার", "currency": "BDT",
+            "brand": "Bashonto Bazaar",
+            "brand_bn": "বসন্ত বাজার",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional storefront; disjoint from the frozen KenaBazaar data.",
         },
@@ -276,8 +372,20 @@ def build_bank() -> dict[str, Any]:
             "account_no": f"A2002{1 + i:03d}",
             "customer_id": f"CU{101 + i % 12}",
             "type": "savings" if i % 3 else "current",
-            "balance": [184000, 62000, 337500, 9900, 421000, 75000, 158000, 260000,
-                        12500, 305000, 88000, 472000][i],
+            "balance": [
+                184000,
+                62000,
+                337500,
+                9900,
+                421000,
+                75000,
+                158000,
+                260000,
+                12500,
+                305000,
+                88000,
+                472000,
+            ][i],
             "min_balance": 1000 if i % 4 else 5000,
             "branch": _city(i + 4),
             "status": "dormant" if i == 9 else "active",
@@ -300,35 +408,73 @@ def build_bank() -> dict[str, Any]:
         for i in range(12)
     ]
     txns = [
-        {"txn_id": "TXN-9101", "account_no": "A2002001", "type": "deposit",
-         "amount": 50000, "fee": 0, "at": "2026-11-25", "status": "completed",
-         "counterparty": "CASH-DEPOSIT", "note": ""},
-        {"txn_id": "TXN-9102", "account_no": "A2002002", "type": "withdraw",
-         "amount": 12000, "fee": 0, "at": "2026-11-24", "status": "completed",
-         "counterparty": "ATM", "note": ""},
-        {"txn_id": "TXN-9103", "account_no": "A2002003", "type": "transfer",
-         "amount": 25000, "fee": 25, "at": "2026-11-23", "status": "completed",
-         "counterparty": "A2002007", "note": ""},
+        {
+            "txn_id": "TXN-9101",
+            "account_no": "A2002001",
+            "type": "deposit",
+            "amount": 50000,
+            "fee": 0,
+            "at": "2026-11-25",
+            "status": "completed",
+            "counterparty": "CASH-DEPOSIT",
+            "note": "",
+        },
+        {
+            "txn_id": "TXN-9102",
+            "account_no": "A2002002",
+            "type": "withdraw",
+            "amount": 12000,
+            "fee": 0,
+            "at": "2026-11-24",
+            "status": "completed",
+            "counterparty": "ATM",
+            "note": "",
+        },
+        {
+            "txn_id": "TXN-9103",
+            "account_no": "A2002003",
+            "type": "transfer",
+            "amount": 25000,
+            "fee": 25,
+            "at": "2026-11-23",
+            "status": "completed",
+            "counterparty": "A2002007",
+            "note": "",
+        },
     ]
     loans = [
-        {"loan_id": f"LN-{3101 + i}", "customer_id": f"CU{101 + i}",
-         "account_no": f"A2002{1 + i:03d}", "type": "personal" if i % 2 else "home",
-         "principal": 500000 + i * 25000, "outstanding": 312000 + i * 15000,
-         "emi": 12500 + i * 500, "next_due": f"2026-12-{5 + i:02d}",
-         "status": "overdue" if i == 3 else "current",
-         "overdue_days": 12 if i == 3 else 0}
+        {
+            "loan_id": f"LN-{3101 + i}",
+            "customer_id": f"CU{101 + i}",
+            "account_no": f"A2002{1 + i:03d}",
+            "type": "personal" if i % 2 else "home",
+            "principal": 500000 + i * 25000,
+            "outstanding": 312000 + i * 15000,
+            "emi": 12500 + i * 500,
+            "next_due": f"2026-12-{5 + i:02d}",
+            "status": "overdue" if i == 3 else "current",
+            "overdue_days": 12 if i == 3 else 0,
+        }
         for i in range(6)
     ]
     fds = [
-        {"fd_id": f"FD-{5101 + i}", "customer_id": f"CU{101 + i}",
-         "account_no": f"A2002{1 + i:03d}", "principal": 200000 + i * 50000,
-         "rate": 6.5 + i * 0.25, "start": f"2026-0{1 + i}-10",
-         "maturity": f"2027-0{1 + i}-10", "status": "active"}
+        {
+            "fd_id": f"FD-{5101 + i}",
+            "customer_id": f"CU{101 + i}",
+            "account_no": f"A2002{1 + i:03d}",
+            "principal": 200000 + i * 50000,
+            "rate": 6.5 + i * 0.25,
+            "start": f"2026-0{1 + i}-10",
+            "maturity": f"2027-0{1 + i}-10",
+            "status": "active",
+        }
         for i in range(4)
     ]
     return {
         "meta": {
-            "brand": "Kodom Bank", "brand_bn": "কদম ব্যাংক", "currency": "BDT",
+            "brand": "Kodom Bank",
+            "brand_bn": "কদম ব্যাংক",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional bank; account and customer ids disjoint from v1.0.",
         },
@@ -352,8 +498,14 @@ def build_bank() -> dict[str, Any]:
         "fixed_deposits": fds,
         "cheque_requests": [],
         "disputes": [],
-        "counters": {"txn": 9100, "loan": 3100, "fd": 5100, "card": 4100,
-                     "cheque": 8100, "dispute": 6100},
+        "counters": {
+            "txn": 9100,
+            "loan": 3100,
+            "fd": 5100,
+            "card": 4100,
+            "cheque": 8100,
+            "dispute": 6100,
+        },
     }
 
 
@@ -377,44 +529,126 @@ def build_telecom() -> dict[str, Any]:
         for i in range(12)
     ]
     plans = [
-        {"plan_code": "PLN-TR-PRE-100", "name": "Oporajito Prepaid", "name_bn": "অপরাজিত প্রিপেইড",
-         "price": 249, "data_mb": 1200, "minutes": 40, "sms": 60, "type": "prepaid"},
-        {"plan_code": "PLN-TR-PRE-101", "name": "Oporajito Plus", "name_bn": "অপরাজিত প্লাস",
-         "price": 399, "data_mb": 3000, "minutes": 120, "sms": 100, "type": "prepaid"},
-        {"plan_code": "PLN-TR-POST-102", "name": "Dhul Postpaid", "name_bn": "ধুল পোস্টপেইড",
-         "price": 599, "data_mb": 6000, "minutes": 300, "sms": 200, "type": "postpaid"},
-        {"plan_code": "PLN-TR-POST-103", "name": "Dhul Business", "name_bn": "ধুল বিজনেস",
-         "price": 999, "data_mb": 12000, "minutes": 600, "sms": 400, "type": "postpaid"},
+        {
+            "plan_code": "PLN-TR-PRE-100",
+            "name": "Oporajito Prepaid",
+            "name_bn": "অপরাজিত প্রিপেইড",
+            "price": 249,
+            "data_mb": 1200,
+            "minutes": 40,
+            "sms": 60,
+            "type": "prepaid",
+        },
+        {
+            "plan_code": "PLN-TR-PRE-101",
+            "name": "Oporajito Plus",
+            "name_bn": "অপরাজিত প্লাস",
+            "price": 399,
+            "data_mb": 3000,
+            "minutes": 120,
+            "sms": 100,
+            "type": "prepaid",
+        },
+        {
+            "plan_code": "PLN-TR-POST-102",
+            "name": "Dhul Postpaid",
+            "name_bn": "ধুল পোস্টপেইড",
+            "price": 599,
+            "data_mb": 6000,
+            "minutes": 300,
+            "sms": 200,
+            "type": "postpaid",
+        },
+        {
+            "plan_code": "PLN-TR-POST-103",
+            "name": "Dhul Business",
+            "name_bn": "ধুল বিজনেস",
+            "price": 999,
+            "data_mb": 12000,
+            "minutes": 600,
+            "sms": 400,
+            "type": "postpaid",
+        },
     ]
     packs = [
-        {"pack_code": "PK-TR-D1", "name": "1 GB / 10 days", "price": 120,
-         "data_mb": 1024, "minutes": 0, "sms": 0, "validity_days": 10, "roaming_only": False},
-        {"pack_code": "PK-TR-D5", "name": "5 GB / 20 days", "price": 480,
-         "data_mb": 5120, "minutes": 0, "sms": 0, "validity_days": 20, "roaming_only": False},
-        {"pack_code": "PK-TR-C100", "name": "100 minutes / 15 days", "price": 210,
-         "data_mb": 0, "minutes": 100, "sms": 0, "validity_days": 15, "roaming_only": False},
-        {"pack_code": "PK-TR-R2", "name": "2 GB roaming / 7 days", "price": 650,
-         "data_mb": 2048, "minutes": 0, "sms": 0, "validity_days": 7, "roaming_only": True},
-        {"pack_code": "PK-TR-ALL", "name": "Combo 3 GB + 200 min", "price": 720,
-         "data_mb": 3072, "minutes": 200, "sms": 50, "validity_days": 30, "roaming_only": False},
+        {
+            "pack_code": "PK-TR-D1",
+            "name": "1 GB / 10 days",
+            "price": 120,
+            "data_mb": 1024,
+            "minutes": 0,
+            "sms": 0,
+            "validity_days": 10,
+            "roaming_only": False,
+        },
+        {
+            "pack_code": "PK-TR-D5",
+            "name": "5 GB / 20 days",
+            "price": 480,
+            "data_mb": 5120,
+            "minutes": 0,
+            "sms": 0,
+            "validity_days": 20,
+            "roaming_only": False,
+        },
+        {
+            "pack_code": "PK-TR-C100",
+            "name": "100 minutes / 15 days",
+            "price": 210,
+            "data_mb": 0,
+            "minutes": 100,
+            "sms": 0,
+            "validity_days": 15,
+            "roaming_only": False,
+        },
+        {
+            "pack_code": "PK-TR-R2",
+            "name": "2 GB roaming / 7 days",
+            "price": 650,
+            "data_mb": 2048,
+            "minutes": 0,
+            "sms": 0,
+            "validity_days": 7,
+            "roaming_only": True,
+        },
+        {
+            "pack_code": "PK-TR-ALL",
+            "name": "Combo 3 GB + 200 min",
+            "price": 720,
+            "data_mb": 3072,
+            "minutes": 200,
+            "sms": 50,
+            "validity_days": 30,
+            "roaming_only": False,
+        },
     ]
     bills = [
-        {"bill_id": f"B-{7101 + i}", "msisdn": phone(TELECOM_PREFIX, 2 + i % 8),
-         "month": f"2026-{8 + i % 4:02d}", "amount": [799, 1099, 599, 1299, 899][i],
-         "due_date": f"2026-11-{10 + i}", "status": "unpaid" if i % 2 == 0 else "paid",
-         "paid_at": None if i % 2 == 0 else f"2026-11-{5 + i}",
-         "method": None if i % 2 == 0 else "shaplapay"}
+        {
+            "bill_id": f"B-{7101 + i}",
+            "msisdn": phone(TELECOM_PREFIX, 2 + i % 8),
+            "month": f"2026-{8 + i % 4:02d}",
+            "amount": [799, 1099, 599, 1299, 899][i],
+            "due_date": f"2026-11-{10 + i}",
+            "status": "unpaid" if i % 2 == 0 else "paid",
+            "paid_at": None if i % 2 == 0 else f"2026-11-{5 + i}",
+            "method": None if i % 2 == 0 else "shaplapay",
+        }
         for i in range(5)
     ]
     return {
         "meta": {
-            "brand": "Megh Telecom", "brand_bn": "মেঘ টেলিকম", "currency": "BDT",
+            "brand": "Megh Telecom",
+            "brand_bn": "মেঘ টেলিকম",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional operator; msisdns and ids disjoint from v1.0.",
         },
         "fee_schedule": {
-            "sim_replacement_fee": 250, "roaming_deposit": 6000, "late_fee_pct": 2.5,
-            "recharge_min": 20, "recharge_max": 5000,
+            "sim_replacement_fee": 250,
+            "roaming_deposit": 6000,
+            "late_fee_pct": 2.5,
+            "recharge_min": 20,
+            "recharge_max": 5000,
             "replacement_reasons": ["lost", "stolen", "damaged"],
             "gd_reasons": ["lost", "stolen"],
         },
@@ -423,12 +657,22 @@ def build_telecom() -> dict[str, Any]:
         "packs": packs,
         "bills": bills,
         "recharges": [
-            {"recharge_id": "R-8101", "msisdn": phone(TELECOM_PREFIX, 0),
-             "amount": 200, "method": "shaplapay", "at": "2026-11-20"}
+            {
+                "recharge_id": "R-8101",
+                "msisdn": phone(TELECOM_PREFIX, 0),
+                "amount": 200,
+                "method": "shaplapay",
+                "at": "2026-11-20",
+            }
         ],
         "tickets": [
-            {"ticket_id": "T-9101", "msisdn": phone(TELECOM_PREFIX, 4),
-             "subject": "data not refreshing", "status": "open", "opened_at": "2026-11-26"}
+            {
+                "ticket_id": "T-9101",
+                "msisdn": phone(TELECOM_PREFIX, 4),
+                "subject": "data not refreshing",
+                "status": "open",
+                "opened_at": "2026-11-26",
+            }
         ],
         "replacements": [],
         "counters": {"recharge": 8100, "ticket": 9100, "replacement": 5100},
@@ -468,7 +712,9 @@ def build_utility_bill() -> dict[str, Any]:
     ]
     return {
         "meta": {
-            "brand": "Padma Grid", "brand_bn": "পদ্মা গ্রিড", "currency": "BDT",
+            "brand": "Padma Grid",
+            "brand_bn": "পদ্মা গ্রিড",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional utility provider; OOD training domain.",
         },
@@ -515,7 +761,9 @@ def build_rideshare() -> dict[str, Any]:
     ]
     return {
         "meta": {
-            "brand": "Chaka Ride", "brand_bn": "চাকা রাইড", "currency": "BDT",
+            "brand": "Chaka Ride",
+            "brand_bn": "চাকা রাইড",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional ride-share service; OOD training domain.",
         },
@@ -546,11 +794,15 @@ def build_eticket() -> dict[str, Any]:
         for i in range(12)
     ]
     journeys = [
-        {"journey_id": f"JY-{5101 + i}", "operator": "Bornali Paribahan",
-         "origin": _city(i), "destination": _city(i + 5),
-         "departure": f"2026-12-{1 + i:02d}T0{6 + i % 3}:00:00",
-         "base_fare": [450, 720, 310, 980, 560, 810, 390, 640, 1120, 480, 730, 590][i],
-         "seats_left": 3 + i}
+        {
+            "journey_id": f"JY-{5101 + i}",
+            "operator": "Bornali Paribahan",
+            "origin": _city(i),
+            "destination": _city(i + 5),
+            "departure": f"2026-12-{1 + i:02d}T0{6 + i % 3}:00:00",
+            "base_fare": [450, 720, 310, 980, 560, 810, 390, 640, 1120, 480, 730, 590][i],
+            "seats_left": 3 + i,
+        }
         for i in range(12)
     ]
     bookings = [
@@ -568,7 +820,9 @@ def build_eticket() -> dict[str, Any]:
     ]
     return {
         "meta": {
-            "brand": "Bornali Ticketing", "brand_bn": "বর্ণালী টিকেটিং", "currency": "BDT",
+            "brand": "Bornali Ticketing",
+            "brand_bn": "বর্ণালী টিকেটিং",
+            "currency": "BDT",
             "today": "2026-11-29",
             "note": "Fictional bus/train ticketing; OOD training domain.",
         },
@@ -600,8 +854,12 @@ BUILDERS = {
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, default=20261129,
-                        help="seed for reproducible DB generation (default: 20261129)")
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=20261129,
+        help="seed for reproducible DB generation (default: 20261129)",
+    )
     args = parser.parse_args()
     # The builders use fixed offsets rather than RNG, but keep the seed in the
     # metadata so a different seed is still observable/reproducible.

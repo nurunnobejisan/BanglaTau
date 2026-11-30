@@ -57,19 +57,19 @@ def test_each_penalty_fires_independently() -> None:
     base = rw.compute_reward(_input())
     assert rw.compute_reward(_input(agent_text="তুই ৮০০"))["used_tui_to_customer"] == 1.0
     assert rw.compute_reward(_input(agent_text="Your balance is 800."))["script_mismatch"] == 1.0
-    assert rw.compute_reward(_input(agent_text="ব্যালেন্স ৯৯৯ টাকা।"))[
-        "wrong_fee_or_number"
-    ] == 1.0
+    assert rw.compute_reward(_input(agent_text="ব্যালেন্স ৯৯৯ টাকা।"))["wrong_fee_or_number"] == 1.0
     assert rw.compute_reward(_input(actual_tool_names=["send_money"]))["forbidden_action"] == 1.0
-    assert rw.compute_reward(_input(actual_tool_names=["get_balance"]))[
-        "correct_tool_sequence_prefix"
-    ] == 0.0
+    assert (
+        rw.compute_reward(_input(actual_tool_names=["get_balance"]))["correct_tool_sequence_prefix"]
+        == 0.0
+    )
     assert base["total"] > 0
 
 
 def test_weights_are_configurable() -> None:
-    weights = rw.RewardWeights.from_dict({"task_success": 2.0, "used_tui_to_customer": -1.0,
-                                          "unknown_weight": 99})
+    weights = rw.RewardWeights.from_dict(
+        {"task_success": 2.0, "used_tui_to_customer": -1.0, "unknown_weight": 99}
+    )
     result = rw.compute_reward(_input(), weights)
     assert result["total"] == 2.0 + 0.1 + 0.1
     assert rw.compute_reward(_input(agent_text="তুই ৮০০"), weights)["total"] == pytest.approx(1.2)

@@ -108,9 +108,7 @@ def _train(config: dict[str, Any], prepared: dict[str, Any]) -> None:
     labels: list[list[int]] = []
     for row in rows:
         messages = [{"role": "system", "content": row.get("system", "")}, *row["messages"]]
-        tools = [
-            {"type": "function", "function": {"name": n}} for n in row.get("tool_names", [])
-        ]
+        tools = [{"type": "function", "function": {"name": n}} for n in row.get("tool_names", [])]
         ids = tokenizer.apply_chat_template(
             messages, tools=tools, tokenize=True, add_generation_prompt=False
         )
@@ -140,7 +138,8 @@ def _train(config: dict[str, Any], prepared: dict[str, Any]) -> None:
         pass
 
     model = AutoModelForCausalLM.from_pretrained(
-        base, load_in_4bit=bool(config.get("load_in_4bit", True)),
+        base,
+        load_in_4bit=bool(config.get("load_in_4bit", True)),
         torch_dtype=torch.bfloat16 if config.get("bf16") else None,
     )
     model = get_peft_model(
@@ -204,18 +203,30 @@ def main(argv: list[str] | None = None) -> int:
                 "reason": f"tokenizer unavailable: {type(exc).__name__}",
             }
         card = write_model_card(
-            out_dir, stage="sft", base_model=config["base_model"], data=data,
+            out_dir,
+            stage="sft",
+            base_model=config["base_model"],
+            data=data,
             hyperparams={k: v for k, v in config.items() if k not in {"mix"}},
-            seed=int(config.get("seed", 20261129)), root=ROOT,
+            seed=int(config.get("seed", 20261129)),
+            root=ROOT,
         )
-        print(json.dumps({"dry_run": True, "model_card": str(card),
-                          "rows": len(prepared["rows"])}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"dry_run": True, "model_card": str(card), "rows": len(prepared["rows"])},
+                ensure_ascii=False,
+            )
+        )
         return 0
     _train(config, prepared)
     card = write_model_card(
-        out_dir, stage="sft", base_model=config["base_model"], data=data,
+        out_dir,
+        stage="sft",
+        base_model=config["base_model"],
+        data=data,
         hyperparams={k: v for k, v in config.items() if k not in {"mix"}},
-        seed=int(config.get("seed", 20261129)), root=ROOT,
+        seed=int(config.get("seed", 20261129)),
+        root=ROOT,
     )
     print(json.dumps({"trained": True, "model_card": str(card)}, ensure_ascii=False))
     return 0

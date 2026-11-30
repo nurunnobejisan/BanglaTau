@@ -115,7 +115,9 @@ def main() -> int:
                         instructions=draft.instructions,
                         known_info=draft.known_info,
                     ),
-                    expected_actions=[ExpectedAction(tool=t, args=a) for t, a in draft.expected_actions],
+                    expected_actions=[
+                        ExpectedAction(tool=t, args=a) for t, a in draft.expected_actions
+                    ],
                     required_outputs=[],
                     forbidden_actions=draft.forbidden_actions,
                     final_db_hash="sha256:" + "0" * 64,
@@ -160,13 +162,17 @@ def main() -> int:
         for idx, item in enumerate(base_items):
             item["user"]["script"] = _SCRIPTS[idx % len(_SCRIPTS)]
             item["user"]["address_form"] = ADDRESS_FORMS[idx % len(ADDRESS_FORMS)]
-            item["user"]["noise"] = NOISE_LEVELS[(idx + idx // len(ADDRESS_FORMS)) % len(NOISE_LEVELS)]
+            item["user"]["noise"] = NOISE_LEVELS[
+                (idx + idx // len(ADDRESS_FORMS)) % len(NOISE_LEVELS)
+            ]
             final_tasks.append(Task.model_validate(item))
 
         out = ROOT / "domains" / domain / "tasks.jsonl"
         with out.open("w", encoding="utf-8") as fh:
             for t in final_tasks:
-                fh.write(json.dumps(t.model_dump(), ensure_ascii=False, separators=(",", ":")) + "\n")
+                fh.write(
+                    json.dumps(t.model_dump(), ensure_ascii=False, separators=(",", ":")) + "\n"
+                )
 
         dom_check = load_domain(domain)
         for t in final_tasks:

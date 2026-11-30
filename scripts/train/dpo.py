@@ -109,12 +109,20 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run:
         _train(config)
     card = write_model_card(
-        out_dir, stage="dpo", base_model=config["base_model"], data=data,
+        out_dir,
+        stage="dpo",
+        base_model=config["base_model"],
+        data=data,
         hyperparams={k: v for k, v in config.items() if k != "base_model"},
-        seed=int(config.get("seed", 20261129)), root=ROOT,
+        seed=int(config.get("seed", 20261129)),
+        root=ROOT,
     )
-    print(json.dumps({"pairs": len(pairs), "dry_run": args.dry_run,
-                      "model_card": str(card)}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"pairs": len(pairs), "dry_run": args.dry_run, "model_card": str(card)},
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

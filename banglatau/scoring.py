@@ -128,7 +128,11 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
     agent_text = episode.agent_text()
     if agent_text and address_form_of(agent_text) == "tui":
         labels.append("address_violation")
-    if agent_text and episode.expected_script and not _script_matches(episode.expected_script, agent_text):
+    if (
+        agent_text
+        and episode.expected_script
+        and not _script_matches(episode.expected_script, agent_text)
+    ):
         labels.append("wrong_language")
     if episode.hit_step_limit:
         labels.append("step_limit")

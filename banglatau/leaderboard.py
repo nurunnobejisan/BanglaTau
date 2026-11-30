@@ -219,9 +219,9 @@ def render_markdown(entries: list[dict[str, Any]] | None = None) -> str:
     c0_by_key: dict[tuple[str, str, str], float] = {}
     for row in rows:
         if row.get("condition") == "C0":
-            c0_by_key[(str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))] = float(
-                (row.get("pass_hat") or {}).get("pass^1", 0.0)
-            )
+            c0_by_key[
+                (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+            ] = float((row.get("pass_hat") or {}).get("pass^1", 0.0))
     lines = [
         header,
         "| Model | User sim | Cond | Domain | pass^1 | Δ vs C0 | pass^2 | pass^3 | Lang fidelity | Tasks | Date |",
@@ -232,7 +232,9 @@ def render_markdown(entries: list[dict[str, Any]] | None = None) -> str:
         fid = row.get("fidelity") or {}
         fidelity = fid.get("script_match")
         p1_val = ph.get("pass^1")
-        c0_val = c0_by_key.get((str(row.get("model")), str(row.get("user_model")), str(row.get("domain"))))
+        c0_val = c0_by_key.get(
+            (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+        )
         delta_str = (
             f"{float(p1_val) - c0_val:+.3f}"
             if p1_val is not None and c0_val is not None and row.get("condition") != "C0"

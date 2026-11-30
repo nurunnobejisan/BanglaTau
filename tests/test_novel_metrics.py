@@ -14,7 +14,11 @@ for path in (ROOT, SCRIPTS_TRAIN):
         sys.path.insert(0, str(path))
 
 import sft_logic as sl  # noqa: E402
-from banglatau.compare import compare_results, export_summary_csv, render_compare_markdown  # noqa: E402
+from banglatau.compare import (  # noqa: E402
+    compare_results,
+    export_summary_csv,
+    render_compare_markdown,
+)
 from banglatau.metrics import (  # noqa: E402
     action_consistency,
     action_consistency_from_results,
@@ -46,17 +50,25 @@ def test_action_consistency_across_conditions() -> None:
     assert action_consistency(different)["action_consistency"] < 1.0
 
 
-def _doc(condition: str, calls: list[dict[str, object]], *, violation: bool = False) -> dict[str, object]:
+def _doc(
+    condition: str, calls: list[dict[str, object]], *, violation: bool = False
+) -> dict[str, object]:
     trial = {
-        "reward": 0, "failure_labels": ["address_violation"] if violation else [],
+        "reward": 0,
+        "failure_labels": ["address_violation"] if violation else [],
         "detail": {"tool_calls": [c["name"] for c in calls], "tool_call_specs": calls},
     }
     return {
-        "run_id": f"run-{condition}", "agent_model": "agent", "user_model": "user",
-        "domain": "mfs", "condition_id": condition, "condition": condition.lower(),
+        "run_id": f"run-{condition}",
+        "agent_model": "agent",
+        "user_model": "user",
+        "domain": "mfs",
+        "condition_id": condition,
+        "condition": condition.lower(),
         "aggregate": {"pass_hat": {"pass^1": 0.0}, "n_tasks": 1},
         "tasks": {"mfs-0001": [trial, dict(trial)]},
-        "trials": 2, "simulator_compliance": 1.0,
+        "trials": 2,
+        "simulator_compliance": 1.0,
     }
 
 
@@ -82,9 +94,7 @@ def test_action_consistency_from_results_and_address_rate(tmp_path: Path) -> Non
     report = compare_results([suite], n_resamples=50, seed=1)
     overall = report["pairs"][0]["overall"]
     assert overall["action_consistency"]["action_consistency"] == 1.0
-    assert {"delta", "ci_low", "ci_high"} <= set(
-        overall["action_consistency"]["bootstrap_ci"]
-    )
+    assert {"delta", "ci_low", "ci_high"} <= set(overall["action_consistency"]["bootstrap_ci"])
     markdown = render_compare_markdown(report)
     assert "Action consistency" in markdown and "Address-form violation" in markdown
 

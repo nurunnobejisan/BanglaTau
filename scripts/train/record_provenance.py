@@ -50,7 +50,8 @@ def record(
                 "trained_on": trained_on,
                 "decontaminated": decontaminated,
                 "simulator_compliance": compliance,
-                "compliance_ok": compliance >= MIN_COMPLIANCE and not result.get("simulator_noncompliant"),
+                "compliance_ok": compliance >= MIN_COMPLIANCE
+                and not result.get("simulator_noncompliant"),
                 "notes": "dry_run; no model evaluation" if dry_run else "local vLLM evaluation",
             }
     if not any(run_dir.exists() for run_dir in run_dirs):
@@ -58,8 +59,9 @@ def record(
             "no result files found; evaluation was not run in this environment"
         )
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(sidecar, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                   encoding="utf-8")
+    out.write_text(
+        json.dumps(sidecar, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return sidecar
 
 
@@ -92,12 +94,20 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"compliance_ok": ok, "problems": problems}, ensure_ascii=False))
         return 0 if ok else 1
     sidecar = record(
-        args.run_dir, out=args.out, stage=args.stage, trained_on=args.trained_on,
-        decontaminated=args.decontaminated, dry_run=args.dry_run,
+        args.run_dir,
+        out=args.out,
+        stage=args.stage,
+        trained_on=args.trained_on,
+        decontaminated=args.decontaminated,
+        dry_run=args.dry_run,
     )
     ok, problems = check_compliance(args.run_dir)
-    print(json.dumps({"runs": len(sidecar["runs"]), "compliance_ok": ok,
-                      "problems": problems}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"runs": len(sidecar["runs"]), "compliance_ok": ok, "problems": problems},
+            ensure_ascii=False,
+        )
+    )
     return 0 if ok else 1
 
 

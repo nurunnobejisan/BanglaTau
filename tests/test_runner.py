@@ -22,6 +22,7 @@ def test_budget_guard():
     b.charge(0.5)
     assert b.spent_usd == 0.5
     import pytest
+
     with pytest.raises(BudgetExceeded):
         b.charge(10.0)
 
@@ -47,7 +48,9 @@ def test_run_episode_mock():
 
 
 def test_run_experiment_mock(tmp_path):
-    config = RunConfig(domain="mfs", condition="C2", agent="mock/perfect", user="mock/user", trials=1, dry_run=True)
+    config = RunConfig(
+        domain="mfs", condition="C2", agent="mock/perfect", user="mock/user", trials=1, dry_run=True
+    )
     out = tmp_path / "result.json"
     result = run_experiment(config, out=out)
     assert out.exists()
@@ -96,12 +99,16 @@ def test_llm_agent_adapter_native():
     from banglatau.domains import load_domain
     from banglatau.runner import LLMAgentAdapter
     from banglatau.schema import load_tasks
+
     domain = load_domain("mfs")
     cond = get_condition("C3")
+
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
             return {"content": "ok", "tool_calls": []}
+
     adapter = LLMAgentAdapter(model=FakeModel(), strategy="native", condition=cond, domain=domain)
     task = load_tasks("mfs")[0]
     adapter.reset(task)
@@ -114,12 +121,19 @@ def test_llm_agent_adapter_react():
     from banglatau.domains import load_domain
     from banglatau.runner import LLMAgentAdapter
     from banglatau.schema import load_tasks
+
     domain = load_domain("mfs")
     cond = get_condition("C0")
+
     class FakeModel:
         model_id = "fake"
+
         def complete(self, messages, tools=None, temperature=0.0):
-            return {"content": '{"tool": "get_balance", "args": {"phone": "01000000101"}}', "tool_calls": []}
+            return {
+                "content": '{"tool": "get_balance", "args": {"phone": "01000000101"}}',
+                "tool_calls": [],
+            }
+
     adapter = LLMAgentAdapter(model=FakeModel(), strategy="react", condition=cond, domain=domain)
     task = load_tasks("mfs")[0]
     adapter.reset(task)
@@ -130,6 +144,7 @@ def test_llm_agent_adapter_react():
 def test_execute_unknown_tool_and_error():
     from banglatau.domains import load_domain
     from banglatau.runner import _execute
+
     domain = load_domain("mfs")
     db = domain.fresh_db()
     log = []
@@ -147,10 +162,16 @@ def test_run_episode_done_token_first():
     from banglatau.domains import load_domain
     from banglatau.runner import make_agent, run_episode
     from banglatau.schema import load_tasks
+
     domain = load_domain("mfs")
+
     class DoneSim:
-        def reset(self, task, profile): pass
-        def respond(self, history): return "###DONE###"
+        def reset(self, task, profile):
+            pass
+
+        def respond(self, history):
+            return "###DONE###"
+
     task = load_tasks("mfs")[0]
     cond = get_condition("C2")
     agent = make_agent("mock/perfect", domain, cond)
@@ -162,6 +183,7 @@ def test_make_agent_react_spec():
     from banglatau.conditions import get_condition
     from banglatau.domains import load_domain
     from banglatau.runner import make_agent
+
     domain = load_domain("mfs")
     cond = get_condition("C0")
     a = make_agent("react:openai/gpt-4o", domain, cond)
@@ -170,6 +192,7 @@ def test_make_agent_react_spec():
 
 def test_make_simulator_llm_spec():
     from banglatau.runner import make_simulator
+
     s = make_simulator("openai/gpt-4o")
     assert s is not None
 
@@ -179,6 +202,7 @@ def test_run_trials():
     from banglatau.domains import load_domain
     from banglatau.runner import make_agent, make_simulator, run_trials
     from banglatau.schema import load_tasks
+
     domain = load_domain("mfs")
     cond = get_condition("C2")
     agent = make_agent("mock/perfect", domain, cond)

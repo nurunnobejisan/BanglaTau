@@ -20,11 +20,22 @@ def test_dry_run_emits_full_evaluation_order() -> None:
     env = dict(os.environ, DRY_RUN="1")
     proc = subprocess.run(
         ["bash", str(SCRIPTS_TRAIN / "eval_local.sh")],
-        cwd=ROOT, env=env, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     out = proc.stdout
-    stages = ["baseline", "sft", "sft_dpo", "sft_dpo_grpo",
-              "no_cmi_curriculum", "paired_c0_c3", "no_address_reward"]
+    stages = [
+        "baseline",
+        "sft",
+        "sft_dpo",
+        "sft_dpo_grpo",
+        "no_cmi_curriculum",
+        "paired_c0_c3",
+        "no_address_reward",
+    ]
     positions = [out.index(f"--served-model-name {name} ") for name in stages]
     assert positions == sorted(positions)
     assert "--enable-auto-tool-choice --tool-call-parser qwen" in out
@@ -56,8 +67,12 @@ def test_provenance_sidecar_does_not_touch_result_json(tmp_path: Path) -> None:
     result_path.write_text(original, encoding="utf-8")
     sidecar_path = tmp_path / "PROVENANCE.json"
     sidecar = rp.record(
-        [run_dir], out=sidecar_path, stage="sft", trained_on="BanglaTau-Train-hash",
-        decontaminated=True, dry_run=False,
+        [run_dir],
+        out=sidecar_path,
+        stage="sft",
+        trained_on="BanglaTau-Train-hash",
+        decontaminated=True,
+        dry_run=False,
     )
     assert sidecar["runs"]["run-abc"]["stage"] == "sft"
     assert sidecar["runs"]["run-abc"]["compliance_ok"] is True
@@ -73,12 +88,18 @@ def test_compliance_gate_rejects_low_simulator_compliance(tmp_path: Path) -> Non
     )
     ok, problems = rp.check_compliance([run_dir])
     assert not ok and problems
-    assert rp.main(["--run-dir", str(run_dir), "--check-only", "--out", str(tmp_path / "p.json")]) == 1
+    assert (
+        rp.main(["--run-dir", str(run_dir), "--check-only", "--out", str(tmp_path / "p.json")]) == 1
+    )
 
 
 def test_missing_results_are_marked_not_measured(tmp_path: Path) -> None:
     sidecar = rp.record(
-        [tmp_path / "missing"], out=tmp_path / "PROVENANCE.json", stage="baseline",
-        trained_on="none", decontaminated=False, dry_run=True,
+        [tmp_path / "missing"],
+        out=tmp_path / "PROVENANCE.json",
+        stage="baseline",
+        trained_on="none",
+        decontaminated=False,
+        dry_run=True,
     )
     assert "not_measured" in sidecar and sidecar["runs"] == {}

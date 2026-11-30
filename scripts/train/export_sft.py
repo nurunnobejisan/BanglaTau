@@ -194,7 +194,11 @@ def _final_reply(task: Task, script_key: str, variant: int) -> str:
     outputs = ", ".join(_localize(o, script_key) for o in task.required_outputs)
     if not outputs:
         outputs = _localize("সব কিছু যাচাই করা হয়েছে।", script_key)
-    addr = _ADDR_BN[task.user.address_form] if script_key == "bangla" else _ADDR_LATIN[task.user.address_form]
+    addr = (
+        _ADDR_BN[task.user.address_form]
+        if script_key == "bangla"
+        else _ADDR_LATIN[task.user.address_form]
+    )
     addr_obj = _ADDR_OBJ_BN[task.user.address_form]
     if script_key == "english":
         addr, addr_obj = "there", "you"
@@ -216,7 +220,10 @@ def _build_messages(
     facts = _known_facts(task)
     if task.expected_actions and facts:
         messages.append(
-            {"role": "assistant", "content": _localize(_pick(_KYC[script_key], task.id), script_key)}
+            {
+                "role": "assistant",
+                "content": _localize(_pick(_KYC[script_key], task.id), script_key),
+            }
         )
         if "nid" in facts and "dob" in facts:
             fact_text = _pick(_FACTS[script_key], task.id).format(**facts)
@@ -229,8 +236,7 @@ def _build_messages(
                 "role": "assistant",
                 "content": _localize(_pick(_CHECKING[script_key], task.id), script_key),
                 "tool_calls": [
-                    {"name": action.tool, "args": action.args}
-                    for action in task.expected_actions
+                    {"name": action.tool, "args": action.args} for action in task.expected_actions
                 ],
             }
         )
@@ -298,8 +304,12 @@ def export_task(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=20261129)
-    parser.add_argument("--variants", type=int, default=1,
-                        help="surface-form variants rendered per task and condition")
+    parser.add_argument(
+        "--variants",
+        type=int,
+        default=1,
+        help="surface-form variants rendered per task and condition",
+    )
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     stats: dict[str, Any] = {
@@ -312,8 +322,15 @@ def main() -> None:
         "trap": {},
     }
     total = 0
-    for domain_name in ("mfs", "fcommerce", "bank", "telecom",
-                        "utility_bill", "rideshare", "eticket"):
+    for domain_name in (
+        "mfs",
+        "fcommerce",
+        "bank",
+        "telecom",
+        "utility_bill",
+        "rideshare",
+        "eticket",
+    ):
         domain = load_domain(domain_name, root=DOMAINS)
         rows: list[str] = []
         for task in domain.tasks:

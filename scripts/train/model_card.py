@@ -43,6 +43,7 @@ def write_model_card(
         "git_sha": git_sha(root),
     }
     path = out_dir / "model_card.json"
-    path.write_text(json.dumps(card, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8")
+    path.write_text(
+        json.dumps(card, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return path

@@ -29,9 +29,7 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
 
 
@@ -50,9 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rejected_rows = _read_jsonl(args.rejection_dir / "failed.jsonl")
     accepted_rows = _read_jsonl(args.rejection_dir / "accepted.jsonl")
-    pairs, stats = dpo_logic.build_pairs(
-        samples, failures=rejected_rows, accepted=accepted_rows
-    )
+    pairs, stats = dpo_logic.build_pairs(samples, failures=rejected_rows, accepted=accepted_rows)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir / "pairs.jsonl"

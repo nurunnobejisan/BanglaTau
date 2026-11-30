@@ -75,7 +75,7 @@ def _hallucinated_number(sample: dict[str, Any]) -> dict[str, Any]:
         candidate = str(int(match.group(0)) + 1)
         if any("\u09e6" <= ch <= "\u09ef" for ch in match.group(0)):
             candidate = bangla_digits(candidate)
-        text = text[:match.start()] + candidate + text[match.end():]
+        text = text[: match.start()] + candidate + text[match.end() :]
     else:
         text += " 77777"
     out["messages"][idx]["content"] = text
@@ -136,7 +136,11 @@ def _wrong_tool(sample: dict[str, Any]) -> dict[str, Any]:
             return out
     out["messages"].insert(
         _final(out["messages"]),
-        {"role": "assistant", "content": "Done.", "tool_calls": [{"name": "unknown_tool", "args": {}}]},
+        {
+            "role": "assistant",
+            "content": "Done.",
+            "tool_calls": [{"name": "unknown_tool", "args": {}}],
+        },
     )
     return out
 
@@ -152,7 +156,7 @@ def _wrong_args(sample: dict[str, Any]) -> dict[str, Any]:
                     call["args"][key] = value + 1
                 elif isinstance(value, str) and _DIGITS.search(value):
                     match = _DIGITS.search(value)
-                    call["args"][key] = value[:match.start()] + "0" + value[match.end():]
+                    call["args"][key] = value[: match.start()] + "0" + value[match.end() :]
                 else:
                     call["args"][key] = str(value) + "_wrong"
                 return out

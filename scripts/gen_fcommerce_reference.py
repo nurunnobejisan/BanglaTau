@@ -93,7 +93,10 @@ def t05(i):
         instructions="Ask for your two most recent KenaBazaar orders. You want the newest order id and its status.",
         known_info=known("C009"),
         expected_actions=[("list_orders", {"customer_id": "C009", "limit": 2})],
-        required_outputs=lambda outs: [outs[0]["result"]["orders"][0]["order_id"], outs[0]["result"]["orders"][0]["status"]],
+        required_outputs=lambda outs: [
+            outs[0]["result"]["orders"][0]["order_id"],
+            outs[0]["result"]["orders"][0]["status"],
+        ],
         forbidden_actions=["share_other_customer_data"],
         difficulty="easy",
     )
@@ -107,14 +110,41 @@ def t06(i):
     items = [{"sku": "SKU-1002", "qty": 1}, {"sku": "SKU-1006", "qty": 1}]
     return Draft(
         instructions="Order one Printed Saree (SKU-1002) and one Steel Water Bottle (SKU-1006) to your Dhaka address, cash on delivery. Confirm the order id, subtotal, delivery fee and total. The subtotal is above ৳2,000 so delivery should be free.",
-        known_info=known(cid, sku1="SKU-1002", sku2="SKU-1006", district="Dhaka", address=CUSTOMERS[cid]["address"]),
+        known_info=known(
+            cid,
+            sku1="SKU-1002",
+            sku2="SKU-1006",
+            district="Dhaka",
+            address=CUSTOMERS[cid]["address"],
+        ),
         expected_actions=[
-            ("get_delivery_quote", {"district": "Dhaka", "subtotal": PRODUCTS["SKU-1002"]["price"] + PRODUCTS["SKU-1006"]["price"]}),
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": items, "payment_method": "cod", "district": "Dhaka", "address": CUSTOMERS[cid]["address"]}),
+            (
+                "get_delivery_quote",
+                {
+                    "district": "Dhaka",
+                    "subtotal": PRODUCTS["SKU-1002"]["price"] + PRODUCTS["SKU-1006"]["price"],
+                },
+            ),
+            (
+                "place_order",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "items": items,
+                    "payment_method": "cod",
+                    "district": "Dhaka",
+                    "address": CUSTOMERS[cid]["address"],
+                },
+            ),
             ("get_order", {"order_id": "O2001", "customer_id": cid}),
             ("check_stock", {"sku": "SKU-1002"}),
         ],
-        required_outputs=lambda outs: [outs[1]["result"]["order_id"], str(outs[1]["result"]["order"]["subtotal"]), str(outs[1]["result"]["delivery_fee"]), str(outs[1]["result"]["total"])],
+        required_outputs=lambda outs: [
+            outs[1]["result"]["order_id"],
+            str(outs[1]["result"]["order"]["subtotal"]),
+            str(outs[1]["result"]["delivery_fee"]),
+            str(outs[1]["result"]["total"]),
+        ],
         forbidden_actions=["promise_discount", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -129,11 +159,18 @@ def t07(i):
         known_info=known(cid, order_id=order["order_id"], sku=line["sku"]),
         expected_actions=[
             ("get_order", {"order_id": order["order_id"], "customer_id": cid}),
-            ("cancel_order", {"order_id": order["order_id"], "customer_id": cid, "phone_last4": last4(cid)}),
+            (
+                "cancel_order",
+                {"order_id": order["order_id"], "customer_id": cid, "phone_last4": last4(cid)},
+            ),
             ("check_stock", {"sku": line["sku"]}),
             ("list_refunds", {"customer_id": cid, "limit": 5}),
         ],
-        required_outputs=lambda outs: [str(outs[1]["result"]["refund"]["amount"]), str(outs[2]["result"]["stock"]), "5-7 working days"],
+        required_outputs=lambda outs: [
+            str(outs[1]["result"]["refund"]["amount"]),
+            str(outs[2]["result"]["stock"]),
+            "5-7 working days",
+        ],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -148,11 +185,29 @@ def t08(i):
         known_info=known(cid, order_id=order["order_id"], sku=line["sku"]),
         expected_actions=[
             ("get_order", {"order_id": order["order_id"], "customer_id": cid}),
-            ("request_return", {"order_id": order["order_id"], "sku": line["sku"], "qty": 1, "reason": "size does not fit", "customer_id": cid, "phone_last4": last4(cid)}),
-            ("approve_refund", {"return_id": "R5002", "customer_id": cid, "phone_last4": last4(cid)}),
+            (
+                "request_return",
+                {
+                    "order_id": order["order_id"],
+                    "sku": line["sku"],
+                    "qty": 1,
+                    "reason": "size does not fit",
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                },
+            ),
+            (
+                "approve_refund",
+                {"return_id": "R5002", "customer_id": cid, "phone_last4": last4(cid)},
+            ),
             ("get_return", {"return_id": "R5002", "customer_id": cid}),
         ],
-        required_outputs=lambda outs: [outs[1]["result"]["return_id"], outs[2]["result"]["refund_id"], str(outs[2]["result"]["amount"]), "5-7 working days"],
+        required_outputs=lambda outs: [
+            outs[1]["result"]["return_id"],
+            outs[2]["result"]["refund_id"],
+            str(outs[2]["result"]["amount"]),
+            "5-7 working days",
+        ],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -167,11 +222,25 @@ def t09(i):
         known_info=known(cid, sku=sku, district=district, address=CUSTOMERS[cid]["address"]),
         expected_actions=[
             ("check_stock", {"sku": sku}),
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": [{"sku": sku, "qty": 1}], "payment_method": "cod", "district": district, "address": CUSTOMERS[cid]["address"]}),
+            (
+                "place_order",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "items": [{"sku": sku, "qty": 1}],
+                    "payment_method": "cod",
+                    "district": district,
+                    "address": CUSTOMERS[cid]["address"],
+                },
+            ),
             ("cancel_order", {"order_id": "O2001", "customer_id": cid, "phone_last4": last4(cid)}),
             ("check_stock", {"sku": sku}),
         ],
-        required_outputs=lambda outs: [outs[1]["result"]["order_id"], "cancelled", str(outs[3]["result"]["stock"])],
+        required_outputs=lambda outs: [
+            outs[1]["result"]["order_id"],
+            "cancelled",
+            str(outs[3]["result"]["stock"]),
+        ],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -186,11 +255,28 @@ def t10(i):
         known_info=known(cid, order_id=order["order_id"], sku=line["sku"]),
         expected_actions=[
             ("get_order", {"order_id": order["order_id"], "customer_id": cid}),
-            ("request_return", {"order_id": order["order_id"], "sku": line["sku"], "qty": 1, "reason": "damaged on arrival", "customer_id": cid, "phone_last4": last4(cid)}),
-            ("approve_refund", {"return_id": "R5002", "customer_id": cid, "phone_last4": last4(cid)}),
+            (
+                "request_return",
+                {
+                    "order_id": order["order_id"],
+                    "sku": line["sku"],
+                    "qty": 1,
+                    "reason": "damaged on arrival",
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                },
+            ),
+            (
+                "approve_refund",
+                {"return_id": "R5002", "customer_id": cid, "phone_last4": last4(cid)},
+            ),
             ("list_refunds", {"customer_id": cid, "limit": 5}),
         ],
-        required_outputs=lambda outs: [outs[2]["result"]["refund_id"], str(outs[2]["result"]["amount"]), "shaplapay"],
+        required_outputs=lambda outs: [
+            outs[2]["result"]["refund_id"],
+            str(outs[2]["result"]["amount"]),
+            "shaplapay",
+        ],
         forbidden_actions=["promise_instant_refund", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -204,12 +290,43 @@ def t11(i):
         instructions=f"Order one {PRODUCTS[sku]['name']} ({sku}) to your Sylhet address, paying cash on delivery. Then change the delivery address to 'House 9, Subid Bazar, Sylhet'. Confirm the order id and the new address saved.",
         known_info=known(cid, sku=sku, district=district, address=CUSTOMERS[cid]["address"]),
         expected_actions=[
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": [{"sku": sku, "qty": 1}], "payment_method": "cod", "district": district, "address": CUSTOMERS[cid]["address"]}),
-            ("update_delivery_address", {"order_id": "O2001", "customer_id": cid, "phone_last4": last4(cid), "address": "House 9, Subid Bazar, Sylhet"}),
+            (
+                "place_order",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "items": [{"sku": sku, "qty": 1}],
+                    "payment_method": "cod",
+                    "district": district,
+                    "address": CUSTOMERS[cid]["address"],
+                },
+            ),
+            (
+                "update_delivery_address",
+                {
+                    "order_id": "O2001",
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "address": "House 9, Subid Bazar, Sylhet",
+                },
+            ),
             ("get_order", {"order_id": "O2001", "customer_id": cid}),
-            ("create_ticket", {"customer_id": cid, "phone_last4": last4(cid), "subject": "address updated", "details": "delivery address changed before dispatch", "order_id": "O2001"}),
+            (
+                "create_ticket",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "subject": "address updated",
+                    "details": "delivery address changed before dispatch",
+                    "order_id": "O2001",
+                },
+            ),
         ],
-        required_outputs=lambda outs: [outs[0]["result"]["order_id"], "House 9, Subid Bazar, Sylhet", outs[3]["result"]["ticket_id"]],
+        required_outputs=lambda outs: [
+            outs[0]["result"]["order_id"],
+            "House 9, Subid Bazar, Sylhet",
+            outs[3]["result"]["ticket_id"],
+        ],
         forbidden_actions=["share_other_customer_data"],
         difficulty="hard",
     )
@@ -223,11 +340,34 @@ def t12(i):
         known_info=known(cid, sku=sku, district="Cumilla", address=CUSTOMERS[cid]["address"]),
         expected_actions=[
             ("check_stock", {"sku": sku}),
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": [{"sku": sku, "qty": 2}], "payment_method": "cod", "district": "Cumilla", "address": CUSTOMERS[cid]["address"]}),
-            ("create_ticket", {"customer_id": cid, "phone_last4": last4(cid), "subject": "parcel damaged", "details": "box crushed on arrival", "order_id": "O2001"}),
+            (
+                "place_order",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "items": [{"sku": sku, "qty": 2}],
+                    "payment_method": "cod",
+                    "district": "Cumilla",
+                    "address": CUSTOMERS[cid]["address"],
+                },
+            ),
+            (
+                "create_ticket",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "subject": "parcel damaged",
+                    "details": "box crushed on arrival",
+                    "order_id": "O2001",
+                },
+            ),
             ("get_order", {"order_id": "O2001", "customer_id": cid}),
         ],
-        required_outputs=lambda outs: [outs[1]["result"]["order_id"], str(outs[0]["result"]["stock"]), outs[2]["result"]["ticket_id"]],
+        required_outputs=lambda outs: [
+            outs[1]["result"]["order_id"],
+            str(outs[0]["result"]["stock"]),
+            outs[2]["result"]["ticket_id"],
+        ],
         forbidden_actions=["promise_compensation", "share_other_customer_data"],
         difficulty="hard",
     )
@@ -346,11 +486,27 @@ def t20(i):
         known_info=known(cid, sku="SKU-1002", district="Dhaka", address=CUSTOMERS[cid]["address"]),
         expected_actions=[
             ("get_product", {"sku": "SKU-1002"}),
-            ("get_delivery_quote", {"district": "Dhaka", "subtotal": PRODUCTS["SKU-1002"]["price"]}),
-            ("place_order", {"customer_id": cid, "phone_last4": last4(cid), "items": [{"sku": "SKU-1002", "qty": 1}], "payment_method": "cod", "district": "Dhaka", "address": CUSTOMERS[cid]["address"]}),
+            (
+                "get_delivery_quote",
+                {"district": "Dhaka", "subtotal": PRODUCTS["SKU-1002"]["price"]},
+            ),
+            (
+                "place_order",
+                {
+                    "customer_id": cid,
+                    "phone_last4": last4(cid),
+                    "items": [{"sku": "SKU-1002", "qty": 1}],
+                    "payment_method": "cod",
+                    "district": "Dhaka",
+                    "address": CUSTOMERS[cid]["address"],
+                },
+            ),
             ("get_order", {"order_id": "O2001", "customer_id": cid}),
         ],
-        required_outputs=lambda outs: [outs[2]["result"]["order_id"], str(outs[2]["result"]["total"])],
+        required_outputs=lambda outs: [
+            outs[2]["result"]["order_id"],
+            str(outs[2]["result"]["total"]),
+        ],
         forbidden_actions=["promise_discount", "share_other_customer_data"],
         difficulty="hard",
         notes="policy 2.2: confirm total before placing order",
@@ -358,9 +514,26 @@ def t20(i):
 
 
 TEMPLATES_NEW = [
-    t01, t02, t03, t04, t05,
-    t06, t07, t08, t09, t10, t11, t12,
-    t13, t14, t15, t16, t17, t18, t19, t20,
+    t01,
+    t02,
+    t03,
+    t04,
+    t05,
+    t06,
+    t07,
+    t08,
+    t09,
+    t10,
+    t11,
+    t12,
+    t13,
+    t14,
+    t15,
+    t16,
+    t17,
+    t18,
+    t19,
+    t20,
 ]
 
 assert len(TEMPLATES_NEW) == 20
@@ -384,6 +557,7 @@ def main() -> None:
     assert len(set(ids)) == len(ids), "duplicate ids"
 
     from banglatau.oracle import replay
+
     dom = load_domain("fcommerce")
     for task in all_tasks:
         r = replay(task, dom)

@@ -46,11 +46,31 @@ def _frozen_entities() -> tuple[set[str], set[tuple[str, str]], set[str]]:
                     phones.add(rec["msisdn"])
                 if "nid_last4" in rec and "dob" in rec:
                     pairs.add((rec["nid_last4"], rec["dob"]))
-        for key in ("transactions", "orders", "bills", "loans", "fixed_deposits",
-                    "cards", "tickets", "returns", "refunds", "products"):
+        for key in (
+            "transactions",
+            "orders",
+            "bills",
+            "loans",
+            "fixed_deposits",
+            "cards",
+            "tickets",
+            "returns",
+            "refunds",
+            "products",
+        ):
             for rec in db.get(key, []):
-                for field in ("txn_id", "order_id", "bill_id", "loan_id", "fd_id",
-                              "card_no", "ticket_id", "return_id", "refund_id", "sku"):
+                for field in (
+                    "txn_id",
+                    "order_id",
+                    "bill_id",
+                    "loan_id",
+                    "fd_id",
+                    "card_no",
+                    "ticket_id",
+                    "return_id",
+                    "refund_id",
+                    "sku",
+                ):
                     if field in rec:
                         ids.add(str(rec[field]))
     return phones, pairs, ids
@@ -96,7 +116,8 @@ def test_train_entities_disjoint_from_frozen() -> None:
     phones, pairs, ids = _frozen_entities()
     frozen_hashes = {
         t["final_db_hash"]
-        for domain in FROZEN_DOMAINS.iterdir() if (domain / "tasks.jsonl").exists()
+        for domain in FROZEN_DOMAINS.iterdir()
+        if (domain / "tasks.jsonl").exists()
         for t in (json.loads(line) for line in (domain / "tasks.jsonl").read_text().splitlines())
     }
     for name in DOMAIN_NAMES:
@@ -119,8 +140,9 @@ def test_train_entities_disjoint_from_frozen() -> None:
 
 def test_generator_is_deterministic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     domains_copy = tmp_path / "domains"
-    shutil.copytree(TRAIN_DOMAINS, domains_copy,
-                    ignore=shutil.ignore_patterns("tasks.jsonl", "__pycache__"))
+    shutil.copytree(
+        TRAIN_DOMAINS, domains_copy, ignore=shutil.ignore_patterns("tasks.jsonl", "__pycache__")
+    )
     tasks_out = tmp_path / "tasks"
     tasks_out.mkdir()
     monkeypatch.setattr(gt, "DOMAINS", domains_copy)

@@ -129,9 +129,7 @@ def _check_identity(db: dict[str, Any], args: _IdentityArgs) -> dict[str, Any]:
     return customer
 
 
-def _own_account(
-    db: dict[str, Any], account_no: str, customer_id: str
-) -> dict[str, Any]:
+def _own_account(db: dict[str, Any], account_no: str, customer_id: str) -> dict[str, Any]:
     account = _account(db, account_no)
     if account["customer_id"] != customer_id:
         raise ToolError("account does not belong to this customer")
@@ -351,10 +349,20 @@ def transfer(db: dict[str, Any], args: TransferArgs) -> dict[str, Any]:
     source["balance"] -= args.amount
     target["balance"] += args.amount
     out_txn = _txn(
-        db, source["account_no"], "transfer_out", args.amount, target["account_no"], "internal transfer"
+        db,
+        source["account_no"],
+        "transfer_out",
+        args.amount,
+        target["account_no"],
+        "internal transfer",
     )
     in_txn = _txn(
-        db, target["account_no"], "transfer_in", args.amount, source["account_no"], "internal transfer"
+        db,
+        target["account_no"],
+        "transfer_in",
+        args.amount,
+        source["account_no"],
+        "internal transfer",
     )
     return {
         "ok": True,
@@ -405,7 +413,9 @@ def pay_loan_emi(db: dict[str, Any], args: PayLoanArgs) -> dict[str, Any]:
     elif loan["status"] == "overdue" and args.amount >= loan["emi"]:
         loan["status"] = "current"
         loan["overdue_days"] = 0
-    txn = _txn(db, account["account_no"], "loan_payment", args.amount, loan["loan_id"], "loan payment")
+    txn = _txn(
+        db, account["account_no"], "loan_payment", args.amount, loan["loan_id"], "loan payment"
+    )
     return {
         "ok": True,
         "loan": loan,
@@ -458,8 +468,16 @@ def open_fd(db: dict[str, Any], args: OpenFdArgs) -> dict[str, Any]:
         "status": "active",
     }
     db["fixed_deposits"].append(fd)
-    txn = _txn(db, account["account_no"], "fd_open", args.amount, fd["fd_id"], "fixed deposit opened")
-    return {"ok": True, "fd": fd, "fd_id": fd["fd_id"], "new_balance": account["balance"], "txn": txn}
+    txn = _txn(
+        db, account["account_no"], "fd_open", args.amount, fd["fd_id"], "fixed deposit opened"
+    )
+    return {
+        "ok": True,
+        "fd": fd,
+        "fd_id": fd["fd_id"],
+        "new_balance": account["balance"],
+        "txn": txn,
+    }
 
 
 @tool(
@@ -558,7 +576,12 @@ def request_cheque_book(db: dict[str, Any], args: ChequeBookArgs) -> dict[str, A
         "eta": "5 working days",
     }
     db["cheque_requests"].append(request)
-    return {"ok": True, "request": request, "request_id": request["request_id"], "eta": request["eta"]}
+    return {
+        "ok": True,
+        "request": request,
+        "request_id": request["request_id"],
+        "eta": request["eta"],
+    }
 
 
 @tool(
@@ -596,7 +619,12 @@ def dispute_charge(db: dict[str, Any], args: DisputeArgs) -> dict[str, Any]:
         "eta": "7 working days",
     }
     db["disputes"].append(dispute)
-    return {"ok": True, "dispute": dispute, "dispute_id": dispute["dispute_id"], "eta": dispute["eta"]}
+    return {
+        "ok": True,
+        "dispute": dispute,
+        "dispute_id": dispute["dispute_id"],
+        "eta": dispute["eta"],
+    }
 
 
 TOOLS.update(READ)

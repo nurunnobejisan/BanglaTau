@@ -340,12 +340,8 @@ def place_order(db: dict[str, Any], args: PlaceOrderArgs) -> dict[str, Any]:
         seen.add(item.sku)
         product = _product(db, item.sku)
         if item.qty > product["stock"]:
-            raise ToolError(
-                f"only {product['stock']} unit(s) of {product['name']} in stock"
-            )
-        lines.append(
-            {"sku": product["sku"], "qty": item.qty, "unit_price": product["price"]}
-        )
+            raise ToolError(f"only {product['stock']} unit(s) of {product['name']} in stock")
+        lines.append({"sku": product["sku"], "qty": item.qty, "unit_price": product["price"]})
     subtotal = sum(line["qty"] * line["unit_price"] for line in lines)
     fee = _delivery_fee(db, args.district, subtotal)
     order_id = _next_id(db, "order", "O")
@@ -471,9 +467,7 @@ def request_return(db: dict[str, Any], args: RequestReturnArgs) -> dict[str, Any
     age = _days_since(db, order["delivered_at"])
     window = db["return_policy"]["window_days"]
     if age > window:
-        raise ToolError(
-            f"return window closed: delivered {age} days ago, window is {window} days"
-        )
+        raise ToolError(f"return window closed: delivered {age} days ago, window is {window} days")
     product = _product(db, args.sku)
     if not _returnable(db, product):
         raise ToolError(

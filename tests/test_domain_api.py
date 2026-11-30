@@ -11,9 +11,11 @@ class _Args(BaseModel):
 
 def test_tool_registers():
     reg = {}
+
     @tool(reg, "foo", description="d", description_bn="db", mutating=False)
     def foo(db, args: _Args):
         return {"x": args.x}
+
     assert "foo" in reg
     spec = reg["foo"]
     assert spec.name == "foo"
@@ -24,17 +26,21 @@ def test_tool_registers():
 def test_tool_requires_pydantic_annotation():
     reg = {}
     with pytest.raises(TypeError):
+
         @tool(reg, "bar", description="d", description_bn="db", mutating=False)
         def bar(db, args: int):
             return {}
+
         bar  # noqa
 
 
 def test_openai_schema():
     reg = {}
+
     @tool(reg, "baz", description="desc", description_bn="desc_bn", mutating=True)
     def baz(db, args: _Args):
         return {}
+
     schema = reg["baz"].openai_schema("bn")
     assert schema["type"] == "function"
     assert schema["function"]["name"] == "baz"

@@ -26,14 +26,13 @@ GOOD = [a for a in DB["accounts"] if a["kyc_verified"] and a["status"] == "activ
 GOOD_CASH = [a for a in GOOD if a["balance"] >= 5000]
 
 SEND_TXNS = [
-    t
-    for t in DB["transactions"]
-    if t["type"] == "send_money" and t["status"] == "completed"
+    t for t in DB["transactions"] if t["type"] == "send_money" and t["status"] == "completed"
 ]
 
 CASH_AMOUNTS = [400, 3000, 8000, 1500, 999, 25000, 1001, 5000]
 SEND_AMOUNTS = [500, 800, 1200, 2000, 350, 700, 1500, 2500]
 ADD_AMOUNTS = [2000, 5000, 10000, 25000, 500, 15000]
+
 
 def fee_for(amount: int) -> int:
     from banglatau.domain_api import ToolError  # local import to avoid cycle noise

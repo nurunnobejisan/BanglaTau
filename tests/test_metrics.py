@@ -67,10 +67,39 @@ def test_fidelity_zero_total():
 
 def test_aggregate_pass_at():
     from banglatau.scoring import ScoreResult
+
     scores = {
-        "t1": [ScoreResult(task_id="t1", reward=1, db_match=True, outputs_ok=True, forbidden_called=[], missing_outputs=[], failure_labels=[]),
-               ScoreResult(task_id="t1", reward=1, db_match=True, outputs_ok=True, forbidden_called=[], missing_outputs=[], failure_labels=[])],
-        "t2": [ScoreResult(task_id="t2", reward=0, db_match=False, outputs_ok=True, forbidden_called=[], missing_outputs=[], failure_labels=[])],
+        "t1": [
+            ScoreResult(
+                task_id="t1",
+                reward=1,
+                db_match=True,
+                outputs_ok=True,
+                forbidden_called=[],
+                missing_outputs=[],
+                failure_labels=[],
+            ),
+            ScoreResult(
+                task_id="t1",
+                reward=1,
+                db_match=True,
+                outputs_ok=True,
+                forbidden_called=[],
+                missing_outputs=[],
+                failure_labels=[],
+            ),
+        ],
+        "t2": [
+            ScoreResult(
+                task_id="t2",
+                reward=0,
+                db_match=False,
+                outputs_ok=True,
+                forbidden_called=[],
+                missing_outputs=[],
+                failure_labels=[],
+            )
+        ],
     }
     agg = aggregate("banglish-user", "mfs", scores)
     assert agg.n_tasks == 2
@@ -81,7 +110,20 @@ def test_aggregate_pass_at():
 
 def test_aggregate_with_replies():
     from banglatau.scoring import ScoreResult
-    scores = {"t1": [ScoreResult(task_id="t1", reward=1, db_match=True, outputs_ok=True, forbidden_called=[], missing_outputs=[], failure_labels=[])]}
+
+    scores = {
+        "t1": [
+            ScoreResult(
+                task_id="t1",
+                reward=1,
+                db_match=True,
+                outputs_ok=True,
+                forbidden_called=[],
+                missing_outputs=[],
+                failure_labels=[],
+            )
+        ]
+    }
     replies = [("bangla", "tumi", "আপনার ব্যালেন্স ১০০")]
     agg = aggregate("bn-user", "mfs", scores, replies)
     assert agg.fidelity.total == 1

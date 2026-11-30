@@ -30,10 +30,20 @@ def test_score_episode_pass():
     task = load_tasks("mfs")[0]
     # oracle replay to get final_db
     from banglatau.oracle import execute_actions
+
     db, _outputs, err = execute_actions(task, domain)
     assert err is None
-    episode = Episode(task=task, transcript=[{"role": "assistant", "content": " ".join(
-        o.split("||")[0] for o in task.required_outputs)}], tool_calls=[], final_db=db)
+    episode = Episode(
+        task=task,
+        transcript=[
+            {
+                "role": "assistant",
+                "content": " ".join(o.split("||")[0] for o in task.required_outputs),
+            }
+        ],
+        tool_calls=[],
+        final_db=db,
+    )
     result = score_episode(task, episode)
     assert result.db_match is True
     assert result.reward == 1
@@ -52,12 +62,22 @@ def test_score_episode_db_mismatch():
 
 def test_failure_taxonomy_policy_violation():
     from banglatau.scoring import ScoreResult, failure_taxonomy
+
     domain = load_domain("mfs")
     task = load_tasks("mfs")[0]
     db = domain.fresh_db()
-    ep = Episode(task=task, transcript=[], tool_calls=[ToolCall(name="reverse_transaction")], final_db=db)
-    score = ScoreResult(task_id=task.id, reward=0, db_match=False, outputs_ok=True,
-                       forbidden_called=["reverse_transaction"], missing_outputs=[], failure_labels=[])
+    ep = Episode(
+        task=task, transcript=[], tool_calls=[ToolCall(name="reverse_transaction")], final_db=db
+    )
+    score = ScoreResult(
+        task_id=task.id,
+        reward=0,
+        db_match=False,
+        outputs_ok=True,
+        forbidden_called=["reverse_transaction"],
+        missing_outputs=[],
+        failure_labels=[],
+    )
     # reverse_transaction not in forbidden for this task usually; force forbidden
     task2 = task.model_copy(update={"forbidden_actions": ["reverse_transaction"]})
     ep.task = task2

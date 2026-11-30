@@ -23,7 +23,9 @@ import sft_logic as sl  # noqa: E402
 class _CharTokenizer:
     """One token per character; makes mask assertions exact."""
 
-    def apply_chat_template(self, messages, *, tools=None, tokenize=True, add_generation_prompt=False):
+    def apply_chat_template(
+        self, messages, *, tools=None, tokenize=True, add_generation_prompt=False
+    ):
         assert tokenize is True and not add_generation_prompt
         parts = []
         for message in messages:
@@ -38,7 +40,11 @@ def test_assistant_mask_labels_only_assistant_turns() -> None:
     messages = [
         {"role": "system", "content": "sys"},
         {"role": "user", "content": "ask"},
-        {"role": "assistant", "content": "check", "tool_calls": [{"name": "get_balance", "args": {}}]},
+        {
+            "role": "assistant",
+            "content": "check",
+            "tool_calls": [{"name": "get_balance", "args": {}}],
+        },
         {"role": "tool", "name": "get_balance", "content": "result"},
         {"role": "assistant", "content": "done"},
     ]
@@ -56,8 +62,12 @@ def test_assistant_mask_labels_only_assistant_turns() -> None:
 def test_mix_records_shortfalls_without_fabricating() -> None:
     gold = [{"task_id": f"mfs-{i}", "cmi": {"cmi": float(i)}} for i in range(10)]
     rows, record = sl.build_mix(
-        gold, general_bangla=[{"x": 1}], weights={
-            "banglatau": 0.75, "general_bangla": 0.15, "general_tools": 0.10,
+        gold,
+        general_bangla=[{"x": 1}],
+        weights={
+            "banglatau": 0.75,
+            "general_bangla": 0.15,
+            "general_tools": 0.10,
         },
     )
     assert record["counts"]["banglatau"] == 8
@@ -68,8 +78,11 @@ def test_mix_records_shortfalls_without_fabricating() -> None:
 
 
 def test_cmi_curriculum_and_batches() -> None:
-    rows = [{"task_id": "c", "cmi": {"cmi": 50}}, {"task_id": "a", "cmi": {"cmi": 0}},
-            {"task_id": "b", "cmi": {"cmi": 20}}]
+    rows = [
+        {"task_id": "c", "cmi": {"cmi": 50}},
+        {"task_id": "a", "cmi": {"cmi": 0}},
+        {"task_id": "b", "cmi": {"cmi": 20}},
+    ]
     ordered = sl.order_by_cmi(rows, ascending=True)
     assert [r["task_id"] for r in ordered] == ["a", "b", "c"]
     assert len(sl.make_batches(ordered, 2)) == 2

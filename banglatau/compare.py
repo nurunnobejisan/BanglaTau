@@ -140,9 +140,7 @@ def _compare_pair(
         if "C1" in dom_p1_maps and "C3" in dom_p1_maps:
             shared = sorted(set(dom_p1_maps["C1"]) & set(dom_p1_maps["C3"]))
             diffs = [dom_p1_maps["C3"][t] - dom_p1_maps["C1"][t] for t in shared]
-            deltas["C3_vs_C1"] = paired_bootstrap_ci(
-                diffs, n_resamples=n_resamples, seed=seed
-            )
+            deltas["C3_vs_C1"] = paired_bootstrap_ci(diffs, n_resamples=n_resamples, seed=seed)
 
         per_domain[dom] = {
             "pass_hat": dom_pass,
@@ -156,21 +154,19 @@ def _compare_pair(
         for cx in ("C1", "C2", "C3"):
             if cx in overall_pass1_by_cond:
                 shared = sorted(set(overall_pass1_by_cond["C0"]) & set(overall_pass1_by_cond[cx]))
-                diffs = [overall_pass1_by_cond[cx][t] - overall_pass1_by_cond["C0"][t] for t in shared]
+                diffs = [
+                    overall_pass1_by_cond[cx][t] - overall_pass1_by_cond["C0"][t] for t in shared
+                ]
                 overall_deltas[f"{cx}_vs_C0"] = paired_bootstrap_ci(
                     diffs, n_resamples=n_resamples, seed=seed
                 )
     if "C1" in overall_pass1_by_cond and "C3" in overall_pass1_by_cond:
         shared = sorted(set(overall_pass1_by_cond["C1"]) & set(overall_pass1_by_cond["C3"]))
         diffs = [overall_pass1_by_cond["C3"][t] - overall_pass1_by_cond["C1"][t] for t in shared]
-        overall_deltas["C3_vs_C1"] = paired_bootstrap_ci(
-            diffs, n_resamples=n_resamples, seed=seed
-        )
+        overall_deltas["C3_vs_C1"] = paired_bootstrap_ci(diffs, n_resamples=n_resamples, seed=seed)
 
     overall_p1 = {
-        cond: round(sum(m.values()) / len(m), 4)
-        for cond, m in overall_pass1_by_cond.items()
-        if m
+        cond: round(sum(m.values()) / len(m), 4) for cond, m in overall_pass1_by_cond.items() if m
     }
     # Novel metrics: cross-condition action consistency with a paired
     # bootstrap CI over tasks, and address-form violations per condition/form.
@@ -184,9 +180,11 @@ def _compare_pair(
             for trial in trials:
                 detail = trial.get("detail") or {}
                 specs = detail.get("tool_call_specs")
-                calls = specs if isinstance(specs, list) and specs else [
-                    {"name": name, "args": {}} for name in (detail.get("tool_calls") or [])
-                ]
+                calls = (
+                    specs
+                    if isinstance(specs, list) and specs
+                    else [{"name": name, "args": {}} for name in (detail.get("tool_calls") or [])]
+                )
                 by_task[f"{domain}:{task_id}"][condition].append(calls)
     shares = [
         action_consistency(per_condition)["action_consistency"]
@@ -233,7 +231,9 @@ def render_compare_markdown(report: dict[str, Any]) -> str:
     lines = ["# BanglaTau Paired Condition Comparison\n"]
     for pair in report.get("pairs", []):
         lines.append(f"## `{pair['agent_model']}` (user: `{pair['user_model']}`)\n")
-        lines.append("| Scope | C0 pass^1 | C1 pass^1 | C2 pass^1 | C3 pass^1 | C1−C0 (95% CI) | C2−C0 (95% CI) | C3−C0 (95% CI) | C3−C1 (95% CI) |")
+        lines.append(
+            "| Scope | C0 pass^1 | C1 pass^1 | C2 pass^1 | C3 pass^1 | C1−C0 (95% CI) | C2−C0 (95% CI) | C3−C0 (95% CI) | C3−C1 (95% CI) |"
+        )
         lines.append("|---|---|---|---|---|---|---|---|---|")
         for dom, info in sorted(pair["per_domain"].items()):
             ph = info["pass_hat"]
@@ -328,12 +328,15 @@ def _doc_action_consistency(doc: dict[str, Any]) -> float:
         for trial in trials:
             detail = trial.get("detail") or {}
             specs = detail.get("tool_call_specs")
-            calls = specs if isinstance(specs, list) and specs else [
-                {"name": name, "args": {}} for name in (detail.get("tool_calls") or [])
-            ]
+            calls = (
+                specs
+                if isinstance(specs, list) and specs
+                else [{"name": name, "args": {}} for name in (detail.get("tool_calls") or [])]
+            )
             by_task[task_id].append(calls)
-    values = [action_consistency({condition: seqs})["action_consistency"]
-              for seqs in by_task.values()]
+    values = [
+        action_consistency({condition: seqs})["action_consistency"] for seqs in by_task.values()
+    ]
     return round(sum(values) / len(values), 4) if values else 0.0
 
 
@@ -368,9 +371,7 @@ def export_summary_csv(paths: Sequence[Path], out_csv: Path | None = None) -> Pa
                     "simulator_compliance": d.get(
                         "simulator_compliance", agg.get("simulator_compliance", "")
                     ),
-                    "mean_runtime_cmi": d.get(
-                        "mean_runtime_cmi", agg.get("mean_runtime_cmi", "")
-                    ),
+                    "mean_runtime_cmi": d.get("mean_runtime_cmi", agg.get("mean_runtime_cmi", "")),
                     "action_consistency": _doc_action_consistency(d),
                     "address_violation_rate": address_violation_breakdown([d])["overall"],
                     "failures": json.dumps(agg.get("failures") or {}, ensure_ascii=False),

@@ -179,7 +179,7 @@ def cmd_inventory(args: argparse.Namespace) -> int:
     for name in names:
         domain = load_domain(name)
         db_records = {
-            key: len(value) for key, value in domain.db.items() if isinstance(value, (list, dict))
+            key: len(value) for key, value in domain.db.items() if isinstance(value, list | dict)
         }
         payload[name] = {
             "tasks": len(domain.tasks),
@@ -248,7 +248,9 @@ def cmd_cmi(args: argparse.Namespace) -> int:
 
     overall = _cmi_summary_row("overall", all_stats)
     if args.report:
-        print(f"{'Group':<20} {'N':>4} {'Mean':>6} {'Med':>6} {'P90':>6} {'SwPt':>6} {'Unk%':>7} {'Amb%':>7}")
+        print(
+            f"{'Group':<20} {'N':>4} {'Mean':>6} {'Med':>6} {'P90':>6} {'SwPt':>6} {'Unk%':>7} {'Amb%':>7}"
+        )
         print("-" * 68)
         for row in [*by_domain_script, overall]:
             print(
@@ -270,7 +272,11 @@ def cmd_verify_taskset(args: argparse.Namespace) -> int:
 
 
 def cmd_run_suite(args: argparse.Namespace) -> int:
-    dom_list = list_domains() if args.domains == "all" else [d.strip() for d in args.domains.split(",") if d.strip()]
+    dom_list = (
+        list_domains()
+        if args.domains == "all"
+        else [d.strip() for d in args.domains.split(",") if d.strip()]
+    )
     cond_list = [c.strip() for c in args.conditions.split(",") if c.strip()]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out_dir) if args.out_dir else (results_dir() / stamp)
@@ -403,7 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_oracle.add_argument(
         "--root",
         help="alternate domains root (e.g. 'train' for BanglaTau-Train); "
-             "omitted means the frozen v1.0 benchmark",
+        "omitted means the frozen v1.0 benchmark",
     )
     p_oracle.set_defaults(func=cmd_oracle)
 
@@ -422,7 +428,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
     p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
-    p_run.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
+    p_run.add_argument(
+        "--max-wait",
+        type=float,
+        default=None,
+        help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
+    )
     p_run.add_argument("--out", help="result JSON path")
     p_run.set_defaults(func=cmd_run)
 
@@ -453,15 +464,25 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_cmi = sub.add_parser("cmi", help="report Code-Mixing Index (CMI) stats")
     p_cmi.add_argument("--domain", choices=list_domains(), help="one domain (default: all)")
-    p_cmi.add_argument("--field", default=None, help="dotted task field to measure (default: user.instructions)")
-    p_cmi.add_argument("--report", action="store_true", help="print domain x script CMI summary table")
+    p_cmi.add_argument(
+        "--field", default=None, help="dotted task field to measure (default: user.instructions)"
+    )
+    p_cmi.add_argument(
+        "--report", action="store_true", help="print domain x script CMI summary table"
+    )
     p_cmi.set_defaults(func=cmd_cmi)
 
-    p_vt = sub.add_parser("verify-taskset", help="verify frozen taskset hashes, counts, and uniqueness")
-    p_vt.add_argument("taskset_version", nargs="?", default="v1.0", help="taskset version (default: v1.0)")
+    p_vt = sub.add_parser(
+        "verify-taskset", help="verify frozen taskset hashes, counts, and uniqueness"
+    )
+    p_vt.add_argument(
+        "taskset_version", nargs="?", default="v1.0", help="taskset version (default: v1.0)"
+    )
     p_vt.set_defaults(func=cmd_verify_taskset)
 
-    p_rs = sub.add_parser("run-suite", help="run domain x condition suite with shared budget and resume")
+    p_rs = sub.add_parser(
+        "run-suite", help="run domain x condition suite with shared budget and resume"
+    )
     p_rs.add_argument("--agent", default="mock/perfect")
     p_rs.add_argument("--user", default="mock/user")
     p_rs.add_argument("--trials", type=int, default=1)
@@ -473,11 +494,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--max-steps", type=int, default=30)
     p_rs.add_argument("--seed", type=int, default=0)
     p_rs.add_argument("--limit", type=int, default=None)
-    p_rs.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
+    p_rs.add_argument(
+        "--max-wait",
+        type=float,
+        default=None,
+        help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
+    )
     p_rs.add_argument("--dry-run", action="store_true")
     p_rs.set_defaults(func=cmd_run_suite)
 
-    p_cmp = sub.add_parser("compare", help="paired cross-condition comparison with bootstrap 95% CI")
+    p_cmp = sub.add_parser(
+        "compare", help="paired cross-condition comparison with bootstrap 95% CI"
+    )
     p_cmp.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_cmp.add_argument("--resamples", type=int, default=10_000)
     p_cmp.add_argument("--seed", type=int, default=0)

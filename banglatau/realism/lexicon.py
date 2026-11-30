@@ -39,7 +39,6 @@ LEXICON: dict[str, list[str]] = {
     "tar": ["tar", "taar"],
     "eder": ["edr", "eder"],
     "oder": ["odr", "oder"],
-
     # greetings & politeness
     "assalamu alaikum": ["assalamu alaikum", "salam", "as-salamu alaykum"],
     "kemon": ["kmn", "kmon", "kemne"],
@@ -52,7 +51,6 @@ LEXICON: dict[str, list[str]] = {
     "sorry": ["sry", "sorry"],
     "hello": ["helo", "hlo"],
     "bye": ["by", "bye"],
-
     # agreement / discourse
     "hae": ["ha", "hya", "haan"],
     "na": ["nah", "naa"],
@@ -68,7 +66,6 @@ LEXICON: dict[str, list[str]] = {
     "mane": ["mne", "mane"],
     "abar": ["abr", "abar"],
     "ar": ["aar", "ar"],
-
     # question words
     "ki": ["ki", "kii"],
     "keno": ["kno", "kene"],
@@ -80,7 +77,6 @@ LEXICON: dict[str, list[str]] = {
     "kar": ["kar", "kaar"],
     "kake": ["kake", "kake"],
     "kemon kore": ["kmn kore", "kemon kre"],
-
     # time
     "ekhon": ["ekn", "ekhun"],
     "aj": ["aaj", "aj"],
@@ -99,7 +95,6 @@ LEXICON: dict[str, list[str]] = {
     "bikal": ["bkl", "bikal"],
     "raat": ["rat", "raat"],
     "taratari": ["tara tari", "taratari"],
-
     # money & numbers
     "taka": ["tk", "tka"],
     "poisa": ["paisa", "poisa"],
@@ -118,7 +113,6 @@ LEXICON: dict[str, list[str]] = {
     "ektu": ["aktu", "ektu"],
     "shob": ["sob", "shob"],
     "kono": ["kno", "kono"],
-
     # common verbs
     "koro": ["kro", "koro"],
     "korun": ["krun", "korun"],
@@ -177,7 +171,6 @@ LEXICON: dict[str, list[str]] = {
     "jan": ["jaan", "jan"],
     "asun": ["ashun", "asun"],
     "boshen": ["boshun", "boshen"],
-
     # services & objects
     "number": ["nmbr", "nombor"],
     "phone": ["fon", "phone"],
@@ -340,7 +333,6 @@ LEXICON: dict[str, list[str]] = {
     "maybe": ["hote pare", "maybe"],
     "welcome": ["swagatam", "welcome"],
     "goodbye": ["khoda hafez", "goodbye"],
-
     # family & people
     "bhai": ["vai", "bhai"],
     "apu": ["apu", "appu"],

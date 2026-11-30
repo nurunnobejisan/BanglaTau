@@ -34,8 +34,11 @@ def _sample(task_id: str = "mfs-5001", condition: str = "C1") -> dict[str, objec
             {"role": "user", "content": "আমার ব্যালেন্স কত?"},
             {"role": "assistant", "content": "প্রথমে যাচাই করি।"},
             {"role": "user", "content": "এনআইডি ৯০০১, জন্ম ১৯৮২-০১-০২"},
-            {"role": "assistant", "content": "দেখে নিচ্ছি।",
-             "tool_calls": [{"name": "get_balance", "args": {"phone": "01000000901"}}]},
+            {
+                "role": "assistant",
+                "content": "দেখে নিচ্ছি।",
+                "tool_calls": [{"name": "get_balance", "args": {"phone": "01000000901"}}],
+            },
             {"role": "tool", "name": "get_balance", "content": '{"balance": 640}'},
             {"role": "assistant", "content": "আপনার ব্যালেন্স ৬৪০ টাকা।"},
         ],
@@ -58,7 +61,8 @@ def test_every_corruption_has_expected_effect() -> None:
         "wrong_script": lambda row: detect_script(_final_text(row)) == "english",
         "early_end": lambda row: len(row["messages"]) == len(gold["messages"]) - 1,
         "wrong_tool": lambda row: row["messages"][3]["tool_calls"][0]["name"] != "get_balance",
-        "wrong_args": lambda row: row["messages"][3]["tool_calls"][0]["args"]["phone"] != "01000000901",
+        "wrong_args": lambda row: row["messages"][3]["tool_calls"][0]["args"]["phone"]
+        != "01000000901",
     }
     assert set(checks) == set(dpo_logic.CORRUPTIONS)
     for pair_type, check in checks.items():
@@ -71,8 +75,10 @@ def test_pairs_are_balanced_and_same_task() -> None:
     samples = [_sample(f"mfs-{5000 + i:04d}", f"C{i % 4}") for i in range(40)]
     pairs, stats = dpo_logic.build_pairs(samples)
     assert len(pairs) == 40
-    assert all(p["task_id"] == s["task_id"] and p["condition"] == s["condition"]
-               for p, s in zip(pairs, samples, strict=True))
+    assert all(
+        p["task_id"] == s["task_id"] and p["condition"] == s["condition"]
+        for p, s in zip(pairs, samples, strict=True)
+    )
     counts = Counter(p["pair_type"] for p in pairs)
     assert set(counts.values()) == {4}
     assert sum(stats.values()) >= 40
@@ -80,8 +86,12 @@ def test_pairs_are_balanced_and_same_task() -> None:
 
 def test_phase4_failure_is_preferred() -> None:
     sample = _sample()
-    failure = {"task_id": sample["task_id"], "condition": sample["condition"],
-               "failure_labels": ["wrong_tool"], "messages": [{"role": "user", "content": "x"}]}
+    failure = {
+        "task_id": sample["task_id"],
+        "condition": sample["condition"],
+        "failure_labels": ["wrong_tool"],
+        "messages": [{"role": "user", "content": "x"}],
+    }
     pairs, stats = dpo_logic.build_pairs([sample], failures=[failure])
     assert pairs[0]["pair_type"] == "wrong_tool"
     assert pairs[0]["source"] == "phase4"
@@ -103,12 +113,28 @@ def test_build_dpo_cli_is_deterministic(tmp_path: Path) -> None:
         "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows),
         encoding="utf-8",
     )
-    first = build_dpo.main(["--sft-dir", str(sft), "--rejection-dir", str(tmp_path / "none"),
-                            "--out-dir", str(tmp_path / "dpo")])
+    first = build_dpo.main(
+        [
+            "--sft-dir",
+            str(sft),
+            "--rejection-dir",
+            str(tmp_path / "none"),
+            "--out-dir",
+            str(tmp_path / "dpo"),
+        ]
+    )
     assert first == 0
     one = (tmp_path / "dpo" / "pairs.jsonl").read_bytes()
-    build_dpo.main(["--sft-dir", str(sft), "--rejection-dir", str(tmp_path / "none"),
-                    "--out-dir", str(tmp_path / "dpo")])
+    build_dpo.main(
+        [
+            "--sft-dir",
+            str(sft),
+            "--rejection-dir",
+            str(tmp_path / "none"),
+            "--out-dir",
+            str(tmp_path / "dpo"),
+        ]
+    )
     assert (tmp_path / "dpo" / "pairs.jsonl").read_bytes() == one
     stats = json.loads((tmp_path / "dpo" / "stats.json").read_text(encoding="utf-8"))
     assert stats["total_pairs"] == 20

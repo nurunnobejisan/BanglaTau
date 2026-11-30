@@ -34,7 +34,9 @@ def _run(argv: list[str]) -> dict:
 def test_inventory_covers_all_domains() -> None:
     payload = _run(["inventory"])
     assert set(payload) == {"mfs", "fcommerce", "bank", "telecom"}
-    assert sum(domain["tasks"] for domain in payload.values()) == load_manifest("v1.0")["total_tasks"]
+    assert (
+        sum(domain["tasks"] for domain in payload.values()) == load_manifest("v1.0")["total_tasks"]
+    )
 
 
 def test_inventory_domain_shape() -> None:

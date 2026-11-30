@@ -38,7 +38,7 @@ def assistant_token_mask(
     tool_list = list(tools or [])
     for index, message in enumerate(messages):
         rendered = tokenizer.apply_chat_template(
-            list(messages[:index + 1]),
+            list(messages[: index + 1]),
             tools=tool_list,
             tokenize=True,
             add_generation_prompt=False,
@@ -58,7 +58,9 @@ def assistant_token_mask(
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
 
 
 def build_mix(
@@ -84,14 +86,8 @@ def build_mix(
         "general_bangla": list(general_bangla),
         "general_tools": list(general_tools),
     }
-    shares = {
-        name: max(0.0, float(weights.get(name, 0.0))) / total_weight
-        for name in pools
-    }
-    general_n = {
-        name: int(target * shares[name])
-        for name in ("general_bangla", "general_tools")
-    }
+    shares = {name: max(0.0, float(weights.get(name, 0.0))) / total_weight for name in pools}
+    general_n = {name: int(target * shares[name]) for name in ("general_bangla", "general_tools")}
     requested = {
         "banglatau": target - sum(general_n.values()),
         **general_n,
@@ -117,10 +113,9 @@ def build_mix(
     return mixed, record
 
 
-def order_by_cmi(
-    rows: Sequence[dict[str, Any]], *, ascending: bool = True
-) -> list[dict[str, Any]]:
+def order_by_cmi(rows: Sequence[dict[str, Any]], *, ascending: bool = True) -> list[dict[str, Any]]:
     """Deterministically order samples by runtime CMI for curriculum learning."""
+
     def key(row: dict[str, Any]) -> tuple[float, str]:
         cmi = row.get("cmi") or {}
         return (float(cmi.get("cmi", 0.0)), str(row.get("task_id", "")))
@@ -151,9 +146,7 @@ def group_paired_conditions(
             others.append(row)
     ordered: list[dict[str, Any]] = []
     for task_id in sorted(groups):
-        ordered.extend(
-            sorted(groups[task_id], key=lambda row: conditions.index(row["condition"]))
-        )
+        ordered.extend(sorted(groups[task_id], key=lambda row: conditions.index(row["condition"])))
     ordered.extend(others)
     return ordered
 
@@ -161,4 +154,4 @@ def group_paired_conditions(
 def make_batches(rows: Sequence[dict[str, Any]], batch_size: int) -> list[list[dict[str, Any]]]:
     if batch_size < 1:
         raise ValueError("batch_size must be positive")
-    return [list(rows[i:i + batch_size]) for i in range(0, len(rows), batch_size)]
+    return [list(rows[i : i + batch_size]) for i in range(0, len(rows), batch_size)]

@@ -126,11 +126,7 @@ class Aggregate:
     def pass_at(self, k: int) -> float:
         if not self.rewards:
             return 0.0
-        values = [
-            pass_hat_k(sum(rs), len(rs), k)
-            for rs in self.rewards.values()
-            if len(rs) >= k
-        ]
+        values = [pass_hat_k(sum(rs), len(rs), k) for rs in self.rewards.values() if len(rs) >= k]
         return sum(values) / len(values) if values else 0.0
 
     def as_dict(self) -> dict[str, Any]:
@@ -227,8 +223,12 @@ def action_consistency(
     sequence (0 when the conditions disagree).
     """
     if not per_condition:
-        return {"action_consistency": 0.0, "tasks_consistent_share": 0.0,
-                "n_tasks": 0, "n_trials": 0}
+        return {
+            "action_consistency": 0.0,
+            "tasks_consistent_share": 0.0,
+            "n_tasks": 0,
+            "n_trials": 0,
+        }
     representatives: dict[str, tuple[tuple[str, str], ...]] = {}
     for condition, sequences in per_condition.items():
         normalised = [normalise_action_sequence(seq) for seq in sequences]
@@ -275,13 +275,15 @@ def action_consistency_from_results(
                 by_task[key][condition].append(_trial_calls(trial))
     scores = [action_consistency(per_condition) for per_condition in by_task.values()]
     if not scores:
-        return {"action_consistency": 0.0, "tasks_consistent_share": 0.0,
-                "n_tasks": 0, "n_trials": 0}
+        return {
+            "action_consistency": 0.0,
+            "tasks_consistent_share": 0.0,
+            "n_tasks": 0,
+            "n_trials": 0,
+        }
     n_trials = sum(int(s.get("n_trials", 0)) for s in scores)
     return {
-        "action_consistency": round(
-            sum(s["action_consistency"] for s in scores) / len(scores), 4
-        ),
+        "action_consistency": round(sum(s["action_consistency"] for s in scores) / len(scores), 4),
         "tasks_consistent_share": round(
             sum(s["tasks_consistent_share"] for s in scores) / len(scores), 4
         ),
@@ -310,9 +312,7 @@ def address_violation_breakdown(
         except (FileNotFoundError, ValueError):
             tasks = {}
         for task_id, trials in (doc.get("tasks") or {}).items():
-            form = (
-                tasks[task_id].user.address_form if task_id in tasks else "unknown"
-            )
+            form = tasks[task_id].user.address_form if task_id in tasks else "unknown"
             for trial in trials:
                 violation = "address_violation" in (trial.get("failure_labels") or [])
                 by_condition[condition]["total"] += 1
@@ -326,7 +326,9 @@ def address_violation_breakdown(
     return {
         "by_condition": {c: rate(v) for c, v in sorted(by_condition.items())},
         "by_address_form": {f: rate(v) for f, v in sorted(by_form.items())},
-        "overall": rate(Counter(
-            {key: sum(c[key] for c in by_condition.values()) for key in ("total", "violations")}
-        )),
+        "overall": rate(
+            Counter(
+                {key: sum(c[key] for c in by_condition.values()) for key in ("total", "violations")}
+            )
+        ),
     }

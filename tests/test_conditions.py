@@ -25,6 +25,7 @@ def test_get_condition_by_alias():
 
 def test_get_condition_unknown():
     import pytest
+
     with pytest.raises(KeyError):
         get_condition("nope")
 

@@ -67,10 +67,14 @@ def find_duplicates(tasks_by_domain: dict[str, list[Task]]) -> list[DuplicateGro
 
         for _, ids in sorted(by_inst.items()):
             if len(ids) > 1:
-                dups.append(DuplicateGroup(domain=domain, reason="instructions", task_ids=tuple(ids)))
+                dups.append(
+                    DuplicateGroup(domain=domain, reason="instructions", task_ids=tuple(ids))
+                )
         for _, ids in sorted(by_act.items()):
             if len(ids) > 1:
-                dups.append(DuplicateGroup(domain=domain, reason="expected_actions", task_ids=tuple(ids)))
+                dups.append(
+                    DuplicateGroup(domain=domain, reason="expected_actions", task_ids=tuple(ids))
+                )
     return dups
 
 
@@ -196,9 +200,7 @@ def verify_taskset(
             continue
         actual_hash = sha256_file(fpath)
         if actual_hash != expected_hash:
-            errors.append(
-                f"hash mismatch for {rel}: expected {expected_hash}, got {actual_hash}"
-            )
+            errors.append(f"hash mismatch for {rel}: expected {expected_hash}, got {actual_hash}")
 
     expected_fp = manifest.get("condition_fingerprint_sha256")
     actual_fp = condition_fingerprint_sha256()

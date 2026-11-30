@@ -19,6 +19,7 @@ def domains_root():
 def domain_factory():
     def _make(name):
         return load_domain(name)
+
     return _make
 
 
