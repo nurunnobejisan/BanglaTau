@@ -14,3 +14,8 @@ Details in docs/decision-reference-user.md (Evidence log).
 - telecom_C2  infra_errors 2 (episodes crashed at 48/50 turns: Ollama 500/EOF
   after exhausted ServerError retries; one episode already reward=1). Cell is
   infra-contaminated -> re-run queued (workers=1).
+
+- mfs_C3 / fcommerce_C1 / fcommerce_C3 re-run attempt 2: cache-replay of the
+  same noncompliant trajectories (mean 0.01 s/episode; compliance identical to
+  attempt 1) — ResponseCache defeated the retry. Re-run queued with a fresh
+  cache dir and seed=1.

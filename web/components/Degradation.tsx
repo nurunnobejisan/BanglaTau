@@ -36,11 +36,21 @@ export default function Degradation({ data }: { data: WebData }) {
   const [domain, setDomain] = useState<string>("mfs");
   const all = useMemo(() => cells(data), [data]);
 
-  // group per model: pass^1 per condition on the selected domain
   const series = useMemo(() => {
-    const byModel = new Map<string, { model: string; user: string; points: (number | null)[] }>();
+    const byModel = new Map<
+      string,
+      { model: string; user: string; points: (number | null)[] }
+    >();
     for (const m of data.models) {
       const points = CONDITIONS.map((c) => {
+        if (domain === "all") {
+          const vals = DOMAINS.map(
+            (d) => m.conditions[`${c}:${d}`]?.pass_hat["pass^1"]
+          ).filter((v): v is number => typeof v === "number");
+          return vals.length > 0
+            ? vals.reduce((a, b) => a + b, 0) / vals.length
+            : null;
+        }
         const cell = m.conditions[`${c}:${domain}`];
         return cell ? cell.pass_hat["pass^1"] ?? null : null;
       });
@@ -71,20 +81,26 @@ export default function Degradation({ data }: { data: WebData }) {
 
   return (
     <section className="space-y-6">
-      <div className="card">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-white">
-            The Banglish Tax — C0 → C3 degradation
-          </h2>
-          <div className="flex gap-2">
+      <div className="lab-card">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#09090B]">
+              The Banglish Tax — C0 → C3 Degradation
+            </h2>
+            <p className="text-xs text-[#475569]">
+              Mean <code className="font-mono text-[#09090B]">pass^1</code> across
+              language conditions.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
             {(["all", ...DOMAINS] as const).map((d) => (
               <button
                 key={d}
                 onClick={() => setDomain(d)}
-                className={`btn border text-xs ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-all ${
                   domain === d
-                    ? "border-bangla-red/60 bg-bangla-red/15 text-white"
-                    : "border-ink-600 bg-ink-800/60 text-slate-300"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-blue-300 hover:bg-white"
                 }`}
               >
                 {d}
@@ -93,29 +109,36 @@ export default function Degradation({ data }: { data: WebData }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CONDITIONS.map((c, i) => (
-            <div key={c} className="rounded-xl border border-ink-700 bg-ink-800/60 p-3">
-              <div className="mb-1.5 flex items-center gap-2">
+            <div
+              key={c}
+              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition-colors hover:border-blue-300"
+            >
+              <div className="mb-2 flex items-center gap-2">
                 <CondBadge id={c} />
-                <span className="text-slate-400">{data.condition_legend[c]}</span>
+                <span className="truncate text-xs text-[#475569]">
+                  {data.condition_legend[c]}
+                </span>
               </div>
               {series.length === 0 ? (
-                <span className="text-slate-500">not measured</span>
+                <span className="text-xs text-[#94A3B8]">not measured</span>
               ) : (
                 series.map((s) => {
                   const v = s.points[i];
                   return (
-                    <div key={s.model} className="mb-1.5">
-                      <div className="flex items-baseline justify-between">
-                        <span className="truncate text-slate-300">
+                    <div key={s.model} className="mt-2">
+                      <div className="flex items-baseline justify-between text-xs">
+                        <span className="truncate text-[#475569]">
                           {s.model.replace("ollama_chat/", "ollama:")}
                         </span>
-                        <span className="font-mono text-white">{fmt(v)}</span>
+                        <span className="font-mono font-bold text-[#09090B] tabular-nums">
+                          {fmt(v)}
+                        </span>
                       </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-600">
+                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-bangla-green to-emerald-400"
+                          className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300"
                           style={{ width: `${(v ?? 0) * 100}%` }}
                         />
                       </div>
@@ -126,68 +149,78 @@ export default function Degradation({ data }: { data: WebData }) {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-slate-500">
-          C0→C2 isolate user-side language load (policy stays English); C3
-          localizes the whole stack. A drop from C0 to C2 is the{" "}
-          <span className="text-amber-300">Banglish tax</span>; C3 adds
-          policy-localization load. Nulls are unrun cells.
-        </p>
       </div>
 
-      <div className="card">
-        <h2 className="mb-4 text-lg font-semibold text-white">
-          Failure taxonomy{" "}
-          <span className="text-sm font-normal text-slate-400">
-            ({measured.length} measured cell{measured.length === 1 ? "" : "s"}
-            {domain !== "all" ? ` · ${domain}` : " · all domains"})
-          </span>
-        </h2>
-        {failures.length === 0 ? (
-          <p className="text-sm text-slate-400">No failures recorded yet.</p>
-        ) : (
-          <div className="space-y-2.5">
-            {failures.map(([label, count]) => (
-              <div key={label} className="flex items-center gap-3 text-sm">
-                <span className="w-48 shrink-0 truncate text-slate-300">
-                  {FAILURE_LABELS[label] ?? label}
-                </span>
-                <div className="h-5 flex-1 overflow-hidden rounded-md bg-ink-800">
-                  <div
-                    className="flex h-full items-center justify-end rounded-md bg-gradient-to-r from-bangla-red/70 to-bangla-red pr-2 text-[10px] font-bold text-white"
-                    style={{ width: `${Math.max(8, (count / maxFail) * 100)}%` }}
-                  >
-                    {count}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="lab-card">
+          <h3 className="mb-4 text-sm font-semibold text-[#09090B]">
+            Failure Taxonomy ({domain})
+          </h3>
+          {failures.length === 0 ? (
+            <p className="text-xs text-[#94A3B8]">
+              No failures recorded for {domain} yet.
+            </p>
+          ) : (
+            <ul className="space-y-3 text-xs">
+              {failures.map(([k, v]) => (
+                <li key={k}>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-[#09090B]">
+                      {FAILURE_LABELS[k] ?? k}
+                    </span>
+                    <span className="font-mono text-[#475569] tabular-nums">{v}</span>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {measured.length > 0 && (
-          <div className="mt-5 grid gap-3 text-xs sm:grid-cols-3">
-            {measured.slice(0, 3).map(({ key, cell }) => (
-              <div key={key} className="rounded-xl border border-ink-700 bg-ink-800/60 p-3">
-                <div className="mb-1 font-mono text-slate-400">{key}</div>
-                <div className="flex justify-between text-slate-300">
-                  <span>script fidelity</span>
-                  <span className="text-white">{pct(cell.fidelity.script_match)}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>address-form match</span>
-                  <span className="text-white">{pct(cell.fidelity.address_form_match)}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>numeral consistency</span>
-                  <span className="text-white">{pct(cell.fidelity.numeral_consistency)}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span>simulator compliance</span>
-                  <span className="text-white">{fmt(cell.simulator_compliance)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+                  <div className="h-2 overflow-hidden rounded-full bg-[#F1F5F9]">
+                    <div
+                      className="h-full rounded-full bg-[#F59E0B]"
+                      style={{ width: `${(v / maxFail) * 100}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="lab-card">
+          <h3 className="mb-4 text-sm font-semibold text-[#09090B]">
+            Language Fidelity ({domain})
+          </h3>
+          {measured.length === 0 ? (
+            <p className="text-xs text-[#94A3B8]">No measured runs yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#94A3B8]">
+                  <tr>
+                    <th className="py-2.5">Cell</th>
+                    <th className="py-2.5 text-right">Script</th>
+                    <th className="py-2.5 text-right">Address</th>
+                    <th className="py-2.5 text-right">Numerals</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F5F9]">
+                  {measured.map(({ key, cell }) => (
+                    <tr key={key}>
+                      <td className="py-3 font-mono font-semibold text-[#09090B]">
+                        {key}
+                      </td>
+                      <td className="py-3 text-right font-mono text-[#475569] tabular-nums">
+                        {pct(cell.fidelity?.script_match)}
+                      </td>
+                      <td className="py-3 text-right font-mono text-[#475569] tabular-nums">
+                        {pct(cell.fidelity?.address_form_match)}
+                      </td>
+                      <td className="py-3 text-right font-mono text-[#475569] tabular-nums">
+                        {pct(cell.fidelity?.numeral_consistency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
