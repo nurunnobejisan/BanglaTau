@@ -105,6 +105,40 @@ def test_main_score_per_task(capsys, tmp_path):
     assert "tasks" in data
 
 
-def test_main_leaderboard_build(capsys):
+def test_main_leaderboard_build(capsys, tmp_path, monkeypatch):
+    # never touch the repo's real results/ dir from a test; the seed result is
+    # provenance-rejected (no manifest sha) so the build yields an empty board
+    from banglatau import leaderboard as lb_mod
+
+    monkeypatch.setattr(lb_mod, "results_dir", lambda: tmp_path)
+    (tmp_path / "seed.json").write_text(
+        json.dumps(
+            {
+                "run_id": "run-seed",
+                "created_at": "2026-11-30T00:00:00+00:00",
+                "taskset_version": "v2.0",
+                "domain": "mfs",
+                "condition": "banglish-user",
+                "condition_id": "C2",
+                "agent_model": "mock/perfect",
+                "user_model": "mock/user",
+                "dry_run": False,
+                "aggregate": {
+                    "n_tasks": 1,
+                    "n_trials": 1,
+                    "pass_hat": {"pass^1": 1.0},
+                    "mean_reward": 1.0,
+                    "failures": {},
+                    "fidelity": {},
+                    "simulator_compliance": 1.0,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
     rc = main(["leaderboard", "build"])
     assert rc == 0
+    cache = json.loads((tmp_path / "leaderboard.json").read_text(encoding="utf-8"))
+    assert cache["entries"] == []
+    assert cache["rejected"]
+    assert (tmp_path / "LEADERBOARD.md").exists()

@@ -1,0 +1,70 @@
+name: deploy-web-arena
+
+# Build the Next.js static export of the Web Arena and publish it to GitHub
+# Pages. The page is fully static: the only data it loads is
+# web/public/data/banglatau-data.json, produced by `banglatau export-web`
+# from real results committed to the repo. No secrets, no server.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "banglatau/webexport.py"
+      - "results/**"
+      - ".github/workflows/deploy-web-arena.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Regenerate arena data from committed results
+        uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.12
+      - run: uv sync --locked --extra dev --python 3.12
+      - run: uv run --no-sync banglatau export-web --out web/public/data/banglatau-data.json
+
+      - name: Build static export
+        working-directory: web
+        env:
+          # repo pages URL: https://<owner>.github.io/<repo>/
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Disable Jekyll processing
+        run: touch web/out/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

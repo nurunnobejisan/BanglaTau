@@ -63,7 +63,9 @@
 
 ## Open Questions
 
-- Pin official `reference_user_spec` for leaderboard runs (currently qwen3.5:9b pilot).
+- Pin official `reference_user_spec` for leaderboard runs — deferred with explicit
+  criteria; see `docs/decision-reference-user.md` (candidate qwen3.5:9b failed the
+  C0 audition; re-decide after the re-sweep).
 - Whether to add `thinking_mode` CLI flag for Ollama agents (currently hardcoded "off").
 
 ## Results Log
