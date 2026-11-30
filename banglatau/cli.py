@@ -348,7 +348,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         workers=args.workers,
     )
     _print_json(summary)
-    return 1 if summary["aborted_on_budget"] else 0
+    return 1 if (summary["aborted_on_budget"] or summary["failed"]) else 0
 
 
 def cmd_compare(args: argparse.Namespace) -> int:

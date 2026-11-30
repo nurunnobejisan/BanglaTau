@@ -36,6 +36,7 @@ from banglatau.agent import (
     RateLimitExhausted,
     ReActAgent,
     ResponseCache,
+    ServerError,
     is_ollama_model,
     ollama_model_digest,
 )
@@ -270,7 +271,7 @@ def run_episode(
 
     try:
         user_message = simulator.respond(transcript)
-    except (RateLimitExhausted, EmptyReasoningContentError):
+    except (RateLimitExhausted, ServerError, EmptyReasoningContentError):
         return Episode(
             task=task,
             transcript=transcript,
@@ -296,7 +297,7 @@ def run_episode(
     for _ in range(max_steps):
         try:
             reply = agent.act(transcript)
-        except (RateLimitExhausted, EmptyReasoningContentError):
+        except (RateLimitExhausted, ServerError, EmptyReasoningContentError):
             return Episode(
                 task=task,
                 transcript=transcript,
@@ -353,7 +354,7 @@ def run_episode(
                 transcript.append({"role": "assistant", "content": reply.content})
             try:
                 user_message = simulator.respond(transcript)
-            except (RateLimitExhausted, EmptyReasoningContentError):
+            except (RateLimitExhausted, ServerError, EmptyReasoningContentError):
                 return Episode(
                     task=task,
                     transcript=transcript,
@@ -758,6 +759,7 @@ def run_suite(
 
     completed: list[str] = []
     skipped: list[str] = []
+    failed: list[dict[str, str]] = []
     aborted_budget = False
     aborted_daily = False
 
@@ -798,6 +800,10 @@ def run_suite(
                 aborted_daily = True
                 print(exc.resume_hint or "Daily quota exhausted; progress saved.")
                 break
+            except Exception as exc:
+                # One broken cell (crashed server, unexpected bug) must not lose
+                # the rest of the suite; resume re-runs unwritten cells.
+                failed.append({"cell": str(cell_file), "error": f"{type(exc).__name__}: {exc}"})
         if aborted_budget or aborted_daily:
             break
 
@@ -805,6 +811,7 @@ def run_suite(
         "out_dir": str(out_dir),
         "completed": completed,
         "skipped": skipped,
+        "failed": failed,
         "aborted_on_budget": aborted_budget,
         "aborted_on_daily_quota": aborted_daily,
         "cost_usd": round(shared_budget.spent_usd, 6),

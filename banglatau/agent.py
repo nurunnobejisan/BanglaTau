@@ -33,6 +33,7 @@ __all__ = [
     "NativeToolAgent",
     "RateLimitExhausted",
     "ReActAgent",
+    "ServerError",
     "build_agent_system_prompt",
     "parse_tool_calls",
 ]
@@ -40,6 +41,14 @@ __all__ = [
 
 class RateLimitExhausted(RuntimeError):
     """Raised when per-minute 429 / rate-limit retries are exhausted."""
+
+
+class ServerError(RuntimeError):
+    """Raised when transient 5xx / connection errors survive all retries.
+
+    Treated exactly like :class:`RateLimitExhausted` by the runner: the
+    episode is labeled ``infra_error`` instead of counting as a model failure.
+    """
 
 
 class ChatModel(Protocol):
@@ -436,6 +445,36 @@ def _is_rate_limit_error(exc: Exception) -> bool:
     return status == 429 or "ratelimit" in name or "429" in msg or "rate limit" in msg
 
 
+def _is_transient_server_error(exc: Exception) -> bool:
+    """5xx responses, truncated/EOF connections and provider outages.
+
+    These are retryable infra failures, not model failures — Ollama in
+    particular can 500 (or drop the connection) under concurrent local load.
+    """
+    if isinstance(exc, (RateLimitExhausted, ServerError)):
+        return False
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    status = getattr(exc, "status_code", None)
+    if isinstance(status, int) and 500 <= status <= 599:
+        return True
+    if "internalservererror" in name or "serviceunavailable" in name or "badgateway" in name:
+        return True
+    markers = (
+        "internal server error",
+        "service unavailable",
+        "bad gateway",
+        "server error '5",
+        "connection reset",
+        "connection aborted",
+        "connection refused",
+        "eof occurred",
+        '": eof"',
+        "post \"http",
+    )
+    return any(m in msg for m in markers)
+
+
 def default_max_total_wait_s() -> float:
     raw = os.environ.get("BANGLATAU_MAX_WAIT_S")
     return float(raw) if raw else 300.0
@@ -528,6 +567,7 @@ class LiteLLMModel:
         self._rng = random.Random(seed)
         self.total_cost_usd = 0.0
         self.rate_limit_count = 0
+        self.server_error_count = 0
         self.num_ctx = default_ollama_num_ctx() if num_ctx is None else num_ctx
         if is_ollama_model(model_id) and self.num_ctx < DEFAULT_OLLAMA_NUM_CTX:
             raise ValueError(
@@ -583,6 +623,27 @@ class LiteLLMModel:
                         f"daily quota exhausted for {self.model_id}: {exc}",
                         resume_hint=_daily_resume_hint(self.model_id),
                     ) from exc
+                if _is_transient_server_error(exc) and not _is_rate_limit_error(exc):
+                    # 5xx / dropped connections: same backoff schedule as 429s.
+                    self.server_error_count += 1
+                    if attempt >= self.max_retries:
+                        raise ServerError(
+                            f"server error after {self.max_retries} retries for {self.model_id}: {exc}"
+                        ) from exc
+                    delay = (
+                        self.base_backoff_s * (2**attempt)
+                        + self._rng.uniform(0.0, 0.5 * self.base_backoff_s)
+                    )
+                    remaining = self.max_total_wait_s - waited
+                    if remaining <= 0:
+                        raise ServerError(
+                            f"server-error retry max total wait ({self.max_total_wait_s}s) "
+                            f"exceeded for {self.model_id}"
+                        ) from exc
+                    delay = min(delay, remaining)
+                    self._sleep(delay)
+                    waited += delay
+                    continue
                 if not _is_rate_limit_error(exc):
                     raise
                 self.rate_limit_count += 1
