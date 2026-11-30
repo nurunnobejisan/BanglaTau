@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ConditionCell, ModelEntry, WebData } from "@/lib/data";
-import { CONDITIONS, DOMAINS, fmt, pct } from "@/lib/data";
+import { CONDITIONS, DOMAINS, QUARANTINED_CELLS, fmt, pct } from "@/lib/data";
 
 function cellFor(
   entry: ModelEntry,
@@ -11,17 +11,6 @@ function cellFor(
 ): ConditionCell | null {
   return entry.conditions[`${condition}:${domain}`] ?? null;
 }
-
-const FAILURE_KEYS = [
-  "policy_violation",
-  "wrong_tool",
-  "wrong_args",
-  "hallucinated_fee",
-  "premature_end",
-  "language_mismatch",
-  "missing_output",
-  "step_limit",
-] as const;
 
 export default function Leaderboard({ data }: { data: WebData }) {
   const [domain, setDomain] = useState<string>("all");
@@ -52,10 +41,121 @@ export default function Leaderboard({ data }: { data: WebData }) {
     return out;
   }, [data, domain, condition]);
 
+  const primaryModel = data.models[0] ?? null;
   const hasAny = data.models.some((m) => Object.keys(m.conditions).length > 0);
 
   return (
     <section className="space-y-6">
+      <div className="card">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-white">
+              4 × 4 Condition × Domain Matrix
+            </h2>
+            <p className="text-xs text-slate-400">
+              Measured cells show real <code>pass^1</code>; quarantined cells
+              failed user-simulator compliance; unrun cells remain{" "}
+              <code>null</code>.
+            </p>
+          </div>
+          {primaryModel && (
+            <span className="chip border-ink-600 bg-ink-800 text-slate-300">
+              {primaryModel.model.replace("ollama_chat/", "ollama:")}
+            </span>
+          )}
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] border-separate border-spacing-2 text-left text-xs">
+            <thead>
+              <tr className="text-slate-400">
+                <th className="px-2 py-1 uppercase tracking-wider">Domain</th>
+                {CONDITIONS.map((c) => (
+                  <th key={c} className="px-2 py-1">
+                    <div className="flex items-center gap-1.5">
+                      <CondBadge id={c} />
+                      <span className="font-normal text-slate-500">
+                        {data.condition_legend[c]}
+                      </span>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {DOMAINS.map((d) => (
+                <tr key={d}>
+                  <td className="px-2 py-2 font-mono font-semibold text-slate-200">
+                    {d}
+                  </td>
+                  {CONDITIONS.map((c) => {
+                    const key = `${c}:${d}`;
+                    const cell = primaryModel?.conditions[key] ?? null;
+                    const quarantined = !cell ? QUARANTINED_CELLS[key] : undefined;
+
+                    if (cell) {
+                      const p1 = cell.pass_hat["pass^1"] ?? 0;
+                      const tone =
+                        p1 >= 0.5
+                          ? "border-emerald-500/40 bg-emerald-500/10"
+                          : p1 > 0
+                          ? "border-amber-500/40 bg-amber-500/10"
+                          : "border-ink-700 bg-ink-800/70";
+                      return (
+                        <td
+                          key={key}
+                          className={`rounded-xl border p-3 align-top ${tone}`}
+                        >
+                          <div className="flex items-baseline justify-between">
+                            <span className="font-mono text-base font-bold text-white">
+                              {fmt(p1)}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              n={cell.n_tasks ?? "—"}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-[11px] text-slate-400">
+                            script {pct(cell.fidelity?.script_match)} · addr{" "}
+                            {pct(cell.fidelity?.address_form_match)}
+                          </div>
+                        </td>
+                      );
+                    }
+
+                    if (quarantined) {
+                      return (
+                        <td
+                          key={key}
+                          title={quarantined.detail}
+                          className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 align-top"
+                        >
+                          <div className="font-semibold text-amber-300">
+                            Quarantined
+                          </div>
+                          <div className="mt-1 text-[11px] text-amber-200/70">
+                            sim drift · results/invalid/
+                          </div>
+                        </td>
+                      );
+                    }
+
+                    return (
+                      <td
+                        key={key}
+                        className="rounded-xl border border-dashed border-ink-700 bg-ink-950/40 p-3 align-top text-slate-500"
+                      >
+                        <div className="font-mono">null</div>
+                        <div className="mt-1 text-[11px]">unrun</div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <Filter
           label="Domain"
@@ -122,7 +222,7 @@ export default function Leaderboard({ data }: { data: WebData }) {
                       <CondBadge id={(c as "C0") ?? "C0"} />
                     </td>
                     <td className="px-4 py-3 text-slate-300">{d}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right font-mono">
                       <span
                         className={
                           (p1 ?? 0) >= 0.5
@@ -135,13 +235,13 @@ export default function Leaderboard({ data }: { data: WebData }) {
                         {fmt(p1)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-300">
+                    <td className="px-4 py-3 text-right font-mono text-slate-300">
                       {fmt(cell.mean_reward)}
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-300">
+                    <td className="px-4 py-3 text-right font-mono text-slate-300">
                       {pct(cell.fidelity.script_match)}
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-300">
+                    <td className="px-4 py-3 text-right font-mono text-slate-300">
                       {pct(cell.fidelity.address_form_match)}
                     </td>
                     <td className="px-4 py-3 text-right text-xs text-slate-400">
@@ -149,10 +249,10 @@ export default function Leaderboard({ data }: { data: WebData }) {
                         ? `${topFailure[0]} ×${topFailure[1]}`
                         : "—"}
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-400">
+                    <td className="px-4 py-3 text-right font-mono text-slate-400">
                       {cell.n_tasks ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-right text-emerald-400/80">
+                    <td className="px-4 py-3 text-right font-mono text-emerald-400/80">
                       ${fmt(cell.cost_usd, 2)}
                     </td>
                   </tr>
@@ -168,23 +268,29 @@ export default function Leaderboard({ data }: { data: WebData }) {
 }
 
 function renderMissingCells(data: WebData) {
-  // surface explicitly unrun cells so the table is honest about gaps
   const present = new Set(
     data.models.flatMap((m) => Object.keys(m.conditions))
   );
-  const missing: string[] = [];
-  for (const m of data.models) {
-    for (const c of CONDITIONS) {
-      for (const d of DOMAINS) {
-        const key = `${c}:${d}`;
-        if (!present.has(key)) missing.push(key);
+  const quarantined: string[] = [];
+  const unrun: string[] = [];
+  for (const c of CONDITIONS) {
+    for (const d of DOMAINS) {
+      const key = `${c}:${d}`;
+      if (!present.has(key)) {
+        if (QUARANTINED_CELLS[key]) quarantined.push(key);
+        else unrun.push(key);
       }
     }
   }
   return (
     <tr className="border-t border-ink-700">
       <td colSpan={10} className="px-4 py-3 text-xs text-slate-500">
-        Unrun cells ({missing.length}): {missing.join(", ") || "none"} —{" "}
+        {quarantined.length > 0 && (
+          <span className="mr-3 text-amber-300/80">
+            Quarantined ({quarantined.length}): {quarantined.join(", ")} ·{" "}
+          </span>
+        )}
+        Unrun ({unrun.length}): {unrun.join(", ") || "none"} —{" "}
         <em>not measured, not shown as scores.</em>
       </td>
     </tr>

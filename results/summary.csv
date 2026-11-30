@@ -1,0 +1,17 @@
+agent_model,user_model,domain,condition,n_tasks,trials,pass^1,pass^2,pass^3,pass^4,mean_reward,script_match,address_form_match,numeral_consistency,simulator_compliance,mean_runtime_cmi,failures,infra_retries,infra_errors,cost_usd,taskset_version
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,bank,C0,3,1,0.0,,,,0.0,1.0,1.0,1.0,1.0,0.0,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,bank,C1,3,1,0.0,,,,0.0,1.0,0.375,1.0,0.9,5.25,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,bank,C2,3,1,0.0,,,,0.0,0.0,0.7059,1.0,1.0,17.11,"{""missing_output"": 3, ""wrong_language"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,bank,C3,3,1,0.0,,,,0.0,0.9375,0.375,1.0,1.0,1.14,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,fcommerce,C0,3,1,0.3333,,,,0.3333,1.0,1.0,1.0,1.0,0.0,"{""missing_output"": 2}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,fcommerce,C1,3,1,0.0,,,,0.0,1.0,0.5,1.0,0.5,10.54,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,fcommerce,C2,3,1,0.0,,,,0.0,0.0,0.4615,1.0,1.0,22.37,"{""missing_output"": 3, ""wrong_language"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,fcommerce,C3,3,1,0.0,,,,0.0,1.0,0.1429,1.0,0.8333,2.67,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,mfs,C0,3,1,0.3333,,,,0.3333,1.0,1.0,1.0,1.0,0.0,"{""missing_output"": 2}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,mfs,C1,3,1,0.0,,,,0.0,1.0,0.6667,1.0,1.0,1.64,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,mfs,C2,3,1,0.0,,,,0.0,0.0,0.4,1.0,1.0,26.8,"{""missing_output"": 3, ""wrong_language"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,mfs,C3,3,1,0.0,,,,0.0,1.0,0.3333,1.0,0.8571,7.94,"{""missing_output"": 3}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,telecom,C0,3,1,0.6667,,,,0.6667,1.0,1.0,1.0,1.0,0.0,"{""missing_output"": 1}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,telecom,C1,3,1,1.0,,,,1.0,1.0,0.3636,1.0,1.0,1.61,{},0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,telecom,C3,3,1,0.6667,,,,0.6667,1.0,0.25,1.0,1.0,1.61,"{""missing_output"": 1}",0,0,0.0,v2.0
+ollama_chat/qwen3.5:9b,ollama_chat/qwen3.5:9b,mfs,C2,3,1,0.0,,,,0.0,0.5789,0.5263,1.0,1.0,17.57,"{""missing_output"": 2, ""wrong_language"": 1, ""wrong_args"": 1}",0,0,0.0,v1.0

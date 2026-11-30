@@ -12,10 +12,14 @@ const FAILURE_LABELS: Record<string, string> = {
   hallucinated_fee: "Hallucinated fee/number",
   premature_end: "Premature end",
   language_mismatch: "Language mismatch",
+  wrong_language: "Wrong language / script",
+  address_violation: "Address-form violation (তুই)",
   missing_output: "Missing required output",
   db_mismatch: "DB end-state mismatch",
   forbidden_called: "Forbidden action called",
   step_limit: "Step limit",
+  budget_abort: "Budget abort",
+  simulator_noncompliant: "Simulator noncompliant",
   simulator_empty: "Simulator empty",
   infra_error: "Infra error",
 };
@@ -89,7 +93,7 @@ export default function Degradation({ data }: { data: WebData }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
           {CONDITIONS.map((c, i) => (
             <div key={c} className="rounded-xl border border-ink-700 bg-ink-800/60 p-3">
               <div className="mb-1.5 flex items-center gap-2">

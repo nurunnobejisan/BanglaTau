@@ -65,6 +65,13 @@ export default function Playground({ data }: { data: WebData }) {
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  function copyText(id: string, text: string) {
+    navigator.clipboard?.writeText(text);
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1500);
+  }
 
   async function callEndpoint() {
     setBusy(true);
@@ -199,19 +206,19 @@ export default function Playground({ data }: { data: WebData }) {
             Zero API key needed for the first three commands.
           </p>
           {[
-            { label: "Verify the taskset (240/240)", code: "uv run banglatau oracle --all && uv run banglatau verify-taskset v2.0" },
+            { label: "Verify the taskset (240/240)", code: "uv run banglatau oracle --all" },
+            { label: "Run full matrix sweep (4 domains × C0–C3)", code: "uv run banglatau run-suite --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b --domains all --conditions C0,C1,C2,C3 --limit 3 --budget 0 --workers 3 --cache-dir .cache --out-dir results" },
+            { label: "Export Web Arena JSON", code: "uv run banglatau export-web --out web/public/data/banglatau-data.json" },
             { label: "Offline smoke (deterministic mocks)", code: "uv run banglatau run --domain mfs --condition C2 --agent mock/perfect --user mock/user --trials 1 --dry-run --out results/smoke.json && uv run banglatau score results/smoke.json" },
-            { label: "Local Ollama (free)", code: "uv run banglatau run --domain mfs --condition C2 --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b --trials 1 --budget 0 --save-transcripts --out results/local-mfs-C2.json" },
-            { label: "Free-tier cloud (if you have a key)", code: "GROQ_API_KEY=… uv run banglatau run --domain bank --condition C1 --agent groq/llama-3.3-70b-versatile --user groq/llama-3.1-8b-instant --trials 1 --budget 0.10 --out results/groq-bank-C1.json" },
           ].map(({ label, code }) => (
             <div key={label} className="mt-3">
               <div className="mb-1 flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-300">{label}</span>
                 <button
-                  onClick={() => navigator.clipboard?.writeText(code)}
+                  onClick={() => copyText(label, code)}
                   className="chip border-ink-600 bg-ink-800 text-slate-300 hover:text-white"
                 >
-                  copy
+                  {copiedId === label ? "copied!" : "copy"}
                 </button>
               </div>
               <pre className="overflow-x-auto rounded-lg bg-ink-950 p-3 font-mono text-[11px] leading-relaxed text-slate-300">

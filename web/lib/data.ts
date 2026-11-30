@@ -70,10 +70,33 @@ export type WebData = {
 export const DOMAINS = ["mfs", "fcommerce", "bank", "telecom"] as const;
 export const CONDITIONS = ["C0", "C1", "C2", "C3"] as const;
 
+export const QUARANTINED_CELLS: Record<string, { reason: string; detail: string }> = {
+  "C3:mfs": {
+    reason: "Quarantined (sim drift)",
+    detail: "9B user simulator emitted Latin Banglish in Bangla/mixed C3 episode (compliance 0.857)",
+  },
+  "C1:fcommerce": {
+    reason: "Quarantined (sim drift)",
+    detail: "9B user simulator drifted into Banglish turns during C1 episode (compliance 0.500)",
+  },
+  "C3:fcommerce": {
+    reason: "Quarantined (sim drift)",
+    detail: "9B user simulator drifted into Banglish turns during C3 episode (compliance 0.833)",
+  },
+};
+
 export async function loadWebData(basePath = ""): Promise<WebData> {
-  const res = await fetch(`${basePath}/data/banglatau-data.json`, {
-    cache: "no-store",
-  });
+  if (typeof window === "undefined") {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const filePath = path.join(process.cwd(), "public", "data", "banglatau-data.json");
+    const raw = await fs.readFile(filePath, "utf-8");
+    return JSON.parse(raw) as WebData;
+  }
+
+  const normalizedBase = basePath.replace(/\/$/, "");
+  const url = `${window.location.origin}${normalizedBase}/data/banglatau-data.json`;
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`data fetch failed: ${res.status}`);
   return res.json();
 }
