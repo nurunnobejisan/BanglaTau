@@ -130,7 +130,7 @@ Every number comes from `results/*.json`; see [`results/LEADERBOARD.md`](results
 
 This is a pipeline-validation pilot (n=3 tasks, k=1, a 9B model both sides) — **not** a leaderboard claim. Scale-up: `--limit 10` next, then full-domain sweeps.
 
-Live site (once published): `https://nurunnobejisan.github.io/BanglaTau/`
+Live Web Arena (Vercel): https://web-three-beige-75.vercel.app/ (deployment: https://web-7tkz9uyk7-seo-3114.vercel.app/) · GitHub Pages (once published): `https://nurunnobejisan.github.io/BanglaTau/`
 
 ## Quickstart — run one task in 3 commands
 
