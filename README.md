@@ -51,6 +51,44 @@ cd web && npm install && npm run dev   # -> http://localhost:3000
 - **Real language, not translated language.** Bangla customers don't speak textbook Bangla: they type `kmn`, `taka`/`tk`/`টাকা`, mix scripts mid-sentence, and address agents as **তুই / তুমি / আপনি** depending on mood and class. BanglaTau's realism engine makes that messiness part of the benchmark, with four language conditions (C0–C3) that ablate *where* Bangla appears: user dialogue only, or policy + tool schemas too.
 - **Executable and auditable.** Every task ships with an oracle replay: a CI job re-executes the golden tool calls and checks the database hash, so an unsolvable task can never reach `main`. No fabricated numbers, ever — every figure in the paper and leaderboard is generated from `results/`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CLI["banglatau CLI (run · run-suite · oracle · score · report · leaderboard · export-web)"]
+        RS["run-suite<br/>resume · budget tripwire · --workers"]
+    end
+
+    subgraph EP["Episode runner (runner.py)"]
+        R["Runner<br/>max_steps cap · BudgetGuard · seed"]
+        A["Agent adapter<br/>mock / ReAct / native / LiteLLM / Ollama"]
+        U["User simulator<br/>LLM persona + compliance gate"]
+        SC["Scorer (scoring.py)<br/>DB hash ∧ required outputs ∧ no forbidden"]
+    end
+
+    subgraph DOM["Domain (×4: mfs · fcommerce · bank · telecom)"]
+        P["policy.{en,bn}.md"]
+        T["tools.py<br/>strict ToolSpec + ToolError"]
+        DB[("db.json<br/>fresh copy per episode")]
+    end
+
+    RL["Realism engine (C0–C3)<br/>script · registers · Banglish noise · ০-৯ digits"]
+    CACHE[("ResponseCache<br/>+ provenance fingerprints")]
+    RES[("results/*.json<br/>+ transcripts.jsonl")]
+
+    RS --> R
+    R --> A --> T --> DB
+    R --> U
+    RL --> U
+    R --> SC
+    SC --> RES
+    CACHE -.-> A
+    CACHE -.-> U
+    RES --> CLI
+```
+
+One episode = user-simulator opening turn → agent tool calls against a fresh DB copy → simulator responses until `DONE` → scorer hashes the final DB against the task's `final_db_hash`, checks `required_outputs`, and tags failures. The oracle replays the golden action sequence over the same DB to prove every task is solvable.
+
 ## Leaderboard & Interactive Web Arena
 
 > The leaderboard renders real runs from [`results/`](results/) only. Cells that have not been run are marked *not measured* — nothing on this page is fabricated.
@@ -112,6 +150,17 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
   --condition banglish-user --trials 4
 ```
 
+Full domain × condition sweep with resume, response cache, concurrency and a strict budget tripwire — then regenerate the analysis artefacts:
+
+```bash
+uv run banglatau run-suite --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b \
+  --domains all --conditions C0,C1,C2,C3 --limit 3 --budget 0 --workers 3 \
+  --cache-dir .cache --out-dir results
+uv run banglatau report                      # -> results/REPORT.md (failure breakdown)
+uv run banglatau leaderboard build           # -> results/LEADERBOARD.md
+uv run banglatau export-summary              # -> results/summary.csv
+```
+
 ### CI / Colab / Docker
 
 Run evaluations without local setup:
@@ -157,6 +206,32 @@ Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 | `bank` | **Kodom Bank PLC** | card block/unblock, cheque-book request, statement, EMI question, complaint ticket, branch/ATM lookup | strict KYC before any account action; never reveal another customer's data; escalate fraud |
 | `telecom` | **Megh Telecom** | recharge, buy internet pack, balance, emergency balance eligibility, SIM replacement, roaming activation | eligibility rules; no pack switch mid-validity unless allowed |
 
+### Dataset schema (one JSONL line per task)
+
+Every task is validated by pydantic (`banglatau/schema.py`) and proven executable by the oracle replay:
+
+```jsonc
+{
+  "id": "mfs-0101",                  // "<domain>-<4+ digits>", unique
+  "domain": "mfs",
+  "user": {                          // private to the user simulator, never shown to the agent
+    "persona": "Rina Akter, busy shop owner",
+    "address_form": "apni",          // tui | tumi | apni
+    "script": "mixed",               // bangla | mixed
+    "noise": "med",                  // low | med | high  (Banglish/ASR noise level)
+    "instructions": "You want to cash out ৫,০০০ টাকা …",   // hidden goal, revealed across turns
+    "known_info": { "pin_last2": "47" }
+  },
+  "expected_actions": [              // golden tool calls the oracle replays
+    { "tool": "cash_out", "args": { "amount": 5000 } }
+  ],
+  "required_outputs": ["completed||সম্পন্ন", "fee"],        // phrases the agent must communicate ("||" = alternatives)
+  "forbidden_actions": ["verify_pin"],                      // hard-fail if the agent calls these
+  "final_db_hash": "sha256:…",       // ground-truth end state; the reward requires an exact match
+  "difficulty": "hard"               // easy | hard | refusal
+}
+```
+
 ## Language conditions
 
 | Condition | User dialogue | Policy + DB text | Tool schemas |
@@ -173,7 +248,7 @@ C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Eve
 - **Task reward (primary):** `1` iff (a) the final database hashes to the task's `final_db_hash`, (b) every `required_outputs` phrase was actually communicated to the user, and (c) no `forbidden_actions` were triggered.
 - **pass^k:** probability that all *k* independent trials succeed (τ-bench), reported for k = 1…4.
 - **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer), and **numeral/currency consistency** (১২৩ vs 123, ৳/Tk/taka). LLM judge only as fallback, calibrated against human labels.
-- **Failure taxonomy:** wrong tool · wrong args · policy violation · hallucinated fee/number · premature end · language mismatch.
+- **Failure taxonomy (rule-based, 11 labels):** `wrong_tool` · `wrong_args` · `policy_violation` (forbidden action triggered) · `missing_output` (required info never communicated) · `premature_end` · `wrong_language` · `address_violation` (তুই to a customer) · `step_limit` · `budget_abort` · `simulator_noncompliant` · `infra_error`. Run `banglatau report` for the full per-cell breakdown from `results/`.
 
 ## How to contribute
 
