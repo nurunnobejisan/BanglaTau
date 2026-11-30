@@ -42,6 +42,11 @@ dependencies = [
 
 [project.optional-dependencies]
 litellm = ["litellm>=1.40"]
+# Optional ablation support: Banglish->Bangla normalization. Installed from the
+# author's GitHub (not PyPI). Falls back to a deterministic built-in lexicon
+# when offline. NOTE: git direct-references are fine for local/CI installs but
+# would be rejected on PyPI upload; keep this extra out of release builds.
+normalizer = ["banglish-normalizer @ git+https://github.com/nurunnobejisan/banglish-normalizer.git"]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=5.0",
@@ -62,6 +67,10 @@ banglatau = "banglatau.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["banglatau"]
+
+[tool.hatch.metadata]
+# Allow the `normalizer` extra to reference banglish-normalizer by git URL.
+allow-direct-references = true
 # Domain data (db.json, tools.py, policies, tasks.jsonl) lives at repo top level
 # and is shipped alongside the package so `banglatau oracle` works from an
 # editable install. See banglatau/paths.py.

@@ -89,6 +89,8 @@ def collect_trajectories(
         else:
             continue
         for path in candidates:
+            if "invalid" in path.parts:
+                continue
             # sibling result file carries model/condition metadata
             meta_path = Path(str(path).replace(".transcripts.jsonl", ".json"))
             meta: dict[str, Any] = {}
@@ -122,6 +124,13 @@ def collect_trajectories(
                         "trial": obj.get("trial"),
                         "reward": obj.get("reward"),
                         "failure_labels": obj.get("failure_labels") or [],
+                        "normalize_banglish": bool(
+                            obj.get(
+                                "normalize_banglish",
+                                meta.get("normalize_banglish", False),
+                            )
+                        ),
+                        "final_db_hash": obj.get("final_db_hash"),
                         "transcript": turns,
                         "tool_log": obj.get("tool_log") or [],
                     }
@@ -168,6 +177,7 @@ def export_web(
             "cost_usd": res.get("cost_usd"),
             "dry_run": res.get("dry_run"),
             "taskset_version": res.get("taskset_version"),
+            "normalize_banglish": bool(res.get("normalize_banglish", False)),
             "source": res.get("_source"),
         }
         slot = f"{res.get('condition_id')}:{res.get('domain')}"
@@ -202,5 +212,10 @@ def export_web(
 
     dest = out or (results_dir() / "web-data.json")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    dest.write_text(text, encoding="utf-8")
+    if out is None:
+        web_json = results_dir().parent / "web" / "public" / "data" / "banglatau-data.json"
+        if web_json.parent.is_dir():
+            web_json.write_text(text, encoding="utf-8")
     return dest

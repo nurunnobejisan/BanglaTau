@@ -98,6 +98,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         limit=args.limit,
         max_total_wait_s=args.max_wait,
         save_transcripts=args.save_transcripts,
+        normalize_banglish=args.normalize_banglish,
     )
     result = run_experiment(config, out=out)
     summary = summarize_result(result)
@@ -346,6 +347,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         limit=args.limit,
         max_total_wait_s=args.max_wait,
         workers=args.workers,
+        normalize_banglish=args.normalize_banglish,
     )
     _print_json(summary)
     return 1 if (summary["aborted_on_budget"] or summary["failed"]) else 0
@@ -485,6 +487,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
     p_run.add_argument("--workers", type=int, default=1, help="concurrent tasks within the run (default: 1)")
     p_run.add_argument(
+        "--normalize-banglish",
+        action="store_true",
+        help="normalize Banglish user turns before passing to the agent (for ablation studies)",
+    )
+    p_run.add_argument(
         "--save-transcripts",
         action="store_true",
         default=None,
@@ -558,6 +565,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--limit", type=int, default=None)
     p_rs.add_argument("--max-wait", type=float, default=None, help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)")
     p_rs.add_argument("--workers", type=int, default=1, help="concurrent tasks within each cell (default: 1)")
+    p_rs.add_argument(
+        "--normalize-banglish",
+        action="store_true",
+        help="normalize Banglish user turns before passing to the agent (for ablation studies)",
+    )
     p_rs.add_argument("--dry-run", action="store_true")
     p_rs.set_defaults(func=cmd_run_suite)
 

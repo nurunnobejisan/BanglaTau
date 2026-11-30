@@ -95,7 +95,8 @@ def test_engine_prompt_constraints():
     eng = BanglaRealismEngine()
     p = RealismProfile(script="bangla", address_form="apni", noise="low", seed="s")
     text = eng.prompt_constraints(p)
-    assert "Bangla script" in text
+    assert "Bangla Unicode script" in text
+    assert "romanized Banglish" in text
     assert "আপনি" in text
 
 

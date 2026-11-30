@@ -19,3 +19,12 @@ Details in docs/decision-reference-user.md (Evidence log).
   same noncompliant trajectories (mean 0.01 s/episode; compliance identical to
   attempt 1) — ResponseCache defeated the retry. Re-run queued with a fresh
   cache dir and seed=1.
+
+- fcommerce_C1 / fcommerce_C3 re-run attempt 3 (fresh cache, seed=1): drifted
+  again (compliance 0.818 / 0.667). Three independent realizations failed for
+  both cells -> accepted as UNMEASURABLE with the current candidate user sim
+  (ollama_chat/qwen3.5:9b). Interim policy: cells stay quarantined; the pilot
+  matrix ships 15/16 valid cells. Fixing the C1/C3 user prompt would change
+  condition_fingerprint_sha256 and invalidate all prior cells (see
+  docs/decision-reference-user.md Evidence log).
+- mfs_C3 attempt 3 (fresh cache, seed=1): VALID (compliance 1.0, pass^1 0.0).

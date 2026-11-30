@@ -255,9 +255,15 @@ class BanglaRealismEngine:
                 "  \"Why is my plan not working? Please check it right now.\""
             )
         script_line = {
-            "bangla": "Write every message in Bangla script (বাংলা).",
+            "bangla": (
+                "LANGUAGE (highest-priority rule): Write every message in Bangla Unicode script (বাংলা অক্ষর) ONLY. "
+                "NEVER write romanized Banglish (Latin letters for Bangla words)."
+            ),
             "banglish": "Write every message in romanized Bangla (Banglish), Latin letters only.",
-            "mixed": "Mix Bangla script and English/Banglish freely, as real users do.",
+            "mixed": (
+                "LANGUAGE: Write primarily in Bangla Unicode script (বাংলা অক্ষর), mixing occasional English nouns "
+                "(e.g. PIN, OTP, SIM, order ID); NEVER write full sentences in romanized Banglish."
+            ),
         }[profile.script]
         form_line = {
             "tui": "Address the agent as তুই / tui (intimate).",
@@ -269,12 +275,15 @@ class BanglaRealismEngine:
             "med": "Casual spelling with some vowel drops and missing punctuation.",
             "high": "Messy spelling: dropped vowels, inconsistent Banglish spellings, no punctuation.",
         }[profile.noise]
-        examples = ", ".join(
-            f"{base}/{v}" for base, vs in list(self.lexicon.items())[:6] for v in vs[:2]
-        )
+        if profile.script == "banglish":
+            examples = ", ".join(
+                f"{base}/{v}" for base, vs in list(self.lexicon.items())[:6] for v in vs[:2]
+            )
+            example_line = f"\n- Example spelling variation you may use: {examples}."
+        else:
+            example_line = ""
         return (
-            f"- {script_line}\n- {form_line}\n- {noise_line}\n"
-            f"- Example spelling variation you may use: {examples}.\n"
+            f"- {script_line}\n- {form_line}\n- {noise_line}{example_line}\n"
             "- Use ৳ / Tk / taka / টাকা interchangeably; digits may be Bangla or ASCII."
         )
 

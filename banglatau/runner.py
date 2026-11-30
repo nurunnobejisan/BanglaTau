@@ -44,7 +44,9 @@ from banglatau.cmi import compute_cmi
 from banglatau.conditions import Condition, get_condition
 from banglatau.domain_api import ToolError, ToolSpec
 from banglatau.domains import Domain, list_domains, load_domain
+from banglatau.hashing import db_hash
 from banglatau.metrics import aggregate
+from banglatau.normalizer import normalize_banglish_text
 from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
 from banglatau.schema import Task
@@ -248,6 +250,17 @@ def _charge_model_cost(obj: object, budget: BudgetGuard | None, prev_spent: floa
     return total
 
 
+def _agent_view(transcript: list[dict[str, Any]], normalize_banglish: bool) -> list[dict[str, Any]]:
+    if not normalize_banglish:
+        return transcript
+    return [
+        {**m, "content": normalize_banglish_text(str(m.get("content") or ""))}
+        if m.get("role") == "user"
+        else m
+        for m in transcript
+    ]
+
+
 def run_episode(
     task: Task,
     domain: Domain,
@@ -256,6 +269,8 @@ def run_episode(
     condition: Condition,
     max_steps: int = 30,
     budget: BudgetGuard | None = None,
+    *,
+    normalize_banglish: bool = False,
 ) -> Episode:
     """Run one conversation and return the resulting episode."""
     profile = _profile_for(task, condition)
@@ -296,7 +311,7 @@ def run_episode(
     tool_call_seq = 0
     for _ in range(max_steps):
         try:
-            reply = agent.act(transcript)
+            reply = agent.act(_agent_view(transcript, normalize_banglish))
         except (RateLimitExhausted, ServerError, EmptyReasoningContentError):
             return Episode(
                 task=task,
@@ -408,6 +423,8 @@ def run_trials(
     max_steps: int = 30,
     budget: BudgetGuard | None = None,
     episodes_out: list[tuple[int, Episode, ScoreResult]] | None = None,
+    *,
+    normalize_banglish: bool = False,
 ) -> tuple[list[ScoreResult], list[tuple[str, str, str]]]:
     """Run ``trials`` episodes of one task; return scores and fidelity triples."""
     scores: list[ScoreResult] = []
@@ -417,7 +434,10 @@ def run_trials(
         _set_trial_context(agent, trial_idx, task.id)
         _set_trial_context(simulator, trial_idx, task.id)
         episode_started = time.monotonic()
-        episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
+        episode = run_episode(
+            task, domain, agent, simulator, condition, max_steps, budget,
+            normalize_banglish=normalize_banglish,
+        )
         score = score_episode(task, episode)
         score.detail["duration_s"] = round(time.monotonic() - episode_started, 3)
         if episodes_out is not None:
@@ -456,6 +476,7 @@ class RunConfig:
     max_total_wait_s: float | None = None
     save_transcripts: bool | None = None
     workers: int = 1
+    normalize_banglish: bool = False
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
@@ -573,6 +594,7 @@ def run_experiment(
                 max_steps=config.max_steps,
                 budget=guard,
                 episodes_out=task_episodes,
+                normalize_banglish=config.normalize_banglish,
             )
             if recorded_episodes is not None:
                 with episodes_lock:
@@ -597,6 +619,7 @@ def run_experiment(
                 max_steps=config.max_steps,
                 budget=guard,
                 episodes_out=recorded_episodes,
+                normalize_banglish=config.normalize_banglish,
             )
             scores_by_task[task.id] = scores
             _absorb(scores, task_replies)
@@ -680,6 +703,7 @@ def run_experiment(
         "cost_usd": round(guard.spent_usd, 6),
         "duration_s": total_wall_s,
         "workers": config.workers,
+        "normalize_banglish": config.normalize_banglish,
         "aggregate": agg_dict,
         "tasks": {
             task_id: [s.as_dict() for s in scores]
@@ -708,6 +732,8 @@ def run_experiment(
                     "reward": sc.reward,
                     "failure_labels": sc.failure_labels,
                     "infra_error": ep.infra_error,
+                    "normalize_banglish": config.normalize_banglish,
+                    "final_db_hash": db_hash(ep.final_db),
                     "duration_s": sc.detail.get("duration_s"),
                     "transcript": ep.transcript,
                     "tool_log": [
@@ -745,6 +771,7 @@ def run_suite(
     limit: int | None = None,
     max_total_wait_s: float | None = None,
     workers: int = 1,
+    normalize_banglish: bool = False,
 ) -> dict[str, Any]:
     """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support.
 
@@ -789,6 +816,7 @@ def run_suite(
                 cache_dir=cache_dir,
                 max_total_wait_s=max_total_wait_s,
                 workers=workers,
+                normalize_banglish=normalize_banglish,
             )
             try:
                 run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)

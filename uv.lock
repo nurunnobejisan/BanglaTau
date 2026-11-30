@@ -337,9 +337,13 @@ dev = [
 litellm = [
     { name = "litellm" },
 ]
+normalizer = [
+    { name = "banglish-normalizer" },
+]
 
 [package.metadata]
 requires-dist = [
+    { name = "banglish-normalizer", marker = "extra == 'normalizer'", git = "https://github.com/nurunnobejisan/banglish-normalizer.git" },
     { name = "litellm", marker = "extra == 'litellm'", specifier = ">=1.40" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.7" },
@@ -349,7 +353,12 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "types-python-dateutil", marker = "extra == 'dev'" },
 ]
-provides-extras = ["litellm", "dev"]
+provides-extras = ["litellm", "normalizer", "dev"]
+
+[[package]]
+name = "banglish-normalizer"
+version = "0.1.0"
+source = { git = "https://github.com/nurunnobejisan/banglish-normalizer.git#5f41157ef266e21041fe893236fe6cbfe1dd56d8" }
 
 [[package]]
 name = "boto3"

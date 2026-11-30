@@ -21,6 +21,7 @@ export type ConditionCell = {
   cost_usd: number | null;
   dry_run: boolean | null;
   taskset_version: string | null;
+  normalize_banglish: boolean;
   source: string | null;
 };
 
@@ -50,6 +51,8 @@ export type Trajectory = {
   trial: number | null;
   reward: number | null;
   failure_labels: string[];
+  normalize_banglish: boolean;
+  final_db_hash: string | null;
   transcript: Turn[];
   tool_log: ToolCall[];
 };

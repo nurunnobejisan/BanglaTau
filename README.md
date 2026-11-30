@@ -20,7 +20,7 @@ Everything below runs for **$0.00** — no API keys, no cloud spend:
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
 uv venv --python 3.12 .venv && uv pip install -e ".[dev]"
 
-# 1. Verify the whole benchmark deterministically (240/240 tasks, v2.0 taskset)
+# 1. Verify the whole benchmark deterministically (336/336 tasks, v2.0 taskset)
 uv run banglatau oracle --all
 uv run banglatau verify-taskset v2.0
 
@@ -43,7 +43,7 @@ cd web && npm install && npm run dev   # -> http://localhost:3000
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Verified task counts (v2.0, frozen manifest `banglatau/tasksets/v2.0/manifest.json`):** **240 tasks** — `mfs` **72**, `fcommerce` **66**, `bank` **55**, `telecom` **47** (v1.0 baseline of 192 + the 48-task *Bangla Dialect & Cultural Trap* extension: regional Sylheti/Chattogram/Dhakaiya phrasing, ASR/voice-typo noise, emotional & fee/policy traps, and `আপনি`-register fidelity). One unique scenario per task across C0–C3. Oracle replay: **240/240** tasks pass locally.
+**Verified task counts (v2.0, frozen manifest `banglatau/tasksets/v2.0/manifest.json`):** **336 tasks** — `mfs` **96**, `fcommerce` **90**, `bank` **79**, `telecom` **71** (v1.0 baseline of 192 + the 48-task *Bangla Dialect & Cultural Trap* extension + the 96-task *Adversarial Policy & Typo-Heavy C3+* extension: OTP/PIN bypass and fee-waiver social-engineering traps, ineligible-refusal probes, phonetic Banglish with typos (*"vai amar tk kaita nise bt msg aseni"*), Sylheti/Chattogram phrasing, and mixed Bangla–ASCII numerals like `৫০০ tk` / `1000 taka` / `০১৭...`). One unique scenario per task across C0–C3. Oracle replay: **336/336** tasks pass locally.
 
 ## Why BanglaTau?
 

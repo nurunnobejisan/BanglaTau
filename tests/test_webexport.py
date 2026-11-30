@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from banglatau.tasksets import load_manifest
 from banglatau.webexport import collect_results, collect_trajectories, export_web
 
 
@@ -104,5 +105,5 @@ def test_export_web_nulls_not_fabricated(tmp_path: Path) -> None:
     assert data["models"] == []
     assert data["trajectories"] == []
     assert data["taskset"]["version"] == "v2.0"
-    assert data["taskset"]["total_tasks"] == 240
+    assert data["taskset"]["total_tasks"] == load_manifest("v2.0")["total_tasks"]
     assert "null" in data["notes"] or "fabricated" in data["notes"]

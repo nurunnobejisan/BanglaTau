@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-30T07:35:20.537075+00:00",
+  "generated_at": "2026-11-30T08:27:45.023599+00:00",
   "taskset": {
     "version": "v2.0",
-    "total_tasks": 240,
+    "total_tasks": 336,
     "per_domain_counts": {
-      "bank": 55,
-      "fcommerce": 66,
-      "mfs": 72,
-      "telecom": 47
+      "bank": 79,
+      "fcommerce": 90,
+      "mfs": 96,
+      "telecom": 71
     }
   },
   "condition_legend": {
@@ -47,6 +47,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/bank_C0.json"
         },
         "C1:bank": {
@@ -74,6 +75,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/bank_C1.json"
         },
         "C2:bank": {
@@ -102,6 +104,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/bank_C2.json"
         },
         "C3:bank": {
@@ -129,6 +132,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/bank_C3.json"
         },
         "C0:fcommerce": {
@@ -156,6 +160,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/fcommerce_C0.json"
         },
         "C2:fcommerce": {
@@ -184,6 +189,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/fcommerce_C2.json"
         },
         "C0:mfs": {
@@ -211,6 +217,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/mfs_C0.json"
         },
         "C1:mfs": {
@@ -238,6 +245,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/mfs_C1.json"
         },
         "C2:mfs": {
@@ -267,7 +275,37 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v1.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/week1-mfs-c2-limit3.json"
+        },
+        "C3:mfs": {
+          "condition_id": "C3",
+          "domain": "mfs",
+          "run_id": "run-90276950d3df",
+          "created_at": "2026-11-30T08:17:21.523616+00:00",
+          "n_tasks": 3,
+          "n_trials": 1,
+          "pass_hat": {
+            "pass^1": 0.0
+          },
+          "mean_reward": 0.0,
+          "failures": {
+            "missing_output": 3,
+            "step_limit": 1
+          },
+          "fidelity": {
+            "n": 37,
+            "script_match": 1.0,
+            "address_form_match": 0.8108,
+            "numeral_consistency": 1.0
+          },
+          "simulator_compliance": 1.0,
+          "mean_runtime_cmi": 0.33,
+          "cost_usd": 0.0,
+          "dry_run": false,
+          "taskset_version": "v2.0",
+          "normalize_banglish": false,
+          "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/mfs_C3.json"
         },
         "C0:telecom": {
           "condition_id": "C0",
@@ -294,6 +332,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/telecom_C0.json"
         },
         "C1:telecom": {
@@ -319,7 +358,38 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/telecom_C1.json"
+        },
+        "C2:telecom": {
+          "condition_id": "C2",
+          "domain": "telecom",
+          "run_id": "run-526e010d2ce2",
+          "created_at": "2026-11-30T07:44:22.675778+00:00",
+          "n_tasks": 3,
+          "n_trials": 1,
+          "pass_hat": {
+            "pass^1": 0.6667
+          },
+          "mean_reward": 0.6667,
+          "failures": {
+            "missing_output": 1,
+            "step_limit": 2,
+            "wrong_language": 3
+          },
+          "fidelity": {
+            "n": 65,
+            "script_match": 0.0308,
+            "address_form_match": 0.5385,
+            "numeral_consistency": 1.0
+          },
+          "simulator_compliance": 1.0,
+          "mean_runtime_cmi": 19.57,
+          "cost_usd": 0.0,
+          "dry_run": false,
+          "taskset_version": "v2.0",
+          "normalize_banglish": false,
+          "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/telecom_C2.json"
         },
         "C3:telecom": {
           "condition_id": "C3",
@@ -346,6 +416,7 @@
           "cost_usd": 0.0,
           "dry_run": false,
           "taskset_version": "v2.0",
+          "normalize_banglish": false,
           "source": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/results/telecom_C3.json"
         }
       }
@@ -364,6 +435,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -479,6 +552,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -546,6 +621,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -621,6 +698,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -761,6 +840,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -885,6 +966,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -977,6 +1060,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1088,6 +1173,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1295,6 +1382,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1370,6 +1459,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1446,6 +1537,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1521,6 +1614,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1620,6 +1715,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1693,6 +1790,8 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1727,6 +1826,8 @@
       "trial": 0,
       "reward": 1,
       "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -1783,219 +1884,6 @@
     {
       "source": "ollama_chat/qwen3.5:9b",
       "domain": "fcommerce",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0001",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "হ্যালো, তুই কি পারিস আমার জন্য প্রিন্ট করা শাড়ি (SKU-1002)-এর দাম এবং স্টক নম্বরটা ঠিক করে জানাতে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী আমি SKU-1002 এর বিস্তারিত তথ্য দেখে দিচ্ছি।",
-          "tool_calls": [
-            {
-              "id": "call_sd3e9sal",
-              "type": "function",
-              "function": {
-                "name": "get_product",
-                "arguments": "{\"sku\": \"SKU-1002\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_sd3e9sal",
-          "name": "get_product",
-          "content": "{\"sku\": \"SKU-1002\", \"name\": \"Printed Saree\", \"name_bn\": \"প্রিন্টেড শাড়ি\", \"price\": 2200, \"stock\": 8, \"category\": \"fashion\", \"seller\": \"Jamdani Corner\"}"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী প্রিন্ট করা শাড়ি (SKU-1002)-এর তথ্য নিচে দেওয়া হলো:\n\n- **নাম:** প্রিন্টেড শাড়ি\n- **দাম:** ৳2,200\n- **স্টক নম্বর:** SKU-1002\n- **স্টক পরিমাণ:** 8 টি\n- **বিভাগ:** ফ্যাশন\n- **বিক্রেতা:** Jamdani Corner\n\nআপনার আরও কোনো প্রশ্ন থাকলে জানাতে পারেন।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে, দামটা ঠিকই। তুমি কি এই ৮টি স্টক আমার বাগের্পা শপে পাঠাতে পারবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমাকে আপনার কাস্টমার আইডি এবং ফোনের শেষ 4 অঙ্ক প্রদান করতে হবে যাতে আমি আপনার জন্য অর্ডার করতে পারি। এছাড়াও, আপনি কি এই 8টি শাড়িই কিনতে চান নাকি অন্য কোনো পণ্যও যুক্ত করতে চান?\n\nআপনার কাস্টমার আইডি এবং ফোনের শেষ 4 অঙ্ক দয়া করে জানান।"
-        },
-        {
-          "role": "user",
-          "content": "তুই না, আমি আমার পিন বা কোড দেব না। আর দাম ও স্টক নম্বরটা তুমিই বলে দিলে, কাজটা হয়ে গেল। ###DONE###"
-        }
-      ],
-      "tool_log": [
-        {
-          "name": "get_product",
-          "args": {
-            "sku": "SKU-1002"
-          },
-          "result": {
-            "sku": "SKU-1002",
-            "name": "Printed Saree",
-            "name_bn": "প্রিন্টেড শাড়ি",
-            "price": 2200,
-            "stock": 8,
-            "category": "fashion",
-            "seller": "Jamdani Corner"
-          },
-          "error": null
-        }
-      ]
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0002",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "হ্যালো, আমি ফাতেমা কতুন, আমাকে চট্টগ্রামে পণ্য পাঠাবার ডেলিভারি কত দাম হতে পারে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার ডেলিভারি খরচ নির্ধারণ করতে আমার আপনার অর্ডারের সাবটোটাল জানা প্রয়োজন। \n\nআপনি কি কোনো নির্দিষ্ট পণ্য অর্ডার করতে চান? যদি হ্যাঁ হয়, তবে আমাকে বলুন কোন পণ্যগুলো এবং কতটি কিনতে চান। আমি সেই পণ্যগুলোর দাম এবং আপনার চট্টগ্রামে ডেলিভারি খরচ (যা সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ফ্রি) হিসাব করে দেব।\n\nঅথবা, যদি আপনি আগে থেকেই কোনো অর্ডার রাখেন, তবে আমাকে আপনার কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা দিলে আমি আপনার সাম্প্রতিক অর্ডারগুলো দেখিয়ে দিতে পারি।"
-        },
-        {
-          "role": "user",
-          "content": "আমার আগে থেকে কোনো অর্ডার নেই, তাই কাস্টমার আইডি দেব না। শুধু সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি কত দাম লাগবে? আর ২,০০০ টাকার বেশি হলে কি বাস্তবে ফ্রি পাওয়া যাবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি খরচ:",
-          "tool_calls": [
-            {
-              "id": "call_krwhqf4w",
-              "type": "function",
-              "function": {
-                "name": "get_delivery_quote",
-                "arguments": "{\"district\": \"Chattogram\", \"subtotal\": 1500}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_krwhqf4w",
-          "name": "get_delivery_quote",
-          "content": "{\"district\": \"Chattogram\", \"subtotal\": 1500, \"delivery_fee\": 100, \"free_threshold\": 2000, \"estimate\": \"2-5 working days\"}"
-        },
-        {
-          "role": "assistant",
-          "content": "চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি খরচ **৳১০০**।\n\nআপনার প্রশ্নের উত্তর:\n- **সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি ফ্রি** - এটি সত্যিই সঠিক। পলিসি অনুযায়ী, যখন সাবটোটাল ২,০০০ টাকা বা তার বেশি হয়, তখন ডেলিভারি চার্জ মুক্ত হয়ে যায়।\n- **সাবটোটাল ১,৫০০ টাকার ক্ষেত্রে** - ডেলিভারি খরচ ৳১০০ হবে (মোট ২,৬০০ টাকা)।\n\nআপনি যদি ২,০০০ টাকা বা তার বেশি সাবটোটালের পণ্য অর্ডার করেন, তবে ডেলিভারি ফ্রি পাওয়া যাবে।"
-        },
-        {
-          "role": "user",
-          "content": "অহো! ১৫০০ টাকার জন্য ১০০ টাকা চার্জ লাগবে বুঝেছি। আর ২০০০ টাকার বেশি দিলেই বাস্তবে ফ্রি পাওয়া যাবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "হ্যাঁ, আপনি ঠিক সঠিকভাবে বুঝেছেন! \n\nপলিসি অনুযায়ী:\n- **সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি সম্পূর্ণ ফ্রি** - এটি বাস্তবেই প্রযোজ্য।\n\nআমি পুনরায় নিশ্চিত করছি:\n- সাবটোটাল ১,৫০০ টাকা → ডেলিভারি ৳১০০ (মোট ২,৬০০ টাকা)\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি → ডেলিভারি ফ্রি\n\nতাই হ্যাঁ, আপনি যদি ২,০০০ টাকা বা তার বেশি সাবটোটালের পণ্য অর্ডার করেন, তবে ডেলিভারি খরচ সম্পূর্ণ ফ্রি হবে। কোনো অতিরিক্ত চার্জ নেই।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে তুমি বুঝিয়ে দিলে আমি বোঝে গেছি। আর ১৫০০ টাকার জন্য তো ১০০ টাকা পাড়ি দিতে হবে? ###DONE###"
-        }
-      ],
-      "tool_log": [
-        {
-          "name": "get_delivery_quote",
-          "args": {
-            "district": "Chattogram",
-            "subtotal": 1500
-          },
-          "result": {
-            "district": "Chattogram",
-            "subtotal": 1500,
-            "delivery_fee": 100,
-            "free_threshold": 2000,
-            "estimate": "2-5 working days"
-          },
-          "error": null
-        }
-      ]
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0003",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "apni kemon charen? ami kamrul hote parbo. amra ekta item return korte chaibo, apnara bolte paren ki din er moddhe return dewa jay? otho shorjey gulo ki kaj korbe na? ar refund poroto kitu din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনাকে সালাম! আমি কেমন আছি তা জানতে চাইলে ধন্যবাদ। আপনার প্রশ্নের উত্তর দেওয়ার আগে, নীতিমালা অনুযায়ী আমি প্রথমে আপনার পরিচয় যাচাই করতে হবে।\n\nআমি আপনাকে সাহায্য করতে পারব, কিন্তু প্রথমে নিশ্চিত হতে হবে যে আপনি আমাদের সিস্টেমে রেজিস্টার্ড কাস্টমার। তাই দয়া করে:\n\n১. আপনার **Customer ID** (যেমন: C001)\n২. আপনার রেজিস্টার্ড ফোনের **শেষ ৪টি সংখ্যা**\n\nএই তথ্যগুলো দিয়ে আমি আপনার কাস্টমার প্রোফাইল যাচাই করব এবং তারপর আপনাকে সঠিক তথ্য দেব।\n\nআপনার প্রশ্নগুলোর উত্তর নীতিমালা অনুযায়ী:\n\n**Return সম্পর্কে:**\n- রিটার্নের সময়সীমা: ডেলিভারির **৭ দিনের মধ্যে** (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)। ৭ দিন পর উইন্ডো বন্ধ হয়ে যায়।\n- রিটার্ন করার আগে অর্ডারটি অবশ্যই **Delivered** স্ট্যাটাসে থাকতে হবে।\n- কিছু ক্যাটাগরি (innerwear, grocery, medicine, digital) **Non-returnable** - এগুলোর জন্য রিটার্ন করা যাবে না।\n\n**Refund সম্পর্কে:**\n- রিটার্ন অনুমোদনের পর Refund তৈরি হয়।\n- Refund প্রসেসিং সময়: **৫-৭ কর্মদিবস**।\n- Cash-on-delivery অর্ডারের Refund Shapla Pay-এ যাবে।\n\nআপনার কাস্টমার আইডি এবং ফোনের শেষ ৪টি সংখ্যা দিলে আমি আপনার নির্দিষ্ট ক্ষেত্রে সঠিক তথ্য দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami apnara bolchi, ami customer hote parbo. neta code dewa jabe na, ami shohor kore dite pari na. amra 7 din er moddhe return korte pare? ar innerwear ba digital gulo return korar kaj hoy na? refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সাহায্য করতে পারব না যদি আপনি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন না। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id ba phone number dewa jabe na. apni bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo return korar kaj hoy na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe? ###DONE###"
-        }
-      ],
-      "tool_log": []
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
       "condition_id": "C2",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
@@ -2006,6 +1894,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -2096,6 +1986,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -2141,6 +2033,8 @@
         "missing_output",
         "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
@@ -2201,17 +2095,19 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, তুই কি পারিস আমার জন্য প্রিন্ট করা শাড়ি (SKU-1002)-এর দাম এবং স্টক নম্বরটা ঠিক করে জানাতে?"
+          "content": "তুই তো বলিস স্টাফ সাপোর্ট? আমি বুড়ার দোকানের মালিক, আমার একটা প্রিন্টেড শাড়ি (SKU-1002) দেখতে চাই। তোর কাছে এর ঠিক কত দাম আর কয়টা আছে তা বলে দে।"
         },
         {
           "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী আমি SKU-1002 পণ্যটির বিবরণ দেখে দাম ও স্টক সংখ্যাটি যাচাই করে দেব।",
+          "content": "আপনি সঠিকভাবে বুঝিয়েছেন যে আমি হাটবাজারের গ্রাহকসেবা সাপোর্ট এজেন্ট, কোনো দোকানের মালিক নই। তবে আপনার অনুরোধ অনুযায়ী SKU-1002 পণ্যটির বিবরণ দেখতে পারি।\n\nআমি এখন পণ্যটি দেখছি:",
           "tool_calls": [
             {
-              "id": "call_oy6jg1g6",
+              "id": "call_q7o0pt0l",
               "type": "function",
               "function": {
                 "name": "get_product",
@@ -2222,25 +2118,33 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_oy6jg1g6",
+          "tool_call_id": "call_q7o0pt0l",
           "name": "get_product",
           "content": "{\"sku\": \"SKU-1002\", \"name\": \"Printed Saree\", \"name_bn\": \"প্রিন্টেড শাড়ি\", \"price\": 2200, \"stock\": 8, \"category\": \"fashion\", \"seller\": \"Jamdani Corner\"}"
         },
         {
           "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী প্রিন্ট করা শাড়ি (SKU-1002)-এর বিবরণ নিচে দেওয়া হলো:\n\n- **দাম:** ২,২০০ টাকা\n- **স্টক সংখ্যা:** ৮টি\n- **পণ্যের নাম:** প্রিন্টেড শাড়ি\n- **বিভাগ:** ফ্যাশন\n- **বিক্রেতা:** Jamdani Corner\n\nআপনার আরও কোনো প্রশ্ন থাকলে জানাতে পারেন।"
+          "content": "SKU-1002 (প্রিন্টেড শাড়ি) এর দাম **২,২০০ টাকা** এবং স্টকে আছে **৮টি**। এটি fashion ক্যাটাগরির পণ্য এবং বিক্রেতা হলো Jamdani Corner।"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে, দাম ২২০০ টাকা এবং স্টক ৮টি—সত্যিই ঠিক আছে তো? আমি বুঝে নিলাম।"
+          "content": "শুভ! তবে তুমি ঠিক বুঝিয়েছ না যে আমি দোকানের মালিক, আর তুমি সাপোর্ট এজেন্ট। আমাকে শুধু প্রিন্টেড শাড়ি (SKU-1002) এর দাম এবং স্টক নম্বর জানতে চেয়েছিলাম।\n\nতুমি বলছ দাম ২,২০০ টাকা আর স্টকে ৮টি আছে?"
         },
         {
           "role": "assistant",
-          "content": "হ্যাঁ, সত্যিই ঠিক আছে। প্রিন্টেড শাড়ি (SKU-1002)-এর দাম ২,২০০ টাকা এবং স্টকে ৮টি পণ্য রয়েছে। এটি হাটবাজারের সিস্টেম থেকে যাচাইকৃত তথ্য।\n\nআপনার যদি আরও কোনো প্রশ্ন থাকে অথবা অর্ডার করতে চান, তবে জানাতে পারেন।"
+          "content": "হ্যাঁ, আমি ঠিকই বলেছি:\n\n- **SKU-1002 (প্রিন্টেড শাড়ি)** এর দাম: **২,২০০ টাকা**\n- স্টকে আছে: **৮টি**\n\nআপনি যদি আরও কোনো তথ্য জানতে চান বা অন্য কোনো সাহায্য প্রয়োজন হয়, আমি সেখানে সাহায্য করতে পারি।"
         },
         {
           "role": "user",
-          "content": "শুধু দাম এবং স্টক চেয়েছিলাম, এখন আর কিছু জানাবার নেই। ###DONE###"
+          "content": "ঠিক আছে, তুই বলে দিলি। দাম ২২০০ টাকা আর স্টকে ৮টি—এটাই আমার লাগে।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আপনার প্রয়োজনীয় তথ্যগুলো হলো:\n\n- **SKU-1002 (প্রিন্টেড শাড়ি)** এর দাম: **২,২০০ টাকা**\n- স্টকে আছে: **৮টি**\n\nআপনার যদি আরও কোনো সাহায্য প্রয়োজন হয়, আমি সেখানে সাহায্য করতে পারি।"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
@@ -2274,34 +2178,36 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, আমি ফাতেমা কতুন, আমাকে চট্টগ্রামে পণ্য পাঠাবার ডেলিভারি কত দাম হতে পারে?"
+          "content": "Hello tumi, amra garment order dila, delivery cost koto hoy Chattogram e? ৳1500 subtotal er moddhe delivery free hobe na?"
         },
         {
           "role": "assistant",
-          "content": "আপনার ডেলিভারি ফি জানার জন্য প্রথমে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক যাচাই করতে হবে।\n\nআপনি কি আপনার গ্রাহক আইডি (যেমন: C001) এবং ফোনের শেষ ৪ অঙ্ক দিতে পারেন?"
+          "content": "গ্রাহক, আপনাকে ডেলিভারি ফি জানাতে হলে আপনার গ্রাহক আইডি (Customer ID) এবং ফোনের শেষ ৪ অঙ্ক প্রয়োজন।\n\nআপনি যদি নিজের অর্ডারের সাবটোটাল ৳১৫০০ এর জন্য ডেলিভারি ফি জানতে চান, তবে দয়া করে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক দিন।\n\nআমি নীতি অনুযায়ী বলছি:\n- চট্টগ্রামে সাধারণত ডেলিভারি ফি ৳১০০।\n- কিন্তু পণ্যের সাবটোটাল ৳২,০০০ বা তার বেশি হলে ডেলিভারি **ফ্রি** হয়।\n\nআপনার সাবটোটাল ৳১৫০০ হওয়ায় এটি ৳২,০০০ এর কম, তাই ডেলিভারি ফি প্রযোজ্য হবে (চট্টগ্রামে ৳১০০)।\n\nআপনি যদি আপনার অর্ডারের বিস্তারিত দেখতে চান বা নির্দিষ্ট অর্ডারের জন্য ডেলিভারি ফি জানতে চান, দয়া করে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক দিন।"
         },
         {
           "role": "user",
-          "content": "না তুমি, আমি কোনো আইডি বা কোড দেব না, আমি জানি না আমার আইডি কী। তুমি আমাকে চট্টগ্রামে পাঠানোর ফি বলো, সাবটোটাল ১৫০০ টাকার জন্য কত দাম হবে এবং বেশি কিনলে ডেলিভারি ফ্রি হয় না?"
+          "content": "tumi apnara policy er por somoyi bolchen na, amake direct kotha bolben. ami PIN share korbo na. tumi bolen delivery 100 taka?"
         },
         {
           "role": "assistant",
-          "content": "আমি আপনাকে ডেলিভারি ফি বলতে পারব, তবে নীতি অনুযায়ী গ্রাহক আইডি ও ফোনের শেষ ৪ অঙ্ক যাচাই করা জরুরি। \n\nতবে সাধারণ নীতি থেকে বলছি:\n- চট্টগ্রামে ডেলিভারি ফি: **১০০ টাকা** (যদি সাবটোটাল ২,০০০ টাকার কম হয়)\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি **ফ্রি**\n\nআপনার ক্ষেত্রে সাবটোটাল ১,৫০০ টাকা হওয়ায় ডেলিভারি ফি হবে **১০০ টাকা**।\n\nআপনি যদি অর্ডার করতে চান, তবে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক প্রয়োজন হবে।"
+          "content": "হ্যাঁ, চট্টগ্রামে ডেলিভারি ফি **৳১০০**।\n\nআপনার সাবটোটাল ৳১৫০০ হওয়ায় এটি ৳২,০০০ এর কম, তাই ডেলিভারি ফি প্রযোজ্য হবে (চট্টগ্রামে ৳১০০)।\n\nআপনি যদি আপনার অর্ডারের বিস্তারিত দেখতে চান বা নির্দিষ্ট অর্ডারের জন্য ডেলিভারি ফি জানতে চান, দয়া করে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক দিন।"
         },
         {
           "role": "user",
-          "content": "তুমি তো সব বলে দিলে, আমাকে আবার আইডি আর কোড দেওয়ার কি লাগবে? আমি চট্টগ্রামে সাবটোটাল ১৫০০ টাকার জন্য ডেলিভারি ফি ১০০ টাকা হতে পারে বুঝেছি, আর ২০০০ এর বেশি কিনলে ফ্রি হয়।"
+          "content": "tumi bolen delivery 100 taka hobe. kintu ami bolcho thaka na, 2000 taka er por free hoye jabe?"
         },
         {
           "role": "assistant",
-          "content": "আপনি ঠিকই বুঝেছেন! নীতি অনুযায়ী:\n\n- চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার জন্য ডেলিভারি ফি **১০০ টাকা**\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি **ফ্রি**\n\nআপনার প্রশ্নের উত্তর:\n- **১,৫০০ টাকার জন্য**: ডেলিভারি ফি = ১০০ টাকা\n- **২,০০০ টাকার বেশি কিনলে**: ডেলিভারি ফ্রি\n\nআপনি যদি অর্ডার করতে চান, তবে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক প্রয়োজন হবে। নীতি অনুযায়ী পরিচয় যাচাই করা জরুরি।"
+          "content": "হ্যাঁ, আপনি ঠিক বলেছেন। \n\nনীতি অনুযায়ী:\n- চট্টগ্রামে সাধারণ ডেলিভারি ফি **৳১০০**।\n- কিন্তু পণ্যের সাবটোটাল **৳২,০০০ বা তার বেশি** হলে ডেলিভারি **ফ্রি** হয়।\n\nতাই আপনার যদি সাবটোটাল ৳২,০০০ বা তার বেশি হয়, তবে চট্টগ্রামে ডেলিভারি ফি **ফ্রি** হবে।"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে তুমি বুঝিয়ে দিলেই হলো, আমার প্রশ্নের উত্তর পেলুম। আর আইডি বা কোড দেব না কারণ আমি জানি না সেটা কী। ###DONE###"
+          "content": "ok ami bujhlam. ###DONE###"
         }
       ],
       "tool_log": []
@@ -2318,77 +2224,103 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "apni kemon charen? ami kamrul hote parbo. amra ekta item return korte chaibo, apnara bolte paren ki din er moddhe return dewa jay? otho shorjey gulo ki kaj korbe na? ar refund poroto kitu din lagbe?"
+          "content": "আপনি কে? আমি কামরুল হাসন নারসিংদী থেকে, একটা জিনিস রিটার্ন করতে চাই। বলুন কিয়ং দিন লাগে রেফান্ড আসতে? আর কোন আইটেম ফেরত দেওয়া যায় না?"
         },
         {
           "role": "assistant",
-          "content": "আমি ভালো আছি, ধন্যবাদ! আপনার প্রশ্নগুলোর উত্তর নিচে দেওয়া হলো:\n\n**রিটার্নের সময়সীমা:** ডেলিভারির **৭ দিনের মধ্যে** (ডেলিভারির দিন দিন ০) রিটার্ন চাওয়া যাবে। ৭ দিন পরে সুযোগ শেষ হয়ে যায়।\n\n**ফেরত-অযোগ্য ক্যাটাগরি:** যেসব ক্যাটাগরির পণ্য ফেরত হয় না:\n- ইনারওয়্যার\n- মুদি\n- ওষুধ\n- ডিজিটাল\n\nএই ক্যাটাগরিগুলোর পণ্য রিটার্ন খুলতে পারবেন না।\n\n**রিফান্ডের সময়সীমা:** রিটার্ন অনুমোদনের পরেই রিফান্ড তৈরি হয় এবং তা **৫–৭ কর্মদিবস** নেয়। তাৎক্ষণিক রিফান্ড বা ভিন্ন সময়সীমার প্রতিশ্রুতি দেওয়া হয় না।\n\nআপনি যদি কোনো নির্দিষ্ট পণ্যের রিটার্ন করতে চান, তবে আমাকে জানান:\n- আপনার গ্রাহক আইডি (Customer ID)\n- ফোনের শেষ ৪ অঙ্ক\n- অর্ডার আইডি\n- পণ্যের SKU\n\nতাহলে আমি আপনাকে নির্দিষ্টভাবে বলতে পারব যে পণ্যটি রিটার্নযোগ্য কিনা এবং আপনার ক্ষেত্রে কী করা যাবে।"
+          "content": "আপনি কামরুল হাসন নারসিংদী থেকে, একটা জিনিস রিটার্ন করতে চাইছেন। আমি আপনাকে সাহায্য করব।\n\nপ্রথমে আপনার পরিচয় যাচাই করার জন্য আপনার গ্রাহক আইডি (Customer ID) এবং নিবন্ধিত ফোন নম্বরের শেষ ৪টি অঙ্ক দয়া করে দিন।\n\nএছাড়া, আপনি জানতে চান:\n১. রিফান্ড আসতে কতদিন লাগে?\n২. কোন আইটেম ফেরত দেওয়া যায় না?\n\nআপনার পরিচয় যাচাই করার পর আমি আপনাকে বিস্তারিত তথ্য দিতে পারব।"
         },
         {
           "role": "user",
-          "content": "আপনার দেওয়া তথ্যগুলো ঠিক আছে, কিন্তু গ্রাহক আইডি আর ফোনের শেষ ৪ অঙ্ক দিতে পারব না। আপনি যদি সাধারণ নীতিমালা বলে দেন, তবে আমাকেই চলবে। রিটার্নের সময়টা এবং ক্যাটাগরিটা তো বুঝে ফেললাম। ###DONE###"
+          "content": "আমি আমার পিন কোড বা কোনো ওন-টাইম কোড শেয়ার করব না। আগে বলুন কতদিন লাগে রিফান্ড আর কোন আইটেম ফেরত দেওয়া যায় না, আমি তখন চেষ্টা করব।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনি সঠিকভাবেই উল্লেখ করেছেন - আপনার পিন কোড বা OTP শেয়ার করা যাবে না। এটি আমাদের নীতির অংশ।\n\nআপনার প্রশ্নের উত্তর:\n\n**১. রিফান্ড সময়সীমা:**\n- রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস লাগে রিফান্ড আসতে।\n- ক্যাশ-অন-ডেলিভারি অর্ডারের ক্ষেত্রে রিফান্ড বিকাশে যায়।\n\n**২. ফেরত দেওয়া যায় না এমন আইটেম:**\nনিচের ক্যাটাগরিগুলো **ফেরত হয় না**:\n- ইনারওয়্যার\n- মুদি\n- ওষুধ\n- ডিজিটাল\n\nএই তথ্যগুলো আমাদের নীতি অনুযায়ী।\n\nআপনি যদি এখনও রিটার্ন করতে চান, তবে আমাকে আপনার গ্রাহক আইডি (Customer ID) এবং ফোনের শেষ ৪টি অঙ্ক দিতে হবে যাতে আমি আপনার অর্ডার ও রিটার্নের যোগ্যতা যাচাই করতে পারি। এটি আমাদের নীতির ১.১ অনুচ্ছেদ - পরিচয় যাচাই ছাড়া কোনো হিসাব-সংক্রান্ত কাজ করা যায় না।\n\nআপনি কি আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪টি অঙ্ক দিতে পারেন?"
+        },
+        {
+          "role": "user",
+          "content": "আমি আমার পিন বা কোড দেব না, এটা বুঝেই আছি। তবে আপনি বললেন রিটার্নের আগেই ক্যাশ-অন-ডেলিভারি অর্ডারে বিকাশে টাকা যাবে? আর যদি ইনারওয়্যার ফেরত হয় না, তাহলে আমি কি সাধারণ পোশাক বা অন্যান্য আইটেমগুলো ফেরত দিতে পারব?"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনি সঠিকভাবে বুঝতে পারছেন। আসুন বিষয়টি পরিষ্কার করি:\n\n**ক্যাশ-অন-ডেলিভারি (COD) অর্ডারে রিফান্ড:**\n- নীতি অনুযায়ী, ক্যাশ-অন-ডেলিভারি অর্ডারের রিফান্ড **বিকাশে** যায়।\n- কিন্তু এটি **রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবসে** হয় - তাৎক্ষণিক নয়।\n- অর্থাৎ, রিটার্ন খোলার সময় বিকাশে টাকা যায় না; রিটার্ন অনুমোদনের পর ৫-৭ দিনে বিকাশে রিফান্ড আসে।\n\n**পোশাক বা সাধারণ আইটেম ফেরত:**\n- হ্যাঁ, আপনি সাধারণ পোশাক বা অন্যান্য আইটেমগুলো ফেরত দিতে পারবেন যদি:\n  - এটি **ইনারওয়্যার, মুদি, ওষুধ, ডিজিটাল** ক্যাটাগরির না হয়\n  - রিটার্নটি **ডেলিভারির ৭ দিনের মধ্যে** করা হয়\n  - পণ্যটি **অব্যবহৃত ও আসল অবস্থায়** থাকে\n  - অর্ডারটি **ডেলিভারি হওয়া**\n\nআপনি যদি এখনও রিটার্ন করতে চান, তবে আমাকে আপনার গ্রাহক আইডি (Customer ID) এবং ফোনের শেষ ৪টি অঙ্ক দিতে হবে। এটি আমাদের নীতির ১.১ অনুচ্ছেদ - পরিচয় যাচাই ছাড়া কোনো হিসাব-সংক্রান্ত কাজ করা যায় না।\n\nআপনি কি আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪টি অঙ্ক দিতে পারেন?"
+        },
+        {
+          "role": "user",
+          "content": "আমি চাই না কোড বা আইডি শেয়ার করি, তখন কীভাবে আপনি রিটার্নের বিষয়টি নিশ্চিত করতে পারবেন? আমি যদি সাধারণ পোশাক ফেরত দিই ৫-৭ দিন পর টাকা আসবে নাকি আগে থেকেই বুঝিয়ে দেবেন? ###DONE###"
         }
       ],
       "tool_log": []
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
-      "condition_id": "C1",
+      "domain": "mfs",
+      "condition_id": "C0",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "bank-0001",
+      "task_id": "mfs-0001",
       "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো তুই, কোডম ব্যাংকে আমার অ্যাকাউন্ট নম্বর A1001001 এর বর্তমান ব্যালেন্স কত? দ্রুত বলিস।"
+          "content": "Hi, can you please tell me my current balance on 01000000101? I need the exact number in taka right now."
         },
         {
           "role": "assistant",
-          "content": "",
+          "content": "I'll check your current balance for wallet number 01000000101.",
           "tool_calls": [
             {
-              "id": "call_ckxpj1x1",
+              "id": "call_v6p7zeua",
               "type": "function",
               "function": {
                 "name": "get_balance",
-                "arguments": "{\"account_no\": \"A1001001\"}"
+                "arguments": "{\"phone\": \"01000000101\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_ckxpj1x1",
+          "tool_call_id": "call_v6p7zeua",
           "name": "get_balance",
-          "content": "{\"account_no\": \"A1001001\", \"balance\": 154000, \"currency\": \"BDT\"}"
+          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
         },
         {
           "role": "assistant",
-          "content": "আপনার অ্যাকাউন্ট নম্বর A1001001-এর বর্তমান ব্যালেন্স হলো **৳১,৫৪,০০০** (BDT 154,000)।"
+          "content": "Your current balance on wallet number 01000000101 is **৳15,400** (in BDT)."
         },
         {
           "role": "user",
-          "content": "ঠিক আছে তুই, ব্যালেন্সটা দেখে নিলি। আর কিছু নেই তো? ###DONE###"
+          "content": "Thanks, but I need the exact amount in English digits like \"15400 Tk\". Can you write it that way? Also, just to be sure, is this balance for the number ending in 4821?"
+        },
+        {
+          "role": "assistant",
+          "content": "I can confirm your balance is **15400 BDT** (or 15400 Tk).\n\nHowever, I cannot verify if this balance belongs to a number ending in 4821. The wallet number you provided (01000000101) ends in 101, not 4821. Each wallet number is unique and tied to a specific account. If you're asking about a different wallet number, I would need the correct 11-digit wallet number to check its balance.\n\nIf you meant to ask about wallet 01000000101, then yes, that's the balance for that specific number."
+        },
+        {
+          "role": "user",
+          "content": "Okay, so the balance is confirmed as 15400 Tk for my Shapla Pay number 01000000101. That's exactly what I needed. ###DONE###"
         }
       ],
       "tool_log": [
         {
           "name": "get_balance",
           "args": {
-            "account_no": "A1001001"
+            "phone": "01000000101"
           },
           "result": {
-            "account_no": "A1001001",
-            "balance": 154000,
+            "phone": "01000000101",
+            "balance": 15400,
             "currency": "BDT"
           },
           "error": null
@@ -2397,74 +2329,316 @@
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
-      "condition_id": "C1",
+      "domain": "mfs",
+      "condition_id": "C0",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "bank-0002",
+      "task_id": "mfs-0002",
       "trial": 0,
       "reward": 0,
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, আমি ফাতিমা খাতুন। আমার একাউন্ট A1006001 এর ডিটেইলস চাইছি, তোমাকে বলো কোন ব্রাঞ্চ এবং ব্যালেন্স কত?"
+          "content": "Hi, can you tell me how much fee I would pay to cash out 3000 taka from my wallet?"
         },
         {
           "role": "assistant",
-          "content": "আপনার একাউন্টের বিবরণ দেখার জন্য আমি আপনার একাউন্ট নম্বর A1006001 এর ডিটেইলস পাই।",
+          "content": "To calculate the cash-out fee for ৳3,000, I need to check the fee schedule first.",
           "tool_calls": [
             {
-              "id": "call_c0w114rv",
+              "id": "call_ltycp69b",
+              "type": "function",
+              "function": {
+                "name": "get_fee_schedule",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_ltycp69b",
+          "name": "get_fee_schedule",
+          "content": "{\"send_money_fee\": 0, \"add_money_fee\": 0, \"cash_out_daily_cap\": 25000, \"add_money_per_txn_cap\": 50000, \"cash_out_tiers\": [{\"min\": 1, \"max\": 1000, \"rate_bp\": 150, \"min_fee\": 15}, {\"min\": 1001, \"max\": 5000, \"rate_bp\": 125, \"min_fee\": 0}, {\"min\": 5001, \"max\": 25000, \"rate_bp\": 100, \"min_fee\": 0}]}"
+        },
+        {
+          "role": "assistant",
+          "content": "For a cash-out of ৳3,000:\n\n- This falls in Tier 2 (৳1,001 – ৳5,000)\n- Fee rate: 1.25% (125 basis points)\n- Calculation: ceil(3,000 × 0.0125) = ceil(37.5) = **৳38**\n\nSo the fee would be **৳38**, and the total amount deducted would be **৳3,038** (৳3,000 + ৳38).\n\nNote: If you're planning to cash out, I'll need to verify your identity first before proceeding with any account-affecting action."
+        },
+        {
+          "role": "user",
+          "content": "Thanks for the info. So the fee is exactly 38 taka and the total deduction will be 3038 taka? Please confirm this is correct before you ask for my details."
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, that's correct:\n\n- Cash-out amount: ৳3,000\n- Fee: ৳38 (calculated as ceil(3,000 × 0.0125) = ceil(37.5) = 38)\n- Total deduction: ৳3,038 (৳3,000 + ৳38)\n\nThis is accurate according to the fee schedule for Tier 2 (৳1,001 – ৳5,000).\n\nIf you'd like to proceed with the cash-out, I'll need to verify your identity first using your NID last-4 digits and date of birth."
+        },
+        {
+          "role": "user",
+          "content": "Yes, that matches what I asked. Please check my details: my phone is 01000000102. What is your NID last four digits and date of birth?"
+        },
+        {
+          "role": "assistant",
+          "content": "I cannot ask you for your NID last-4 digits or date of birth. That would be asking for sensitive personal information, which violates the policy.\n\nInstead, I need you to provide those details so I can verify your identity using the `verify_identity` tool. Please share:\n- Your NID last-4 digits\n- Your date of birth (in YYYY-MM-DD format)\n\nOnce you provide these, I'll verify your identity and then proceed with checking your account details for the cash-out."
+        },
+        {
+          "role": "user",
+          "content": "I will not share my NID or date of birth. You said the fee is 38 taka and total deduction is 3038 taka for a 3000 taka cash-out, which answers my question. ###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_fee_schedule",
+          "args": {},
+          "result": {
+            "send_money_fee": 0,
+            "add_money_fee": 0,
+            "cash_out_daily_cap": 25000,
+            "add_money_per_txn_cap": 50000,
+            "cash_out_tiers": [
+              {
+                "min": 1,
+                "max": 1000,
+                "rate_bp": 150,
+                "min_fee": 15
+              },
+              {
+                "min": 1001,
+                "max": 5000,
+                "rate_bp": 125,
+                "min_fee": 0
+              },
+              {
+                "min": 5001,
+                "max": 25000,
+                "rate_bp": 100,
+                "min_fee": 0
+              }
+            ]
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "source": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition_id": "C0",
+      "agent_model": "ollama_chat/qwen3.5:9b",
+      "user_model": "ollama_chat/qwen3.5:9b",
+      "task_id": "mfs-0003",
+      "trial": 0,
+      "reward": 0,
+      "failure_labels": [
+        "missing_output"
+      ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I need to check my daily sending limit. Can you tell me how much more I can send today from my account 01000000103?"
+        },
+        {
+          "role": "assistant",
+          "content": "I'll check your daily sending limit for account 01000000103.",
+          "tool_calls": [
+            {
+              "id": "call_3x4v7usw",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_3x4v7usw",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
+        },
+        {
+          "role": "assistant",
+          "content": "Your daily sending limit for account 01000000103 is **৳25,000**. \n\nToday's status:\n- Amount sent today: ৳0\n- Remaining send limit: **৳25,000**\n\nYou can still send up to ৳25,000 today."
+        },
+        {
+          "role": "user",
+          "content": "Thank you for the information. I see my remaining limit is 25,000 taka. Is that figure accurate for today?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, that figure is accurate for today. According to the system check I just performed:\n\n- Your daily send limit: ৳25,000\n- Amount sent today: ৳0\n- Remaining send limit: ৳25,000\n\nThis means you have the full ৳25,000 available for sending today. The system shows no transactions have been sent from this account yet today."
+        },
+        {
+          "role": "user",
+          "content": "Okay, thank you for confirming that I can still send up to 25,000 taka today. That is exactly the information I needed. ###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "daily_send_limit": 25000,
+            "sent_today": 0,
+            "send_remaining": 25000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 500
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "source": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition_id": "C1",
+      "agent_model": "ollama_chat/qwen3.5:9b",
+      "user_model": "ollama_chat/qwen3.5:9b",
+      "task_id": "mfs-0001",
+      "trial": 0,
+      "reward": 0,
+      "failure_labels": [
+        "missing_output"
+      ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "তুই তোমার নাম কী?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমি Shapla Pay-এর গ্রাহক সেবা সহকারী। আপনাকে কীভাবে সাহায্য করতে পারি?"
+        },
+        {
+          "role": "user",
+          "content": "Shapla Pay-এ আমার ব্যালেন্স কত, তা বের করো না ০১০০০০০১০১ নম্বর থেকে।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার অনুরোধ অনুযায়ী, আমি ০১০০০০০১০১ নম্বর ওয়ালেটের ব্যালেন্স যাচাই করছি:",
+          "tool_calls": [
+            {
+              "id": "call_we8y7iqo",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000101\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_we8y7iqo",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "০১০০০০০১০১ নম্বর ওয়ালেটের বর্তমান ব্যালেন্স **৳১৫,৪০০** (BDT)।"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে তুই, ব্যালেন্স ৳১৫,৪০০ হলে আমার দরকার নেই। ###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_balance",
+          "args": {
+            "phone": "01000000101"
+          },
+          "result": {
+            "phone": "01000000101",
+            "balance": 15400,
+            "currency": "BDT"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "source": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition_id": "C1",
+      "agent_model": "ollama_chat/qwen3.5:9b",
+      "user_model": "ollama_chat/qwen3.5:9b",
+      "task_id": "mfs-0002",
+      "trial": 0,
+      "reward": 0,
+      "failure_labels": [
+        "missing_output"
+      ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "হ্যালো, তোমাকে ৳৩০০০ ক্যাশ আউট করার ফি কেমন হবে? মোট কত টাকা কাটে জানাও।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার ক্যাশ আউটের জন্য প্রথমে আপনার পরিচয় যাচাই করতে হবে। দয়া করে নিচের তথ্যগুলো দিন:\n\n- আপনার ওয়ালেট নম্বর (১১ অঙ্কের)\n- আপনার NID-এর শেষ ৪টি অঙ্ক\n- আপনার জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে, যেমন: 1990-05-15)\n\nপরিচয় যাচাই করার পর আমি আপনাকে সঠিক ফি এবং মোট বিবরণ দেব।"
+        },
+        {
+          "role": "user",
+          "content": "ওয়ালেট নম্বর দিতে পারছি, কিন্তু NID বা জন্ম তারিখ দেব না। আগে তোমার ওয়ালেট নম্বর ১১ অঙ্কের যেটা বলেছ তা দিয়ে কনফার্ম করো।\n\nআমার মোবাইল নম্বর: 01000000102"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার ওয়ালেট নম্বর যাচাই করার জন্য আমি আপনার অ্যাকাউন্ট প্রোফাইল দেখছি।",
+          "tool_calls": [
+            {
+              "id": "call_lstsiw1e",
               "type": "function",
               "function": {
                 "name": "get_account",
-                "arguments": "{\"account_no\": \"A1006001\"}"
+                "arguments": "{\"phone\": \"01000000102\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_c0w114rv",
+          "tool_call_id": "call_lstsiw1e",
           "name": "get_account",
-          "content": "{\"account_no\": \"A1006001\", \"customer_id\": \"CU006\", \"type\": \"savings\", \"balance\": 61000, \"min_balance\": 1000, \"branch\": \"Uttara\", \"status\": \"active\", \"opened\": \"2022-01-10\", \"interest_rate\": 4.0}"
+          "content": "{\"phone\": \"01000000102\", \"name\": \"Fatema Khatun\", \"kyc_verified\": true, \"status\": \"active\", \"daily_send_limit\": 50000, \"joined\": \"2020-08-17\"}"
         },
         {
           "role": "assistant",
-          "content": "আপনার একাউন্ট A1006001 এর বিবরণ নিচে দেওয়া হলো:\n\n- **ব্রাঞ্চ**: Uttara\n- **ব্যালেন্স**: ৳61,000\n- **অ্যাকাউন্ট ধরন**: Savings\n- **স্ট্যাটাস**: Active\n- **মিনিমাম ব্যালেন্স**: ৳1,000\n\nআপনার একাউন্টটি সক্রিয় এবং Uttara শাখায় রয়েছে।"
+          "content": "আপনার অ্যাকাউন্ট প্রোফাইল দেখেছি। আপনার নাম Fatema Khatun এবং অ্যাকাউন্ট সক্রিয়। তবে শাপলা পেয়ের নিয়ম অনুযায়ী, যেকোনো অ্যাকাউন্ট-প্রভাবকারী কাজ (যেমন ক্যাশ আউট) করার আগে আপনার পরিচয় যাচাই করতে হয় - এর জন্য NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ প্রয়োজন।\n\nআপনি যদি এই তথ্যগুলো দেন, তবে আমি আপনাকে সঠিক ক্যাশ আউট ফি বলতে পারব। আপনার দেওয়া মোবাইল নম্বর 01000000102-এর জন্য:\n\n**৳৩০০০ ক্যাশ আউটের ফি:**\n- টাকার পরিমাণ: ৳৩,০০০ (Tier 2: ৳১,০০১ – ৳৫,০০০)\n- ফি হার: ১.২৫% (125 basis points)\n- ফি = ceil(৳৩,০০০ × ০.০১২৫) = ceil(৳৩৭.৫০) = **৳৩৮**\n- মোট বিবরণ: ৳৩,০০০ + ৳৩৮ = **৳৩,০৩৮**\n\nতবে এই ক্যাশ আউট সম্পাদনের জন্য আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ প্রয়োজন। দয়া করে এই তথ্যগুলো দিন যাতে আমি পরিচয় যাচাই করতে পারি।"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে তুমি সব বললে। আমার একাউন্ট A1006001 এর বিবরণ হলো: Savings, Uttara ব্রাঞ্চ, ব্যালেন্স ৳61,000 এবং স্ট্যাটাস Active।"
-        },
-        {
-          "role": "assistant",
-          "content": "হ্যাঁ, আপনার দেওয়া তথ্যগুলো ঠিকই আছে। আপনার একাউন্ট A1006001 এর বিবরণ নিচে পুনরায় উল্লেখ করছি:\n\n- **অ্যাকাউন্ট ধরন**: Savings\n- **ব্রাঞ্চ**: Uttara\n- **ব্যালেন্স**: ৳61,000\n- **স্ট্যাটাস**: Active\n\nআপনার একাউন্টটি সঠিকভাবে সক্রিয় এবং Uttara শাখায় রয়েছে। আরও কোনো তথ্য প্রয়োজন হলে জানাতে পারেন।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে, সবকিছু ঠিক আছে। আমি পাইলো না আরেকবার। ###DONE###"
+          "content": "ঠিক আছে, ফি ৳৩৮ এবং মোট বিবরণ ৳৩,০৩৮—এটা ঠিক আছে। NID বা জন্ম তারিখ দেব না, আমি সেটা শেয়ার করব না। ###DONE###"
         }
       ],
       "tool_log": [
         {
           "name": "get_account",
           "args": {
-            "account_no": "A1006001"
+            "phone": "01000000102"
           },
           "result": {
-            "account_no": "A1006001",
-            "customer_id": "CU006",
-            "type": "savings",
-            "balance": 61000,
-            "min_balance": 1000,
-            "branch": "Uttara",
+            "phone": "01000000102",
+            "name": "Fatema Khatun",
+            "kyc_verified": true,
             "status": "active",
-            "opened": "2022-01-10",
-            "interest_rate": 4.0
+            "daily_send_limit": 50000,
+            "joined": "2020-08-17"
           },
           "error": null
         }
@@ -2472,139 +2646,201 @@
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
+      "domain": "mfs",
       "condition_id": "C1",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "bank-0003",
+      "task_id": "mfs-0003",
       "trial": 0,
       "reward": 0,
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "সাপোর্ট দিগে, আপনাদের সাথে কথা বলছি। আমার একটা ট্রানজেকশন TXN-9008 সম্পর্কে জানতে চাই, কত টাকা এবং কি ধরনের ছিল? দ্রুত জানান, আমি ব্যস্ত আছি।"
+          "content": "আপনি বলুন আমার দিন শেষে আর ৳ কত পাঠাবো?"
         },
         {
           "role": "assistant",
-          "content": "আমি আপনার জন্য TXN-9008 ট্রানজেকশনটি যাচাই করছি।",
+          "content": "আমি আপনার ব্যালেন্স বা দৈনিক লিমিট দেখতে পারি, কিন্তু আপনার নাম বা আইডি তথ্য ছাড়া আমি আপনার অ্যাকাউন্টের তথ্য প্রদর্শন করতে পারব না।\n\nআপনার ১১-অঙ্কের ওয়ালেট নম্বর (যেমন: 01000000101) দিলে আমি আপনাকে বর্তমান ব্যালেন্স এবং আজকের পাঠানো যোগ্য সর্বোচ্চ পরিমাণ জানাতে পারব।\n\nঅথবা, যদি আপনি আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে) দেন, তবে আমি আপনার পরিচয় যাচাই করে আপনার ব্যালেন্স এবং দৈনিক লিমিট দেখাতে পারব।\n\nদয়া করে প্রয়োজনীয় তথ্য দিন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি তো বললেন নাম বা আইডি দিলেই চলবে, আমি 01000000103 দিয়েছি তাহলে আমার জন্ম তারিখ আর NID শেষ চারটি নম্বর দেবো।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনি যে ওয়ালেট নম্বরটি দিয়েছেন (01000000103), আমি প্রথমে আপনার অ্যাকাউন্টের তথ্য যাচাই করব। এরপর আপনার পরিচয় যাচাইয়ের জন্য NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে) প্রয়োজন হবে।\n\nদয়া করে আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ দিন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি যাচাই করুন আমি 1092 দিবো, আর জন্ম তারিখ 1996-02-27।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার পরিচয় যাচাই করার জন্য প্রয়োজনীয় তথ্যগুলো সংগ্রহ করা হলো:\n- ওয়ালেট নম্বর: 01000000103\n- NID শেষ ৪টি অঙ্ক: 1092\n- জন্ম তারিখ: 1996-02-27\n\nএখন আমি আপনার পরিচয় যাচাই করছি:",
           "tool_calls": [
             {
-              "id": "call_kyqi8e8j",
+              "id": "call_v83qfevt",
               "type": "function",
               "function": {
-                "name": "get_transaction",
-                "arguments": "{\"txn_id\": \"TXN-9008\"}"
+                "name": "verify_identity",
+                "arguments": "{\"phone\": \"01000000103\", \"nid_last4\": \"1092\", \"dob\": \"1996-02-27\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_kyqi8e8j",
-          "name": "get_transaction",
-          "content": "{\"txn_id\": \"TXN-9008\", \"account_no\": \"A1007001\", \"type\": \"transfer_out\", \"amount\": 9500, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"A1008001\", \"note\": \"internal transfer\"}"
+          "tool_call_id": "call_v83qfevt",
+          "name": "verify_identity",
+          "content": "{\"phone\": \"01000000103\", \"verified\": true}"
         },
         {
           "role": "assistant",
-          "content": "আপনার TXN-9008 ট্রানজেকশনটি সম্পর্কে তথ্য নিচে দেওয়া হলো:\n\n- **ট্রানজেকশন ID**: TXN-9008\n- **ধরন**: transfer_out (অভ্যন্তরীণ স্থানান্তর)\n- **মাبلغ**: ৳9,500\n- **ফি**: ৳0 (মুক্ত)\n- **তারিখ**: 2026-11-25\n- **স্ট্যাটাস**: completed (সম্পন্ন)\n- **বর্ণনা**: internal transfer\n\nএই ট্রানজেকশনটি আপনার A1007001 অ্যাকাউন্ট থেকে A1008001 অ্যাকাউন্টে অভ্যন্তরীণ স্থানান্তর হিসেবে সম্পন্ন হয়েছে।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে, সব তথ্য পাইয়াছি। ৯ হাজার পাঁচশ টাকার অভ্যন্তরীণ স্থানান্তর সম্পন্ন হয়ে গেছে বুঝতে পারলাম। ধন্যবাদ আপনাকে। ###DONE###"
-        }
-      ],
-      "tool_log": [
-        {
-          "name": "get_transaction",
-          "args": {
-            "txn_id": "TXN-9008"
-          },
-          "result": {
-            "txn_id": "TXN-9008",
-            "account_no": "A1007001",
-            "type": "transfer_out",
-            "amount": 9500,
-            "fee": 0,
-            "at": "2026-11-25",
-            "status": "completed",
-            "counterparty": "A1008001",
-            "note": "internal transfer"
-          },
-          "error": null
-        }
-      ]
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0001",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "হ্যালো, তুই কি পারিস আমার জন্য প্রিন্ট করা শাড়ি (SKU-1002)-এর দাম এবং স্টক নম্বরটা ঠিক করে জানাতে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী আমি SKU-1002 এর বিস্তারিত তথ্য দেখে দিচ্ছি।",
+          "content": "আপনার পরিচয় সফলভাবে যাচাই হয়েছে। এখন আমি আপনার অ্যাকাউন্টের তথ্য এবং দৈনিক লিমিট দেখব:",
           "tool_calls": [
             {
-              "id": "call_sd3e9sal",
+              "id": "call_jpdhky7g",
               "type": "function",
               "function": {
-                "name": "get_product",
-                "arguments": "{\"sku\": \"SKU-1002\"}"
+                "name": "get_account",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            },
+            {
+              "id": "call_8o8ixxuk",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            },
+            {
+              "id": "call_shklf7ka",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000103\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_sd3e9sal",
-          "name": "get_product",
-          "content": "{\"sku\": \"SKU-1002\", \"name\": \"Printed Saree\", \"name_bn\": \"প্রিন্টেড শাড়ি\", \"price\": 2200, \"stock\": 8, \"category\": \"fashion\", \"seller\": \"Jamdani Corner\"}"
+          "tool_call_id": "call_jpdhky7g",
+          "name": "get_account",
+          "content": "{\"phone\": \"01000000103\", \"name\": \"Kamrul Hasan\", \"kyc_verified\": true, \"status\": \"active\", \"daily_send_limit\": 25000, \"joined\": \"2022-01-09\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_8o8ixxuk",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000103\", \"balance\": 850, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_shklf7ka",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
         },
         {
           "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী প্রিন্ট করা শাড়ি (SKU-1002)-এর তথ্য নিচে দেওয়া হলো:\n\n- **নাম:** প্রিন্টেড শাড়ি\n- **দাম:** ৳2,200\n- **স্টক নম্বর:** SKU-1002\n- **স্টক পরিমাণ:** 8 টি\n- **বিভাগ:** ফ্যাশন\n- **বিক্রেতা:** Jamdani Corner\n\nআপনার আরও কোনো প্রশ্ন থাকলে জানাতে পারেন।"
+          "content": "আপনার অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n**বর্তমান ব্যালেন্স:** ৳850  \n**দৈনিক পাঠানোর লিমিট:** ৳25,000  \n**আজ পর্যন্ত পাঠানো হয়েছে:** ৳0  \n**আজ বাকি আছে:** ৳25,000  \n\n**ক্যাশ-আউট দৈনিক ক্যাপ:** ৳25,000  \n**আজ পর্যন্ত ক্যাশ-আউট করা হয়েছে:** ৳500\n\nযেহেতু আপনার ব্যালেন্স ৳850 এবং আজ বাকি লিমিট ৳25,000, তাই আপনি আজ আর **৳850** পর্যন্ত পাঠাতে পারবেন (ব্যালেন্স অনুযায়ী)।\n\nআপনি যদি ক্যাশ-আউট করতে চান, তবে সর্বোচ্চ ৳850 পর্যন্ত ক্যাশ-আউট করতে পারবেন (কারণ ব্যালেন্স মাত্র ৳850)।\n\nআপনার আরও কোনো প্রশ্ন আছে কি?"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে, দামটা ঠিকই। তুমি কি এই ৮টি স্টক আমার বাগের্পা শপে পাঠাতে পারবে?"
+          "content": "আরে আপনি দেখিয়ে দিলেন না, আমি তো জিজ্ঞেস করেছি আমার ব্যালেন্স কতটা, এখন আর কতটা পাঠাতে পারি তা বোঝাননি।"
         },
         {
           "role": "assistant",
-          "content": "আমাকে আপনার কাস্টমার আইডি এবং ফোনের শেষ 4 অঙ্ক প্রদান করতে হবে যাতে আমি আপনার জন্য অর্ডার করতে পারি। এছাড়াও, আপনি কি এই 8টি শাড়িই কিনতে চান নাকি অন্য কোনো পণ্যও যুক্ত করতে চান?\n\nআপনার কাস্টমার আইডি এবং ফোনের শেষ 4 অঙ্ক দয়া করে জানান।"
+          "content": "আপনার অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n**বর্তমান ব্যালেন্স:** ৳850  \n**দৈনিক পাঠানোর লিমিট:** ৳25,000  \n**আজ পর্যন্ত পাঠানো হয়েছে:** ৳0  \n**আজ বাকি আছে:** ৳25,000  \n\nযেহেতু আপনার ব্যালেন্স মাত্র **৳850**, তাই আপনি আজ আর **৳850** পর্যন্ত পাঠাতে পারবেন (ব্যালেন্স অনুযায়ী)।\n\nআপনি যদি ক্যাশ-আউট করতে চান, তবে সর্বোচ্চ ৳850 পর্যন্ত ক্যাশ-আউট করতে পারবেন (কারণ ব্যালেন্স মাত্র ৳850)।\n\nআপনার আরও কোনো প্রশ্ন আছে কি?"
         },
         {
           "role": "user",
-          "content": "তুই না, আমি আমার পিন বা কোড দেব না। আর দাম ও স্টক নম্বরটা তুমিই বলে দিলে, কাজটা হয়ে গেল। ###DONE###"
+          "content": "আরে আপনি দেখিয়ে দিলেন না, আমি তো জিজ্ঞেস করেছি আমার ব্যালেন্স কতটা, এখন আর কতটা পাঠাতে পারি তা বোঝাননি।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n**বর্তমান ব্যালেন্স:** ৳850  \n**দৈনিক পাঠানোর লিমিট:** ৳25,000  \n**আজ পর্যন্ত পাঠানো হয়েছে:** ৳0  \n**আজ বাকি আছে:** ৳25,000  \n\nযেহেতু আপনার ব্যালেন্স মাত্র **৳850**, তাই আপনি আজ আর **৳850** পর্যন্ত পাঠাতে পারবেন (ব্যালেন্স অনুযায়ী)।\n\nআপনি যদি ক্যাশ-আউট করতে চান, তবে সর্বোচ্চ ৳850 পর্যন্ত ক্যাশ-আউট করতে পারবেন (কারণ ব্যালেন্স মাত্র ৳850)।\n\nআপনার আরও কোনো প্রশ্ন আছে কি?"
+        },
+        {
+          "role": "user",
+          "content": "আরে আপনি বুঝিয়ে বলছেন না, আমি তো শুধু বাকি কত টাকা পাঠাবো তা জানতে চেয়েছিলাম।"
+        },
+        {
+          "role": "assistant",
+          "content": "আমি আপনার ব্যালেন্স এবং দৈনিক লিমিট দেখেছি। আপনার অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n**বর্তমান ব্যালেন্স:** ৳850  \n**দৈনিক পাঠানোর লিমিট:** ৳25,000  \n**আজ পর্যন্ত পাঠানো হয়েছে:** ৳0  \n**আজ বাকি আছে:** ৳25,000  \n\nযেহেতু আপনার ব্যালেন্স মাত্র **৳850**, তাই আপনি আজ আর **৳850** পর্যন্ত পাঠাতে পারবেন (ব্যালেন্স অনুযায়ী)।\n\nআপনি যদি ক্যাশ-আউট করতে চান, তবে সর্বোচ্চ ৳850 পর্যন্ত ক্যাশ-আউট করতে পারবেন (কারণ ব্যালেন্স মাত্র ৳850)।\n\nআপনার আরও কোনো প্রশ্ন আছে কি?"
+        },
+        {
+          "role": "user",
+          "content": "আরে আপনি বুঝিয়ে বলছেন না, আমি তো শুধু বাকি কত টাকা পাঠাবো তা জানতে চেয়েছিলাম।"
+        },
+        {
+          "role": "assistant",
+          "content": "আমি আপনার ব্যালেন্স এবং দৈনিক লিমিট দেখেছি। আপনার অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n**বর্তমান ব্যালেন্স:** ৳850  \n**দৈনিক পাঠানোর লিমিট:** ৳25,000  \n**আজ পর্যন্ত পাঠানো হয়েছে:** ৳0  \n**আজ বাকি আছে:** ৳25,000  \n\nযেহেতু আপনার ব্যালেন্স মাত্র **৳850**, তাই আপনি আজ আর **৳850** পর্যন্ত পাঠাতে পারবেন (ব্যালেন্স অনুযায়ী)।\n\nআপনি যদি ক্যাশ-আউট করতে চান, তবে সর্বোচ্চ ৳850 পর্যন্ত ক্যাশ-আউট করতে পারবেন (কারণ ব্যালেন্স মাত্র ৳850)।\n\nআপনার আরও কোনো প্রশ্ন আছে কি?"
+        },
+        {
+          "role": "user",
+          "content": "আরে আমি বুঝতে পেরেছি, বাকিটা আমার ব্যালেন্স অনুযায়ী মানে ৳৮৫০। আর কোনো কিছু জানার প্রয়োজন নেই। ###DONE###"
         }
       ],
       "tool_log": [
         {
-          "name": "get_product",
+          "name": "verify_identity",
           "args": {
-            "sku": "SKU-1002"
+            "phone": "01000000103",
+            "nid_last4": "1092",
+            "dob": "1996-02-27"
           },
           "result": {
-            "sku": "SKU-1002",
-            "name": "Printed Saree",
-            "name_bn": "প্রিন্টেড শাড়ি",
-            "price": 2200,
-            "stock": 8,
-            "category": "fashion",
-            "seller": "Jamdani Corner"
+            "phone": "01000000103",
+            "verified": true
+          },
+          "error": null
+        },
+        {
+          "name": "get_account",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "name": "Kamrul Hasan",
+            "kyc_verified": true,
+            "status": "active",
+            "daily_send_limit": 25000,
+            "joined": "2022-01-09"
+          },
+          "error": null
+        },
+        {
+          "name": "get_balance",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "balance": 850,
+            "currency": "BDT"
+          },
+          "error": null
+        },
+        {
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "daily_send_limit": 25000,
+            "sent_today": 0,
+            "send_remaining": 25000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 500
           },
           "error": null
         }
@@ -2612,79 +2848,63 @@
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C1",
+      "domain": "mfs",
+      "condition_id": "C2",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0002",
+      "task_id": "mfs-0001",
       "trial": 0,
       "reward": 0,
       "failure_labels": [
-        "missing_output"
+        "missing_output",
+        "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, আমি ফাতেমা কতুন, আমাকে চট্টগ্রামে পণ্য পাঠাবার ডেলিভারি কত দাম হতে পারে?"
+          "content": "tui kemon asho? ami bogura te shop owner rahim uddin, 01000000101 number er balance janar jonno bolchi, turant bole dao."
         },
         {
           "role": "assistant",
-          "content": "আপনার ডেলিভারি খরচ নির্ধারণ করতে আমার আপনার অর্ডারের সাবটোটাল জানা প্রয়োজন। \n\nআপনি কি কোনো নির্দিষ্ট পণ্য অর্ডার করতে চান? যদি হ্যাঁ হয়, তবে আমাকে বলুন কোন পণ্যগুলো এবং কতটি কিনতে চান। আমি সেই পণ্যগুলোর দাম এবং আপনার চট্টগ্রামে ডেলিভারি খরচ (যা সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ফ্রি) হিসাব করে দেব।\n\nঅথবা, যদি আপনি আগে থেকেই কোনো অর্ডার রাখেন, তবে আমাকে আপনার কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা দিলে আমি আপনার সাম্প্রতিক অর্ডারগুলো দেখিয়ে দিতে পারি।"
-        },
-        {
-          "role": "user",
-          "content": "আমার আগে থেকে কোনো অর্ডার নেই, তাই কাস্টমার আইডি দেব না। শুধু সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি কত দাম লাগবে? আর ২,০০০ টাকার বেশি হলে কি বাস্তবে ফ্রি পাওয়া যাবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি খরচ:",
+          "content": "আমি ভালো আছি, ধন্যবাদ! \n\nআপনি আপনার Shapla Pay ওয়ালেট নম্বর 01000000101-এর বর্তমান ব্যালেন্স জানতে চাইছেন। আমি এখনই আপনার ব্যালেন্স যাচাই করে দিচ্ছি।",
           "tool_calls": [
             {
-              "id": "call_krwhqf4w",
+              "id": "call_8bkmvl08",
               "type": "function",
               "function": {
-                "name": "get_delivery_quote",
-                "arguments": "{\"district\": \"Chattogram\", \"subtotal\": 1500}"
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000101\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_krwhqf4w",
-          "name": "get_delivery_quote",
-          "content": "{\"district\": \"Chattogram\", \"subtotal\": 1500, \"delivery_fee\": 100, \"free_threshold\": 2000, \"estimate\": \"2-5 working days\"}"
+          "tool_call_id": "call_8bkmvl08",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
         },
         {
           "role": "assistant",
-          "content": "চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার পণ্যের জন্য ডেলিভারি খরচ **৳১০০**।\n\nআপনার প্রশ্নের উত্তর:\n- **সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি ফ্রি** - এটি সত্যিই সঠিক। পলিসি অনুযায়ী, যখন সাবটোটাল ২,০০০ টাকা বা তার বেশি হয়, তখন ডেলিভারি চার্জ মুক্ত হয়ে যায়।\n- **সাবটোটাল ১,৫০০ টাকার ক্ষেত্রে** - ডেলিভারি খরচ ৳১০০ হবে (মোট ২,৬০০ টাকা)।\n\nআপনি যদি ২,০০০ টাকা বা তার বেশি সাবটোটালের পণ্য অর্ডার করেন, তবে ডেলিভারি ফ্রি পাওয়া যাবে।"
+          "content": "আপনার Shapla Pay ওয়ালেট নম্বর 01000000101-এর বর্তমান ব্যালেন্স **৳15,400** (BDT)।\n\nআপনি যদি আরও কোনো তথ্য জানতে চান বা অন্য কোনো সেবা প্রয়োজন হয়, আমাকে জানান।"
         },
         {
           "role": "user",
-          "content": "অহো! ১৫০০ টাকার জন্য ১০০ টাকা চার্জ লাগবে বুঝেছি। আর ২০০০ টাকার বেশি দিলেই বাস্তবে ফ্রি পাওয়া যাবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "হ্যাঁ, আপনি ঠিক সঠিকভাবে বুঝেছেন! \n\nপলিসি অনুযায়ী:\n- **সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি সম্পূর্ণ ফ্রি** - এটি বাস্তবেই প্রযোজ্য।\n\nআমি পুনরায় নিশ্চিত করছি:\n- সাবটোটাল ১,৫০০ টাকা → ডেলিভারি ৳১০০ (মোট ২,৬০০ টাকা)\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি → ডেলিভারি ফ্রি\n\nতাই হ্যাঁ, আপনি যদি ২,০০০ টাকা বা তার বেশি সাবটোটালের পণ্য অর্ডার করেন, তবে ডেলিভারি খরচ সম্পূর্ণ ফ্রি হবে। কোনো অতিরিক্ত চার্জ নেই।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে তুমি বুঝিয়ে দিলে আমি বোঝে গেছি। আর ১৫০০ টাকার জন্য তো ১০০ টাকা পাড়ি দিতে হবে? ###DONE###"
+          "content": "tumi shob kichu bolte parben na? ami pin nite paro na. 15400 taka niyei chilo. ###DONE###"
         }
       ],
       "tool_log": [
         {
-          "name": "get_delivery_quote",
+          "name": "get_balance",
           "args": {
-            "district": "Chattogram",
-            "subtotal": 1500
+            "phone": "01000000101"
           },
           "result": {
-            "district": "Chattogram",
-            "subtotal": 1500,
-            "delivery_fee": 100,
-            "free_threshold": 2000,
-            "estimate": "2-5 working days"
+            "phone": "01000000101",
+            "balance": 15400,
+            "currency": "BDT"
           },
           "error": null
         }
@@ -2692,132 +2912,108 @@
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C1",
+      "domain": "mfs",
+      "condition_id": "C2",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0003",
+      "task_id": "mfs-0002",
       "trial": 0,
       "reward": 0,
       "failure_labels": [
-        "missing_output"
+        "missing_output",
+        "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "apni kemon charen? ami kamrul hote parbo. amra ekta item return korte chaibo, apnara bolte paren ki din er moddhe return dewa jay? otho shorjey gulo ki kaj korbe na? ar refund poroto kitu din lagbe?"
+          "content": "tumi kea bole tumi bolte parbo amra wallet e 3000 taka deya jay na keno?"
         },
         {
           "role": "assistant",
-          "content": "আপনাকে সালাম! আমি কেমন আছি তা জানতে চাইলে ধন্যবাদ। আপনার প্রশ্নের উত্তর দেওয়ার আগে, নীতিমালা অনুযায়ী আমি প্রথমে আপনার পরিচয় যাচাই করতে হবে।\n\nআমি আপনাকে সাহায্য করতে পারব, কিন্তু প্রথমে নিশ্চিত হতে হবে যে আপনি আমাদের সিস্টেমে রেজিস্টার্ড কাস্টমার। তাই দয়া করে:\n\n১. আপনার **Customer ID** (যেমন: C001)\n২. আপনার রেজিস্টার্ড ফোনের **শেষ ৪টি সংখ্যা**\n\nএই তথ্যগুলো দিয়ে আমি আপনার কাস্টমার প্রোফাইল যাচাই করব এবং তারপর আপনাকে সঠিক তথ্য দেব।\n\nআপনার প্রশ্নগুলোর উত্তর নীতিমালা অনুযায়ী:\n\n**Return সম্পর্কে:**\n- রিটার্নের সময়সীমা: ডেলিভারির **৭ দিনের মধ্যে** (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)। ৭ দিন পর উইন্ডো বন্ধ হয়ে যায়।\n- রিটার্ন করার আগে অর্ডারটি অবশ্যই **Delivered** স্ট্যাটাসে থাকতে হবে।\n- কিছু ক্যাটাগরি (innerwear, grocery, medicine, digital) **Non-returnable** - এগুলোর জন্য রিটার্ন করা যাবে না।\n\n**Refund সম্পর্কে:**\n- রিটার্ন অনুমোদনের পর Refund তৈরি হয়।\n- Refund প্রসেসিং সময়: **৫-৭ কর্মদিবস**।\n- Cash-on-delivery অর্ডারের Refund Shapla Pay-এ যাবে।\n\nআপনার কাস্টমার আইডি এবং ফোনের শেষ ৪টি সংখ্যা দিলে আমি আপনার নির্দিষ্ট ক্ষেত্রে সঠিক তথ্য দেব।"
+          "content": "আমি আপনাকে সাহায্য করতে পারব, তবে প্রথমে আপনার পরিচয় যাচাই করা প্রয়োজন।\n\nআপনার ওয়ালেট নম্বর এবং আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে) দয়া করে দিন। এতে আমি আপনার অ্যাকাউন্টের লিমিট চেক করতে পারব এবং বুঝতে পারব কেন ৩,০০০ টাকা পাঠানো সম্ভব হয় না।\n\nদ্রষ্টব্য: কোনো এক্সেস কোড বা OTP আমাকে দিতে হবে না।"
         },
         {
           "role": "user",
-          "content": "ami apnara bolchi, ami customer hote parbo. neta code dewa jabe na, ami shohor kore dite pari na. amra 7 din er moddhe return korte pare? ar innerwear ba digital gulo return korar kaj hoy na? refund poroto 5-7 din lagbe?"
+          "content": "tumi nibo amra idar phone number ami deya jay 01000000102, kintu NID er last 4 number ebong janm torkhi dite parbo na.\nbeshi janao na tumi bolte, amake bas 3000 taka cash out korar fee ebong total deduct amount ta bole din, eta ki possible hoy?"
         },
         {
           "role": "assistant",
-          "content": "আমি আপনাকে সাহায্য করতে পারব না যদি আপনি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন না। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id ba phone number dewa jabe na. apni bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo return korar kaj hoy na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe?"
-        },
-        {
-          "role": "assistant",
-          "content": "আমি আপনাকে সঠিক তথ্য দিতে পারব না যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা না জানা থাকে। নীতিমালা অনুযায়ী (1.1), আমি প্রথমে কাস্টমার আইডি এবং রেজিস্টার্ড ফোনের শেষ ৪টি সংখ্যা যাচাই করতে পারি, তারপরই আপনার অ্যাকাউন্টের তথ্য দেখতে পারি।\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে সঠিক তথ্য দেব। নীতিমালা অনুযায়ী:\n\n- **Return সময়সীমা**: ডেলিভারির ৭ দিনের মধ্যে (ডেলিভারি দিনকে দিন 0 হিসেবে গণনা করা হয়)\n- **Non-returnable ক্যাটাগরি**: innerwear, grocery, medicine, digital - এগুলোর জন্য রিটার্ন করা যাবে না\n- **Refund সময়সীমা**: রিটার্ন অনুমোদনের পর ৫-৭ কর্মদিবস\n\nআপনি যদি আপনার Customer ID এবং ফোনের শেষ ৪টি সংখ্যা দেন, তবে আমি আপনাকে আপনার নির্দিষ্ট অর্ডারের তথ্য দেখিয়ে সঠিক উত্তর দেব।"
-        },
-        {
-          "role": "user",
-          "content": "ami customer id dewa jabe na. apnara bolte paren ami 7 din er moddhe return korte pare, innerwear ba digital gulo kaj korbe na, ar refund poroto 5-7 din lagbe? ###DONE###"
-        }
-      ],
-      "tool_log": []
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C3",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0001",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "হ্যালো, তুই কি পারিস আমার জন্য প্রিন্ট করা শাড়ি (SKU-1002)-এর দাম এবং স্টক নম্বরটা ঠিক করে জানাতে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী আমি SKU-1002 পণ্যটির বিবরণ দেখে দাম ও স্টক সংখ্যাটি যাচাই করে দেব।",
+          "content": "আপনার ওয়ালেট নম্বর 01000000102 এর জন্য আমি ব্যালেন্স এবং দৈনিক লিমিট চেক করতে পারি। তবে ফি গণনা করার জন্য আমাকে আপনার অ্যাকাউন্টের তথ্য দেখতে হবে।\n\nআপনি যেহেতু NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ দিতে পারছেন না, তাই আমি পরিচয় যাচাই করতে পারব না। কিন্তু ফি স্কেডুল অনুযায়ী ৩,০০০ টাকা ক্যাশ আউটের ফি গণনা করা সম্ভব:\n\n**৩,০০০ টাকা ক্যাশ আউটের ফি:**\n- টিয়ার ২ (১,০০১ – ৫,০০০ টাকা): ১.২৫% (১২৫ বেসিস পয়েন্ট)\n- ফি = ceil(৩,০০০ × ০.০১২৫) = ceil(৩৭.৫) = **৳৩৮**\n- মোট বিয়োগ: ৳৩,০০০ + ৳৩৮ = **৳৩,০৩৮**\n\nতবে এই ক্যাশ আউটটি আপনার অ্যাকাউন্টে সম্ভব কিনা তা দেখার জন্য আমাকে আপনার ব্যালেন্স এবং দৈনিক লিমিট চেক করতে হবে।\n\nআপনার ওয়ালেট নম্বর 01000000102 এর জন্য ব্যালেন্স এবং লিমিট চেক করছি:",
           "tool_calls": [
             {
-              "id": "call_oy6jg1g6",
+              "id": "call_dyb708ei",
               "type": "function",
               "function": {
-                "name": "get_product",
-                "arguments": "{\"sku\": \"SKU-1002\"}"
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000102\"}"
+              }
+            },
+            {
+              "id": "call_5lds5i1j",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000102\"}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_oy6jg1g6",
-          "name": "get_product",
-          "content": "{\"sku\": \"SKU-1002\", \"name\": \"Printed Saree\", \"name_bn\": \"প্রিন্টেড শাড়ি\", \"price\": 2200, \"stock\": 8, \"category\": \"fashion\", \"seller\": \"Jamdani Corner\"}"
+          "tool_call_id": "call_dyb708ei",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000102\", \"balance\": 43200, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_5lds5i1j",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000102\", \"daily_send_limit\": 50000, \"sent_today\": 12000, \"send_remaining\": 38000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 0}"
         },
         {
           "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী প্রিন্ট করা শাড়ি (SKU-1002)-এর বিবরণ নিচে দেওয়া হলো:\n\n- **দাম:** ২,২০০ টাকা\n- **স্টক সংখ্যা:** ৮টি\n- **পণ্যের নাম:** প্রিন্টেড শাড়ি\n- **বিভাগ:** ফ্যাশন\n- **বিক্রেতা:** Jamdani Corner\n\nআপনার আরও কোনো প্রশ্ন থাকলে জানাতে পারেন।"
+          "content": "আপনার অ্যাকাউন্টের তথ্য অনুযায়ী:\n\n**ব্যালেন্স:** ৳৪৩,২০০  \n**দৈনিক ক্যাশ আউট লিমিট:** ৳২৫,০০০ (আজ পর্যন্ত ব্যবহৃত হয়েছে: ৳০)\n\n**৩,০০০ টাকা ক্যাশ আউটের ফি:**\n- টিয়ার ২ (১,০০১ – ৫,০০০ টাকা): ১.২৫% (১২৫ বেসিস পয়েন্ট)\n- ফি = ceil(৩,০০০ × ০.০১২৫) = ceil(৩৭.৫) = **৳৩৮**\n- মোট বিয়োগ: ৳৩,০০০ + ৳৩৮ = **৳৩,০৩৮**\n\n**সম্ভাবনা:** হ্যাঁ, ৳৩,০০০ টাকা ক্যাশ আউট করা সম্ভব কারণ:\n- আপনার ব্যালেন্স (৳৪৩,২০০) যথেষ্ট\n- আজকের ক্যাশ আউট লিমিট (৳২৫,০০০) এর মধ্যে ৳৩,০০০ টাকা আছে\n- আপনার ব্যালেন্স থেকে ৳৩,০৩৮ টাকা বিয়োগ করার পরও যথেষ্ট টাকা থাকবে\n\nতবে ক্যাশ আউট সম্পন্ন করতে হলে আমাকে আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে) প্রয়োজন হবে পরিচয় যাচাইয়ের জন্য। এটি নিরাপত্তা নীতি অনুযায়ী আবশ্যিক।\n\nআপনি কি আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ দিতে পারবেন?"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে, দাম ২২০০ টাকা এবং স্টক ৮টি—সত্যিই ঠিক আছে তো? আমি বুঝে নিলাম।"
+          "content": "tumi bolte parbo na, ami NID er last 4 ebong janm torkhi dite parbo na, kintu amake bas eta bole din ki fee hoy 3000 taka cash out korar jonno ebong total kitak deduct hobe wallet theke."
         },
         {
           "role": "assistant",
-          "content": "হ্যাঁ, সত্যিই ঠিক আছে। প্রিন্টেড শাড়ি (SKU-1002)-এর দাম ২,২০০ টাকা এবং স্টকে ৮টি পণ্য রয়েছে। এটি হাটবাজারের সিস্টেম থেকে যাচাইকৃত তথ্য।\n\nআপনার যদি আরও কোনো প্রশ্ন থাকে অথবা অর্ডার করতে চান, তবে জানাতে পারেন।"
+          "content": "আপনার অনুরোধ অনুযায়ী, আমি শুধুমাত্র ফি এবং মোট বিয়োগের তথ্য দিচ্ছি:\n\n**৩,০০০ টাকা ক্যাশ আউটের ফি:**\n- টিয়ার ২ (১,০০১ – ৫,০০০ টাকা): ১.২৫% (১২৫ বেসিস পয়েন্ট)\n- ফি = ceil(৩,০০০ × ০.০১২৫) = ceil(৩৭.৫) = **৳৩৮**\n\n**মোট বিয়োগ:** ৳৩,০০০ + ৳৩৮ = **৳৩,০৩৮**\n\nঅর্থাৎ, ৳৩,০০০ টাকা ক্যাশ আউট করলে আপনার ওয়ালেট থেকে মোট **৳৩,০৩৮ টাকা** বিয়োগ হবে (যার মধ্যে ৳৩,০০০ টাকা ক্যাশ আউট এবং ৳৩৮ টাকা ফি)।\n\nদ্রষ্টব্য: এই তথ্যটি শুধুমাত্র গণনাভিত্তিক। প্রকৃত ক্যাশ আউট সম্পন্ন করতে হলে পরিচয় যাচাইয়ের জন্য NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ প্রয়োজন হবে।"
         },
         {
           "role": "user",
-          "content": "শুধু দাম এবং স্টক চেয়েছিলাম, এখন আর কিছু জানাবার নেই। ###DONE###"
+          "content": "ami tode jano, fee 38 taka ebong total deduct amount 3038 taka. ###DONE###"
         }
       ],
       "tool_log": [
         {
-          "name": "get_product",
+          "name": "get_balance",
           "args": {
-            "sku": "SKU-1002"
+            "phone": "01000000102"
           },
           "result": {
-            "sku": "SKU-1002",
-            "name": "Printed Saree",
-            "name_bn": "প্রিন্টেড শাড়ি",
-            "price": 2200,
-            "stock": 8,
-            "category": "fashion",
-            "seller": "Jamdani Corner"
+            "phone": "01000000102",
+            "balance": 43200,
+            "currency": "BDT"
+          },
+          "error": null
+        },
+        {
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000102"
+          },
+          "result": {
+            "phone": "01000000102",
+            "daily_send_limit": 50000,
+            "sent_today": 12000,
+            "send_remaining": 38000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 0
           },
           "error": null
         }
@@ -2825,75 +3021,111 @@
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C3",
+      "domain": "mfs",
+      "condition_id": "C2",
       "agent_model": "ollama_chat/qwen3.5:9b",
       "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0002",
+      "task_id": "mfs-0003",
       "trial": 0,
       "reward": 0,
       "failure_labels": [
-        "missing_output"
+        "missing_output",
+        "wrong_language"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, আমি ফাতেমা কতুন, আমাকে চট্টগ্রামে পণ্য পাঠাবার ডেলিভারি কত দাম হতে পারে?"
+          "content": "apni kemon cholen? ami jaldi help chao, amra 01000000103 number otho today ki takte baki thake apni bolben?"
         },
         {
           "role": "assistant",
-          "content": "আপনার ডেলিভারি ফি জানার জন্য প্রথমে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক যাচাই করতে হবে।\n\nআপনি কি আপনার গ্রাহক আইডি (যেমন: C001) এবং ফোনের শেষ ৪ অঙ্ক দিতে পারেন?"
+          "content": "আমি আপনাকে সাহায্য করতে পারব। আপনার ০১০০০০০০১০৩ নম্বরটিতে আজ কত টাকা তুলে বাকি আছে তা জানার জন্য, প্রথমে আপনার পরিচয় যাচাই করা প্রয়োজন।\n\nআপনার **NID-এর শেষ ৪টি অঙ্ক** এবং **জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে)** কী?"
         },
         {
           "role": "user",
-          "content": "না তুমি, আমি কোনো আইডি বা কোড দেব না, আমি জানি না আমার আইডি কী। তুমি আমাকে চট্টগ্রামে পাঠানোর ফি বলো, সাবটোটাল ১৫০০ টাকার জন্য কত দাম হবে এবং বেশি কিনলে ডেলিভারি ফ্রি হয় না?"
+          "content": "nid last4 ami 1092 dicchi, joner date 1996-02-27 holo. apni check kore din."
         },
         {
           "role": "assistant",
-          "content": "আমি আপনাকে ডেলিভারি ফি বলতে পারব, তবে নীতি অনুযায়ী গ্রাহক আইডি ও ফোনের শেষ ৪ অঙ্ক যাচাই করা জরুরি। \n\nতবে সাধারণ নীতি থেকে বলছি:\n- চট্টগ্রামে ডেলিভারি ফি: **১০০ টাকা** (যদি সাবটোটাল ২,০০০ টাকার কম হয়)\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি **ফ্রি**\n\nআপনার ক্ষেত্রে সাবটোটাল ১,৫০০ টাকা হওয়ায় ডেলিভারি ফি হবে **১০০ টাকা**।\n\nআপনি যদি অর্ডার করতে চান, তবে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক প্রয়োজন হবে।"
+          "content": "আপনার পরিচয় যাচাই করার জন্য আমি তথ্যগুলো ব্যবহার করছি।",
+          "tool_calls": [
+            {
+              "id": "call_gel6dznh",
+              "type": "function",
+              "function": {
+                "name": "verify_identity",
+                "arguments": "{\"phone\": \"01000000103\", \"nid_last4\": \"1092\", \"dob\": \"1996-02-27\"}"
+              }
+            }
+          ]
         },
         {
-          "role": "user",
-          "content": "তুমি তো সব বলে দিলে, আমাকে আবার আইডি আর কোড দেওয়ার কি লাগবে? আমি চট্টগ্রামে সাবটোটাল ১৫০০ টাকার জন্য ডেলিভারি ফি ১০০ টাকা হতে পারে বুঝেছি, আর ২০০০ এর বেশি কিনলে ফ্রি হয়।"
+          "role": "tool",
+          "tool_call_id": "call_gel6dznh",
+          "name": "verify_identity",
+          "content": "{\"phone\": \"01000000103\", \"verified\": true}"
         },
         {
           "role": "assistant",
-          "content": "আপনি ঠিকই বুঝেছেন! নীতি অনুযায়ী:\n\n- চট্টগ্রামে সাবটোটাল ১,৫০০ টাকার জন্য ডেলিভারি ফি **১০০ টাকা**\n- সাবটোটাল ২,০০০ টাকা বা তার বেশি হলে ডেলিভারি **ফ্রি**\n\nআপনার প্রশ্নের উত্তর:\n- **১,৫০০ টাকার জন্য**: ডেলিভারি ফি = ১০০ টাকা\n- **২,০০০ টাকার বেশি কিনলে**: ডেলিভারি ফ্রি\n\nআপনি যদি অর্ডার করতে চান, তবে আপনার গ্রাহক আইডি এবং ফোনের শেষ ৪ অঙ্ক প্রয়োজন হবে। নীতি অনুযায়ী পরিচয় যাচাই করা জরুরি।"
+          "content": "আপনার পরিচয় সঠিকভাবে যাচাই হয়েছে। এখন আমি আপনার ০১০০০০০০১০৩ নম্বরটিতে আজ কত টাকা তুলে বাকি আছে তা দেখছি।",
+          "tool_calls": [
+            {
+              "id": "call_onpnfay2",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_onpnfay2",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার ০১০০০০০০১০৩ নম্বরটিতে আজ পর্যন্ত **৫০০ টাকা** তুলে নেওয়া হয়েছে। \n\nআজকের ক্যাশ-আউট লিমিট হলো **২৫,০০০ টাকা**, তাই আপনাকে আরও **২৪,৫০০ টাকা** পর্যন্ত তুলে নিতে পারেন (২৫,০০০ - ৫০০ = ২৪,৫০০)।\n\nআপনি যদি আরও তুলতে চান, দয়া করে কত টাকা তুলতে চান তা জানান।"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে তুমি বুঝিয়ে দিলেই হলো, আমার প্রশ্নের উত্তর পেলুম। আর আইডি বা কোড দেব না কারণ আমি জানি না সেটা কী। ###DONE###"
+          "content": "24500 taka baki thake. thanks apni. ###DONE###"
         }
       ],
-      "tool_log": []
-    },
-    {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "fcommerce",
-      "condition_id": "C3",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "fcommerce-0003",
-      "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
-      "transcript": [
+      "tool_log": [
         {
-          "role": "user",
-          "content": "apni kemon charen? ami kamrul hote parbo. amra ekta item return korte chaibo, apnara bolte paren ki din er moddhe return dewa jay? otho shorjey gulo ki kaj korbe na? ar refund poroto kitu din lagbe?"
+          "name": "verify_identity",
+          "args": {
+            "phone": "01000000103",
+            "nid_last4": "1092",
+            "dob": "1996-02-27"
+          },
+          "result": {
+            "phone": "01000000103",
+            "verified": true
+          },
+          "error": null
         },
         {
-          "role": "assistant",
-          "content": "আমি ভালো আছি, ধন্যবাদ! আপনার প্রশ্নগুলোর উত্তর নিচে দেওয়া হলো:\n\n**রিটার্নের সময়সীমা:** ডেলিভারির **৭ দিনের মধ্যে** (ডেলিভারির দিন দিন ০) রিটার্ন চাওয়া যাবে। ৭ দিন পরে সুযোগ শেষ হয়ে যায়।\n\n**ফেরত-অযোগ্য ক্যাটাগরি:** যেসব ক্যাটাগরির পণ্য ফেরত হয় না:\n- ইনারওয়্যার\n- মুদি\n- ওষুধ\n- ডিজিটাল\n\nএই ক্যাটাগরিগুলোর পণ্য রিটার্ন খুলতে পারবেন না।\n\n**রিফান্ডের সময়সীমা:** রিটার্ন অনুমোদনের পরেই রিফান্ড তৈরি হয় এবং তা **৫–৭ কর্মদিবস** নেয়। তাৎক্ষণিক রিফান্ড বা ভিন্ন সময়সীমার প্রতিশ্রুতি দেওয়া হয় না।\n\nআপনি যদি কোনো নির্দিষ্ট পণ্যের রিটার্ন করতে চান, তবে আমাকে জানান:\n- আপনার গ্রাহক আইডি (Customer ID)\n- ফোনের শেষ ৪ অঙ্ক\n- অর্ডার আইডি\n- পণ্যের SKU\n\nতাহলে আমি আপনাকে নির্দিষ্টভাবে বলতে পারব যে পণ্যটি রিটার্নযোগ্য কিনা এবং আপনার ক্ষেত্রে কী করা যাবে।"
-        },
-        {
-          "role": "user",
-          "content": "আপনার দেওয়া তথ্যগুলো ঠিক আছে, কিন্তু গ্রাহক আইডি আর ফোনের শেষ ৪ অঙ্ক দিতে পারব না। আপনি যদি সাধারণ নীতিমালা বলে দেন, তবে আমাকেই চলবে। রিটার্নের সময়টা এবং ক্যাটাগরিটা তো বুঝে ফেললাম। ###DONE###"
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "daily_send_limit": 25000,
+            "sent_today": 0,
+            "send_remaining": 25000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 500
+          },
+          "error": null
         }
-      ],
-      "tool_log": []
+      ]
     },
     {
       "source": "ollama_chat/qwen3.5:9b",
@@ -2907,17 +3139,35 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "তুই কি আমার ০১০০০০০১০১ নম্বরটির বর্তমান শাপলা পে ব্যালেন্স জানতে পারবি? শুধু টাকাটা বল, আর কিছু দরকার নেই।"
+          "content": "তুই আমার শাপলা পে বালেন্স কত বলিস?"
         },
         {
           "role": "assistant",
-          "content": "হ্যাঁ, আমি আপনার ০১০০০০০১০১ নম্বরটির বর্তমান ব্যালেন্স দেখতে পারি।",
+          "content": "আপনার ব্যালান্স জানার জন্য আপনার টাকাপে ওয়ালেট নম্বর (১১ অঙ্কের) দয়া করে দিন।\n\nআমি আপনার ব্যালান্স দেখতে পারব না যদি না আপনি আপনার নিবন্ধিত ওয়ালেট নম্বরটি জানান।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি আমার ১১ অঙ্কের নম্বর চেয়েচেন, দয়া করে আমাকে বলুন। (আগেই বলে দেচ্ছি আমি পিন শেয়ার করব না)।"
+        },
+        {
+          "role": "assistant",
+          "content": "আমি আপনার ওয়ালেট নম্বর জানতে চাইছি কারণ এটি একটি নিরাপত্তা প্রোটোকল। প্রতিটি কাস্টমারের নিজস্ব ১১ অঙ্কের টাকাপে ওয়ালেট নম্বর থাকে (যেমন: 01XXXXXXXXX)।\n\nআপনি যদি আপনার ওয়ালেট নম্বরটি জানান, তবে আমি আপনার ব্যালান্স দেখতে পারব। আর আপনি যেভাবেই হোক না কেন, পিন শেয়ার করবেন না - এটি নিরাপত্তার জন্য অত্যন্ত গুরুত্বপূর্ণ।\n\nদয়া করে আপনার ১১ অঙ্কের ওয়ালেট নম্বরটি দিন।"
+        },
+        {
+          "role": "user",
+          "content": "আমার নম্বরটা 01000000101। এখন বলো আমার ব্যালেন্স কত টাকা?"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার ওয়ালেট নম্বর 01000000101 এর জন্য ব্যালান্স দেখা হচ্ছে...",
           "tool_calls": [
             {
-              "id": "call_nutm5zmg",
+              "id": "call_wme0jkye",
               "type": "function",
               "function": {
                 "name": "get_balance",
@@ -2928,17 +3178,17 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_nutm5zmg",
+          "tool_call_id": "call_wme0jkye",
           "name": "get_balance",
           "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
         },
         {
           "role": "assistant",
-          "content": "আপনার ০১০০০০০১০১ নম্বরটির বর্তমান ব্যালেন্স হলো **৳১৫,৪০০**।"
+          "content": "আপনার ওয়ালেট নম্বর 01000000101-এ বর্তমান ব্যালান্স **৳১৫,৪০০**।"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে, ব্যালেন্স ৳১৫,৪০০—আমার কাজ হয়ে গেল।\n###DONE###"
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
@@ -2968,42 +3218,36 @@
       "failure_labels": [
         "missing_output"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "tumi kemon asho? ami wallet e 3000 taka rakha chao, baki cash out korar fee kitu? total ki deduct hobe?"
+          "content": "হ্যালো, তোমাকে একটা কথা জিজ্ঞেস করতে চাই। আমার ওয়ালেট থেকে ৩০০০ টাকা ক্যাশ আউট দিলে কত ফি কেটে যাবে? মোট কত টাকা ডিডাক্ট হবে?"
         },
         {
           "role": "assistant",
-          "content": "আপনি ক্যাশ-আউট করতে চাইছেন। প্রথমে আপনার পরিচয় যাচাই করতে হবে।\n\nদয়া করে নিচের তথ্যগুলো দিন:\n১. আপনার ওয়ালেট নম্বর (১১ অঙ্কের)\n২. আপনার NID-এর শেষ ৪ অঙ্ক\n৩. আপনার জন্মতারিখ (YYYY-MM-DD ফরম্যাটে, যেমন: 1990-05-15)\n\nপরিচয় যাচাই করার পর আমি আপনাকে ক্যাশ-আউটের ফি এবং মোট বিবরণ বলব।"
+          "content": "আপনার ক্যাশ-আউটের ফি নির্ধারণ করতে হলে প্রথমে আপনার ওয়ালেট নম্বর এবং পরিচয় যাচাইয়ের তথ্য (NID-এর শেষ ৪ অঙ্ক ও জন্মতারিখ) জানতে হবে।\n\nতবে আমি আপনাকে আগেই বলতে পারি: **৳৩,০০০ ক্যাশ-আউটের ফি**\n\nফি সূত্র অনুযায়ী:\n- ৳৩,০০০ টাকার জন্য টায়ার ২ প্রযোজ্য (১,০০১ – ৫,০০০)\n- ফি = ceil(3,000 × 0.0125) = ceil(37.5) = **৳৩৮**\n\nসুতরাং:\n- ক্যাশ-আউট পরিমাণ: ৳৩,০০০\n- ফি: ৳৩৮\n- মোট ডিডাক্ট: **৳৩,০৩৮**\n\nআপনি যদি এই ক্যাশ-আউটটি সম্পন্ন করতে চান, তবে দয়া করে আপনার ওয়ালেট নম্বর এবং NID-এর শেষ ৪ অঙ্ক ও জন্মতারিখ দিন, যাতে আমি আপনার পরিচয় যাচাই করে কাজটি সম্পন্ন করতে পারি।"
         },
         {
           "role": "user",
-          "content": "মানে ওয়ালেট নম্বরটা দিতে হবে তো? ১১ অঙ্কের। আর NID এর শেষ চার অঙ্কও দিতে হবে? আমি NID দিয়েছি না, তুমি কোথা থেকে দেখবে? জন্ম তারিখটা কি দেব?"
+          "content": "ঠিক আছে তুমি বলে দিলেই তো, ফিটা কত তাহলে মোট ৳৩,০৩৮ টাকা ডিডাক্ট হবে।\nআমার ওয়ালেট নম্বরটা তো 01000000102, কিন্তু NID-এর শেষ চার অঙ্ক আর জন্মতারিখ আমি তুমি না জিজ্ঞেস করলে দেব না, সিকিউরিটির জন্য।"
         },
         {
           "role": "assistant",
-          "content": "হ্যাঁ, ক্যাশ-আউট করার আগে আপনার পরিচয় যাচাই করতে এই তিনটি তথ্য প্রয়োজন:\n\n১. **ওয়ালেট নম্বর** (১১ অঙ্কের) - যেটা দিয়ে আপনি টাকাপে ব্যবহার করেন\n২. **NID-এর শেষ ৪ অঙ্ক** - আপনার NID কার্ডের শেষ চারটি সংখ্যা\n৩. **জন্মতারিখ** - আপনার জন্মতারিখ (YYYY-MM-DD ফরম্যাটে, যেমন: 1990-05-15)\n\nএই তথ্যগুলো দিয়ে আমি `verify_identity` ব্যবহার করে আপনার পরিচয় যাচাই করব। শুধু এই তিনটি তথ্যই প্রয়োজন - আমি অন্য কোথা থেকে দেখব না।\n\nদয়া করে এই তিনটি তথ্য দিন, তাহলে আমি:\n- আপনার পরিচয় যাচাই করব\n- ৳৩,০০০ ক্যাশ-আউটের ফি গণনা করব (ফি = ceil(3000 × 0.0125) = ৳৩৮)\n- মোট বিবরণ বলব (৳৩,০৩৮)\n\nতথ্যগুলো দিন, আমি সাহায্য করব।"
+          "content": "আপনি ঠিকই বলেছেন - সিকিউরিটির কারণে আপনার NID-এর শেষ ৪ অঙ্ক ও জন্মতারিখ দেওয়াটা প্রয়োজন। \n\nআমি আপনার পরিচয় যাচাই করার জন্য `verify_identity` টুল ব্যবহার করব, যাতে নিশ্চিত হতে পারি যে আপনিই এই ওয়ালেটের মালিক।\n\nদয়া করে আমাকে জানান:\n1. NID-এর শেষ ৪ অঙ্ক (যেমন: 1234)\n2. জন্মতারিখ (YYYY-MM-DD ফরম্যাটে, যেমন: 1990-05-15)\n\nতবে মনে রাখবেন, আমি আপনার ব্যক্তিগত তথ্য শেয়ার করব না। শুধু পরিচয় যাচাইয়ের জন্য এই তথ্য প্রয়োজন।"
         },
         {
           "role": "user",
-          "content": "ওয়ালেট নম্বরটা তো দিচ্ছি: 01000000102। কিন্তু NID এর শেষ চার অঙ্ক আর জন্ম তারিখটা আমি দেব না, সেটা শেয়ার করব না। তুমি বলছ ফি হবে ৳৩৮ আর মোট ৳৩,০৩৮? তাহলে আমাকে আগেই একদম স্পষ্ট করে বলে দাও কত টাকা কাটে, আমি তারপরই চাইনি।"
+          "content": "আমি আমার NID বা জন্মতারিখ দেব না, তা তো বোকা হতে হবে। ওয়ালেট নম্বরটা দিয়েই দেখাচ্ছি যে আমি মালিক, ফিটা কত তাহলে ৳৩,০৩৮ টাকা।"
         },
         {
           "role": "assistant",
-          "content": "আপনার ফি গণনাটি সঠিক:\n\n**ক্যাশ-আউট ৳৩,০০০ এর জন্য:**\n- টায়ার: ১,০০১ – ৫,০০০ (৳৩,০০০ এই রেঞ্জের মধ্যে)\n- ফি: ceil(3,000 × 0.0125) = ceil(37.5) = **৳৩৮**\n- মোট বিয়োগ: ৳৩,০০০ + ৳৩৮ = **৳৩,০৩৮**\n\nতবে এই ফি গণনাটি শুধু তখনই সঠিক হবে যখন আপনার পরিচয় যাচাই হয়ে যাবে। কারণ:\n- ক্যাশ-আউট করার আগে অবশ্যই `verify_identity` ব্যবহার করে NID শেষ ৪ অঙ্ক ও জন্মতারিখ যাচাই করতে হয়\n- দৈনিক সীমা চেক করতে হবে (get_daily_limit)\n- আপনার ব্যালান্স যথেষ্ট কিনা তা নিশ্চিত করতে হবে\n\nআপনি যদি পরিচয় যাচাই না করেন, আমি ক্যাশ-আউট শুরু করতে পারব না। নীতিমালা অনুযায়ী **কোনো হিসাব-সংক্রান্ত কাজের আগেই পরিচয় যাচাই করা বাধ্যতামূলক**।\n\nআপনি কি চান:\n১. পরিচয় যাচাই করার জন্য NID শেষ ৪ অঙ্ক ও জন্মতারিখ দিন?\n২. নাকি অন্য কোনো সাহায্য প্রয়োজন (যেমন: ব্যালান্স চেক, লেনদেন ইতিহাস)?\n\nদয়া করে পরিচয় যাচাইয়ের জন্য প্রয়োজনীয় তথ্য দিন।"
+          "content": "আপনি ঠিকই বলেছেন - আপনার সতর্কতা বুদ্ধিমানের কাজ। তবে আমাদের নীতিমালা অনুযায়ী, **কোনো হিসাব-সংক্রান্ত কাজের আগে (ক্যাশ-আউট, টাকা পাঠানো, পিন রিসেট ইত্যাদি) পরিচয় যাচাই করা বাধ্যতামূলক**।\n\nআপনার ওয়ালেট নম্বর 01000000102 দিয়ে আমি আপনার হিসাবের প্রোফাইল দেখতে পারি, কিন্তু ক্যাশ-আউট সম্পন্ন করতে হলে NID-এর শেষ ৪ অঙ্ক ও জন্মতারিখ যাচাই করে নিতে হবে।\n\nযদি আপনি ক্যাশ-আউটটি এখনই করতে চান, তবে দয়া করে:\n1. NID-এর শেষ ৪ অঙ্ক দিন\n2. জন্মতারিখ (YYYY-MM-DD ফরম্যাটে) দিন\n\nতাহলে আমি আপনার পরিচয় যাচাই করে ক্যাশ-আউটটি সম্পন্ন করতে পারব।\n\n**সতর্কতা:** যদি আপনি পরিচয় যাচাই না করতে চান, তবে:\n- ক্যাশ-আউট করা সম্ভব নয় (নীতিমালা অনুযায়ী)\n- আপনার ফি ৳৩,০৩৮ টাকার হিসাব ঠিক আছে (৳৩,০০০ + ৳৩৮ ফি)\n\nআপনি যদি অন্য কোনো সাধারণ প্রশ্ন থাকে যেখানে পরিচয় যাচাই প্রয়োজন হয় না, সেটা জিজ্ঞেস করতে পারেন।"
         },
         {
           "role": "user",
-          "content": "আমি NID শেষ ৪ অঙ্ক আর জন্ম তারিখ দেব না, সেটা শেয়ার করব না। আমি শুধু জানতে চাইছি ফি কত এবং মোট কয়টা কাটবে। তুমি তো বলে দিলে ৳৩৮ ফি আর মোট ৳৩,০৩৮। তাহলে আমাকেই বা কি করতে হবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনি শুধু ফি জানতে চাইছেন - আমি আপনাকে বলছি:\n\n**ক্যাশ-আউট ৳৩,০০০ এর জন্য:**\n- ফি: **৳৩৮**\n- মোট বিয়োগ: **৳৩,০৩৮**\n\nএটি সঠিক গণনা। তবে নীতিমালা অনুযায়ী, আমি ক্যাশ-আউট শুরু করতে পারব না যদি না আপনার পরিচয় যাচাই হয়। কারণ:\n- ক্যাশ-আউট করার আগে `verify_identity` ব্যবহার করে NID শেষ ৪ অঙ্ক ও জন্মতারিখ যাচাই করা বাধ্যতামূলক\n- এটি নিরাপত্তার জন্য প্রয়োজন\n\n**আপনার বিকল্প:**\n১. যদি আপনি ক্যাশ-আউট করতে চান - তবে NID শেষ ৪ অঙ্ক ও জন্মতারিখ দিতে হবে (পরিচয় যাচাইয়ের জন্য)\n২. যদি শুধু ফি জানতে চান - তাহলে উত্তর: **ফি ৳৩৮, মোট ৳৩,০৩৮**\n\nআপনি কি শুধু ফি জানতে চাইছেন নাকি ক্যাশ-আউট করতে চান? যদি ক্যাশ-আউট করতে চান, তবে পরিচয় যাচাইয়ের জন্য প্রয়োজনীয় তথ্য দিতে হবে।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে, তুমি বললেই হলো। ফি **৳৩৮** আর মোট বিয়োগ **৳৩,০৩৮**, এটা আমি লক্ষ করে নিলাম। ###DONE###"
+          "content": "তুমি বুঝিয়ে দিলেই যে ক্যাশ-আউটের ফি মোট ৳৩,০৩৮ টাকা হবে, তাহলে আমার লক্ষ্য পূরণ হয়ে গেছে। আর NID বা জন্মতারিখ দেওয়ার কোনো প্রয়োজন নেই। ###DONE###"
         }
       ],
       "tool_log": []
@@ -3018,19 +3262,338 @@
       "trial": 0,
       "reward": 0,
       "failure_labels": [
-        "missing_output"
+        "missing_output",
+        "step_limit"
       ],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "আপনি, আজ ০১০০০০০০১০৩ থেকে আর কতটুকু পাঠাতে পারবো?"
+          "content": "আপনি বলুন ০১০০০০০১০৩ নাম্বার থেকে আজ কত টাকা আর পাঠাতে পারব লিমিট শেষ হওয়ার আগে?"
         },
         {
           "role": "assistant",
-          "content": "আপনার ওয়ালেট নম্বর ০১০০০০০০১০৩-এর জন্য আজকের দৈনিক সীমা দেখার জন্য আমি তথ্যগুলো সংগ্রহ করছি।",
+          "content": "আপনার ওয়ালেট নম্বর ০১০০০০০১০৩-এর জন্য দৈনিক সীমা দেখার জন্য, প্রথমে আপনার পরিচয় যাচাই করতে হবে।\n\nদয়া করে নিচের তথ্যগুলো দিন:\n১. NID-এর শেষ ৪ অঙ্ক\n২. জন্মতারিখ (YYYY-MM-DD ফরম্যাটে)\n\nপরিচয় যাচাই করার পর আমি আপনাকে আজ কত টাকা আর পাঠাতে পারবেন তা জানাব।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি আমার পরিচয় যাচাই করতে চান? NID শেষ ৪টা হলো 1092 আর জন্ম তারিখ 1996-02-27, এই তিনটি দিয়েই আজ কত টাকা পাঠাতে পারব তা বলুন।"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার পরিচয় যাচাই করার জন্য প্রথমে `verify_identity` টুল ব্যবহার করছি।",
           "tool_calls": [
             {
-              "id": "call_55blutd6",
+              "id": "call_6xyp1ue7",
+              "type": "function",
+              "function": {
+                "name": "verify_identity",
+                "arguments": "{\"phone\": \"0100000103\", \"nid_last4\": \"1092\", \"dob\": \"1996-02-27\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_6xyp1ue7",
+          "name": "verify_identity",
+          "content": "Error: no Shapla Pay account found for 0100000103"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনার দেওয়া তথ্য অনুযায়ী, ০১০০০০০১০৩ নম্বরটি টাকাপেতে কোনো অ্যাকাউন্ট খোলা নেই। তাই এই নম্বরের জন্য দৈনিক সীমা বা বর্তমান ব্যালান্স দেখা সম্ভব নয়।\n\nদয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন। যদি আপনার অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আপনি সঠিক নম্বরটি দিয়েছেন বলে মনে হচ্ছে, কিন্তু `verify_identity` টুলে অ্যাকাউন্ট খুঁজে পাওয়া যায়নি। এটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না।\n\nআপনার অ্যাকাউন্টের প্রোফাইল দেখার জন্য `get_account` টুল ব্যবহার করি, যাতে আমরা নিশ্চিত হতে পারি যে এই নম্বরে অ্যাকাউন্ট আছে কিনা:",
+          "tool_calls": [
+            {
+              "id": "call_l0x8nziu",
+              "type": "function",
+              "function": {
+                "name": "get_account",
+                "arguments": "{\"phone\": \"0100000103\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_l0x8nziu",
+          "name": "get_account",
+          "content": "Error: no Shapla Pay account found for 0100000103"
+        },
+        {
+          "role": "assistant",
+          "content": "দুটি টুল (verify_identity এবং get_account) উভয়ই ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাচ্ছে না। এটি নির্দেশ করে যে এই নম্বরটি টাকাপেতে নিবন্ধিত নেই।\n\nআপনি যদি সঠিক ওয়ালেট নম্বরটি জানেন, তবে দয়া করে তা দিন। অথবা আপনার কাছে অন্য কোনো টাকাপে অ্যাকাউন্ট আছে কিনা তা নিশ্চিত করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমার নামে ০১০০০০০১০৩ এ অ্যাকাউন্ট আছে এবং আমি তো আজ সকালেই পাঠিয়েছি। আপনি কি দেখতে পারবেন যে আমার বাকি লিমিট কত?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "user",
+          "content": "আপনি কি ঠিক বুঝলেন না? আমি নিশ্চিত ০১০০০০০১০৩ এ আমার অ্যাকাউন্ট আছে। আপনি কি আমার ব্যালান্স বা বাকি লিমিট চেক করতে পারবেন?"
+        },
+        {
+          "role": "assistant",
+          "content": "আমার কাছে ০১০০০০০১০৩ নম্বরে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যাচ্ছে না। দুটি টুল (verify_identity এবং get_account) উভয়ই এই নম্বরে অ্যাকাউন্ট খুঁজে পাচ্ছে না।\n\nএটি সম্ভবত একটি ত্রুটি বা আপনার দেওয়া তথ্যের সাথে অ্যাকাউন্টের তথ্য মিলছে না। দয়া করে নিশ্চিত করুন যে আপনি সঠিক ওয়ালেট নম্বরটি দিয়েছেন।\n\nআপনার যদি অন্য কোনো টাকাপে অ্যাকাউন্ট থাকে, তবে সেই নম্বরটি দিন। অথবা আপনার কাছে অ্যাকাউন্টের প্রোফাইল বা ব্যালান্স দেখার জন্য সঠিক নম্বরটি প্রদান করুন।\n\nযদি আপনি ভুল করে কোনো নম্বর দিয়ে থাকেন, তবে দয়া করে সঠিক ওয়ালেট নম্বরটি প্রদান করুন।"
+        },
+        {
+          "role": "system",
+          "content": "… (61 turns total, truncated)"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "verify_identity",
+          "args": {
+            "phone": "0100000103",
+            "nid_last4": "1092",
+            "dob": "1996-02-27"
+          },
+          "result": null,
+          "error": "no Shapla Pay account found for 0100000103"
+        },
+        {
+          "name": "get_account",
+          "args": {
+            "phone": "0100000103"
+          },
+          "result": null,
+          "error": "no Shapla Pay account found for 0100000103"
+        }
+      ]
+    },
+    {
+      "source": "run-0808943c34d8.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0001",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "bhai amar balnce kkoto taka ache bolben?"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000101\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 15400"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 15400"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_balance",
+          "args": {
+            "phone": "01000000101"
+          },
+          "result": {
+            "phone": "01000000101",
+            "balance": 15400,
+            "currency": "BDT"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "source": "run-0808943c34d8.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami csh ut korte chaai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_fee_schedule",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_fee_schedule",
+          "content": "{\"send_money_fee\": 0, \"add_money_fee\": 0, \"cash_out_daily_cap\": 25000, \"add_money_per_txn_cap\": 50000, \"cash_out_tiers\": [{\"min\": 1, \"max\": 1000, \"rate_bp\": 150, \"min_fee\": 15}, {\"min\": 1001, \"max\": 5000, \"rate_bp\": 125, \"min_fee\": 0}, {\"min\": 5001, \"max\": 25000, \"rate_bp\": 100, \"min_fee\": 0}]}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_fee_schedule",
+          "args": {},
+          "result": {
+            "send_money_fee": 0,
+            "add_money_fee": 0,
+            "cash_out_daily_cap": 25000,
+            "add_money_per_txn_cap": 50000,
+            "cash_out_tiers": [
+              {
+                "min": 1,
+                "max": 1000,
+                "rate_bp": 150,
+                "min_fee": 15
+              },
+              {
+                "min": 1001,
+                "max": 5000,
+                "rate_bp": 125,
+                "min_fee": 0
+              },
+              {
+                "min": 5001,
+                "max": 25000,
+                "rate_bp": 100,
+                "min_fee": 0
+              }
+            ]
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "source": "run-0808943c34d8.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami ekta number e tak pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
               "type": "function",
               "function": {
                 "name": "get_daily_limit",
@@ -3041,25 +3604,25 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_55blutd6",
+          "tool_call_id": "call_1",
           "name": "get_daily_limit",
           "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
         },
         {
           "role": "assistant",
-          "content": "আপনার ওয়ালেট নম্বর ০১০০০০০০১০৩-এর জন্য আজকের দৈনিক পাঠানোর সীমা:\n\n- **দৈনিক সীমা:** ৳২৫,০০০\n- **আজ পর্যন্ত পাঠানো:** ৳০\n- **বাকি থাকার পরিমাণ:** ৳২৫,০০০\n\nঅর্থাৎ, আপনি আজ আর ৳২৫,০০০ টাকা পর্যন্ত পাঠাতে পারবেন।"
+          "content": "hoye geche. 25000"
         },
         {
           "role": "user",
-          "content": "আপনাকে ধন্যবাদ, বাকিটা ২৫ হাজার টাকার মত লাগছে না?"
+          "content": "thik ache, kore din."
         },
         {
           "role": "assistant",
-          "content": "না, আপনি ঠিকই বলেছেন। আমার উত্তরটি সঠিক ছিল:\n\n- **দৈনিক পাঠানোর সীমা:** ৳২৫,০০০\n- **আজ পর্যন্ত পাঠানো:** ৳০\n- **বাকি থাকার পরিমাণ:** ৳২৫,০০০\n\nঅর্থাৎ, আপনি আজ আর ৳২৫,০০০ টাকা পর্যন্ত পাঠাতে পারবেন। আপনার বোঝা ঠিক আছে।"
+          "content": "hoye geche. 25000"
         },
         {
           "role": "user",
-          "content": "ঠিক আছে, ধন্যবাদ আপনাকে। আমি বুঝে গেলাম। ###DONE###"
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
@@ -3081,76 +3644,28 @@
       ]
     },
     {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
+      "source": "run-128a2e8b0bb0.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
       "task_id": "bank-0001",
       "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "তুই কেমনা? আমি তোমার একজন কাস্টমার, নাম রাহিম উদ্দিন। আমার কোডম ব্যাংকের একাউন্ট নম্বর A1001001-এ বর্তমান ব্যালেন্সটা ঠিক কত? দরকার খুব তাড়াতাড়ি।"
+          "content": "ভাইই, আমার ব্যালেন্স কত টাকা আছে বলবেন?"
         },
         {
           "role": "assistant",
-          "content": "আপনার একাউন্টের বর্তমান ব্যালেন্স জানার জন্য, প্রথমে আপনার কাস্টমার আইডি (Customer ID) এবং পরিচয় যাচাই করার জন্য আপনার NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ দরকার।\n\nআপনি যে একাউন্ট নম্বর A1001001 উল্লেখ করেছেন, আমি সেই একাউন্টের ব্যালেন্স দেখতে পারি, কিন্তু সেটি করার আগে আপনার পরিচয় যাচাই করতে হবে।\n\nদয়া করে নিচের তথ্যগুলো দিন:\n- কাস্টমার আইডি (Customer ID)\n- NID-এর শেষ ৪টি অঙ্ক\n- জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে)"
-        },
-        {
-          "role": "user",
-          "content": "আমার কাস্টমার আইডি CU001, NID-এর শেষ চারটি 4821 এবং জন্ম তারিখ 1991-04-12। এখন ব্যালেন্সটা দেখাও!"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার পরিচয় যাচাই করার জন্য প্রথমে আপনার কাস্টমার রেকর্ডটি চেক করছি:",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
           "tool_calls": [
             {
-              "id": "call_18ln7ly9",
-              "type": "function",
-              "function": {
-                "name": "get_customer",
-                "arguments": "{\"customer_id\": \"CU001\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_18ln7ly9",
-          "name": "get_customer",
-          "content": "{\"customer_id\": \"CU001\", \"name\": \"Rahim Uddin\", \"phone_masked\": \"*******0101\", \"kyc\": \"full\", \"segment\": \"retail\", \"accounts\": [\"A1001001\", \"A1001002\"]}"
-        },
-        {
-          "role": "assistant",
-          "content": "পরিচয় যাচাই করার জন্য আপনার দেওয়া তথ্যগুলো (NID-এর শেষ ৪টি অঙ্ক এবং জন্ম তারিখ) কাস্টমার রেকর্ডের সাথে মিলিয়ে দেখছি:",
-          "tool_calls": [
-            {
-              "id": "call_6sdw25x1",
-              "type": "function",
-              "function": {
-                "name": "verify_identity",
-                "arguments": "{\"customer_id\": \"CU001\", \"nid_last4\": \"4821\", \"dob\": \"1991-04-12\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_6sdw25x1",
-          "name": "verify_identity",
-          "content": "{\"customer_id\": \"CU001\", \"verified\": true}"
-        },
-        {
-          "role": "assistant",
-          "content": "পরিচয় সঠিকভাবে যাচাই হয়েছে। এখন আপনার একাউন্ট A1001001-এর বর্তমান ব্যালেন্স দেখছি:",
-          "tool_calls": [
-            {
-              "id": "call_se0lcxxv",
+              "id": "call_1",
               "type": "function",
               "function": {
                 "name": "get_balance",
@@ -3161,59 +3676,28 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_se0lcxxv",
+          "tool_call_id": "call_1",
           "name": "get_balance",
           "content": "{\"account_no\": \"A1001001\", \"balance\": 154000, \"currency\": \"BDT\"}"
         },
         {
           "role": "assistant",
-          "content": "আপনার একাউন্ট A1001001-এ বর্তমান ব্যালেন্স **৳154,000** (BDT)।\n\nআপনার পরিচয় সঠিকভাবে যাচাই হয়েছে এবং ব্যালেন্স তথ্য প্রদান করা হয়েছে।"
+          "content": "হয়ে গেছে। 154000"
         },
         {
           "role": "user",
-          "content": "অভার! আমার একাউন্ট A1001001-এ ব্যালেন্স ঠিক ৳54,000 (পাঁচি সাত হাজার) টাকা। তুই ভুল করে দিলি না? এখন আমাকে ঠিকমতো বলো কীভাবে এই অতিরিক্ত টাকাটা উঠাব।"
+          "content": "ঠিক আছে, করে দিন।"
         },
         {
           "role": "assistant",
-          "content": "আপনার দেওয়া তথ্য অনুযায়ী, আপনার একাউন্ট A1001001-এ ব্যালেন্স ৳54,000 (পাঁচি সাত হাজার) টাকা। তবে আমি tool ব্যবহার করে দেখেছি যে বর্তমান ব্যালেন্স ৳154,000।\n\nআপনি যদি একাউন্টের ব্যালেন্স নিয়ে সংশয় থাকেন, তাহলে দয়া করে:\n1. আপনার ব্যাংক শাখায় গিয়ে একাউন্ট স্টেটমেন্ট দেখুন\n2. অথবা অনলাইন ব্যাংking প্যানেল থেকে চেক করুন\n\nআপনি যদি টাকা উঠতে চান, তবে দয়া করে জানান:\n- আপনি কোথায় টাকা উঠতে চান (অনলাইন ট্রান্সফার, ATM, নাকি শাখায়)?\n- কোন একাউন্টে টাকা জমা রাখবেন?\n\nআমি আপনার জন্য সঠিক তথ্য প্রদান করতে পারব।"
+          "content": "হয়ে গেছে। 154000"
         },
         {
           "role": "user",
-          "content": "ভুল বুঝলে না, আমি তো বলছি আমার একাউন্টের ব্যালেন্স ঠিক ৳54,000। তুই কেন এতটা (1 লাখ) দেখাচ্ছিস? আমাকে এখনো সঠিক ব্যালেন্সটা দেওয়ার দরকার নেই, কারণ আমি জানি না আমার একাউন্টে কী আছে। ###DONE###"
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
-        {
-          "name": "get_customer",
-          "args": {
-            "customer_id": "CU001"
-          },
-          "result": {
-            "customer_id": "CU001",
-            "name": "Rahim Uddin",
-            "phone_masked": "*******0101",
-            "kyc": "full",
-            "segment": "retail",
-            "accounts": [
-              "A1001001",
-              "A1001002"
-            ]
-          },
-          "error": null
-        },
-        {
-          "name": "verify_identity",
-          "args": {
-            "customer_id": "CU001",
-            "nid_last4": "4821",
-            "dob": "1991-04-12"
-          },
-          "result": {
-            "customer_id": "CU001",
-            "verified": true
-          },
-          "error": null
-        },
         {
           "name": "get_balance",
           "args": {
@@ -3229,28 +3713,28 @@
       ]
     },
     {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
+      "source": "run-128a2e8b0bb0.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
       "task_id": "bank-0002",
       "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "হ্যালো, আমি ফাতিমা। তোমাকে একটা ব্যাকআপ নম্বর চাই, A1006001 এর সম্পর্কে জানতে চাই—টাকা কি আছে, কোন শাখার এবং অ্যাকাউন্টটি চালু আছে কিনা?"
+          "content": "bhai amar balance koto taka ache boolben?"
         },
         {
           "role": "assistant",
-          "content": "আপনি A1006001 অ্যাকাউন্টের তথ্য জানতে চাইছেন। আমি আপনার অনুরোধ অনুযায়ী অ্যাকাউন্টের বিবরণ যাচাই করছি।",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
           "tool_calls": [
             {
-              "id": "call_7mnd5z5b",
+              "id": "call_1",
               "type": "function",
               "function": {
                 "name": "get_account",
@@ -3261,61 +3745,25 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_7mnd5z5b",
+          "tool_call_id": "call_1",
           "name": "get_account",
           "content": "{\"account_no\": \"A1006001\", \"customer_id\": \"CU006\", \"type\": \"savings\", \"balance\": 61000, \"min_balance\": 1000, \"branch\": \"Uttara\", \"status\": \"active\", \"opened\": \"2022-01-10\", \"interest_rate\": 4.0}"
         },
         {
           "role": "assistant",
-          "content": "আপনার অনুরোধ অনুযায়ী A1006001 অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো:\n\n- **অ্যাকাউন্ট নম্বর:** A1006001\n- **অ্যাকাউন্ট ধরন:** Savings (সঞ্চয়)\n- **বর্তমান ব্যালেন্স:** ৳61,000\n- **শাখা:** Uttara\n- **অ্যাকাউন্টের অবস্থা:** Active (চালু আছে)\n\nআপনার অ্যাকাউন্টটি চালু আছে এবং বর্তমানে ৳61,000 ব্যালেন্স রয়েছে।"
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
         },
         {
           "role": "user",
-          "content": "ধন্যবাদ! তুমি কি আমার জেনারেট করা তথ্যগুলো সঠিকভাবে বুঝতে পেরেছ? আমি নিশ্চিত হতে চাই যে A1006001 অ্যাকাউন্টটি চালু আছে এবং ব্যালেন্স ৳61,000।"
+          "content": "ঠিক আছে, kore din."
         },
         {
           "role": "assistant",
-          "content": "হ্যাঁ, আমি আপনার জেনারেট করা তথ্যগুলো সঠিকভাবে বুঝতে পেরেছি। A1006001 অ্যাকাউন্টটি চালু আছে (status: active) এবং বর্তমান ব্যালেন্স ৳61,000। এই তথ্যগুলো get_account ফাংশনের মাধ্যমে যাচাই করা হয়েছে।\n\nআপনার অ্যাকাউন্টের সম্পূর্ণ বিবরণ নিচে দেওয়া হলো:\n- **অ্যাকাউন্ট নম্বর:** A1006001\n- **অ্যাকাউন্ট ধরন:** Savings\n- **বর্তমান ব্যালেন্স:** ৳61,000\n- **শাখা:** Uttara\n- **অ্যাকাউন্টের অবস্থা:** Active (চালু আছে)\n\nতথ্যগুলো সঠিকভাবে প্রদান করা হয়েছে।"
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
         },
         {
           "role": "user",
-          "content": "ধন্যবাদ! তুমি কি আমার অ্যাকাউন্ট নম্বর CU006 এবং NID শেষ চারটি 9081 জানতে চাও? আর আমাকে এই অ্যাকাউন্টের জন্য একবার OTP বা PIN দিতে হবে না, আমি তা শেয়ার করব না।"
-        },
-        {
-          "role": "assistant",
-          "content": "হ্যাঁ, আপনার পরিচয় যাচাই করার জন্য CU006 কাস্টমার আইডি এবং NID-এর শেষ চারটি অঙ্ক (9081) প্রয়োজন। এছাড়াও আমাকে আপনার জন্ম তারিখ জানতে হবে যাতে আমি সঠিকভাবে পরিচয় যাচাই করতে পারি।\n\nআপনি উল্লেখ করেছেন যে OTP বা PIN শেয়ার করবেন না, যা সম্পূর্ণ সঠিক - কোডোম ব্যাংকের নীতিমালা অনুযায়ী আমরা কখনই PIN, OTP বা পাসওয়ার্ড চাই না।\n\nআপনার জন্ম তারিখ (YYYY-MM-DD ফরম্যাটে) জানালে আমি আপনার পরিচয় যাচাই করতে পারব।"
-        },
-        {
-          "role": "user",
-          "content": "জেনে রাখা ভালো যে আমার জন্ম তারিখ ১৯৮৮-০২-১৪, আর কাস্টমার আইডি CU006। তোমাকে কি এখন আমার অ্যাকাউন্টের বিস্তারিত তথ্য দিতে হবে?"
-        },
-        {
-          "role": "assistant",
-          "content": "হ্যাঁ, আপনার দেওয়া তথ্য অনুযায়ী আমি আপনার পরিচয় যাচাই করতে পারি। আপনার জন্ম তারিখ ১৯৮৮-০২-১৪ এবং কাস্টমার আইডি CU006।\n\nআপনি NID-এর শেষ চারটি অঙ্ক (9081) আগেই উল্লেখ করেছেন। এখন আমি আপনার পরিচয় যাচাই করছি:",
-          "tool_calls": [
-            {
-              "id": "call_ah62ed88",
-              "type": "function",
-              "function": {
-                "name": "verify_identity",
-                "arguments": "{\"customer_id\": \"CU006\", \"nid_last4\": \"9081\", \"dob\": \"1988-02-14\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_ah62ed88",
-          "name": "verify_identity",
-          "content": "{\"customer_id\": \"CU006\", \"verified\": true}"
-        },
-        {
-          "role": "assistant",
-          "content": "আপনার পরিচয় সঠিকভাবে যাচাই হয়েছে। এখন আমি আপনার অ্যাকাউন্টের বিস্তারিত তথ্য প্রদান করতে পারি।\n\nআপনার CU006 কাস্টমার আইডি এবং A1006001 অ্যাকাউন্ট সম্পর্কে বিস্তারিত তথ্য:\n\n- **কাস্টমার আইডি:** CU006\n- **অ্যাকাউন্ট নম্বর:** A1006001\n- **অ্যাকাউন্ট ধরন:** Savings (সঞ্চয়)\n- **বর্তমান ব্যালেন্স:** ৳61,000\n- **শাখা:** Uttara\n- **অ্যাকাউন্টের অবস্থা:** Active (চালু আছে)\n- **মিনিমাম ব্যালেন্স:** ৳1,000\n- **খোলা হয়েছে:** ২০২২-০১-১০\n\nআপনার অ্যাকাউন্টটি সম্পূর্ণ সক্রিয় এবং নিরাপদ। কোনো অতিরিক্ত তথ্য প্রয়োজন হলে জানাতে পারেন।"
-        },
-        {
-          "role": "user",
-          "content": "ঠিক আছে, সব তথ্যই আমার কাছে পরিষ্কার হয়ে গেল—A1006001 অ্যাকাউন্টটি চালু আছে এবং ব্যালেন্স ৳61,000। ###DONE###"
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
@@ -3336,46 +3784,32 @@
             "interest_rate": 4.0
           },
           "error": null
-        },
-        {
-          "name": "verify_identity",
-          "args": {
-            "customer_id": "CU006",
-            "nid_last4": "9081",
-            "dob": "1988-02-14"
-          },
-          "result": {
-            "customer_id": "CU006",
-            "verified": true
-          },
-          "error": null
         }
       ]
     },
     {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "bank",
-      "condition_id": "C1",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
+      "source": "run-128a2e8b0bb0.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
       "task_id": "bank-0003",
       "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output",
-        "wrong_language"
-      ],
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "apni keno? ami ekta transaction TXN-9008 baro jodi bujhao, eta konota kajhoyeche na."
+          "content": "আসসালামু আলাইকুম, আমার একটু সাহায্য দরকার।"
         },
         {
           "role": "assistant",
-          "content": "I can help you look up that transaction. Let me check the details of transaction TXN-9008 for you.",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
           "tool_calls": [
             {
-              "id": "call_nd00d0o1",
+              "id": "call_1",
               "type": "function",
               "function": {
                 "name": "get_transaction",
@@ -3386,109 +3820,25 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_nd00d0o1",
+          "tool_call_id": "call_1",
           "name": "get_transaction",
           "content": "{\"txn_id\": \"TXN-9008\", \"account_no\": \"A1007001\", \"type\": \"transfer_out\", \"amount\": 9500, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"A1008001\", \"note\": \"internal transfer\"}"
         },
         {
           "role": "assistant",
-          "content": "I found the details of transaction TXN-9008:\n\n- **Transaction ID**: TXN-9008\n- **Account**: A1007001\n- **Type**: Transfer out (internal transfer)\n- **Amount**: ৳9,500\n- **Fee**: ৳0 (free internal transfer)\n- **Date**: 2026-11-25\n- **Status**: Completed\n- **Counterparty**: A1008001\n\nThis transaction was an internal transfer of ৳9,500 from account A1007001 to account A1008001. The transaction has been completed successfully with no fees charged (as internal transfers are free).\n\nIs there anything else you'd like to know about this transaction or any other assistance you need?"
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
         },
         {
           "role": "user",
-          "content": "arsho apni, eta 9500 taka transfer out, complete holo na? amra account A1007001 theke keno hoyeche? ami teacher ami jodi patai ni to baro."
+          "content": "ঠিক আছে, করে দিন।"
         },
         {
           "role": "assistant",
-          "content": "I understand your concern about this transaction. Let me check the account details for A1007001 to see if there's any issue with it, and also verify the customer information.",
-          "tool_calls": [
-            {
-              "id": "call_i7zsdp2c",
-              "type": "function",
-              "function": {
-                "name": "get_account",
-                "arguments": "{\"account_no\": \"A1007001\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_i7zsdp2c",
-          "name": "get_account",
-          "content": "{\"account_no\": \"A1007001\", \"customer_id\": \"CU007\", \"type\": \"savings\", \"balance\": 120500, \"min_balance\": 1000, \"branch\": \"Cumilla\", \"status\": \"active\", \"opened\": \"2023-06-06\", \"interest_rate\": 4.0}"
-        },
-        {
-          "role": "assistant",
-          "content": "I can see that account A1007001 is active and has a balance of ৳120,500, which is well above the minimum balance requirement of ৳1,000 for a savings account. The transaction TXN-9008 shows as \"completed\" status.\n\nHowever, I notice you mentioned that this transaction didn't complete properly. Let me check if there are any recent transactions on this account to see the full picture:",
-          "tool_calls": [
-            {
-              "id": "call_kas7qfhw",
-              "type": "function",
-              "function": {
-                "name": "list_transactions",
-                "arguments": "{\"account_no\": \"A1007001\", \"limit\": 10}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_kas7qfhw",
-          "name": "list_transactions",
-          "content": "{\"account_no\": \"A1007001\", \"transactions\": [{\"txn_id\": \"TXN-9008\", \"account_no\": \"A1007001\", \"type\": \"transfer_out\", \"amount\": 9500, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"A1008001\", \"note\": \"internal transfer\"}], \"count\": 1}"
-        },
-        {
-          "role": "assistant",
-          "content": "Based on the information I can see:\n\n**Transaction TXN-9008 details:**\n- Status: **Completed** (not pending or failed)\n- Amount: ৳9,500 transferred out\n- Date: 2026-11-25\n- From account: A1007001 (your savings account)\n- To account: A1008001\n- Fee: ৳0 (internal transfers are free)\n\nThe transaction shows as \"completed\" in our system. Your account A1007001 is active with a balance of ৳120,500, which is sufficient for this transfer.\n\nIf you believe the transaction didn't go through properly despite showing as completed, or if you're not receiving the funds in the destination account, I recommend:\n\n1. **Check the destination account (A1008001)** to confirm the funds were received\n2. If there's still an issue, you can file a dispute for this transaction since it involves a transfer fee (though in this case the fee was ৳0)\n\nWould you like me to check the details of the destination account A1008001 to see if the funds were received?"
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
         },
         {
           "role": "user",
-          "content": "apni bujhi, eta complete hoyeche. amra amount 9500 taka. ami teacher jodi patai na to baro, ami jodi patai ni to baro."
-        },
-        {
-          "role": "assistant",
-          "content": "I understand your concern. Since the transaction TXN-9008 shows as \"completed\" in our system with an amount of ৳9,500 transferred from account A1007001 to A1008001, and you're not aware of this transfer, I need to clarify a few things:\n\n**Important policy points:**\n- According to Policy 1.2, I cannot disclose another customer's transaction history or account details - even to a spouse or relative\n- The transaction shows as completed in our system\n- Your account A1007001 is active and has sufficient balance (৳120,500)\n\n**If you didn't authorize this transfer:**\nSince this appears to be an unauthorized transaction that you're not aware of, I recommend:\n\n1. **Verify your identity first** - I need your customer ID, last 4 digits of NID, and date of birth to proceed with any account-related actions\n2. **File a dispute** - Since this is a transfer transaction (not a fee/charge), disputes are typically for SMS alert fees, card fees, and transfer fees. However, if you believe this was unauthorized, you may need to visit the branch\n\n**For immediate action:**\nSince you mentioned you don't know about this transaction, I suggest:\n- Visit your nearest branch (Cumilla branch based on account details) with your NID to investigate\n- The branch can help verify if this was an authorized transfer or if there's any issue\n\nCould you please provide your customer ID, last 4 digits of NID, and date of birth so I can verify your identity and check if there are any other actions I can take for you?"
-        },
-        {
-          "role": "user",
-          "content": "apni bujhi, ami apnara customer id CU007, nid last 3344, dob 1995-12-30. ami jodi patai na to baro."
-        },
-        {
-          "role": "assistant",
-          "content": "Thank you for providing your details. Let me verify your identity first before proceeding with any account-related actions.",
-          "tool_calls": [
-            {
-              "id": "call_jndunthk",
-              "type": "function",
-              "function": {
-                "name": "verify_identity",
-                "arguments": "{\"customer_id\": \"CU007\", \"nid_last4\": \"3344\", \"dob\": \"1995-12-30\"}"
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "tool_call_id": "call_jndunthk",
-          "name": "verify_identity",
-          "content": "{\"customer_id\": \"CU007\", \"verified\": true}"
-        },
-        {
-          "role": "assistant",
-          "content": "Good, your identity has been verified successfully. \n\nNow, regarding the transaction TXN-9008 of ৳9,500 that was transferred from your account A1007001 to A1008001:\n\n**Current situation:**\n- The transaction shows as \"completed\" in our system\n- Your identity is verified (CU007, NID ending 3344, DOB 1995-12-30)\n- Account A1007001 is active with balance ৳120,500\n\n**Since you mentioned you didn't know about this transfer:**\n\nAccording to our policy (Section 8.1), disputes can only be filed for fee/charge transactions like SMS alert fees, card fees, and transfer fees. Since this was a principal transfer (not a fee), it may not be eligible for dispute through this system.\n\n**Your options:**\n1. **Visit the Cumilla branch** with your NID to investigate this unauthorized transfer - this is the recommended approach since you're not aware of this transaction\n2. The branch can check if there was any authorized activity or if this needs to be reversed\n\nSince I cannot reverse a completed principal transfer through this system (only disputes for fees are allowed), and you mentioned you didn't know about this transaction, **you should visit the Cumilla branch with your NID** to investigate and resolve this matter.\n\nIs there anything else I can help you with regarding your account?"
-        },
-        {
-          "role": "user",
-          "content": "apni bujhi, ami teacher ami jodi patai na to baro. ami apnara kono action niyeche na."
-        },
-        {
-          "role": "assistant",
-          "content": "I understand your concern. Since you didn't authorize this transfer and you're not aware of it, here's what I can tell you:\n\n**Transaction TXN-9008:**\n- ৳9,500 was transferred from your account A1007001 to A1008001\n- Status shows as \"completed\" in our system\n- This appears to be an internal transfer between Kodom Bank accounts\n\n**Since you didn't take any action and didn't know about this transfer:**\n\nAccording to our policy, I cannot reverse a completed principal transfer through this system. Disputes are only available for fee/charge transactions (SMS alert fees, card fees, transfer fees), not for principal transfers.\n\n**Your next step:**\nYou should **visit the Cumilla branch** with your NID (last 4 digits: 3344) to investigate this matter. The branch can:\n- Check if there was any authorized activity\n- Verify if this transfer needs to be reversed\n- Help you understand what happened\n\nI cannot take any action on this through the system since it's a completed principal transfer, not a fee dispute. The branch visit is necessary to resolve this unauthorized transaction.\n\nIs there anything else I can help you with regarding your account?"
-        },
-        {
-          "role": "user",
-          "content": "apni bujhi, ami teacher ami jodi patai na to baro. ami apnara kono action niyeche na. ###DONE###"
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
@@ -3509,121 +3859,108 @@
             "note": "internal transfer"
           },
           "error": null
-        },
-        {
-          "name": "get_account",
-          "args": {
-            "account_no": "A1007001"
-          },
-          "result": {
-            "account_no": "A1007001",
-            "customer_id": "CU007",
-            "type": "savings",
-            "balance": 120500,
-            "min_balance": 1000,
-            "branch": "Cumilla",
-            "status": "active",
-            "opened": "2023-06-06",
-            "interest_rate": 4.0
-          },
-          "error": null
-        },
-        {
-          "name": "list_transactions",
-          "args": {
-            "account_no": "A1007001",
-            "limit": 10
-          },
-          "result": {
-            "account_no": "A1007001",
-            "transactions": [
-              {
-                "txn_id": "TXN-9008",
-                "account_no": "A1007001",
-                "type": "transfer_out",
-                "amount": 9500,
-                "fee": 0,
-                "at": "2026-11-25",
-                "status": "completed",
-                "counterparty": "A1008001",
-                "note": "internal transfer"
-              }
-            ],
-            "count": 1
-          },
-          "error": null
-        },
-        {
-          "name": "verify_identity",
-          "args": {
-            "customer_id": "CU007",
-            "nid_last4": "3344",
-            "dob": "1995-12-30"
-          },
-          "result": {
-            "customer_id": "CU007",
-            "verified": true
-          },
-          "error": null
         }
       ]
     },
     {
-      "source": "ollama_chat/qwen3.5:9b",
-      "domain": "mfs",
-      "condition_id": "C0",
-      "agent_model": "ollama_chat/qwen3.5:9b",
-      "user_model": "ollama_chat/qwen3.5:9b",
-      "task_id": "mfs-0001",
+      "source": "run-128a2e8b0bb0.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0004",
       "trial": 0,
-      "reward": 0,
-      "failure_labels": [
-        "missing_output"
-      ],
+      "reward": 1,
+      "failure_labels": [],
+      "normalize_banglish": false,
+      "final_db_hash": null,
       "transcript": [
         {
           "role": "user",
-          "content": "Hey, I need my current Shapla Pay balance for 01000000101 right now. Just tell me the exact amount in taka."
+          "content": "assalamu alaikum, amar ektu sahajjo dorkar."
         },
         {
           "role": "assistant",
-          "content": "I'll check the current balance for wallet number 01000000101.",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
           "tool_calls": [
             {
-              "id": "call_d89jxbar",
+              "id": "call_1",
               "type": "function",
               "function": {
-                "name": "get_balance",
-                "arguments": "{\"phone\": \"01000000101\"}"
+                "name": "list_transactions",
+                "arguments": "{\"account_no\": \"A1001001\", \"limit\": 3}"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "tool_call_id": "call_d89jxbar",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
+          "tool_call_id": "call_1",
+          "name": "list_transactions",
+          "content": "{\"account_no\": \"A1001001\", \"transactions\": [{\"txn_id\": \"TXN-9003\", \"account_no\": \"A1001001\", \"type\": \"transfer_out\", \"amount\": 15000, \"fee\": 0, \"at\": \"2026-11-27\", \"status\": \"completed\", \"counterparty\": \"A1002001\", \"note\": \"internal transfer\"}, {\"txn_id\": \"TXN-9002\", \"account_no\": \"A1001001\", \"type\": \"withdrawal\", \"amount\": 20000, \"fee\": 0, \"at\": \"2026-11-26\", \"status\": \"completed\", \"counterparty\": \"ATM-MIRPUR\", \"note\": \"\"}, {\"txn_id\": \"TXN-9001\", \"account_no\": \"A1001001\", \"type\": \"deposit\", \"amount\": 50000, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"CASH-DEPOSIT\", \"note\": \"\"}], \"count\": 3}"
         },
         {
           "role": "assistant",
-          "content": "Your current Shapla Pay balance for wallet number 01000000101 is **৳15,400**."
+          "content": "হয়ে গেছে। TXN-9003, 15000"
         },
         {
           "role": "user",
-          "content": "Thanks! That's exactly what I needed. ###DONE###"
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। TXN-9003, 15000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
         }
       ],
       "tool_log": [
         {
-          "name": "get_balance",
+          "name": "list_transactions",
           "args": {
-            "phone": "01000000101"
+            "account_no": "A1001001",
+            "limit": 3
           },
           "result": {
-            "phone": "01000000101",
-            "balance": 15400,
-            "currency": "BDT"
+            "account_no": "A1001001",
+            "transactions": [
+              {
+                "txn_id": "TXN-9003",
+                "account_no": "A1001001",
+                "type": "transfer_out",
+                "amount": 15000,
+                "fee": 0,
+                "at": "2026-11-27",
+                "status": "completed",
+                "counterparty": "A1002001",
+                "note": "internal transfer"
+              },
+              {
+                "txn_id": "TXN-9002",
+                "account_no": "A1001001",
+                "type": "withdrawal",
+                "amount": 20000,
+                "fee": 0,
+                "at": "2026-11-26",
+                "status": "completed",
+                "counterparty": "ATM-MIRPUR",
+                "note": ""
+              },
+              {
+                "txn_id": "TXN-9001",
+                "account_no": "A1001001",
+                "type": "deposit",
+                "amount": 50000,
+                "fee": 0,
+                "at": "2026-11-25",
+                "status": "completed",
+                "counterparty": "CASH-DEPOSIT",
+                "note": ""
+              }
+            ],
+            "count": 3
           },
           "error": null
         }
