@@ -1,0 +1,228 @@
+{
+  "run_id": "run-765b648dfb3c",
+  "created_at": "2026-11-30T02:53:35.090166+00:00",
+  "taskset_version": "v2.0",
+  "manifest_sha256": "sha256:c284c7e7e6fca111e6c29385a676f1facbfa447d8d3e6fce2d69c106f951ef79",
+  "condition_fingerprint_sha256": "sha256:a06efb953f0a96b430ee316ff5c76fd9a3b7b47b5b52851ac5cb9f0b48df80f5",
+  "banglatau_version": "2.0.0",
+  "litellm_version": "1.111.1",
+  "domain": "mfs",
+  "condition": "en",
+  "condition_id": "C0",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 0,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 0.1667,
+  "simulator_noncompliant": true,
+  "mean_runtime_cmi": 0.0,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:50838d7ea16a8247",
+    "policy_bn": "sha256:d6876c730998c06b",
+    "tools": "sha256:b77d6fd298ec95c8"
+  },
+  "cost_usd": 0.0,
+  "aggregate": {
+    "condition": "en",
+    "domain": "mfs",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 0.0
+    },
+    "mean_reward": 0.0,
+    "failures": {
+      "missing_output": 3
+    },
+    "fidelity": {
+      "n": 8,
+      "script_match": 1.0,
+      "address_form_match": 1.0,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 0.1667,
+    "simulator_noncompliant": true,
+    "mean_runtime_cmi": 0.0
+  },
+  "tasks": {
+    "mfs-0001": [
+      {
+        "task_id": "mfs-0001",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "15400"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_balance"
+          ],
+          "n_turns": 5,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 20,
+              "n_bn": 0,
+              "n_en": 18,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 4,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            false
+          ]
+        }
+      }
+    ],
+    "mfs-0002": [
+      {
+        "task_id": "mfs-0002",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "3038"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [],
+          "n_turns": 5,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 27,
+              "n_bn": 0,
+              "n_en": 26,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 4,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 21,
+              "n_bn": 0,
+              "n_en": 19,
+              "n_ne": 0,
+              "n_universal": 2,
+              "n_unknown": 0,
+              "n_ambiguous": 3,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            false,
+            false
+          ]
+        }
+      }
+    ],
+    "mfs-0003": [
+      {
+        "task_id": "mfs-0003",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "25000"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_daily_limit"
+          ],
+          "n_turns": 9,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 29,
+              "n_bn": 0,
+              "n_en": 28,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 8,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 39,
+              "n_bn": 0,
+              "n_en": 38,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 10,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 29,
+              "n_bn": 0,
+              "n_en": 28,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 5,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            false,
+            false
+          ]
+        }
+      }
+    ]
+  }
+}

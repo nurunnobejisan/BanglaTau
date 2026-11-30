@@ -99,10 +99,19 @@ def test_engine_prompt_constraints():
     assert "আপনি" in text
 
 
+def test_detect_script_english_with_currency_words_stays_english():
+    """C0 regression: 'taka'/'Tk' are domain currency vocabulary, not Banglish
+    markers. Fully-English customer turns saying '3000 taka' were falsely
+    classified banglish, failing C0 compliance (measured compliance 0.0 on
+    perfectly English transcripts before this fix)."""
+    assert detect_script("Just tell me the exact amount in taka.") == "english"
+    assert detect_script("The fee is 38 Tk and total deduction is 3038 taka.") == "english"
+    assert detect_script("vai amar balance koto plz") == "english"  # no markers: pre-existing
+    assert detect_script("vai amar balance koto, taratari bhai") == "banglish"
+    assert detect_script("আমার ব্যালেন্স কত?") == "bangla"
+
+
 def test_engine_prompt_constraints_english_is_english_only():
-    """C0 regression: the constraint block must not inject Bangla words, or
-    small user-simulator models drift back to Bangla (measured in the
-    qwen3.5:9b pilot, compliance 0.0 before this fix)."""
     eng = BanglaRealismEngine()
     for form in ("tui", "tumi", "apni"):
         p = RealismProfile(script="english", address_form=form, noise="low", seed="s")

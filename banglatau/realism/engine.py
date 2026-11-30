@@ -90,8 +90,13 @@ def detect_script(text: str) -> str:
 
 def _has_banglish_marker(text: str) -> bool:
     lowered = text.lower()
+    # NOTE: "taka"/"tk" are deliberately NOT markers — they are the domain's
+    # currency words, used verbatim by English-speaking Bangladeshi customers
+    # (and prescribed by the C0 constraint block itself). Counting them as
+    # Banglish false-flagged fully-English C0 episodes as non-compliant
+    # (measured: compliance 0.0 on perfectly English transcripts).
     markers = (
-        " ami ", " tumi ", " apni ", " tui ", " kemon", " kmn", " taka", " tk ",
+        " ami ", " tumi ", " apni ", " tui ", " kemon", " kmn",
         " kore", " korbo", " lagbe", " hobe", " chai", " bhai", " apu ", " na ",
         " ki ", " keno", " kothay", " acha", " accha", " thik", " bhalo", " valo",
         " hoye", " geche", " ache", " din ", " bolchi", " bolbo",
@@ -227,6 +232,9 @@ class BanglaRealismEngine:
             # so the language rule must be explicit and override everything else,
             # and the address-form line must not inject Bangla words (small local
             # models otherwise drift back to Bangla — measured non-compliance).
+            # Few-shot examples matter more than instructions for small models:
+            # a 9B sim still failed with rules alone (compliance 0.167), so we
+            # show it exactly what an English customer message looks like.
             return (
                 "- LANGUAGE (highest-priority rule): Write every message in ENGLISH only. "
                 "Never write Bangla script and never use romanized Bangla words, even though "
@@ -239,7 +247,12 @@ class BanglaRealismEngine:
                     "apni": "politely and respectfully.",
                 }[profile.address_form] + "\n"
                 "- Clean English spelling and punctuation.\n"
-                "- Amounts in ASCII digits with 'Tk' or 'taka' (e.g. '500 taka')."
+                "- Amounts in ASCII digits with 'Tk' or 'taka' (e.g. '500 taka').\n"
+                "- STYLE EXAMPLES — your messages must look like these:\n"
+                "  \"" + _OPENINGS_EN["balance"] + "\"\n"
+                "  \"" + _OPENINGS_EN["dispute"] + "\"\n"
+                "  \"Yes, my NID last four digits are 4821 and my date of birth is 1991-04-12.\"\n"
+                "  \"Why is my plan not working? Please check it right now.\""
             )
         script_line = {
             "bangla": "Write every message in Bangla script (বাংলা).",
