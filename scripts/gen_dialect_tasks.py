@@ -26,10 +26,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from banglatau.domains import load_domain
-from banglatau.hashing import db_hash
-from banglatau.oracle import execute_actions, replay
-from banglatau.schema import ExpectedAction, Task, TaskUser, load_tasks
+from banglatau.domains import load_domain  # noqa: E402
+from banglatau.hashing import db_hash  # noqa: E402
+from banglatau.oracle import execute_actions, replay  # noqa: E402
+from banglatau.schema import ExpectedAction, Task, TaskUser, load_tasks  # noqa: E402
 
 # --------------------------------------------------------------------------- #
 # Draft definition

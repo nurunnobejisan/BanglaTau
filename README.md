@@ -106,7 +106,7 @@ cd web && npm install && npm run dev # leaderboard, C0→C3 degradation view,
 cd web && npm run build              # static export -> web/out (GitHub Pages ready)
 ```
 
-Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, first-3 tasks per domain, k=1, $0.00, fingerprint `b2eabfb8…`):
+Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, first-3 tasks per domain, k=1, $0.00 — **11 valid cells** across 4 domains; 3 cells quarantined):
 
 | Cell | pass^1 | Script fidelity | Address-form match | Numerals | Top failures |
 |---|---|---|---|---|---|
@@ -114,14 +114,19 @@ Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and*
 | mfs C1 (Bangla user) | 0.000 | 100% | 66.7% | 100% | missing_output ×3 |
 | mfs C2 (Banglish user) | 0.000 | 0% | 40% | 100% | missing_output ×3, wrong_language ×3 |
 | bank C0 | 0.000 | 100% | 100% | 100% | missing_output ×3 |
+| bank C1 | 0.000 | 100% | 37.5% | 100% | missing_output ×3 |
 | bank C2 | 0.000 | 0% | 70.6% | 100% | missing_output ×3, wrong_language ×3 |
 | bank C3 | 0.000 | 93.8% | 37.5% | 100% | missing_output ×3 |
+| fcommerce C0 | **0.333** | 100% | 100% | 100% | missing_output ×2 |
+| fcommerce C2 | 0.000 | 0% | 46.2% | 100% | missing_output ×3, wrong_language ×3 |
+| telecom C0 | **0.667** | 100% | 100% | 100% | missing_output ×1 |
+| telecom C1 | **1.000** | 100% | 36.4% | 100% | — |
 
-Every number comes from `results/*.json`; the full table (with Δ vs C0) is in [`results/LEADERBOARD.md`](results/LEADERBOARD.md). Reading it honestly:
+Every number comes from `results/*.json`; see [`results/LEADERBOARD.md`](results/LEADERBOARD.md) and [`results/invalid/`](results/invalid/). Reading it honestly:
 
-- **The Banglish tax is visible even at n=3**: mfs C0 → C2 drops the agent from pass^1 0.333 to 0.000, and script fidelity from 100% to 0% — under noisy Banglish the agent answers in the wrong language entirely (wrong_language ×3) while still failing on required outputs.
-- **DB end-state is the wall**: every cell's dominant failure is `missing_output` — agents produce plausible conversations and still miss the required tool outputs (fees, limits, confirmation IDs).
-- **Small local user sims are unstable**: two cells (mfs C3, bank C1) were flagged `simulator_noncompliant` mid-episode and rejected by the provenance gate — kept in [`results/invalid/`](results/invalid/) as provenance (see [`docs/decision-reference-user.md`](docs/decision-reference-user.md)).
+- **The Banglish tax is visible even at n=3**: across mfs and fcommerce, C0 → C2 drops pass^1 from 0.333 to 0.000 and script fidelity from 100% to 0% — under noisy Banglish the agent answers in the wrong language (`wrong_language ×3`) while still failing on required outputs.
+- **DB end-state & required outputs are the wall**: in 10 of 11 valid cells (all except telecom C1), `missing_output` appears — agents often produce plausible conversations yet miss required tool outputs.
+- **Small local user sims are unstable**: 3 cells (`mfs C3`, `fcommerce C1`, `fcommerce C3`) were flagged `simulator_noncompliant` mid-episode (9B simulator drifted into Latin-script Banglish during Bangla/mixed episodes) and quarantined in [`results/invalid/`](results/invalid/) (see [`docs/decision-reference-user.md`](docs/decision-reference-user.md)).
 
 This is a pipeline-validation pilot (n=3 tasks, k=1, a 9B model both sides) — **not** a leaderboard claim. Scale-up: `--limit 10` next, then full-domain sweeps.
 

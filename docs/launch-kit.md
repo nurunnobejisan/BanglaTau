@@ -1,6 +1,6 @@
 # BanglaTau Launch Kit (v2.0 flagship)
 
-**Date:** 2026-11-30 · **Status:** taskset v2.0 frozen (240 tasks, oracle 240/240), 296 tests green, zero-cost local Ollama pilot measured.
+**Date:** 2026-11-30 · **Status:** taskset v2.0 frozen (240 tasks, oracle 240/240), 321 tests green, zero-cost local Ollama matrix-completion pilot measured (11 valid cells, 3 quarantined).
 
 > Grounding rule: every number below comes from a real artifact in this repo
 > (`banglatau/tasksets/v2.0/manifest.json`, `results/*.json`, `uv run banglatau
@@ -20,14 +20,14 @@
 | — telecom (Megh Telecom) | 47 | manifest |
 | Oracle replay | **240/240 pass, 0 failures** | `uv run banglatau oracle --all` |
 | Taskset integrity | `verify-taskset v2.0 → ok: true` | hash + fingerprint + balance + dedupe |
-| Test suite | **296 passed** | `uv run pytest` |
+| Test suite | **321 passed** | `uv run pytest` |
 | Language conditions | C0–C3 (English → Bangla → noisy Banglish → full Bangla stack) | `banglatau/conditions.py` |
 | Language-fidelity metrics | script match, address-form match (আপনি/তুমি, never তুই), numeral/currency consistency | `banglatau/metrics.py`, `banglatau/cmi.py` |
 | Dialect-extension batch | 48 new tasks: Sylheti/Chattogram/Dhakaiya phrasing, ASR/voice typos, emotional + fee/policy traps, আপনি-register fidelity | `scripts/gen_dialect_tasks.py`, notes `dialect-extension:` |
 | Banglish lexicon | 1,032 accepted spellings incl. 17 new dialect/ASR entries | `banglatau/realism/lexicon.py` |
-| Pilot sweep (only model scores measured so far) | `ollama_chat/qwen3.5:9b` as agent **and** user sim, mfs+bank first-3 tasks, k=1, $0.00, fingerprint `b2eabfb8…`: **mfs C0 pass^1 0.333** (the only passing cell; fidelity 100/100/100), all other valid cells 0.0 — C0→C2 on mfs drops script fidelity 100%→0% (wrong_language ×3); `missing_output` dominates every cell. mfs C3 (comp 0.60) and bank C1 (comp 0.58) rejected: user-sim drift. Leaderboard: 7 provenance-valid rows in `results/LEADERBOARD.md`. | `results/{mfs,bank}_C*.json`, `results/invalid/qwen35-sweep-sim-noncompliant.reason.txt` |
+| Pilot sweep (only model scores measured so far) | `ollama_chat/qwen3.5:9b` as agent **and** user sim, 4 domains × C0–C3, first-3 tasks, k=1, $0.00: **11 valid cells** (`mfs` C0 0.333 / C1 0.000 / C2 0.000; `bank` C0–C3 all 0.000; `fcommerce` C0 0.333 / C2 0.000; `telecom` C0 0.667 / C1 1.000) — C0→C2 drops script fidelity 100%→0% (`wrong_language ×3` on mfs & fcommerce); `missing_output` dominates failing cells. **3 cells quarantined** (`mfs` C3 comp 0.857, `fcommerce` C1 comp 0.50, `fcommerce` C3 comp 0.833): stochastic 9B user-sim drift into Latin Banglish. | `results/{bank,fcommerce,mfs,telecom}_C*.json`, `results/invalid/qwen35-matrix-completion-sim-noncompliant.reason.txt` |
 
-**Do NOT quote yet** (unmeasured): C0 model scores (the only C0 attempt was rejected — simulator non-compliance), pass^k for k>1 on full sets, cross-domain comparisons, any "X% better than Y" claim. The pilot is n=3 tasks × k=1 on one domain with a 9B local model — describe it as a pipeline-validation pilot, never as a leaderboard ranking.
+**Do NOT quote yet** (unmeasured): `telecom` C2–C3 (not yet run), the 3 quarantined cells (`mfs` C3, `fcommerce` C1/C3 — simulator non-compliance), pass^k for k>1 on full sets, cross-domain rankings, or any "X% better than Y" claim. The pilot is n=3 tasks × k=1 with a 9B local model — describe it as a pipeline-validation pilot, never as a leaderboard ranking.
 
 ---
 
@@ -47,7 +47,7 @@ Multilingual agent benchmarks stop where the interesting failures start: at the 
 4. **The C0→C3 ladder (the paper's core ablation)** — isolate *where* Bangla appears: user only (C1), noisy romanized user (C2), or the whole policy+tool stack (C3). The "Banglish tax" = C0 − C2.
 5. **The dialect & cultural-trap extension** — Sylheti/Chattogram/Dhakaiya phrasing, ASR-style typos ("send fourhousend fivehundred taka"), emotional customers, fee/limit traps, and the আপনি/তুমি/**never তুই** register rule — 48 hand-authored tasks, each replay-verified.
 6. **Language fidelity as a first-class metric** — rule-based script match, address-form mirroring, numeral/currency consistency (১২৩ vs 123, ৳/Tk/taka); LLM judge only as calibrated fallback.
-7. **First pilot results (honest, zero-cost)** — qwen3.5:9b locally, mfs+bank ×3 tasks: the agent passes its first-ever cell under C0 (mfs pass^1 0.333, perfect fidelity) and drops to 0.000 everywhere else; C0→C2 cuts script fidelity from 100% to 0% (it answers Banglish customers in the wrong language) while `missing_output` dominates every cell — plausible conversations, wrong database end-state. Two cells were rejected when the 9B user sim drifted mid-episode — published as rejections, not scores. State n=3 explicitly: pipeline validation, not a ranking.
+7. **First pilot results (honest, zero-cost)** — qwen3.5:9b locally, 4 domains ×3 tasks (11 valid cells landed): under English C0 the agent passes mfs (0.333), fcommerce (0.333), and telecom (0.667), and passes telecom C1 (1.000), while dropping to 0.000 on every C2 Banglish cell; C0→C2 cuts script fidelity from 100% to 0% on mfs and fcommerce (it answers Banglish customers in the wrong language) while `missing_output` dominates failing cells — plausible conversations, wrong database end-state. Three cells (`mfs` C3, `fcommerce` C1/C3) were quarantined when the 9B user sim drifted mid-episode — published as rejections in `results/invalid/`, not scores. State n=3 explicitly: pipeline validation, not a ranking.
 8. **How to run it for $0** — oracle + mock smoke + local Ollama + GitHub Action + Colab; BYO-endpoint playground in the Web Arena (keys never leave the browser).
 9. **Call to action** — add a model (results issue template), add 5 tasks, extend the lexicon. Links: repo, Web Arena, paper/.
 
@@ -65,7 +65,7 @@ Multilingual agent benchmarks stop where the interesting failures start: at the 
 >
 > 240 tasks across mobile money, e-commerce, banking and telecom — each verified end-to-end by an oracle (240/240 pass in CI). Agents are scored on the final database state, policy compliance, and Bangla language fidelity: script match, আপনি/তুমি address forms (never তুই to a customer), and ৳ numeral consistency.
 >
-> Our zero-cost local pilot (Qwen3.5 9B both sides, mfs+bank × 3 tasks × C0–C3) produced the first passing cell under C0 (pass^1 = 0.333, perfect fidelity) — and 0.000 everywhere else. Under noisy Banglish the agent answers in the wrong language (script fidelity 100% → 0%) and every cell fails on required outputs: plausible chat, wrong database end-state. Small n, honest numbers, $0.00 spent.
+> Our zero-cost local pilot (Qwen3.5 9B both sides, 4 domains × 3 tasks × C0–C3, 11 valid cells + 3 quarantined) passed C0 on mfs (0.333), fcommerce (0.333), and telecom (0.667), plus telecom C1 (1.000) — and dropped to 0.000 on every C2 Banglish cell. Under noisy Banglish the agent answers in the wrong language (script fidelity 100% → 0%) and fails on required outputs: plausible chat, wrong database end-state. Small n, honest numbers, $0.00 spent.
 >
 > Run it yourself for free: oracle + mocks + local Ollama, GitHub Action, or Colab. No API key needed to start.
 > → github.com/nurunnobejisan/BanglaTau
@@ -74,7 +74,7 @@ Multilingual agent benchmarks stop where the interesting failures start: at the 
 1. Bengali is ~280M speakers. Executable agent benchmarks for Bangla: zero. So we built one — and made every score reproducible from CI. 🧵
 2. BanglaTau v2.0: 240 tasks (72 mfs · 66 fcommerce · 55 bank · 47 telecom), oracle-verified 240/240. Scored on final DB hash + policy + language fidelity. Not a translation of τ-bench — traps are cultural: NID+DOB KYC, never-ask-PIN, tiered ৳ cash-out fees, GD for lost SIM.
 3. The C0→C3 ladder: English user → Bangla user → noisy romanized Banglish → full Bangla stack. The C0−C2 gap is the "Banglish tax." Plus a 48-task dialect batch: Sylheti/Chittagonian/Dhakaiya phrasing, ASR typos, frustrated customers.
-4. First pilot (local Qwen3.5 9B, $0.00): mfs C0 → pass^1 0.333 (perfect English, perfect fidelity). Same agent, noisy Banglish customer: pass^1 0.000, script fidelity 0%. Bank: 0.000 everywhere. Dominant failure everywhere: missing required outputs — right-sounding chat, wrong database. We even publish the cells where our own 9B user simulator drifted and the harness rejected the run. Tiny sample — but real, reproducible, and free to re-run.
+4. First pilot (local Qwen3.5 9B, $0.00, 11 valid cells): passes C0 on mfs (0.333), fcommerce (0.333), telecom (0.667) and telecom C1 (1.000) — but drops to 0.000 on every C2 Banglish cell with 0% script fidelity. We even quarantine and publish the 3 cells where our own 9B user simulator drifted (`mfs` C3, `fcommerce` C1/C3). Tiny sample — but real, reproducible, and free to re-run.
 5. Run it in 3 commands with no API key: `oracle --all`, mock smoke, `ollama_chat/qwen3.5:9b`. Or use the GitHub Action / Colab. Web Arena with trajectory replay included. → github.com/nurunnobejisan/BanglaTau
 
 ### Reel / short-video script (30–45s)
@@ -92,6 +92,6 @@ Multilingual agent benchmarks stop where the interesting failures start: at the 
 - [x] GitHub Action (`.github/workflows/banglatau-eval.yml`) — budget-capped, artifact upload
 - [x] Colab (`notebooks/banglatau_colab.ipynb`) — free smoke cells + optional real-model cells
 - [x] `export-web` CLI (`banglatau export-web`) — nulls for unrun cells, rejects dry-run/noncompliant results
-- [x] mfs C1–C3 pilot sweep landed (3 valid runs + 1 harness-rejected C0, see §1 table)
-- [ ] C0 re-run after fixing the small-model English-user profile
-- [ ] Bank-domain pilot + full-domain sweeps; leaderboard screenshot after those land
+- [x] Matrix-completion pilot sweep landed (11 valid cells across 4 domains + 3 quarantined in `results/invalid/`, see §1 table)
+- [ ] `telecom` C2–C3 and re-run of quarantined cells (`mfs` C3, `fcommerce` C1/C3) with a stronger/pinned user simulator
+- [ ] Full-domain sweeps (`--limit` removed); leaderboard screenshot after those land
