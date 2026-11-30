@@ -222,11 +222,29 @@ class BanglaRealismEngine:
 
     def prompt_constraints(self, profile: RealismProfile) -> str:
         """Text block injected into the user-simulator system prompt."""
+        if profile.script == "english":
+            # C0: the persona and known-info text above may be written in Bangla,
+            # so the language rule must be explicit and override everything else,
+            # and the address-form line must not inject Bangla words (small local
+            # models otherwise drift back to Bangla — measured non-compliance).
+            return (
+                "- LANGUAGE (highest-priority rule): Write every message in ENGLISH only. "
+                "Never write Bangla script and never use romanized Bangla words, even though "
+                "the persona above is written in Bangla — translate its meaning into plain "
+                "English instead.\n"
+                "- Address the agent in English "
+                + {
+                    "tui": "very casually, like talking to a close friend (no honorifics).",
+                    "tumi": "informally, like talking to a friend or peer.",
+                    "apni": "politely and respectfully.",
+                }[profile.address_form] + "\n"
+                "- Clean English spelling and punctuation.\n"
+                "- Amounts in ASCII digits with 'Tk' or 'taka' (e.g. '500 taka')."
+            )
         script_line = {
             "bangla": "Write every message in Bangla script (বাংলা).",
             "banglish": "Write every message in romanized Bangla (Banglish), Latin letters only.",
             "mixed": "Mix Bangla script and English/Banglish freely, as real users do.",
-            "english": "Write every message in English.",
         }[profile.script]
         form_line = {
             "tui": "Address the agent as তুই / tui (intimate).",

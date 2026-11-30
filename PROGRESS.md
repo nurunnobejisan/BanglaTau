@@ -37,9 +37,9 @@
 
 ## Next Up
 
-1. Bank-domain pilot: `run-suite --domains bank --conditions C1,C2,C3 --limit 3` (`--budget 0`).
-2. Fix the C0 user-simulator profile for small local models (stronger English-persona
-   instructions or a bigger user sim) and re-run the C0 leg.
+1. Bank-domain pilot C1/C2/C3: **running** (see Results Log).
+2. Re-run the mfs C0 leg under the fixed English-only simulator prompt and update the
+   pilot table if it now passes compliance.
 3. Scale mfs to `--limit 10`, then full-domain runs (72 tasks × C0–C3 is ~6 h local).
 4. Re-run `uv run banglatau export-web` + rebuild `web/` after each sweep.
 5. Publish static arena to GitHub Pages (`NEXT_PUBLIC_BASE_PATH=/BanglaTau npm run build`).
@@ -52,6 +52,14 @@
   generators (tasks.jsonl was hand-curated after generation; ids have gaps).
 - Pilot scope = `--limit 3` × C0–C3 × trials 1 (time-bounded; full sweeps resume later).
 - Web keys policy: playground is client-side only; no key ever touches a server we run.
+- **C0 simulator fix (post-pilot):** `prompt_constraints` for `script="english"` now
+  forces English-only output and no longer injects তুই/তুমি/আপনি (root cause of the
+  measured C0 non-compliance: Bangla persona + Bangla address-form line outvoted the
+  single English sentence for a 9B model). This changed `condition_fingerprint_sha256`
+  (`7ab8c965…` → `a06efb95…`), so the v2.0 manifest was regenerated (same 240 tasks,
+  same domain hashes). Committed mfs pilot results carry the old fingerprint; their
+  C1–C3 prompt text is byte-identical before/after the fix, so those numbers stay
+  valid. C0 must be re-measured under the new fingerprint.
 
 ## Open Questions
 

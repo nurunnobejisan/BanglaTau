@@ -99,6 +99,32 @@ def test_engine_prompt_constraints():
     assert "আপনি" in text
 
 
+def test_engine_prompt_constraints_english_is_english_only():
+    """C0 regression: the constraint block must not inject Bangla words, or
+    small user-simulator models drift back to Bangla (measured in the
+    qwen3.5:9b pilot, compliance 0.0 before this fix)."""
+    eng = BanglaRealismEngine()
+    for form in ("tui", "tumi", "apni"):
+        p = RealismProfile(script="english", address_form=form, noise="low", seed="s")
+        text = eng.prompt_constraints(p)
+        assert "ENGLISH only" in text
+        assert "Never write Bangla script" in text
+        # no Bangla script and no romanized-Bangla address forms in the block
+        assert "তুই" not in text and "তুমি" not in text and "আপনি" not in text
+        assert " tui " not in text and " tumi " not in text and " apni " not in text
+
+
+def test_simulator_prompt_uses_english_constraints_for_c0():
+    from banglatau.realism import BanglaRealismEngine, RealismProfile
+    from banglatau.schema import load_tasks
+    from banglatau.simulator import build_simulator_prompt
+
+    task = load_tasks("mfs")[0]
+    profile = RealismProfile(script="english", address_form="apni", noise="low", seed=task.id)
+    prompt = build_simulator_prompt(task, profile, BanglaRealismEngine())
+    assert "ENGLISH only" in prompt
+
+
 def test_engine_format_money():
     assert BanglaRealismEngine.format_money(100, "tk") == "৳100"
     assert BanglaRealismEngine.format_money(100, "taka") == "100 taka"
