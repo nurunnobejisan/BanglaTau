@@ -47,6 +47,28 @@ reference rows must use**.
 - The zero-cost reference *candidate* remains `ollama_chat/qwen3.5:9b`
   (agent and user), digest `d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911`.
 
+## Evidence log (candidate auditions)
+
+- **2026-11-30, mfs/bank re-sweep:** mfs C3 (compliance 0.60) and bank C1
+  (0.58) rejected — see `results/invalid/qwen35-sweep-sim-noncompliant.reason.txt`.
+- **2026-11-30, matrix-completion sweep (v2.0 fingerprint `a06efb95…`,
+  `--workers 3`, n=3/cell):** mfs C3 rejected again (compliance 0.857);
+  fcommerce C1 (0.50) and fcommerce C3 (0.833) rejected. Transcript tagging
+  (`detect_script` per user turn) shows the failure mode precisely: the 9B
+  simulator emits **fully Latin-script Banglish turns** inside C1/C3 episodes
+  whose profile requires Bangla/mixed — most often mid-episode on the third
+  episode of a cell (e.g. `fcommerce-0003`: six consecutive `banglish` turns in
+  C1). bank C1 passed this time at exactly 0.90, so the drift is **stochastic**,
+  not systematic per condition.
+- **Conclusion so far:** `qwen3.5:9b` as user sim is not pin-able under the
+  current criteria (it fails C0 and now C1/C3 auditions). Options: (a) pin a
+  larger user sim once a free endpoint exists, (b) relax the criteria for
+  zero-cost pilot rows (kept visually separate), or (c) harden the C1/C3 user
+  prompt with an explicit "reply in Bangla script, never romanized" line and
+  re-audition — this changes `condition_fingerprint_sha256` and requires
+  re-measuring affected cells.
+
+
 ## How to execute the pin (when criteria pass)
 
 1. Set `reference_user_spec` in `build_manifest` (`banglatau/tasksets.py`) and
