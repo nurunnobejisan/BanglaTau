@@ -64,6 +64,14 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
   --condition banglish-user --trials 4
 ```
 
+Run offline with local Ollama (`num_ctx >= 16384` and digest provenance recorded):
+
+```bash
+BANGLATAU_OLLAMA_NUM_CTX=16384 uv run banglatau run --domain mfs \
+  --agent ollama/qwen2.5:7b --user ollama/qwen2.5:7b \
+  --condition banglish-user --trials 1
+```
+
 ### Docker
 
 Build the image and verify the frozen v1.0 taskset (no API keys baked in):
@@ -140,11 +148,12 @@ BanglaTau/
 ├── banglatau/              # Core benchmark package (runner, realism engine, CMI, scorer, CLI)
 ├── domains/                # 4 synthetic domains: bank, fcommerce, mfs, telecom (db.json, tools.py, policies, tasks.jsonl)
 ├── eval/                   # Frozen v1.0 taskset manifest and verification helpers
+├── train/                  # BanglaTau-Train (v2.1.0): 2,560 decontaminated tasks across 4 in-domain + 3 OOD domains
 ├── docs/                   # Conditions, task authoring, adding a domain, model guide
-├── scripts/                # Task generation and audit utilities
+├── scripts/                # Task generators, check_blocklist.py, and scripts/train/ SFT/DPO/GRPO utilities
 ├── results/                # Evaluation outputs (gitignored except .gitkeep)
-├── tests/                  # Pytest suite (289 tests, >=85% coverage gate)
-├── .env.example            # Safe template for LiteLLM keys and budget guards
+├── tests/                  # Pytest suite (350+ CPU tests, >=85% coverage gate)
+├── .env.example            # Safe template for LiteLLM keys, Ollama num_ctx, and budget guards
 └── pyproject.toml          # Hatchling build, Ruff, Mypy, and Pytest config
 ```
 

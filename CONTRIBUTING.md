@@ -16,8 +16,10 @@ Run the full verification suite before opening a PR:
 ```bash
 uv run ruff check .
 uv run mypy banglatau
+uv run python scripts/check_blocklist.py
 uv run pytest --cov=banglatau --cov-report=term --cov-fail-under=85
 uv run banglatau oracle --all
+uv run banglatau verify-taskset v1.0
 ```
 
 ## Good First Issues
