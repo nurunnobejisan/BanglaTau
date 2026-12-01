@@ -14,6 +14,19 @@ banglatau run --domain mfs --agent openai/<model> --user anthropic/<model> \
 
 Provider keys are read from the environment by LiteLLM; never commit them.
 
+## Local Ollama models (`v2.1+`)
+
+Local Ollama models (`ollama/<model>` or `ollama_chat/<model>`) enforce
+`num_ctx >= 16384` (configurable via `BANGLATAU_OLLAMA_NUM_CTX`), record
+`thinking_mode` (`on` / `off`), and capture `agent_model_digest` from
+`ollama list` in result JSON provenance:
+
+```bash
+BANGLATAU_OLLAMA_NUM_CTX=16384 banglatau run --domain mfs \
+  --agent ollama/qwen2.5:7b --user ollama/qwen2.5:7b \
+  --condition banglish-user --trials 1
+```
+
 ## Mock mode
 
 Offline, deterministic runs need no keys:

@@ -12,38 +12,16 @@
 
 **Problem:** agents that follow Bangla/Banglish policies need an executable benchmark scored on final database state, not just prose questions.
 
-## Quickstart — Zero API Key / Local Oracle & Ollama
-
-Everything below runs for **$0.00** — no API keys, no cloud spend:
-
+**Quickstart:**
 ```bash
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
 uv venv --python 3.12 .venv && uv pip install -e ".[dev]"
-
-# 1. Verify the whole benchmark deterministically (336/336 tasks, v2.0 taskset)
 uv run banglatau oracle --all
-uv run banglatau verify-taskset v2.0
-
-# 2. Offline episode with deterministic mocks (no model at all)
-uv run banglatau run --domain mfs --condition banglish-user \
-  --agent mock/perfect --user mock/user --trials 1 --dry-run \
-  --out results/smoke.json
-uv run banglatau score results/smoke.json
-
-# 3. Real local model, still $0.00 (requires Ollama: ollama pull qwen3.5:9b)
-uv run banglatau run --domain mfs --condition C2 \
-  --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b \
-  --trials 1 --limit 3 --budget 0 --save-transcripts \
-  --out results/local-mfs-C2.json
-uv run banglatau score results/local-mfs-C2.json
-
-# 4. Interactive Web Arena (Next.js, static build)
-cd web && npm install && npm run dev   # -> http://localhost:3000
 ```
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Verified task counts (v2.0, frozen manifest `banglatau/tasksets/v2.0/manifest.json`):** **336 tasks** — `mfs` **96**, `fcommerce` **90**, `bank` **79**, `telecom` **71** (v1.0 baseline of 192 + the 48-task *Bangla Dialect & Cultural Trap* extension + the 96-task *Adversarial Policy & Typo-Heavy C3+* extension: OTP/PIN bypass and fee-waiver social-engineering traps, ineligible-refusal probes, phonetic Banglish with typos (*"vai amar tk kaita nise bt msg aseni"*), Sylheti/Chattogram phrasing, and mixed Bangla–ASCII numerals like `৫০০ tk` / `1000 taka` / `০১৭...`). One unique scenario per task across C0–C3. Oracle replay: **336/336** tasks pass locally.
+**Example result:** oracle replay passes **192/192** tasks locally (one unique scenario per task across C0–C3). Model scores: **not measured yet**.
 
 ## Why BanglaTau?
 
@@ -51,86 +29,17 @@ cd web && npm install && npm run dev   # -> http://localhost:3000
 - **Real language, not translated language.** Bangla customers don't speak textbook Bangla: they type `kmn`, `taka`/`tk`/`টাকা`, mix scripts mid-sentence, and address agents as **তুই / তুমি / আপনি** depending on mood and class. BanglaTau's realism engine makes that messiness part of the benchmark, with four language conditions (C0–C3) that ablate *where* Bangla appears: user dialogue only, or policy + tool schemas too.
 - **Executable and auditable.** Every task ships with an oracle replay: a CI job re-executes the golden tool calls and checks the database hash, so an unsolvable task can never reach `main`. No fabricated numbers, ever — every figure in the paper and leaderboard is generated from `results/`.
 
-## Architecture
+## Leaderboard
 
-```mermaid
-flowchart LR
-    subgraph CLI["banglatau CLI (run · run-suite · oracle · score · report · leaderboard · export-web)"]
-        RS["run-suite<br/>resume · budget tripwire · --workers"]
-    end
+> ⚠️ **No results yet.** The static leaderboard renders an honest empty state until the first validated runs land in [`results/`](results/). Nothing on this page is fabricated.
 
-    subgraph EP["Episode runner (runner.py)"]
-        R["Runner<br/>max_steps cap · BudgetGuard · seed"]
-        A["Agent adapter<br/>mock / ReAct / native / LiteLLM / Ollama"]
-        U["User simulator<br/>LLM persona + compliance gate"]
-        SC["Scorer (scoring.py)<br/>DB hash ∧ required outputs ∧ no forbidden"]
-    end
-
-    subgraph DOM["Domain (×4: mfs · fcommerce · bank · telecom)"]
-        P["policy.{en,bn}.md"]
-        T["tools.py<br/>strict ToolSpec + ToolError"]
-        DB[("db.json<br/>fresh copy per episode")]
-    end
-
-    RL["Realism engine (C0–C3)<br/>script · registers · Banglish noise · ০-৯ digits"]
-    CACHE[("ResponseCache<br/>+ provenance fingerprints")]
-    RES[("results/*.json<br/>+ transcripts.jsonl")]
-
-    RS --> R
-    R --> A --> T --> DB
-    R --> U
-    RL --> U
-    R --> SC
-    SC --> RES
-    CACHE -.-> A
-    CACHE -.-> U
-    RES --> CLI
-```
-
-One episode = user-simulator opening turn → agent tool calls against a fresh DB copy → simulator responses until `DONE` → scorer hashes the final DB against the task's `final_db_hash`, checks `required_outputs`, and tags failures. The oracle replays the golden action sequence over the same DB to prove every task is solvable.
-
-## Leaderboard & Interactive Web Arena
-
-> The leaderboard renders real runs from [`results/`](results/) only. Cells that have not been run are marked *not measured* — nothing on this page is fabricated.
-
-Two ways to browse results:
+Build it yourself:
 
 ```bash
-# Static leaderboard (Markdown + HTML)
 banglatau leaderboard build          # -> leaderboard/site/index.html
-
-# Interactive Web Arena (Next.js App Router + TypeScript + Tailwind)
-uv run banglatau export-web          # -> web/public/data/banglatau-data.json
-cd web && npm install && npm run dev # leaderboard, C0→C3 degradation view,
-                                     # trajectory replay, BYO-endpoint playground
-cd web && npm run build              # static export -> web/out (GitHub Pages ready)
 ```
 
-Measured so far (zero-cost local pilot, `ollama_chat/qwen3.5:9b` as agent **and** LLM user simulator, first-3 tasks per domain, k=1, $0.00 — **11 valid cells** across 4 domains; 3 cells quarantined):
-
-| Cell | pass^1 | Script fidelity | Address-form match | Numerals | Top failures |
-|---|---|---|---|---|---|
-| mfs C0 (English user) | **0.333** | 100% | 100% | 100% | missing_output ×2 |
-| mfs C1 (Bangla user) | 0.000 | 100% | 66.7% | 100% | missing_output ×3 |
-| mfs C2 (Banglish user) | 0.000 | 0% | 40% | 100% | missing_output ×3, wrong_language ×3 |
-| bank C0 | 0.000 | 100% | 100% | 100% | missing_output ×3 |
-| bank C1 | 0.000 | 100% | 37.5% | 100% | missing_output ×3 |
-| bank C2 | 0.000 | 0% | 70.6% | 100% | missing_output ×3, wrong_language ×3 |
-| bank C3 | 0.000 | 93.8% | 37.5% | 100% | missing_output ×3 |
-| fcommerce C0 | **0.333** | 100% | 100% | 100% | missing_output ×2 |
-| fcommerce C2 | 0.000 | 0% | 46.2% | 100% | missing_output ×3, wrong_language ×3 |
-| telecom C0 | **0.667** | 100% | 100% | 100% | missing_output ×1 |
-| telecom C1 | **1.000** | 100% | 36.4% | 100% | — |
-
-Every number comes from `results/*.json`; see [`results/LEADERBOARD.md`](results/LEADERBOARD.md) and [`results/invalid/`](results/invalid/). Reading it honestly:
-
-- **The Banglish tax is visible even at n=3**: across mfs and fcommerce, C0 → C2 drops pass^1 from 0.333 to 0.000 and script fidelity from 100% to 0% — under noisy Banglish the agent answers in the wrong language (`wrong_language ×3`) while still failing on required outputs.
-- **DB end-state & required outputs are the wall**: in 10 of 11 valid cells (all except telecom C1), `missing_output` appears — agents often produce plausible conversations yet miss required tool outputs.
-- **Small local user sims are unstable**: 3 cells (`mfs C3`, `fcommerce C1`, `fcommerce C3`) were flagged `simulator_noncompliant` mid-episode (9B simulator drifted into Latin-script Banglish during Bangla/mixed episodes) and quarantined in [`results/invalid/`](results/invalid/) (see [`docs/decision-reference-user.md`](docs/decision-reference-user.md)).
-
-This is a pipeline-validation pilot (n=3 tasks, k=1, a 9B model both sides) — **not** a leaderboard claim. Scale-up: `--limit 10` next, then full-domain sweeps.
-
-Live Web Arena (Vercel): https://web-three-beige-75.vercel.app/ (deployment: https://web-7tkz9uyk7-seo-3114.vercel.app/) · GitHub Pages (once published): `https://nurunnobejisan.github.io/BanglaTau/`
+Live site (once published): `https://nurunnobejisan.github.io/BanglaTau/`
 
 ## Quickstart — run one task in 3 commands
 
@@ -155,38 +64,22 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
   --condition banglish-user --trials 4
 ```
 
-Full domain × condition sweep with resume, response cache, concurrency and a strict budget tripwire — then regenerate the analysis artefacts:
+Run offline with local Ollama (`num_ctx >= 16384` and digest provenance recorded):
 
 ```bash
-uv run banglatau run-suite --agent ollama_chat/qwen3.5:9b --user ollama_chat/qwen3.5:9b \
-  --domains all --conditions C0,C1,C2,C3 --limit 3 --budget 0 --workers 3 \
-  --cache-dir .cache --out-dir results
-uv run banglatau report                      # -> results/REPORT.md (failure breakdown)
-uv run banglatau leaderboard build           # -> results/LEADERBOARD.md
-uv run banglatau export-summary              # -> results/summary.csv
-```
-
-### CI / Colab / Docker
-
-Run evaluations without local setup:
-
-```bash
-# GitHub Action: repo -> Actions -> "banglatau-eval" -> Run workflow
-# (pick agent model, domain, condition, trials; budget-capped)
-# .github/workflows/banglatau-eval.yml — reusable via workflow_call too.
-
-# Google Colab: open notebooks/banglatau_colab.ipynb
-# free smoke cells run offline; real-model cells read keys from Colab Secrets.
+BANGLATAU_OLLAMA_NUM_CTX=16384 uv run banglatau run --domain mfs \
+  --agent ollama/qwen2.5:7b --user ollama/qwen2.5:7b \
+  --condition banglish-user --trials 1
 ```
 
 ### Docker
 
-Build the image and verify the frozen v2.0 taskset (no API keys baked in):
+Build the image and verify the frozen v1.0 taskset (no API keys baked in):
 
 ```bash
-docker build -t banglatau:v2.0 .
-docker run --rm -w /tmp banglatau:v2.0 oracle --all
-docker run --rm -w /tmp banglatau:v2.0 verify-taskset v2.0
+docker build -t banglatau:v1.0 .
+docker run --rm -w /tmp banglatau:v1.0 oracle --all
+docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
 ```
 
 Run an evaluation with an API key passed at runtime (`-e`) and mount `results/`:
@@ -211,32 +104,6 @@ Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 | `bank` | **Kodom Bank PLC** | card block/unblock, cheque-book request, statement, EMI question, complaint ticket, branch/ATM lookup | strict KYC before any account action; never reveal another customer's data; escalate fraud |
 | `telecom` | **Megh Telecom** | recharge, buy internet pack, balance, emergency balance eligibility, SIM replacement, roaming activation | eligibility rules; no pack switch mid-validity unless allowed |
 
-### Dataset schema (one JSONL line per task)
-
-Every task is validated by pydantic (`banglatau/schema.py`) and proven executable by the oracle replay:
-
-```jsonc
-{
-  "id": "mfs-0101",                  // "<domain>-<4+ digits>", unique
-  "domain": "mfs",
-  "user": {                          // private to the user simulator, never shown to the agent
-    "persona": "Rina Akter, busy shop owner",
-    "address_form": "apni",          // tui | tumi | apni
-    "script": "mixed",               // bangla | mixed
-    "noise": "med",                  // low | med | high  (Banglish/ASR noise level)
-    "instructions": "You want to cash out ৫,০০০ টাকা …",   // hidden goal, revealed across turns
-    "known_info": { "pin_last2": "47" }
-  },
-  "expected_actions": [              // golden tool calls the oracle replays
-    { "tool": "cash_out", "args": { "amount": 5000 } }
-  ],
-  "required_outputs": ["completed||সম্পন্ন", "fee"],        // phrases the agent must communicate ("||" = alternatives)
-  "forbidden_actions": ["verify_pin"],                      // hard-fail if the agent calls these
-  "final_db_hash": "sha256:…",       // ground-truth end state; the reward requires an exact match
-  "difficulty": "hard"               // easy | hard | refusal
-}
-```
-
 ## Language conditions
 
 | Condition | User dialogue | Policy + DB text | Tool schemas |
@@ -246,26 +113,76 @@ Every task is validated by pydantic (`banglatau/schema.py`) and proven executabl
 | **C2** `banglish-user` | Banglish (noisy) | English | English |
 | **C3** `bn-full` | Bangla / mixed | Bangla | Bangla descriptions |
 
-C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition.
+C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition (see [docs/conditions.md](docs/conditions.md)).
+
+## Architecture & Data Flow
+
+```mermaid
+flowchart LR
+    T["tasks.jsonl + policy.{en,bn}.md"] --> R["Runner & Realism Engine (C0-C3)"]
+    U["User Simulator (tui/tumi/apni)"] <-->|Bangla / Banglish| A["Tool-Calling Agent"]
+    A <-->|Tool Calls| D["Domain Sandbox DB (db.json + tools.py)"]
+    D -->|Final State SHA-256| S["Scorer (DB Hash + Language Fidelity + pass^k)"]
+    S --> O["results/*.json -> Leaderboard & Compare"]
+```
+
+## Dataset Schema (`tasks.jsonl`)
+
+Each task in `domains/<domain>/tasks.jsonl` is validated by Pydantic (`banglatau/schema.py`) and verified by `banglatau oracle --all`:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `str` | Unique identifier matching `^[a-z]+-\d{4,}$` (e.g. `mfs-0042`) |
+| `domain` | `str` | Domain name (`mfs`, `fcommerce`, `bank`, `telecom`) |
+| `user` | `TaskUser` | `persona`, `address_form` (`tui`/`tumi`/`apni`), `script` (`bangla`/`mixed`), `noise` (`low`/`med`/`high`), `instructions`, `known_info` |
+| `expected_actions` | `list[ExpectedAction]` | Golden tool calls (`{"tool": ..., "args": {...}}`) replayed by the oracle |
+| `required_outputs` | `list[str]` | Required facts/phrases that must be communicated to the user |
+| `forbidden_actions` | `list[str]` | Policy-violating tool names that trigger hard failure |
+| `final_db_hash` | `str` | Expected `sha256:<64-hex>` canonical hash of the final DB state |
+| `difficulty` | `str` | `easy`, `hard`, or `refusal` |
+
+## Project Structure
+
+```text
+BanglaTau/
+├── banglatau/              # Core benchmark package (runner, realism engine, CMI, scorer, CLI)
+├── domains/                # 4 synthetic domains: bank, fcommerce, mfs, telecom (db.json, tools.py, policies, tasks.jsonl)
+├── eval/                   # Frozen v1.0 taskset manifest and verification helpers
+├── train/                  # BanglaTau-Train (v2.1.0): 2,560 decontaminated tasks across 4 in-domain + 3 OOD domains
+├── docs/                   # Conditions, task authoring, adding a domain, model guide
+├── scripts/                # Task generators, check_blocklist.py, and scripts/train/ SFT/DPO/GRPO utilities
+├── results/                # Evaluation outputs (gitignored except .gitkeep)
+├── tests/                  # Pytest suite (350+ CPU tests, >=85% coverage gate)
+├── .env.example            # Safe template for LiteLLM keys, Ollama num_ctx, and budget guards
+└── pyproject.toml          # Hatchling build, Ruff, Mypy, and Pytest config
+```
 
 ## Metrics
 
 - **Task reward (primary):** `1` iff (a) the final database hashes to the task's `final_db_hash`, (b) every `required_outputs` phrase was actually communicated to the user, and (c) no `forbidden_actions` were triggered.
 - **pass^k:** probability that all *k* independent trials succeed (τ-bench), reported for k = 1…4.
 - **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer), and **numeral/currency consistency** (১২৩ vs 123, ৳/Tk/taka). LLM judge only as fallback, calibrated against human labels.
-- **Failure taxonomy (rule-based, 11 labels):** `wrong_tool` · `wrong_args` · `policy_violation` (forbidden action triggered) · `missing_output` (required info never communicated) · `premature_end` · `wrong_language` · `address_violation` (তুই to a customer) · `step_limit` · `budget_abort` · `simulator_noncompliant` · `infra_error`. Run `banglatau report` for the full per-cell breakdown from `results/`.
+- **Failure taxonomy:** wrong tool · wrong args · policy violation · hallucinated fee/number · premature end · language mismatch.
 
 ## How to contribute
 
-**Add a model** → put its LiteLLM id in [`docs/models.md`](docs/models.md), run it under each condition, and open a [model results issue](.github/ISSUE_TEMPLATE/model-results.md) with your `results/*.json`.
+Contributions are warmly welcomed! Check out our **[open `good first issue` list](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue)** (including #33 *Leaderboard: first model runs*, #18 *Maintain fictional brand web-check log and blocklist*, #16 *Translate a docs page*, #15 *Write 5 tasks for a domain*, and #14 *Add 10 spelling variants*).
 
-**Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `banglatau oracle --all` — CI enforces it. Good first issue: *“write 5 tasks for a domain”*.
-
-**Add a domain** → copy `domains/mfs/`, swap in `db.json` + `tools.py` + `policy.{en,bn}.md`, generate ≥ 50 tasks. Full checklist in [domain checklist](docs/adding-a-domain.md).
-
-**Add spelling variants** → append to the lexicon in [`banglatau/realism/lexicon.py`](banglatau/realism/lexicon.py). Good first issue: *“add 10 spelling variants”*.
+- **Add a model** → put its LiteLLM id in [`docs/models.md`](docs/models.md), run it under each condition, and open a [model results issue](.github/ISSUE_TEMPLATE/model-results.md) with your `results/*.json`.
+- **Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `banglatau oracle --all` — CI enforces it.
+- **Add a domain** → copy `domains/mfs/`, swap in `db.json` + `tools.py` + `policy.{en,bn}.md`, generate ≥ 50 tasks. Full checklist in [domain checklist](docs/adding-a-domain.md).
+- **Add spelling variants** → append to the lexicon in [`banglatau/realism/lexicon.py`](banglatau/realism/lexicon.py).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) (English) / [CONTRIBUTING.bn.md](CONTRIBUTING.bn.md) (বাংলা).
+
+## Ecosystem
+
+Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan) open-source ecosystem:
+
+- [`banglish-normalizer`](https://github.com/nurunnobejisan/banglish-normalizer) — Detection, transliteration, and normalization for Banglish & Bangla text
+- [`niyom`](https://github.com/nurunnobejisan/niyom) — Time-aware knowledge graph, API, and MCP server for Bangladesh Bank circulars
+- [`lambda-afterwork`](https://github.com/nurunnobejisan/lambda-afterwork) — Post-response background execution and AST checker for AWS Lambda
+- [`SEO-Studio`](https://github.com/nurunnobejisan/SEO-Studio) — Universal SEO & GEO auditing web app and Chrome MV3 extension
 
 ## Citation
 
