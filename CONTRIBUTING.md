@@ -1,22 +1,38 @@
 # Contributing to BanglaTau
 
-Contributions welcome. Please open an issue first for large changes.
+Contributions are welcome! Please open an issue first before starting large architectural changes, or pick up an open [`good first issue`](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue).
 
-## Development
+## Local Development Setup
 
 ```bash
-pip install -e ".[dev]"
-pytest --cov=banglatau
-ruff check .
-mypy banglatau
+git clone https://github.com/nurunnobejisan/BanglaTau.git
+cd BanglaTau
+uv venv --python 3.12 .venv
+uv pip install -e ".[dev]"
 ```
 
-## Good first issues
+Run the full verification suite before opening a PR:
 
-- Add 10 spelling variants to the realism lexicon.
-- Write 5 tasks for a domain.
-- Translate a docs page.
+```bash
+uv run ruff check .
+uv run mypy banglatau
+uv run pytest --cov=banglatau --cov-report=term --cov-fail-under=85
+uv run banglatau oracle --all
+```
 
-## Code of conduct
+## Good First Issues
 
-See CODE_OF_CONDUCT.md.
+- Add 10 Banglish spelling variants to `banglatau/realism/lexicon.py`.
+- Write 5 synthetic tasks for a domain (`domains/<domain>/tasks.jsonl`) and verify with `banglatau oracle --all`.
+- Translate a documentation page into Bangla.
+- Submit validated model evaluation runs (`results/*.json`).
+
+## PR Guidelines
+
+1. Keep all brands, accounts, phone numbers (`01000000xxx`), and data strictly synthetic.
+2. Never commit real API keys or `.env` files (use `.env.example` as a reference).
+3. Ensure `ruff`, `mypy`, `pytest` (≥ 85% coverage), and `banglatau oracle --all` pass.
+
+## Code of Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

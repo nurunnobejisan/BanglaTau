@@ -105,7 +105,48 @@ Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 | **C2** `banglish-user` | Banglish (noisy) | English | English |
 | **C3** `bn-full` | Bangla / mixed | Bangla | Bangla descriptions |
 
-C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition.
+C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition (see [docs/conditions.md](docs/conditions.md)).
+
+## Architecture & Data Flow
+
+```mermaid
+flowchart LR
+    T["tasks.jsonl + policy.{en,bn}.md"] --> R["Runner & Realism Engine (C0-C3)"]
+    U["User Simulator (tui/tumi/apni)"] <-->|Bangla / Banglish| A["Tool-Calling Agent"]
+    A <-->|Tool Calls| D["Domain Sandbox DB (db.json + tools.py)"]
+    D -->|Final State SHA-256| S["Scorer (DB Hash + Language Fidelity + pass^k)"]
+    S --> O["results/*.json -> Leaderboard & Compare"]
+```
+
+## Dataset Schema (`tasks.jsonl`)
+
+Each task in `domains/<domain>/tasks.jsonl` is validated by Pydantic (`banglatau/schema.py`) and verified by `banglatau oracle --all`:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `str` | Unique identifier matching `^[a-z]+-\d{4,}$` (e.g. `mfs-0042`) |
+| `domain` | `str` | Domain name (`mfs`, `fcommerce`, `bank`, `telecom`) |
+| `user` | `TaskUser` | `persona`, `address_form` (`tui`/`tumi`/`apni`), `script` (`bangla`/`mixed`), `noise` (`low`/`med`/`high`), `instructions`, `known_info` |
+| `expected_actions` | `list[ExpectedAction]` | Golden tool calls (`{"tool": ..., "args": {...}}`) replayed by the oracle |
+| `required_outputs` | `list[str]` | Required facts/phrases that must be communicated to the user |
+| `forbidden_actions` | `list[str]` | Policy-violating tool names that trigger hard failure |
+| `final_db_hash` | `str` | Expected `sha256:<64-hex>` canonical hash of the final DB state |
+| `difficulty` | `str` | `easy`, `hard`, or `refusal` |
+
+## Project Structure
+
+```text
+BanglaTau/
+├── banglatau/              # Core benchmark package (runner, realism engine, CMI, scorer, CLI)
+├── domains/                # 4 synthetic domains: bank, fcommerce, mfs, telecom (db.json, tools.py, policies, tasks.jsonl)
+├── eval/                   # Frozen v1.0 taskset manifest and verification helpers
+├── docs/                   # Conditions, task authoring, adding a domain, model guide
+├── scripts/                # Task generation and audit utilities
+├── results/                # Evaluation outputs (gitignored except .gitkeep)
+├── tests/                  # Pytest suite (289 tests, >=85% coverage gate)
+├── .env.example            # Safe template for LiteLLM keys and budget guards
+└── pyproject.toml          # Hatchling build, Ruff, Mypy, and Pytest config
+```
 
 ## Metrics
 
@@ -116,15 +157,23 @@ C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Eve
 
 ## How to contribute
 
-**Add a model** → put its LiteLLM id in [`docs/models.md`](docs/models.md), run it under each condition, and open a [model results issue](.github/ISSUE_TEMPLATE/model-results.md) with your `results/*.json`.
+Contributions are warmly welcomed! Check out our **[open `good first issue` list](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue)** (including #33 *Leaderboard: first model runs*, #18 *Maintain fictional brand web-check log and blocklist*, #16 *Translate a docs page*, #15 *Write 5 tasks for a domain*, and #14 *Add 10 spelling variants*).
 
-**Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `banglatau oracle --all` — CI enforces it. Good first issue: *“write 5 tasks for a domain”*.
-
-**Add a domain** → copy `domains/mfs/`, swap in `db.json` + `tools.py` + `policy.{en,bn}.md`, generate ≥ 50 tasks. Full checklist in [domain checklist](docs/adding-a-domain.md).
-
-**Add spelling variants** → append to the lexicon in [`banglatau/realism/lexicon.py`](banglatau/realism/lexicon.py). Good first issue: *“add 10 spelling variants”*.
+- **Add a model** → put its LiteLLM id in [`docs/models.md`](docs/models.md), run it under each condition, and open a [model results issue](.github/ISSUE_TEMPLATE/model-results.md) with your `results/*.json`.
+- **Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `banglatau oracle --all` — CI enforces it.
+- **Add a domain** → copy `domains/mfs/`, swap in `db.json` + `tools.py` + `policy.{en,bn}.md`, generate ≥ 50 tasks. Full checklist in [domain checklist](docs/adding-a-domain.md).
+- **Add spelling variants** → append to the lexicon in [`banglatau/realism/lexicon.py`](banglatau/realism/lexicon.py).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) (English) / [CONTRIBUTING.bn.md](CONTRIBUTING.bn.md) (বাংলা).
+
+## Ecosystem
+
+Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan) open-source ecosystem:
+
+- [`banglish-normalizer`](https://github.com/nurunnobejisan/banglish-normalizer) — Detection, transliteration, and normalization for Banglish & Bangla text
+- [`niyom`](https://github.com/nurunnobejisan/niyom) — Time-aware knowledge graph, API, and MCP server for Bangladesh Bank circulars
+- [`lambda-afterwork`](https://github.com/nurunnobejisan/lambda-afterwork) — Post-response background execution and AST checker for AWS Lambda
+- [`SEO-Studio`](https://github.com/nurunnobejisan/SEO-Studio) — Universal SEO & GEO auditing web app and Chrome MV3 extension
 
 ## Citation
 
