@@ -48,7 +48,17 @@ class OracleResult:
 
 
 class OracleFailure(Exception):
-    """Raised when a replay cannot complete (unknown tool, bad args, ToolError)."""
+    """Raised when a replay cannot complete.
+
+    Attributes:
+        tool: The tool name that failed.
+        message: Human-readable diagnostic message.
+    """
+
+    def __init__(self, tool: str, message: str):
+        self.tool = tool
+        self.message = message
+        super().__init__(f"[{tool}] {message}")
 
 
 def _call_tool(
@@ -56,19 +66,19 @@ def _call_tool(
 ) -> dict[str, Any]:
     spec = tools.get(tool_name)
     if spec is None:
-        raise OracleFailure(f"unknown tool {tool_name!r}")
+        raise OracleFailure(tool_name, f"unknown tool. Available tools: {', '.join(tools.keys())}")
     try:
         parsed = spec.args_model.model_validate(args)
     except Exception as exc:
-        raise OracleFailure(f"bad args for {tool_name!r}: {exc}") from exc
+        raise OracleFailure(tool_name, f"bad arguments for {tool_name!r}: {exc}. Check that all required fields are provided and have valid values.")
     try:
         result = spec.fn(db, parsed)
     except ToolError as exc:
-        raise OracleFailure(f"tool {tool_name!r} raised ToolError: {exc}") from exc
+        raise OracleFailure(tool_name, f"tool {tool_name!r} raised a ToolError: {exc}. Check the tool's preconditions and arguments.")
     except Exception as exc:
-        raise OracleFailure(f"tool {tool_name!r} crashed: {exc}") from exc
+        raise OracleFailure(tool_name, f"tool {tool_name!r} crashed with an unexpected error: {exc}. This may indicate a bug in the tool implementation.")
     if not isinstance(result, dict):
-        raise OracleFailure(f"tool {tool_name!r} must return a dict, got {type(result)}")
+        raise OracleFailure(tool_name, f"tool {tool_name!r} must return a dict, got {type(result).__name__}. Check the tool's return value.")
     return result
 
 

@@ -284,7 +284,7 @@ def cmd_cmi(args: argparse.Namespace) -> int:
         task_stats = [compute_cmi(_resolve_dotted_field(t, field), field=field) for t in tasks]
         all_stats.extend(task_stats)
         for script in ("bangla", "mixed"):
-            subset = [s for t, s in zip(tasks, task_stats, strict=True) if t.user.script == script]
+            subset = [s for t, s in zip(tasks, task_stats) if t.user.script == script]
             if subset:
                 by_domain_script.append(_cmi_summary_row(f"{name}/{script}", subset))
 

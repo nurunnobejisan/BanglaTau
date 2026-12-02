@@ -263,7 +263,7 @@ def test_gold_set_token_accuracy_bn_en() -> None:
         tokens = [str(item["token"]) for item in tok_objs]
         gold_labels = [str(item["label"]) for item in tok_objs]
         pred = tag_tokens(tokens)
-        for p, g in zip(pred, gold_labels, strict=True):
+        for p, g in zip(pred, gold_labels):
             if g in {"bn", "en"}:
                 total += 1
                 if p.tag == g:

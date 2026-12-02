@@ -354,7 +354,7 @@ def run_episode(
                     "tool_calls": formatted_calls,
                 }
             )
-            for call_id, call in zip(call_ids, reply.tool_calls, strict=True):
+            for call_id, call in zip(call_ids, reply.tool_calls):
                 observation = _execute(domain, db, call, tool_log)
                 transcript.append(
                     {

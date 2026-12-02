@@ -7,4 +7,4 @@ banglatau run --domain mfs --condition C2 --agent mock/perfect --user mock/user 
 banglatau leaderboard build
 ```
 
-See the README for the full condition matrix and metrics.
+See README.md প pleine শর্তmatrix এবং metriকের জন্য।

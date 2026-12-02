@@ -147,8 +147,8 @@ def test_condition_fingerprint_sensitive_to_prompt_and_condition_layer(
     fp_data = condition_fingerprint()
     assert len(fp_data["profile_constraints"]) == 36
     assert len(fp_data["simulator_prompts"]) == 36
-    assert len(fp_data["condition_resolution"]) == 8
-    assert len(fp_data["conditions_matrix"]) == 4
+    assert len(fp_data["condition_resolution"]) == 12
+    assert len(fp_data["conditions_matrix"]) == 6
 
     # 1. Changing prompt constraint makes verify fail
     orig = BanglaRealismEngine.prompt_constraints

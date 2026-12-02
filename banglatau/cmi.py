@@ -39,6 +39,22 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
 
+# itertools.pairwise was added in Python 3.10
+# Provide a backward-compatible version
+if not hasattr(itertools, "pairwise"):
+
+    def _pairwise(iterable):
+        a = iter(iterable)
+        try:
+            first = next(a)
+        except StopIteration:
+            return
+        for b in a:
+            yield first, b
+            first = b
+
+    itertools.pairwise = _pairwise  # type: ignore[assignment]
+
 from pydantic import BaseModel, Field
 
 from banglatau.paths import domains_dir
@@ -415,7 +431,7 @@ def _tag_tokens_internal(tokens: list[str]) -> tuple[list[TaggedToken], int]:
     )
 
     resolved: list[TaggedToken] = []
-    for tok, tag in zip(tokens, raw_tags, strict=True):
+    for tok, tag in zip(tokens, raw_tags):
         final_tag: Tag = matrix_lang if tag == "ambig" else tag
         resolved.append(TaggedToken(token=tok, tag=final_tag))
 

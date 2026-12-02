@@ -1,17 +1,19 @@
-"""Language conditions C0–C3 (the paper's core ablation).
+"""Language conditions C0–C5 (the paper's core ablation + extensions).
 
 Each condition fixes three things: the language of the *user dialogue*, the
 language of the *policy document + DB text* given to the agent, and the language
 of the *tool schema descriptions*.
 
-======== ================ ============== ================
-condition user dialogue    policy + DB    tool schemas
-======== ================ ============== ================
-C0        English          English        English
-C1        Bangla           English        English
-C2        Banglish (noisy) English        English
-C3        Bangla / mixed   Bangla         Bangla
-======== ================ ============== ================
+ ======== ================ ============== ================
+ condition user dialogue    policy + DB    tool schemas
+ ======== ================ ============== ================
+ C0        English          English        English
+ C1        Bangla           English        English
+ C2        Banglish (noisy) English        English
+ C3        Bangla / mixed   Bangla         Bangla
+ C4        Bangla           Bangla         English
+ C5        English          Bangla         Bangla
+ ======== ================ ============== ================
 """
 
 from __future__ import annotations
@@ -40,6 +42,8 @@ class Condition:
             "C1": "C1 · Bangla user",
             "C2": "C2 · Banglish user (noisy)",
             "C3": "C3 · Full Bangla stack",
+            "C4": "C4 · Bangla user (Bangla policy)",
+            "C5": "C5 · English user (Bangla policy)",
         }[self.id]
 
     @property
@@ -49,6 +53,8 @@ class Condition:
             "C1": "C1 · বাংলা ব্যবহারকারী",
             "C2": "C2 · বাংলিশ ব্যবহারকারী (হাই নয়েজ)",
             "C3": "C3 · পুরো বাংলা স্ট্যাক",
+            "C4": "C4 · বাংলা ব্যবহারকারী (বাংলা নীতি)",
+            "C5": "C5 · ইংরেজি ব্যবহারকারী (বাংলা নীতি)",
         }[self.id]
 
 
@@ -86,6 +92,22 @@ CONDITIONS: dict[str, Condition] = {
         policy_lang="bn",
         tool_desc_lang="bn",
     ),
+    "C4": Condition(
+        id="C4",
+        key="bn-bn-en",
+        user_dialogue="bangla",
+        user_scripts=("bangla", "mixed"),
+        policy_lang="bn",
+        tool_desc_lang="en",
+    ),
+    "C5": Condition(
+        id="C5",
+        key="en-bn-bn",
+        user_dialogue="english",
+        user_scripts=("bangla", "mixed"),
+        policy_lang="bn",
+        tool_desc_lang="bn",
+    ),
 }
 
 # CLI-friendly aliases: condition key ("en", "bn-user", ...) and id ("C0"...)
@@ -100,6 +122,8 @@ _ALIASES["bn"] = "C1"
 _ALIASES["banglish"] = "C2"
 _ALIASES["full"] = "C3"
 _ALIASES["english"] = "C0"
+_ALIASES["c4"] = "C4"
+_ALIASES["c5"] = "C5"
 
 
 def get_condition(name: str) -> Condition:
