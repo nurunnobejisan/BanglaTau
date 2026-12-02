@@ -159,3 +159,14 @@ def test_mfs_account_missing(mfs, fresh_mfs):
     from banglatau.domain_api import ToolError
     with pytest.raises(ToolError):
         tools["get_account"].fn(db, tools["get_account"].args_model(phone="00000000000"))
+
+
+def test_mfs_send_money_negative_amount(mfs, fresh_mfs):
+    """Test that sending a negative amount raises a ToolError."""
+    db = fresh_mfs
+    tools = mfs.tools
+    import pytest
+    from banglatau.domain_api import ToolError
+    with pytest.raises(ToolError):
+        tools["send_money"].fn(db, tools["send_money"].args_model(
+            from_phone="01000000101", to_phone="01000000102", amount=-100, nid_last4="4821", dob="1991-04-12"))
