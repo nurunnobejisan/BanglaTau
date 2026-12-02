@@ -1,14 +1,17 @@
 # BanglaTau 🇧🇩
 
-**The first fully localized, executable Tool-Agent-User benchmark for Bangla and Banglish customer-service agents.**
+**Executable tool-calling benchmark for Bangla/Banglish agents, scored on final DB state — with a bilingual leaderboard.**
 
 [![CI](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)](https://github.com/nurunnobejisan/BanglaTau)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![code: MIT](https://img.shields.io/badge/code-MIT-yellow)](LICENSE)
 [![data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](LICENSE-DATA)
+[![GitHub stars](https://img.shields.io/github/stars/nurunnobejisan/BanglaTau?style=social)](https://github.com/nurunnobejisan/BanglaTau)
 
 **🇧🇩 বাংলায় পড়ুন → [README.bn.md](README.bn.md)**
+
+We provide the only executable, policy-bound benchmark for Bangla/LLM agents — every task solvable, every result auditable, scored on final database state. Star ⭐ if this helps your research or product.
 
 **Problem:** agents that follow Bangla/Banglish policies need an executable benchmark scored on final database state, not just prose questions.
 
