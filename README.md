@@ -24,7 +24,7 @@ uv run banglatau oracle --all
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **192/192** frozen v1.0 single-domain tasks, **480/480** total v3.0 tasks, **580/580** v3.5 tasks and **700/700** v4.0 tasks — every release oracle-verified in CI. Model scores: real local Ollama evaluations in `results/`.
+**Example result (verified infrastructure):** oracle replay passes **192/192** frozen v1.0 single-domain tasks, **480/480** v3.0, **580/580** v3.5 and **700/700** v4.0 tasks — re-verified in CI on every release. **Model scores: none yet** — the first local-Ollama pilot (mfs × C0/C2, `qwen3.5:9b`) tracks issue [#33](https://github.com/nurunnobejisan/BanglaTau/issues/33); every leaderboard cell is `Pending` until real run artifacts land in `results/`.
 
 ## What's New in v4.0 — Knowledge & Voice
 
