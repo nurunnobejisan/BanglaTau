@@ -40,29 +40,52 @@ jobs:
       id-token: write  # trusted publishing (no API token required)
     env:
       PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+      TRUSTED_PUBLISHING: ${{ vars.PYPI_TRUSTED_PUBLISHING }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
-      # Preferred: one-time setup on pypi.org → Publishing → "Add a new
-      # pending publisher" for nurunnobejisan/BanglaTau, workflow release.yml,
-      # environment "pypi".  If the PYPI_API_TOKEN secret exists instead, it
-      # is used automatically.
       - name: Publish to PyPI (API token)
         if: env.PYPI_TOKEN != ''
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
       - name: Publish to PyPI (trusted publishing)
-        if: env.PYPI_TOKEN == ''
+        # Trusted publishing works without a token once the *pending publisher*
+        # is configured on pypi.org (docs/release.md). Set the repo variable
+        # PYPI_TRUSTED_PUBLISHING=true after that one-time setup so this step runs.
+        if: env.PYPI_TOKEN == '' && env.TRUSTED_PUBLISHING == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
+      - name: PyPI publish skipped — one-time setup required
+        if: env.PYPI_TOKEN == '' && env.TRUSTED_PUBLISHING != 'true'
+        run: |
+          {
+            echo "## ⚠️ PyPI publish skipped"
+            echo ""
+            echo "No \`PYPI_API_TOKEN\` secret and repo variable \`PYPI_TRUSTED_PUBLISHING\` is not \`true\`."
+            echo "Do ONE of these one-time setups, then re-tag to publish:"
+            echo ""
+            echo "**Option A (recommended):** pypi.org → your project → Publishing →"
+            echo "\`Add a new pending publisher\` with:"
+            echo "- Owner \`nurunnobejisan\` · Repository \`BanglaTau\` · Workflow \`release.yml\`"
+            echo "- Environment \`pypi\`"
+            echo "Then: \`gh variable set PYPI_TRUSTED_PUBLISHING --body true -R nurunnobejisan/BanglaTau\`"
+            echo ""
+            echo "**Option B:** create an API token at pypi.org → Account settings → API tokens,"
+            echo "then: \`gh secret set PYPI_API_TOKEN -R nurunnobejisan/BanglaTau\`"
+            echo ""
+            echo "Full runbook: docs/release.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PyPI publish skipped: see the job summary for the one-time setup."
 
   huggingface:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: huggingface
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
@@ -71,19 +94,36 @@ jobs:
       - name: Export HF dataset (tasks.jsonl + card + manifest)
         run: uv run --no-sync banglatau export-hf --out dist-hf
       - name: Push dataset to Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        if: env.HF_TOKEN != ''
         run: |
+          uv pip install --quiet "huggingface_hub>=0.24"
           uv run --no-sync python - <<'PY'
           import os
           from huggingface_hub import HfApi
           api = HfApi(token=os.environ["HF_TOKEN"])
-          api.upload_large_folder(
+          api.upload_folder(
               repo_id=os.environ.get("HF_DATASET_REPO", "nurunnobejisan/BanglaTau"),
               repo_type="dataset",
               folder_path="dist-hf",
+              commit_message="BanglaTau dataset export (CI)",
           )
+          print("dataset uploaded")
           PY
+      - name: HF push skipped — token required
+        if: env.HF_TOKEN == ''
+        run: |
+          {
+            echo "## ⚠️ Hugging Face upload skipped"
+            echo ""
+            echo "No \`HF_TOKEN\` secret. One-time setup, then re-tag to publish:"
+            echo ""
+            echo "1. hf.co → Settings → Access tokens → create a **write** token"
+            echo "2. \`gh secret set HF_TOKEN -R nurunnobejisan/BanglaTau\`"
+            echo "   (create the dataset repo \`nurunnobejisan/BanglaTau\` on first upload)"
+            echo ""
+            echo "Full runbook: docs/release.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "HF upload skipped: see the job summary for the one-time setup."
 
   github-release:
     needs: build
