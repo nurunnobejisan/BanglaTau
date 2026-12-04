@@ -230,16 +230,22 @@ def collect_trajectories(
                     )
                 # v3.5 dual control: citizen-device calls ride on their own log.
                 client_specs = trial_detail.get("client_tool_specs") or []
-                for entry in client_specs:
+                raw_client_log = obj.get("client_tool_log") or []
+                for idx, entry in enumerate(client_specs):
                     if isinstance(entry, dict):
+                        raw_client = (
+                            raw_client_log[idx]
+                            if idx < len(raw_client_log) and isinstance(raw_client_log[idx], dict)
+                            else {}
+                        )
                         enriched_tools.append(
                             {
                                 "name": entry.get("name"),
-                                "args": entry.get("args"),
-                                "result": None,
-                                "error": entry.get("error"),
-                                "before_hash": entry.get("before_hash"),
-                                "after_hash": entry.get("after_hash"),
+                                "args": raw_client.get("args") or entry.get("args"),
+                                "result": raw_client.get("result"),
+                                "error": entry.get("error") or raw_client.get("error"),
+                                "before_hash": entry.get("before_hash") or raw_client.get("before_hash"),
+                                "after_hash": entry.get("after_hash") or raw_client.get("after_hash"),
                                 "actor": "user",
                             }
                         )
