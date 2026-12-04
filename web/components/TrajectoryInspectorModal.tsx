@@ -137,6 +137,40 @@ export default function TrajectoryInspectorModal({
 
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-6">
+          {/* C10 Audio & Transcript Inspector */}
+          {trajectory.audio_fixture && (
+            <div className="rounded-xl border border-violet-200 bg-violet-50/40 px-4 py-3">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#0F172A]">
+                  🎧 C10 Audio &amp; Transcript Inspector
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="lab-chip border-violet-200 bg-white font-mono text-violet-700">
+                    fixture: {trajectory.audio_fixture}
+                  </span>
+                  <span className="lab-chip border-violet-200 bg-white font-mono text-violet-700">
+                    backend: {trajectory.audio_backend ?? "ground-truth"}
+                  </span>
+                  {trajectory.audio_snr_db != null && (
+                    <span className="lab-chip border-violet-200 bg-white font-mono text-violet-700">
+                      SNR {trajectory.audio_snr_db.toFixed(1)} dB
+                    </span>
+                  )}
+                </div>
+              </div>
+              {trajectory.transcript[0]?.role === "user" && (
+                <div className="rounded-lg border border-violet-100 bg-white p-3">
+                  <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-violet-400">
+                    ASR transcript (voice-note input)
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#0F172A]">
+                    {trajectory.transcript[0].content}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Final DB State Hash Banner */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs">
             <span className="font-semibold text-[#0F172A]">
@@ -179,6 +213,16 @@ export default function TrajectoryInspectorModal({
                       <span className="font-mono text-xs font-bold text-[#0F172A]">
                         Step #{item.index + 1} · {item.call.name}
                       </span>
+                      {/* v3.5 dual control: who executed this call */}
+                      {item.call.actor === "user" ? (
+                        <span className="lab-chip border-indigo-200 bg-indigo-50 font-mono text-indigo-700">
+                          👤 CITIZEN DEVICE
+                        </span>
+                      ) : (
+                        <span className="lab-chip border-[#E2E8F0] bg-[#F8FAFC] font-mono text-slate-500">
+                          🖥 AGENT TOOL
+                        </span>
+                      )}
                       <span
                         className={`lab-chip font-mono ${
                           item.call.error
