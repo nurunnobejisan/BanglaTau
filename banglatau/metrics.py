@@ -122,6 +122,7 @@ class Aggregate:
     rewards: dict[str, list[int]] = field(default_factory=dict)  # task_id -> rewards
     failures: Counter[str] = field(default_factory=Counter)
     fidelity: FidelityResult = field(default_factory=FidelityResult)
+    outcome_buckets: Counter[str] = field(default_factory=Counter)
 
     def pass_at(self, k: int) -> float:
         if not self.rewards:
@@ -137,6 +138,7 @@ class Aggregate:
             "domain": self.domain,
             "n_tasks": self.n_tasks,
             "n_trials": n_trials,
+            "outcome_buckets": dict(sorted(self.outcome_buckets.items())),
             "pass_hat": {f"pass^{k}": round(self.pass_at(k), 4) for k in ks},
             "mean_reward": round(
                 sum(sum(v) for v in self.rewards.values())
@@ -157,13 +159,16 @@ def aggregate(
     """Aggregate per-task score lists (one list per trial) plus fidelity labels.
 
     ``replies`` is a sequence of ``(expected_script, expected_address_form,
-    reply_text)`` triples collected from agent turns.
+    reply_text)`` triples collected from agent turns.  Every trial is also
+    assigned exactly one outcome bucket (``failure_bucket``) so harness
+    exceptions are reported separately from genuine model failures.
     """
     agg = Aggregate(condition=condition, domain=domain, n_tasks=len(scores_by_task))
     for task_id, results in scores_by_task.items():
         agg.rewards[task_id] = [r.reward for r in results]
         for result in results:
             agg.failures.update(result.failure_labels)
+            agg.outcome_buckets[failure_bucket(result.reward, result.failure_labels)] += 1
     for expected_script, expected_form, reply in replies:
         agg.fidelity.total += 1
         agg.fidelity.script_ok += int(script_match(expected_script, reply))
@@ -174,6 +179,35 @@ def aggregate(
 
 def aggregate_many(aggregates: Iterable[Aggregate]) -> list[dict[str, Any]]:
     return [a.as_dict() for a in aggregates]
+
+
+# Outcome buckets: exactly one per trial, with documented precedence.
+# Precedence: infra_error (a harness/transport failure voids the trial — it is
+# never a model verdict) > pass > fidelity_failure (language/simulator
+# behaviour) > task_failure (policy/tools/outputs).
+INFRA_ERROR = "infra_error"
+TASK_FAILURE = "task_failure"
+FIDELITY_FAILURE = "fidelity_failure"
+PASS = "pass"
+
+_FIDELITY_LABELS = frozenset({"address_violation", "wrong_language", "simulator_noncompliant"})
+
+
+def failure_bucket(reward: int, failure_labels: list[str]) -> str:
+    """Assign one outcome bucket to a single trial.
+
+    ``infra_error`` wins over everything: a timeout/connection reset/malformed
+    transport response says nothing about the model's task ability, so the
+    trial is reported as harness-infrastructure, not as a task failure.
+    """
+    labels = set(failure_labels or [])
+    if "infra_error" in labels:
+        return INFRA_ERROR
+    if reward == 1:
+        return PASS
+    if labels & _FIDELITY_LABELS:
+        return FIDELITY_FAILURE
+    return TASK_FAILURE
 
 
 # --------------------------------------------------------------------------- #

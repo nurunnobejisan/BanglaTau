@@ -1,0 +1,76 @@
+# BanglaTau v5.0.0 reproducible baseline pilot (local-only, $0 external spend)
+# Pin this file in every run artifact. Do not silently change it.
+version: 1
+name: baseline_v5_pilot
+created: "2026-12-05"
+purpose: >
+  First reproducible, evidence-backed local baseline. Single-domain pilot on
+  mfs (Shapla Pay) across C0/C2, then scale to C0-C3 (4 trials) after human
+  CMI sign-off (issue #30). No external API spend.
+
+budget:
+  external_api_spend_usd: 0.0
+  enforce_local_only: true
+
+model:
+  provider: ollama
+  name: qwen3.5:9b
+  # Record the exact digest from `ollama list` at run time in result metadata.
+  # Do not assume the digest is stable across pulls.
+  ollama_version: "0.40.19"
+
+agent:
+  kind: react
+  max_steps: 30
+
+simulator:
+  # The reference simulator used for the pilot. "mock" = deterministic oracle-
+  # compliant user (no LLM). This is the pinned reference_user_spec for the
+  # pilot: it isolates agent capability from simulator drift. LLM-backed
+  # simulators are NOT used for this pilot.
+  kind: mock
+  reference_user_spec: "mock/deterministic-v1"
+
+taskset:
+  name: v4.0
+  manifest: banglatau/tasksets/v4.0/manifest.json
+  # verify with: `banglatau verify-taskset v4.0`
+
+scoring:
+  version: "2.0"
+  notes: "failure_bucket precedence: infra_error > pass > fidelity_failure > task_failure"
+
+conditions:
+  smoke: [C0, C2]
+  full_matrix: [C0, C1, C2, C3]   # gated on issue #30 human CMI sign-off
+
+pilot:
+  domain: mfs
+  smoke:
+    trials: 1
+    max_tasks: 5
+    conditions: [C0, C2]
+  full_single_domain:
+    trials: 1          # start at 1 trial to validate runtime/simulator, then 4
+    max_tasks: null    # all tasks in domain
+    conditions: [C0, C2]
+
+reproducibility:
+  seed: 0
+  deterministic: true
+  record_fields:
+    - model
+    - model_digest
+    - ollama_version
+    - taskset_version
+    - taskset_manifest_sha256
+    - scoring_version
+    - conditions
+    - trials
+    - domain
+    - max_tasks
+    - seed
+    - budget_usd
+    - started_at
+    - finished_at
+    - git_commit

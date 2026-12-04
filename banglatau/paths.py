@@ -21,19 +21,28 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _has_domain_data(path: Path) -> bool:
+    return path.is_dir() and any((p / "db.json").exists() for p in path.iterdir() if p.is_dir())
+
+
 def domains_dir() -> Path:
     """Return the directory holding the four benchmark domains.
 
-    Resolution order: ``BANGLATAU_DOMAINS`` env -> ``banglatau/domains`` (wheel)
-    -> ``<repo_root>/domains`` (editable install).
+    Resolution order: ``BANGLATAU_DOMAINS`` env -> ``banglatau/domains`` (wheel,
+    when it actually contains domain data) -> ``<repo_root>/domains`` (editable
+    install / repo checkout).
     """
     env = os.environ.get("BANGLATAU_DOMAINS")
     if env:
         return Path(env).expanduser().resolve()
     pkg_domains = Path(__file__).resolve().parent / "domains"
-    if pkg_domains.is_dir():
+    if _has_domain_data(pkg_domains):
         return pkg_domains
-    return repo_root() / "domains"
+    repo = repo_root() / "domains"
+    if _has_domain_data(repo):
+        return repo
+    # Fall back to the historical locations even if empty, for clear errors.
+    return pkg_domains if pkg_domains.is_dir() else repo
 
 
 def results_dir() -> Path:

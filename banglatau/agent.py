@@ -32,6 +32,7 @@ __all__ = [
     "NativeToolAgent",
     "RateLimitExhausted",
     "ReActAgent",
+    "TransientModelError",
     "build_agent_system_prompt",
     "parse_tool_calls",
 ]
@@ -39,6 +40,14 @@ __all__ = [
 
 class RateLimitExhausted(RuntimeError):
     """Raised when per-minute 429 / rate-limit retries are exhausted."""
+
+
+class TransientModelError(RuntimeError):
+    """Infrastructure/transport failure (timeout, reset, malformed JSON).
+
+    Deliberately distinct from a model answer: a trial ending in this error is
+    an ``infra_error``, never a ``task_failure`` or ``fidelity_failure``.
+    """
 
 
 class ChatModel(Protocol):
@@ -333,6 +342,9 @@ class CachedChatModel:
     def set_trial(self, trial_index: int, namespace: str = "") -> None:
         self.trial_index = trial_index
         self.namespace = namespace
+        inner_set_trial = getattr(self.inner, "set_trial", None)
+        if callable(inner_set_trial):
+            inner_set_trial(trial_index=trial_index, namespace=namespace)
 
     def complete(
         self,
@@ -421,6 +433,48 @@ def _is_rate_limit_error(exc: Exception) -> bool:
     msg = str(exc).lower()
     status = getattr(exc, "status_code", None)
     return status == 429 or "ratelimit" in name or "429" in msg or "rate limit" in msg
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    """True for timeouts, connection resets and malformed transport JSON.
+
+    Checked only after daily-quota and 429 handling, so those keep their own
+    (retryable / budget-scoped) semantics.
+    """
+    if isinstance(exc, TransientModelError):
+        return True
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    status = getattr(exc, "status_code", None)
+    if any(
+        marker in name
+        for marker in (
+            "timeout",
+            "connectionerror",
+            "apiconnectionerror",
+            "json decode",
+            "jsondecode",
+        )
+    ):
+        return True
+    if any(
+        marker in msg
+        for marker in (
+            "timed out",
+            "timeout",
+            "connection reset",
+            "connection refused",
+            "connection aborted",
+            "broken pipe",
+            "incomplete read",
+            "expected json",
+            "malformed json",
+            "invalid json",
+            "json decode error",
+        )
+    ):
+        return True
+    return isinstance(status, int) and status in {502, 503, 504}
 
 
 def default_max_total_wait_s() -> float:
@@ -513,7 +567,16 @@ class LiteLLMModel:
         )
         self._sleep = sleep_fn
         self._rng = random.Random(seed)
+        self._base_seed = seed
+        self.seed = seed
+        self._trial_index = 0
+        self._trial_namespace = ""
         self.total_cost_usd = 0.0
+        # Exact per-call accounting (cached calls never touch these counters).
+        self.tokens_in = 0
+        self.tokens_out = 0
+        self.total_latency_s = 0.0
+        self.call_count = 0
         self.rate_limit_count = 0
         self.num_ctx = default_ollama_num_ctx() if num_ctx is None else num_ctx
         if is_ollama_model(model_id) and self.num_ctx < DEFAULT_OLLAMA_NUM_CTX:
@@ -523,6 +586,13 @@ class LiteLLMModel:
         if thinking_mode not in ("off", "on"):
             raise ValueError(f"thinking_mode must be 'off' or 'on', got {thinking_mode!r}")
         self.thinking_mode = thinking_mode
+
+    def set_trial(self, trial_index: int, namespace: str = "") -> None:
+        """Pin deterministic provider seed for one task/trial."""
+        self._trial_index = trial_index
+        self._trial_namespace = namespace
+        payload = f"{self._base_seed}:{namespace}:{trial_index}".encode("utf-8")
+        self.seed = int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
 
     def complete(
         self,
@@ -541,6 +611,7 @@ class LiteLLMModel:
             "model": self.model_id,
             "messages": messages,
             "temperature": temperature,
+            "seed": self.seed,
         }
         if tools:
             kwargs["tools"] = tools
@@ -557,9 +628,14 @@ class LiteLLMModel:
                 )
             kwargs["num_ctx"] = self.num_ctx
             kwargs["reasoning_effort"] = "none" if self.thinking_mode == "off" else "medium"
+            # qwen3.5+ thinking models return empty content unless think is disabled.
+            # Default to no-think for deterministic benchmark runs; callers can opt in.
+            if self.thinking_mode == "off":
+                kwargs.setdefault("think", False)
 
         response: Any = None
         waited = 0.0
+        call_started = time.perf_counter()
         for attempt in range(self.max_retries + 1):
             try:
                 response = litellm.completion(**kwargs)
@@ -571,6 +647,10 @@ class LiteLLMModel:
                         resume_hint=_daily_resume_hint(self.model_id),
                     ) from exc
                 if not _is_rate_limit_error(exc):
+                    if _is_transient_error(exc):
+                        raise TransientModelError(
+                            f"{type(exc).__name__}: {str(exc)[:300]}"
+                        ) from exc
                     raise
                 self.rate_limit_count += 1
                 if attempt >= self.max_retries:
@@ -598,6 +678,11 @@ class LiteLLMModel:
         message = response.choices[0].message
         cost = float(getattr(response, "_hidden_params", {}).get("response_cost", 0.0) or 0.0)
         self.total_cost_usd += cost
+        self.call_count += 1
+        self.total_latency_s += max(0.0, time.perf_counter() - call_started)
+        usage = getattr(response, "usage", None)
+        self.tokens_in += int(getattr(usage, "prompt_tokens", 0) or 0)
+        self.tokens_out += int(getattr(usage, "completion_tokens", 0) or 0)
         tool_calls = []
         for call in getattr(message, "tool_calls", None) or []:
             tool_calls.append(

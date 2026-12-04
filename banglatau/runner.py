@@ -14,6 +14,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -32,6 +33,7 @@ from banglatau.agent import (
     RateLimitExhausted,
     ReActAgent,
     ResponseCache,
+    TransientModelError,
     is_ollama_model,
     ollama_model_digest,
 )
@@ -43,7 +45,7 @@ from banglatau.metrics import aggregate
 from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
 from banglatau.schema import Task
-from banglatau.scoring import Episode, ScoreResult, ToolCall, score_episode
+from banglatau.scoring import Episode, ScoreResult, ToolCall, failure_bucket, score_episode
 from banglatau.simulator import DONE_TOKEN, LLMUserSimulator, MockUserSimulator
 
 __all__ = [
@@ -238,6 +240,41 @@ def _charge_model_cost(obj: object, budget: BudgetGuard | None, prev_spent: floa
     return total
 
 
+def _infra_episode(
+    task: Task,
+    transcript: list[dict[str, str]],
+    tool_log: list[ToolCall],
+    db: dict[str, Any],
+    profile: RealismProfile,
+    exc: Exception,
+) -> Episode:
+    """Void a trial as infra_error with the exact transport reason.
+
+    Timeouts, connection resets and malformed transport payloads say nothing
+    about model ability, so they are never recorded as task/fidelity failures.
+    """
+    return Episode(
+        task=task,
+        transcript=transcript,
+        tool_calls=tool_log,
+        final_db=db,
+        expected_script=profile.script,
+        infra_error=True,
+        infra_error_reason=f"{type(exc).__name__}: {str(exc)[:300]}",
+    )
+
+
+def _model_counters(obj: object) -> dict[str, float]:
+    """Exact cumulative usage/cost counters of the underlying chat model."""
+    model = getattr(obj, "model", None)
+    inner = getattr(model, "inner", model)
+    return {
+        "tokens_in": float(getattr(inner, "tokens_in", 0) or 0),
+        "tokens_out": float(getattr(inner, "tokens_out", 0) or 0),
+        "cost_usd": float(getattr(inner, "total_cost_usd", 0.0) or 0.0),
+    }
+
+
 def run_episode(
     task: Task,
     domain: Domain,
@@ -275,15 +312,8 @@ def run_episode(
 
     try:
         user_message = simulator.respond(transcript)
-    except RateLimitExhausted:
-        return Episode(
-            task=task,
-            transcript=transcript,
-            tool_calls=tool_log,
-            final_db=db,
-            expected_script=profile.script,
-            infra_error=True,
-        )
+    except (RateLimitExhausted, TransientModelError) as exc:
+        return _infra_episode(task, transcript, tool_log, db, profile, exc)
     sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
@@ -299,15 +329,8 @@ def run_episode(
     for _ in range(max_steps):
         try:
             reply = agent.act(transcript)
-        except RateLimitExhausted:
-            return Episode(
-                task=task,
-                transcript=transcript,
-                tool_calls=tool_log,
-                final_db=db,
-                expected_script=profile.script,
-                infra_error=True,
-            )
+        except (RateLimitExhausted, TransientModelError) as exc:
+            return _infra_episode(task, transcript, tool_log, db, profile, exc)
         agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
         if reply.content:
             transcript.append({"role": "assistant", "content": reply.content})
@@ -323,15 +346,8 @@ def run_episode(
         if not reply.tool_calls:
             try:
                 user_message = simulator.respond(transcript)
-            except RateLimitExhausted:
-                return Episode(
-                    task=task,
-                    transcript=transcript,
-                    tool_calls=tool_log,
-                    final_db=db,
-                    expected_script=profile.script,
-                    infra_error=True,
-                )
+            except (RateLimitExhausted, TransientModelError) as exc:
+                return _infra_episode(task, transcript, tool_log, db, profile, exc)
             sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
             transcript.append({"role": "user", "content": user_message})
             if DONE_TOKEN in user_message:
@@ -365,16 +381,46 @@ def run_trials(
     trials: int,
     max_steps: int = 30,
     budget: BudgetGuard | None = None,
+    records: list[dict[str, Any]] | None = None,
 ) -> tuple[list[ScoreResult], list[tuple[str, str, str]]]:
-    """Run ``trials`` episodes of one task; return scores and fidelity triples."""
+    """Run ``trials`` episodes of one task; return scores and fidelity triples.
+
+    When ``records`` is provided, append one self-contained raw trajectory per
+    trial: transcript, tool calls, final DB, score, failure bucket and exact
+    token/cost/latency telemetry. These records suffice for fully offline
+    deterministic re-scoring (``banglatau rescore``).
+    """
     scores: list[ScoreResult] = []
     replies: list[tuple[str, str, str]] = []
     profile = _profile_for(task, condition)
     for trial_idx in range(trials):
         _set_trial_context(agent, trial_idx, task.id)
         _set_trial_context(simulator, trial_idx, task.id)
+        before_agent = _model_counters(agent)
+        before_sim = _model_counters(simulator)
+        started = time.perf_counter()
         episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
+        latency_s = time.perf_counter() - started
+        after_agent = _model_counters(agent)
+        after_sim = _model_counters(simulator)
+        telemetry = {
+            "tokens_in": int(
+                after_agent["tokens_in"] - before_agent["tokens_in"]
+                + after_sim["tokens_in"] - before_sim["tokens_in"]
+            ),
+            "tokens_out": int(
+                after_agent["tokens_out"] - before_agent["tokens_out"]
+                + after_sim["tokens_out"] - before_sim["tokens_out"]
+            ),
+            "cost_usd": round(
+                after_agent["cost_usd"] - before_agent["cost_usd"]
+                + after_sim["cost_usd"] - before_sim["cost_usd"],
+                6,
+            ),
+            "latency_s": round(latency_s, 6),
+        }
         score = score_episode(task, episode)
+        score.detail["telemetry"] = telemetry
         user_cmis = []
         comp_flags = []
         for m in episode.transcript:
@@ -384,6 +430,47 @@ def run_trials(
                 comp_flags.append(_user_turn_compliant(condition.id, m["content"]))
         score.detail["user_turns_cmi"] = user_cmis
         score.detail["user_turns_compliant"] = comp_flags
+        if records is not None:
+            records.append(
+                {
+                    "schema": "banglatau.trajectory/v1",
+                    "task_id": task.id,
+                    "trial": trial_idx,
+                    "domain": domain.name,
+                    "condition": condition.id,
+                    "transcript": episode.transcript,
+                    "tool_calls": [
+                        {
+                            "name": c.name,
+                            "args": c.args,
+                            "result": c.result,
+                            "error": c.error,
+                        }
+                        for c in episode.tool_calls
+                    ],
+                    "final_db": episode.final_db,
+                    "expected": {
+                        "final_db_hash": task.final_db_hash,
+                        "required_outputs": task.required_outputs,
+                        "forbidden_actions": task.forbidden_actions,
+                        "expected_actions": [a.tool for a in task.expected_actions],
+                    },
+                    "profile": {
+                        "script": profile.script,
+                        "address_form": profile.address_form,
+                    },
+                    "episode_flags": {
+                        "hit_step_limit": episode.hit_step_limit,
+                        "budget_aborted": episode.budget_aborted,
+                        "simulator_noncompliant": episode.simulator_noncompliant,
+                        "infra_error": episode.infra_error,
+                    },
+                    "score": score.as_dict(),
+                    "outcome_bucket": failure_bucket(score.reward, score.failure_labels),
+                    "infra_error_reason": episode.infra_error_reason,
+                    "telemetry": telemetry,
+                }
+            )
         scores.append(score)
         replies.extend(
             (profile.script, profile.address_form, m["content"])
@@ -429,8 +516,11 @@ def run_experiment(
     *,
     budget: BudgetGuard | None = None,
     cache: ResponseCache | None = None,
+    trajectory_out: Path | None = None,
 ) -> dict[str, Any]:
     """Run a full experiment (all tasks of a domain) and return the result JSON."""
+    run_id = f"run-{uuid.uuid4().hex[:12]}"
+    created_at = datetime.now(timezone.utc).isoformat()
     domain = load_domain(config.domain)
     condition = config.condition_obj()
     shared_cache = cache or (ResponseCache(config.cache_dir) if config.cache_dir else None)
@@ -460,6 +550,7 @@ def run_experiment(
 
     scores_by_task: dict[str, list[ScoreResult]] = {}
     replies: list[tuple[str, str, str]] = []
+    trajectories: list[dict[str, Any]] = []
     all_compliance: list[bool] = []
     all_turn_cmis: list[float] = []
     for task in tasks:
@@ -495,6 +586,7 @@ def run_experiment(
             trials=config.trials,
             max_steps=config.max_steps,
             budget=guard,
+            records=trajectories,
         )
         scores_by_task[task.id] = scores
         replies.extend(task_replies)
@@ -537,9 +629,42 @@ def run_experiment(
 
     mpath = _manifest_path("v1.0")
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
+    telemetry_totals = {
+        "tokens_in": sum(t["telemetry"]["tokens_in"] for t in trajectories),
+        "tokens_out": sum(t["telemetry"]["tokens_out"] for t in trajectories),
+        "cost_usd": round(sum(t["telemetry"]["cost_usd"] for t in trajectories), 6),
+        "latency_s": round(sum(t["telemetry"]["latency_s"] for t in trajectories), 6),
+    }
+    dry_run = config.dry_run or is_mock_agent(config.agent) or is_mock_simulator(config.user)
+    for record in trajectories:
+        record.update(
+            {
+                "run_id": run_id,
+                "created_at": created_at,
+                "taskset_version": "v1.0",
+                "manifest_sha256": manifest_sha,
+                "banglatau_version": __version__,
+                "agent_model": config.agent,
+                "agent_model_digest": agent_model_digest,
+                "user_model": config.user,
+                "condition_fingerprint_sha256": condition_fingerprint_sha256(),
+                "seed": config.seed,
+                "trials": config.trials,
+                "dry_run": dry_run,
+            }
+        )
+    trajectory_path: Path | None = None
+    if trajectories:
+        trajectory_path = trajectory_out or (out.with_suffix(".jsonl") if out else None)
+        if trajectory_path is not None:
+            trajectory_path.parent.mkdir(parents=True, exist_ok=True)
+            with trajectory_path.open("w", encoding="utf-8") as fh:
+                for record in trajectories:
+                    fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
     result = {
-        "run_id": f"run-{uuid.uuid4().hex[:12]}",
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "run_id": run_id,
+        "created_at": created_at,
         "taskset_version": "v1.0",
         "manifest_sha256": manifest_sha,
         "condition_fingerprint_sha256": condition_fingerprint_sha256(),
@@ -574,6 +699,12 @@ def run_experiment(
             "tools": _prompt_hash(json.dumps(sorted(domain.tools), ensure_ascii=False)),
         },
         "cost_usd": round(guard.spent_usd, 6),
+        "trajectory_file": str(trajectory_path) if trajectory_path is not None else None,
+        "telemetry": telemetry_totals,
+        "outcome_buckets": {
+            bucket: sum(1 for t in trajectories if t["outcome_bucket"] == bucket)
+            for bucket in sorted({t["outcome_bucket"] for t in trajectories})
+        },
         "aggregate": agg_dict,
         "tasks": {
             task_id: [s.as_dict() for s in scores] for task_id, scores in scores_by_task.items()
@@ -600,6 +731,7 @@ def run_suite(
     dry_run: bool = False,
     limit: int | None = None,
     max_total_wait_s: float | None = None,
+    trajectory_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support."""
     dom_list = domains or list_domains()
@@ -642,7 +774,18 @@ def run_suite(
                 max_total_wait_s=max_total_wait_s,
             )
             try:
-                run_experiment(cfg, out=cell_file, budget=shared_budget, cache=shared_cache)
+                traj_out = (
+                    trajectory_dir / f"{dom_name}_{cond_id}.jsonl"
+                    if trajectory_dir is not None
+                    else None
+                )
+                run_experiment(
+                    cfg,
+                    out=cell_file,
+                    budget=shared_budget,
+                    cache=shared_cache,
+                    trajectory_out=traj_out,
+                )
                 completed.append(str(cell_file))
             except BudgetExceeded:
                 aborted_budget = True

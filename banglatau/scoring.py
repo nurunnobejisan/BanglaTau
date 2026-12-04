@@ -22,10 +22,41 @@ __all__ = [
     "Episode",
     "ScoreResult",
     "ToolCall",
+    "failure_bucket",
     "failure_taxonomy",
     "match_required_outputs",
     "score_episode",
 ]
+
+# Bump when reward semantics, the failure taxonomy or output normalisation
+# change in a way that could move a score. Pinned in configs/baseline_v5.json.
+SCORING_VERSION = "2.1.0"
+
+INFRA_ERROR = "infra_error"
+TASK_FAILURE = "task_failure"
+FIDELITY_FAILURE = "fidelity_failure"
+PASS = "pass"
+
+# Best-effort language/simulator labels; every other failure is a task failure.
+_FIDELITY_LABELS = frozenset({"address_violation", "wrong_language", "simulator_noncompliant"})
+
+
+def failure_bucket(reward: int, failure_labels: list[str]) -> str:
+    """Assign exactly one outcome bucket per trial, with documented precedence.
+
+    ``infra_error`` always wins: a harness/transport failure voids the trial and
+    is never a verdict about the model. A passing trial is ``pass``. Otherwise
+    language/simulator violations are ``fidelity_failure``; all remaining
+    (policy, tool, output, step-limit) failures are ``task_failure``.
+    """
+    labels = set(failure_labels or [])
+    if INFRA_ERROR in labels:
+        return INFRA_ERROR
+    if reward == 1:
+        return PASS
+    if labels & _FIDELITY_LABELS:
+        return FIDELITY_FAILURE
+    return TASK_FAILURE
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
@@ -51,6 +82,8 @@ class Episode:
     budget_aborted: bool = False
     simulator_noncompliant: bool = False
     infra_error: bool = False
+    # Populated when infra_error is True: timeout / reset / malformed payload.
+    infra_error_reason: str | None = None
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")
@@ -183,6 +216,8 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
         missing_outputs=missing,
         failure_labels=[],
         detail={
+            "scoring_version": SCORING_VERSION,
+            "outcome_bucket": failure_bucket(reward, []),  # refined after taxonomy
             "tool_calls": called,
             "n_turns": len(episode.transcript),
             # Additive inside the existing free-form `detail` dict: the public
@@ -194,4 +229,7 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
         },
     )
     score.failure_labels = failure_taxonomy(episode, score)
+    score.detail["outcome_bucket"] = failure_bucket(score.reward, score.failure_labels)
+    if episode.infra_error_reason:
+        score.detail["infra_error_reason"] = episode.infra_error_reason
     return score
