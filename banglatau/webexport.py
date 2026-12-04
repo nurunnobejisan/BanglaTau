@@ -409,6 +409,8 @@ def export_submission(
 
     models: dict[tuple[str, str], dict[str, Any]] = {}
     latencies_by_model: dict[tuple[str, str], list[float]] = {}
+    ttfts_by_model: dict[tuple[str, str], list[float]] = {}
+    tps_by_model: dict[tuple[str, str], list[float]] = {}
     task_rewards_by_model: dict[tuple[str, str], list[float]] = {}
     baseline_docs_by_model: dict[str, list[dict[str, Any]]] = {}
     normalized_docs_by_model: dict[str, list[dict[str, Any]]] = {}
@@ -463,9 +465,11 @@ def export_submission(
                 ttft = det.get("ttft_ms")
                 if isinstance(ttft, (int, float)):
                     cell_ttfts.append(float(ttft))
+                    ttfts_by_model.setdefault(key, []).append(float(ttft))
                 tps = det.get("tokens_per_sec")
                 if isinstance(tps, (int, float)):
                     cell_tps.append(float(tps))
+                    tps_by_model.setdefault(key, []).append(float(tps))
                 for tag in det.get("taxonomy_tags") or []:
                     if tag in cell_taxonomy:
                         cell_taxonomy[tag] += 1
@@ -508,6 +512,8 @@ def export_submission(
 
     for key, entry in models.items():
         entry["median_latency_ms"] = _median(latencies_by_model.get(key, []))
+        entry["median_ttft_ms"] = _median(ttfts_by_model.get(key, []))
+        entry["median_tokens_per_sec"] = _median(tps_by_model.get(key, []))
         vals = task_rewards_by_model.get(key, [])
         if vals:
             entry["bootstrap_ci_95"] = bootstrap_ci(vals, n_resamples=2000, seed=0).as_dict()

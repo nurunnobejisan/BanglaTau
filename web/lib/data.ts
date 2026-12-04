@@ -59,6 +59,8 @@ export type ConditionCell = {
   mean_reward: number | null;
   bootstrap_ci_95?: BootstrapCI | null;
   median_latency_ms?: number | null;
+  median_ttft_ms?: number | null;
+  median_tokens_per_sec?: number | null;
   failures: Record<string, number>;
   taxonomy_tags?: Record<string, number>;
   fidelity: {
@@ -83,6 +85,8 @@ export type ModelEntry = {
   user_model: string;
   scope: string;
   median_latency_ms?: number | null;
+  median_ttft_ms?: number | null;
+  median_tokens_per_sec?: number | null;
   bootstrap_ci_95?: BootstrapCI | null;
   conditions: Record<string, ConditionCell>;
 };
@@ -306,6 +310,8 @@ function normalizeCell(raw: unknown): ConditionCell {
     mean_reward: asNumber(cell.mean_reward),
     bootstrap_ci_95: asBootstrapCI(cell.bootstrap_ci_95),
     median_latency_ms: asNumber(cell.median_latency_ms),
+    median_ttft_ms: asNumber(cell.median_ttft_ms),
+    median_tokens_per_sec: asNumber(cell.median_tokens_per_sec),
     failures: asNumberRecord(cell.failures),
     taxonomy_tags: asNumberRecord(cell.taxonomy_tags),
     fidelity: {
@@ -337,6 +343,8 @@ function normalizeModel(raw: unknown): ModelEntry {
     user_model: asString(model.user_model),
     scope: asString(model.scope, "external"),
     median_latency_ms: asNumber(model.median_latency_ms),
+    median_ttft_ms: asNumber(model.median_ttft_ms),
+    median_tokens_per_sec: asNumber(model.median_tokens_per_sec),
     bootstrap_ci_95: asBootstrapCI(model.bootstrap_ci_95),
     conditions,
   };

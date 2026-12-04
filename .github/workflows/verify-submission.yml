@@ -1,0 +1,63 @@
+# Verify signed evaluation bundles and leaderboard provenance on every PR.
+
+on:
+  pull_request:
+    paths:
+      - "results/**"
+      - "banglatau/webexport.py"
+      - "banglatau/leaderboard.py"
+      - "web/public/data/**"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.12
+      - run: uv sync --locked --extra dev --python 3.12
+      - name: Verify signed bundle (if exported)
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          from banglatau.webexport import verify_submission_bundle
+          bundle_path = Path("web/public/data/banglatau-data.json")
+          if bundle_path.exists():
+              bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+              ok = verify_submission_bundle(bundle, signing_key="")
+              assert ok, "exported bundle signature failed verification"
+              print("bundle signature verified:", bundle_path)
+          else:
+              print("no exported bundle yet; nothing to verify")
+          PY
+      - name: Rebuild leaderboard from result files (no fabricated rows)
+        run: uv run --no-sync banglatau leaderboard build
+      - name: Dual-control task provenance (v3.5 auto PR verifier)
+        run: |
+          uv run --no-sync python - <<'PY'
+          from banglatau.domains import load_domain, list_all_domains
+          from banglatau.schema import load_tasks
+          from banglatau.oracle import replay
+          names = list_all_domains()
+          assert "gov" in names, "gov domain missing from the benchmark"
+          dual = [t for t in load_tasks("gov") if t.expected_client_actions]
+          assert len(dual) == 60, f"expected 60 dual-control gov tasks, found {len(dual)}"
+          dom = load_domain("gov")
+          for task in dual[:5]:
+              res = replay(task, dom)
+              assert res.ok, f"{task.id}: {res.error}"
+          print(f"dual-control provenance verified: 60 dual tasks, sample oracle OK")
+          PY
+      - name: Condition fingerprint stability
+        run: |
+          uv run --no-sync python - <<'PY'
+          from banglatau.tasksets import verify_taskset
+          for version in ("v1.0", "v3.0", "v3.5", "v4.0"):
+              res = verify_taskset(version)
+              assert res["ok"], f"{version}: {res['errors'][:3]}"
+              print(version, "verified:", res["total_tasks"], "tasks")
+          PY

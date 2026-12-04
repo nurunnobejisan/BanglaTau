@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { WebData } from "@/lib/data";
 import { CONDITIONS, DOMAINS, domainLabel, fmt } from "@/lib/data";
 
-type XAxisMode = "size" | "latency";
+type XAxisMode = "size" | "latency" | "ttft";
 
 type ParetoPoint = {
   id: string;
@@ -12,6 +12,8 @@ type ParetoPoint = {
   model: string;
   sizeB: number | null;
   latencyMs: number | null;
+  ttftMs: number | null;
+  tokensPerSec: number | null;
   xVal: number;
   accuracy: number;
   metricLabel: string;
@@ -19,6 +21,12 @@ type ParetoPoint = {
   ciHigh: number | null;
   nCells: number;
   paretoOptimal: boolean;
+};
+
+const X_AXIS_LABEL: Record<XAxisMode, string> = {
+  size: "Model Size (B)",
+  latency: "Median Latency (ms)",
+  ttft: "Median TTFT (ms)",
 };
 
 function computeParetoFrontier(points: ParetoPoint[]): ParetoPoint[] {
@@ -71,7 +79,22 @@ export default function ParetoView({ data }: { data: WebData }) {
           ? latencies.reduce((a, b) => a + b, 0) / latencies.length
           : m.median_latency_ms ?? null;
       const sizeB = m.model_size_b ?? null;
-      const xVal = xAxis === "size" ? sizeB : latencyMs;
+      const ttfts = cells
+        .map((c) => c.median_ttft_ms)
+        .filter((v): v is number => typeof v === "number");
+      const ttftMs =
+        ttfts.length > 0
+          ? ttfts.reduce((a, b) => a + b, 0) / ttfts.length
+          : m.median_ttft_ms ?? null;
+      const tpsVals = cells
+        .map((c) => c.median_tokens_per_sec)
+        .filter((v): v is number => typeof v === "number");
+      const tokensPerSec =
+        tpsVals.length > 0
+          ? tpsVals.reduce((a, b) => a + b, 0) / tpsVals.length
+          : m.median_tokens_per_sec ?? null;
+      const xVal =
+        xAxis === "size" ? sizeB : xAxis === "ttft" ? ttftMs : latencyMs;
       if (xVal === null || xVal === undefined) continue;
 
       out.push({
@@ -80,6 +103,8 @@ export default function ParetoView({ data }: { data: WebData }) {
         model: m.model,
         sizeB,
         latencyMs,
+        ttftMs,
+        tokensPerSec,
         xVal,
         accuracy,
         metricLabel: usesPass4 ? "pass^4" : "pass^1 (n<4 fallback)",
@@ -130,7 +155,7 @@ export default function ParetoView({ data }: { data: WebData }) {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
           <div>
             <h2 className="text-base font-semibold text-[#0F172A]">
-              Accuracy (pass^4) vs. {xAxis === "size" ? "Model Size (B)" : "Median Latency (ms)"} Pareto Frontier
+              Accuracy (pass^4) vs. {X_AXIS_LABEL[xAxis]} Pareto Frontier
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
               Non-dominated models sit on the upper-left frontier (higher accuracy, lower compute/latency).
@@ -160,6 +185,17 @@ export default function ParetoView({ data }: { data: WebData }) {
                 }`}
               >
                 Median Latency (ms)
+              </button>
+              <button
+                type="button"
+                onClick={() => setXAxis("ttft")}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  xAxis === "ttft"
+                    ? "bg-white text-[#0F172A] ring-1 ring-[#E2E8F0]"
+                    : "text-slate-600 hover:text-[#0F172A]"
+                }`}
+              >
+                TTFT (ms)
               </button>
             </div>
 
