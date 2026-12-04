@@ -1,0 +1,486 @@
+{
+  "schema": "banglatau-summary-metrics/v1",
+  "generated_at": "2026-12-04T19:21:38+00:00",
+  "taskset_version": "v5.0",
+  "scorer_version": "5.0.0",
+  "status": "not_run",
+  "gate": {
+    "gate_passed": false,
+    "blocking": [
+      "cmi_gold_manifest: 60 of 60 CMI gold rows are unreviewed; human CMI sign-off (issue #30) is required",
+      "pinned_baseline_config: pinned config status is 'proposed'; only 'verified' passes the gate",
+      "pilot_config: pilot was run on taskset ['v2.0'] but the active taskset is v5.0"
+    ]
+  },
+  "matrix_expectation": {
+    "models": [
+      "qwen3.5:9b",
+      "qwen2.5:7b",
+      "gemma2:9b",
+      "llama3.1:8b",
+      "mistral:7b"
+    ],
+    "domains": [
+      "mfs",
+      "fcommerce",
+      "bank",
+      "telecom"
+    ],
+    "conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "trials": 4,
+    "expected_cells": 80,
+    "completed_cells": 0
+  },
+  "models": {},
+  "pilot": {
+    "taskset_version": "v2.0",
+    "label": "exploratory pilot — NOT the v5.0.0 benchmark; excluded from leaderboard",
+    "models": {
+      "qwen3.5:9b": {
+        "bank": {
+          "C0": {
+            "model": "qwen3.5:9b",
+            "domain": "bank",
+            "condition": "C0",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 389.15,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/bank_C0.json"
+          },
+          "C1": {
+            "model": "qwen3.5:9b",
+            "domain": "bank",
+            "condition": "C1",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.3333,
+            "pass_hat": {
+              "pass^1": 0.3333
+            },
+            "ci95": {
+              "mean": 0.3333,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 2,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 196.29,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/bank_C1.json"
+          },
+          "C2": {
+            "model": "qwen3.5:9b",
+            "domain": "bank",
+            "condition": "C2",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 482.31,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/bank_C2.json"
+          },
+          "C3": {
+            "model": "qwen3.5:9b",
+            "domain": "bank",
+            "condition": "C3",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 132.8,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/bank_C3.json"
+          }
+        },
+        "fcommerce": {
+          "C0": {
+            "model": "qwen3.5:9b",
+            "domain": "fcommerce",
+            "condition": "C0",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.3333,
+            "pass_hat": {
+              "pass^1": 0.3333
+            },
+            "ci95": {
+              "mean": 0.3333,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 2,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 133.79,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/fcommerce_C0.json"
+          },
+          "C1": {
+            "model": "qwen3.5:9b",
+            "domain": "fcommerce",
+            "condition": "C1",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 271.97,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/fcommerce_C1.json"
+          },
+          "C2": {
+            "model": "qwen3.5:9b",
+            "domain": "fcommerce",
+            "condition": "C2",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.6667,
+            "pass_hat": {
+              "pass^1": 0.6667
+            },
+            "ci95": {
+              "mean": 0.6667,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 1,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 2100.82,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/fcommerce_C2.json"
+          },
+          "C3": {
+            "model": "qwen3.5:9b",
+            "domain": "fcommerce",
+            "condition": "C3",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.3333,
+            "pass_hat": {
+              "pass^1": 0.3333
+            },
+            "ci95": {
+              "mean": 0.3333,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 2,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 299.85,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/fcommerce_C3.json"
+          }
+        },
+        "mfs": {
+          "C0": {
+            "model": "qwen3.5:9b",
+            "domain": "mfs",
+            "condition": "C0",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.3333,
+            "pass_hat": {
+              "pass^1": 0.3333
+            },
+            "ci95": {
+              "mean": 0.3333,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 2,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 199.71,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/mfs_C0.json"
+          },
+          "C1": {
+            "model": "qwen3.5:9b",
+            "domain": "mfs",
+            "condition": "C1",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 280.21,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/mfs_C1.json"
+          },
+          "C2": {
+            "model": "qwen3.5:9b",
+            "domain": "mfs",
+            "condition": "C2",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 1464.61,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/mfs_C2.json"
+          },
+          "C3": {
+            "model": "qwen3.5:9b",
+            "domain": "mfs",
+            "condition": "C3",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.0,
+            "pass_hat": {
+              "pass^1": 0.0
+            },
+            "ci95": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 3,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 264.51,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/mfs_C3.json"
+          }
+        },
+        "telecom": {
+          "C0": {
+            "model": "qwen3.5:9b",
+            "domain": "telecom",
+            "condition": "C0",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 1.0,
+            "pass_hat": {
+              "pass^1": 1.0
+            },
+            "ci95": {
+              "mean": 1.0,
+              "low": 1.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 0,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 409.39,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/telecom_C0.json"
+          },
+          "C1": {
+            "model": "qwen3.5:9b",
+            "domain": "telecom",
+            "condition": "C1",
+            "taskset_version": "v2.0",
+            "n_tasks": 3,
+            "trials": 1,
+            "episodes": 3,
+            "granularity": "transcript",
+            "pass_at_1": 0.6667,
+            "pass_hat": {
+              "pass^1": 0.6667
+            },
+            "ci95": {
+              "mean": 0.6667,
+              "low": 0.0,
+              "high": 1.0,
+              "n": 3
+            },
+            "failures": {
+              "task": 1,
+              "fidelity": 0,
+              "unlabeled": 0,
+              "infra": 0
+            },
+            "infra_retries": 0,
+            "duration_s": 664.08,
+            "cost_usd": 0.0,
+            "source": "results/ablation-normalized/telecom_C1.json"
+          }
+        }
+      }
+    }
+  },
+  "failure_breakdown_note": "infra counts are separate from model task/fidelity failures",
+  "runtime_s": 0,
+  "pilot_runtime_s": 7289.49,
+  "budget_usd": 0.0,
+  "held_out_eval": {
+    "status": "not_run",
+    "requirement": "Any BanglaTau-Train model must be evaluated on eval_split=held_out_test with train_dataset_version, base_model_digest, eval_taskset_version and leakage_audit_sha256 in run metadata; quarantined when leakage_detected.",
+    "leakage_audit_sha256": "sha256:9c2640d74898b41afcbf0aabc9c9f9aafc57777f65f60337c0d0f844d2b4433c",
+    "leakage_detected": false
+  }
+}

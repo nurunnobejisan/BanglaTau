@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-04T19:21:38+00:00",
+  "written": [
+    "results/LEADERBOARD.md"
+  ],
+  "skipped": [
+    {
+      "target": "paper/generated/tables.tex",
+      "reason": "gated; paper tables are drafted in the bundle until v5.0.0 matrix is measured"
+    },
+    {
+      "target": "hf/README.md",
+      "reason": "publishing gated by Issue #20"
+    }
+  ]
+}

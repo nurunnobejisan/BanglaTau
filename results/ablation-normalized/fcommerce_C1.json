@@ -1,0 +1,297 @@
+{
+  "run_id": "run-587df3b9cd93",
+  "created_at": "2026-11-30T09:14:18.832027+00:00",
+  "taskset_version": "v2.0",
+  "manifest_sha256": "sha256:1b679fa30ced87a9e194ed796d1d6afe586e297d207bdabbb8fc336dffbe09a0",
+  "condition_fingerprint_sha256": "sha256:f05bf4194d8361ee13532c574f9c35d046be52a9ba24ab598e8011b0a2e3cade",
+  "banglatau_version": "2.1.0",
+  "litellm_version": "1.111.1",
+  "domain": "fcommerce",
+  "condition": "bn-user",
+  "condition_id": "C1",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 1,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 1.0,
+  "simulator_noncompliant": false,
+  "mean_runtime_cmi": 2.05,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:5a6d70d67879e388",
+    "policy_bn": "sha256:44a660daa92f50cd",
+    "tools": "sha256:993bdd775259331d"
+  },
+  "cost_usd": 0.0,
+  "duration_s": 271.97,
+  "workers": 1,
+  "normalize_banglish": true,
+  "aggregate": {
+    "condition": "bn-user",
+    "domain": "fcommerce",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 0.0
+    },
+    "mean_reward": 0.0,
+    "failures": {
+      "missing_output": 3
+    },
+    "fidelity": {
+      "n": 11,
+      "script_match": 1.0,
+      "address_form_match": 0.2727,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 1.0,
+    "simulator_noncompliant": false,
+    "mean_runtime_cmi": 2.05,
+    "mean_episode_s": 90.65
+  },
+  "tasks": {
+    "fcommerce-0001": [
+      {
+        "task_id": "fcommerce-0001",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "2200"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_product"
+          ],
+          "n_turns": 11,
+          "duration_s": 110.577,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 19,
+              "n_bn": 18,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 32,
+              "n_bn": 31,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 35,
+              "n_bn": 35,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 27,
+              "n_bn": 26,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "fcommerce-0002": [
+      {
+        "task_id": "fcommerce-0002",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "2000"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [],
+          "n_turns": 7,
+          "duration_s": 87.341,
+          "user_turns_cmi": [
+            {
+              "cmi": 13.64,
+              "switch_points": 4,
+              "n_tokens": 24,
+              "n_bn": 19,
+              "n_en": 3,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 3,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 6.82,
+              "switch_points": 4,
+              "n_tokens": 48,
+              "n_bn": 41,
+              "n_en": 3,
+              "n_ne": 0,
+              "n_universal": 4,
+              "n_unknown": 0,
+              "n_ambiguous": 2,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 25,
+              "n_bn": 22,
+              "n_en": 0,
+              "n_ne": 1,
+              "n_universal": 2,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "fcommerce-0003": [
+      {
+        "task_id": "fcommerce-0003",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "5-7 working days"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [],
+          "n_turns": 7,
+          "duration_s": 74.047,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 23,
+              "n_bn": 23,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 18,
+              "n_bn": 18,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 11,
+              "n_bn": 11,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ]
+  }
+}

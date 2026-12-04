@@ -1,0 +1,813 @@
+{
+  "schema": "banglatau-failure-taxonomy/v1",
+  "generated_at": "2026-12-04T19:21:37+00:00",
+  "scope": {
+    "result_files": 14,
+    "v5_runs": 0,
+    "transcript_runs": 14,
+    "aggregate_runs": 0,
+    "taskset_versions": {
+      "v2.0": 14
+    },
+    "input_paths": [
+      "results"
+    ]
+  },
+  "outcomes": {
+    "n_episodes": 42,
+    "pass": 11,
+    "task_failure": 31,
+    "fidelity_failure": 0,
+    "unlabeled_failure": 0,
+    "infra_error": 0,
+    "model_denominator": 42,
+    "infra_retries": 0,
+    "pass_rate_model": 0.2619,
+    "note": "infra_error is excluded from model_denominator and reported separately"
+  },
+  "by_domain_condition": {
+    "bank/C0": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3
+      }
+    },
+    "bank/C1": {
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 2
+      }
+    },
+    "bank/C2": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3,
+        "wrong_language": 2
+      }
+    },
+    "bank/C3": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3
+      }
+    },
+    "fcommerce/C0": {
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 2
+      }
+    },
+    "fcommerce/C1": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3
+      }
+    },
+    "fcommerce/C2": {
+      "outcomes": {
+        "pass": 2,
+        "task_failure": 1
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "address_violation": 1,
+        "missing_output": 1,
+        "step_limit": 1
+      }
+    },
+    "fcommerce/C3": {
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 2
+      }
+    },
+    "mfs/C0": {
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 2
+      }
+    },
+    "mfs/C1": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3
+      }
+    },
+    "mfs/C2": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3,
+        "step_limit": 1,
+        "wrong_language": 3
+      }
+    },
+    "mfs/C3": {
+      "outcomes": {
+        "task_failure": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 3
+      }
+    },
+    "telecom/C0": {
+      "outcomes": {
+        "pass": 3
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {}
+    },
+    "telecom/C1": {
+      "outcomes": {
+        "pass": 2,
+        "task_failure": 1
+      },
+      "models": [
+        "ollama_chat/qwen3.5:9b"
+      ],
+      "failure_labels": {
+        "missing_output": 1
+      }
+    }
+  },
+  "by_model": {
+    "ollama_chat/qwen3.5:9b": {
+      "pass": 11,
+      "task_failure": 31
+    }
+  },
+  "label_counts": {
+    "address_violation": 1,
+    "missing_output": 31,
+    "step_limit": 2,
+    "wrong_language": 5
+  },
+  "per_run": [
+    {
+      "file": "results/ablation-normalized/bank_C0.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "bank",
+      "condition": "C0",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 389.15
+    },
+    {
+      "file": "results/ablation-normalized/bank_C1.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "bank",
+      "condition": "C1",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 196.29
+    },
+    {
+      "file": "results/ablation-normalized/bank_C2.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "bank",
+      "condition": "C2",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 482.31
+    },
+    {
+      "file": "results/ablation-normalized/bank_C3.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "bank",
+      "condition": "C3",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 132.8
+    },
+    {
+      "file": "results/ablation-normalized/fcommerce_C0.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "fcommerce",
+      "condition": "C0",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 133.79
+    },
+    {
+      "file": "results/ablation-normalized/fcommerce_C1.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "fcommerce",
+      "condition": "C1",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 271.97
+    },
+    {
+      "file": "results/ablation-normalized/fcommerce_C2.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "fcommerce",
+      "condition": "C2",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 2,
+        "task_failure": 1
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 2100.82
+    },
+    {
+      "file": "results/ablation-normalized/fcommerce_C3.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "fcommerce",
+      "condition": "C3",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 299.85
+    },
+    {
+      "file": "results/ablation-normalized/mfs_C0.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition": "C0",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 1,
+        "task_failure": 2
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 199.71
+    },
+    {
+      "file": "results/ablation-normalized/mfs_C1.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition": "C1",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 280.21
+    },
+    {
+      "file": "results/ablation-normalized/mfs_C2.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition": "C2",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 1464.61
+    },
+    {
+      "file": "results/ablation-normalized/mfs_C3.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "mfs",
+      "condition": "C3",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "task_failure": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 264.51
+    },
+    {
+      "file": "results/ablation-normalized/telecom_C0.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "telecom",
+      "condition": "C0",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 3
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 409.39
+    },
+    {
+      "file": "results/ablation-normalized/telecom_C1.json",
+      "model": "ollama_chat/qwen3.5:9b",
+      "domain": "telecom",
+      "condition": "C1",
+      "taskset_version": "v2.0",
+      "trials": 1,
+      "granularity": "transcript",
+      "outcomes": {
+        "pass": 2,
+        "task_failure": 1
+      },
+      "infra_retries": 0,
+      "cost_usd": 0.0,
+      "duration_s": 664.08
+    }
+  ],
+  "cross_reference": {
+    "cmi_gold": {
+      "status": "found",
+      "records": 60,
+      "reviewed": 0,
+      "unreviewed": 60,
+      "categories": {
+        "banglish_mixed": 15,
+        "bn_pure": 15,
+        "en_pure": 15,
+        "mixed_script": 15
+      }
+    },
+    "pilot_human_audit": {
+      "status": "missing",
+      "path": "results/audits/pilot_mfs_human_audit.jsonl",
+      "note": "no human pilot audit file was found; nothing was imputed"
+    }
+  },
+  "language_fidelity": {
+    "agent_script_mismatches": 10,
+    "register_checked": 30,
+    "register_mismatches": 19,
+    "code_mixed_token_occurrences": 122,
+    "examples": [
+      {
+        "task_id": "bank-0001",
+        "kind": "script_mismatch",
+        "expected": "bangla",
+        "detected": "english"
+      },
+      {
+        "task_id": "bank-0002",
+        "kind": "script_mismatch",
+        "expected": "mixed",
+        "detected": "english"
+      },
+      {
+        "task_id": "bank-0003",
+        "kind": "script_mismatch",
+        "expected": "bangla",
+        "detected": "english"
+      },
+      {
+        "task_id": "bank-0001",
+        "kind": "register_drift",
+        "expected": "tui",
+        "detected": "apni"
+      },
+      {
+        "task_id": "bank-0002",
+        "kind": "register_drift",
+        "expected": "tumi",
+        "detected": "apni"
+      },
+      {
+        "task_id": "bank-0001",
+        "kind": "register_drift",
+        "expected": "tui",
+        "detected": "apni"
+      },
+      {
+        "task_id": "bank-0002",
+        "kind": "register_drift",
+        "expected": "tumi",
+        "detected": "apni"
+      },
+      {
+        "task_id": "bank-0001",
+        "kind": "register_drift",
+        "expected": "tui",
+        "detected": "apni"
+      },
+      {
+        "task_id": "bank-0002",
+        "kind": "register_drift",
+        "expected": "tumi",
+        "detected": "apni"
+      },
+      {
+        "task_id": "fcommerce-0001",
+        "kind": "script_mismatch",
+        "expected": "bangla",
+        "detected": "english"
+      },
+      {
+        "task_id": "fcommerce-0002",
+        "kind": "script_mismatch",
+        "expected": "mixed",
+        "detected": "english"
+      },
+      {
+        "task_id": "fcommerce-0003",
+        "kind": "script_mismatch",
+        "expected": "bangla",
+        "detected": "english"
+      },
+      {
+        "task_id": "fcommerce-0001",
+        "kind": "register_drift",
+        "expected": "tui",
+        "detected": "apni"
+      },
+      {
+        "task_id": "fcommerce-0002",
+        "kind": "register_drift",
+        "expected": "tumi",
+        "detected": "apni"
+      },
+      {
+        "task_id": "fcommerce-0002",
+        "kind": "register_drift",
+        "expected": "tumi",
+        "detected": "apni"
+      }
+    ],
+    "note": "Banglish lexical-variant coverage needs the external normalizer lexicon; with the builtin-fallback backend only script/register/code-mixing are measured. Candidate variant tokens are listed for human review, never auto-scored."
+  },
+  "blind_spots": {
+    "checked_rows": 42,
+    "unresolved_task_ids": 0,
+    "reward_mismatch_count": 0,
+    "reward_mismatches": [],
+    "missing_output_blind_spot_count": 0,
+    "missing_output_blind_spots": [],
+    "note": "Re-scored offline from saved transcripts against the active taskset. db_match uses the stored final_db_hash; hit_step_limit/budget flags are not re-derivable from a transcript, so this is a component-level audit, not a full replay."
+  },
+  "candidates": [
+    {
+      "task_id": "bank-0002",
+      "label": "missing_output",
+      "count": 4,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/bank_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "bank-0003",
+      "label": "missing_output",
+      "count": 4,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/bank_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "fcommerce-0001",
+      "label": "missing_output",
+      "count": 4,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/fcommerce_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/fcommerce_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/fcommerce_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/fcommerce_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "mfs-0001",
+      "label": "missing_output",
+      "count": 4,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/mfs_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "mfs-0002",
+      "label": "missing_output",
+      "count": 4,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/mfs_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "bank-0001",
+      "label": "missing_output",
+      "count": 3,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/bank_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/bank_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "mfs-0003",
+      "label": "missing_output",
+      "count": 3,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/mfs_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C2.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C2",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/mfs_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "fcommerce-0002",
+      "label": "missing_output",
+      "count": 2,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/fcommerce_C0.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C0",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/fcommerce_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        }
+      ]
+    },
+    {
+      "task_id": "fcommerce-0003",
+      "label": "missing_output",
+      "count": 2,
+      "category": "judge/regex blind spot (required-output matching)",
+      "in_active_taskset": true,
+      "evidence": [
+        {
+          "file": "results/ablation-normalized/fcommerce_C1.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C1",
+          "trial": 0
+        },
+        {
+          "file": "results/ablation-normalized/fcommerce_C3.json",
+          "model": "ollama_chat/qwen3.5:9b",
+          "condition": "C3",
+          "trial": 0
+        }
+      ]
+    }
+  ]
+}

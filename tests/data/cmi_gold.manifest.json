@@ -1,0 +1,16 @@
+{
+  "schema": "banglatau-cmi-gold-manifest/v1",
+  "path": "tests/data/cmi_gold.jsonl",
+  "sha256": "849572c135ed57c89898387ac57c817df8564fcd6037e453a7aee48197e4fdbb",
+  "records": 60,
+  "reviewed_count": 0,
+  "unreviewed_count": 60,
+  "by_category": {
+    "banglish_mixed": 15,
+    "bn_pure": 15,
+    "en_pure": 15,
+    "mixed_script": 15
+  },
+  "generated_at": "2026-12-04T18:42:28+00:00",
+  "review_note": "unreviewed_count is derived from each row's 'reviewed' flag. Only human review may set it to true."
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "banglatau-leakage-audit/v1",
+  "generated_at": "2026-12-04T19:21:22+00:00",
+  "eval_taskset_version": "v5.0",
+  "eval_taskset_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "taskset_manifest_sha256": "sha256:12d37bcf190c9a06caf3883fa15071198a1f80a808235a06303cd861dfddfbbb",
+  "thresholds": {
+    "word_ngram_n": 8,
+    "char_ngram_n": 13,
+    "char_jaccard_max": 0.35,
+    "minhash_num_perm": 64,
+    "minhash_max": 0.8,
+    "edit_similarity_max": 0.9
+  },
+  "corpora": {
+    "eval_tasks": 700,
+    "eval_domains": [
+      "bank",
+      "c6_dialect",
+      "c7_asr",
+      "c8_injection",
+      "cross_domain",
+      "entity",
+      "fcommerce",
+      "gov",
+      "mfs",
+      "multi_session",
+      "policy_rag",
+      "telecom"
+    ],
+    "train_task_rows": 2560,
+    "train_instruction_variants": 8495,
+    "train_root": "train"
+  },
+  "checks": {
+    "task_id_overlap": {
+      "hits": [],
+      "hit_count": 0,
+      "train_task_ids": 2560,
+      "sft_task_ids": 2560,
+      "dpo_task_ids": 2560
+    },
+    "exact_instruction_overlap": {
+      "hit_count": 0,
+      "hits": []
+    },
+    "near_duplicate_instructions": {
+      "hit_count": 0,
+      "max_char_jaccard": 0.3121,
+      "max_minhash": 0.2344,
+      "max_edit_similarity": 0.7177,
+      "edit_comparisons": 38386,
+      "edit_cap_reached": false,
+      "hits": []
+    },
+    "db_seed_overlap": {
+      "identical_db_files": [],
+      "final_db_hash_hits": [],
+      "final_db_hash_hit_count": 0,
+      "identifier_hits": [],
+      "identifier_hit_count": 0,
+      "identifier_hits_by_key": {},
+      "identifier_inventory": {
+        "eval": 131,
+        "train": 144
+      }
+    },
+    "tool_sequence_overlap": {
+      "informational_structural_hit_count": 1143,
+      "informational_note": "structural overlap (same tool + arg keys) is expected: train and eval expose the same domain APIs, so this is NOT counted as leakage",
+      "hit_count": 0,
+      "hits": []
+    }
+  },
+  "leakage_detected": false,
+  "status": "audited",
+  "verdict": "PASS: no task-id, instruction, DB-seed or tool-sequence overlap above thresholds",
+  "train_dataset_digest": "sha256:86812f08834eb02093009ed01dff2c8aeed9207b16dde95c8c09ccb9bb7b00b6",
+  "train_dataset_version": "v1.0",
+  "base_model_digest": null,
+  "leakage_audit_sha256": "sha256:9c2640d74898b41afcbf0aabc9c9f9aafc57777f65f60337c0d0f844d2b4433c",
+  "elapsed_s": 16.3
+}

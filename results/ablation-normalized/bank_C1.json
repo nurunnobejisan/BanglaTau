@@ -1,0 +1,217 @@
+{
+  "run_id": "run-159165207893",
+  "created_at": "2026-11-30T08:57:17.395759+00:00",
+  "taskset_version": "v2.0",
+  "manifest_sha256": "sha256:1b679fa30ced87a9e194ed796d1d6afe586e297d207bdabbb8fc336dffbe09a0",
+  "condition_fingerprint_sha256": "sha256:f05bf4194d8361ee13532c574f9c35d046be52a9ba24ab598e8011b0a2e3cade",
+  "banglatau_version": "2.1.0",
+  "litellm_version": "1.111.1",
+  "domain": "bank",
+  "condition": "bn-user",
+  "condition_id": "C1",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 1,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 1.0,
+  "simulator_noncompliant": false,
+  "mean_runtime_cmi": 0.0,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:49723eb0e1b00dd3",
+    "policy_bn": "sha256:a9dfad04f75fd954",
+    "tools": "sha256:07b3eea3ab63cfc4"
+  },
+  "cost_usd": 0.0,
+  "duration_s": 196.29,
+  "workers": 1,
+  "normalize_banglish": true,
+  "aggregate": {
+    "condition": "bn-user",
+    "domain": "bank",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 0.3333
+    },
+    "mean_reward": 0.3333,
+    "failures": {
+      "missing_output": 2
+    },
+    "fidelity": {
+      "n": 8,
+      "script_match": 1.0,
+      "address_form_match": 0.25,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 1.0,
+    "simulator_noncompliant": false,
+    "mean_runtime_cmi": 0.0,
+    "mean_episode_s": 65.43
+  },
+  "tasks": {
+    "bank-0001": [
+      {
+        "task_id": "bank-0001",
+        "reward": 1,
+        "db_match": true,
+        "outputs_ok": true,
+        "forbidden_called": [],
+        "missing_outputs": [],
+        "failure_labels": [],
+        "detail": {
+          "tool_calls": [
+            "get_balance"
+          ],
+          "n_turns": 7,
+          "duration_s": 69.668,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 11,
+              "n_bn": 10,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 16,
+              "n_bn": 15,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "bank-0002": [
+      {
+        "task_id": "bank-0002",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "61000"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_account"
+          ],
+          "n_turns": 7,
+          "duration_s": 79.102,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 22,
+              "n_bn": 21,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 24,
+              "n_bn": 24,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "bank-0003": [
+      {
+        "task_id": "bank-0003",
+        "reward": 0,
+        "db_match": true,
+        "outputs_ok": false,
+        "forbidden_called": [],
+        "missing_outputs": [
+          "9500"
+        ],
+        "failure_labels": [
+          "missing_output"
+        ],
+        "detail": {
+          "tool_calls": [
+            "get_transaction"
+          ],
+          "n_turns": 5,
+          "duration_s": 47.517,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 13,
+              "n_bn": 12,
+              "n_en": 0,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 0,
+              "dominant": "bn",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true
+          ]
+        }
+      }
+    ]
+  }
+}

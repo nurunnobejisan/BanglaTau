@@ -1,0 +1,407 @@
+{
+  "schema": "banglatau-preflight-gate/v1",
+  "generated_at": "2026-12-04T19:21:21+00:00",
+  "repo": {
+    "branch": "feat/v5-full-baseline-and-freeze",
+    "commit": "5a82d53709a6d506d96e7e4eb0200c0a4e522e1d",
+    "dirty": true
+  },
+  "active": {
+    "taskset_version": "v5.0",
+    "taskset_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+    "manifest_sha256": "sha256:12d37bcf190c9a06caf3883fa15071198a1f80a808235a06303cd861dfddfbbb",
+    "package_version": "5.0.0",
+    "judges_sha256": "a278cd7f3e3b16dc3a1c09bac1e2dc340862d59f189a6ab8a180f0c09a0d6dc1",
+    "scoring_sha256": "274db853e03f123ee5e81a02b9054bb6ef843663c39708de37913a456f16c9ea"
+  },
+  "checks": {
+    "cmi_gold_manifest": {
+      "passed": false,
+      "reasons": [
+        "60 of 60 CMI gold rows are unreviewed; human CMI sign-off (issue #30) is required"
+      ],
+      "manifest": {
+        "schema": "banglatau-cmi-gold-manifest/v1",
+        "path": "tests/data/cmi_gold.jsonl",
+        "sha256": "849572c135ed57c89898387ac57c817df8564fcd6037e453a7aee48197e4fdbb",
+        "records": 60,
+        "reviewed_count": 0,
+        "unreviewed_count": 60,
+        "by_category": {
+          "banglish_mixed": 15,
+          "bn_pure": 15,
+          "en_pure": 15,
+          "mixed_script": 15
+        },
+        "generated_at": "2026-12-04T18:42:28+00:00",
+        "review_note": "unreviewed_count is derived from each row's 'reviewed' flag. Only human review may set it to true."
+      },
+      "actual": {
+        "schema": "banglatau-cmi-gold-manifest/v1",
+        "path": "tests/data/cmi_gold.jsonl",
+        "sha256": "849572c135ed57c89898387ac57c817df8564fcd6037e453a7aee48197e4fdbb",
+        "records": 60,
+        "reviewed_count": 0,
+        "unreviewed_count": 60,
+        "by_category": {
+          "banglish_mixed": 15,
+          "bn_pure": 15,
+          "en_pure": 15,
+          "mixed_script": 15
+        },
+        "generated_at": "2026-12-04T19:21:21+00:00",
+        "review_note": "unreviewed_count is derived from each row's 'reviewed' flag. Only human review may set it to true."
+      }
+    },
+    "pinned_baseline_config": {
+      "passed": false,
+      "reasons": [
+        "pinned config status is 'proposed'; only 'verified' passes the gate"
+      ],
+      "pinned": {
+        "schema": "banglatau-pinned-baseline/v1",
+        "status": "proposed",
+        "created_at": "2026-12-04T18:42:28+00:00",
+        "package_version": "5.0.0",
+        "taskset_version": "v5.0",
+        "taskset_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+        "manifest_sha256": "sha256:12d37bcf190c9a06caf3883fa15071198a1f80a808235a06303cd861dfddfbbb",
+        "scorer": {
+          "version": "5.0.0",
+          "judges_sha256": "a278cd7f3e3b16dc3a1c09bac1e2dc340862d59f189a6ab8a180f0c09a0d6dc1",
+          "scoring_sha256": "274db853e03f123ee5e81a02b9054bb6ef843663c39708de37913a456f16c9ea"
+        },
+        "matrix": {
+          "domains": [
+            "mfs",
+            "fcommerce",
+            "bank",
+            "telecom"
+          ],
+          "conditions": [
+            "C0",
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "trials": 4,
+          "seed": 0,
+          "max_steps": 30
+        },
+        "models": [
+          {
+            "name": "qwen3.5:9b"
+          },
+          {
+            "name": "qwen2.5:7b"
+          },
+          {
+            "name": "gemma2:9b"
+          },
+          {
+            "name": "llama3.1:8b"
+          },
+          {
+            "name": "mistral:7b"
+          }
+        ],
+        "note": "status='proposed' means no human has verified this pin. Flip to 'verified' only after the CMI review gate (issue #30) is signed off."
+      },
+      "active": {
+        "taskset_version": "v5.0",
+        "taskset_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+        "manifest_sha256": "sha256:12d37bcf190c9a06caf3883fa15071198a1f80a808235a06303cd861dfddfbbb",
+        "package_version": "5.0.0",
+        "judges_sha256": "a278cd7f3e3b16dc3a1c09bac1e2dc340862d59f189a6ab8a180f0c09a0d6dc1",
+        "scoring_sha256": "274db853e03f123ee5e81a02b9054bb6ef843663c39708de37913a456f16c9ea"
+      }
+    },
+    "pilot_config": {
+      "passed": false,
+      "reasons": [
+        "pilot was run on taskset ['v2.0'] but the active taskset is v5.0"
+      ],
+      "pilot": {
+        "status": "found",
+        "results": 14,
+        "taskset_versions": {
+          "v2.0": 14
+        },
+        "models": {
+          "ollama_chat/qwen3.5:9b": 14
+        },
+        "cells": [
+          {
+            "file": "results/ablation-normalized/bank_C0.json",
+            "taskset_version": "v2.0",
+            "domain": "bank",
+            "condition_id": "C0",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:49723eb0e1b00dd3",
+              "policy_bn": "sha256:a9dfad04f75fd954",
+              "tools": "sha256:07b3eea3ab63cfc4"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/bank_C1.json",
+            "taskset_version": "v2.0",
+            "domain": "bank",
+            "condition_id": "C1",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:49723eb0e1b00dd3",
+              "policy_bn": "sha256:a9dfad04f75fd954",
+              "tools": "sha256:07b3eea3ab63cfc4"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/bank_C2.json",
+            "taskset_version": "v2.0",
+            "domain": "bank",
+            "condition_id": "C2",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:49723eb0e1b00dd3",
+              "policy_bn": "sha256:a9dfad04f75fd954",
+              "tools": "sha256:07b3eea3ab63cfc4"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/bank_C3.json",
+            "taskset_version": "v2.0",
+            "domain": "bank",
+            "condition_id": "C3",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:49723eb0e1b00dd3",
+              "policy_bn": "sha256:a9dfad04f75fd954",
+              "tools": "sha256:07b3eea3ab63cfc4"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/fcommerce_C0.json",
+            "taskset_version": "v2.0",
+            "domain": "fcommerce",
+            "condition_id": "C0",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:5a6d70d67879e388",
+              "policy_bn": "sha256:44a660daa92f50cd",
+              "tools": "sha256:993bdd775259331d"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/fcommerce_C1.json",
+            "taskset_version": "v2.0",
+            "domain": "fcommerce",
+            "condition_id": "C1",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:5a6d70d67879e388",
+              "policy_bn": "sha256:44a660daa92f50cd",
+              "tools": "sha256:993bdd775259331d"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/fcommerce_C2.json",
+            "taskset_version": "v2.0",
+            "domain": "fcommerce",
+            "condition_id": "C2",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:5a6d70d67879e388",
+              "policy_bn": "sha256:44a660daa92f50cd",
+              "tools": "sha256:993bdd775259331d"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/fcommerce_C3.json",
+            "taskset_version": "v2.0",
+            "domain": "fcommerce",
+            "condition_id": "C3",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:5a6d70d67879e388",
+              "policy_bn": "sha256:44a660daa92f50cd",
+              "tools": "sha256:993bdd775259331d"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/mfs_C0.json",
+            "taskset_version": "v2.0",
+            "domain": "mfs",
+            "condition_id": "C0",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:50838d7ea16a8247",
+              "policy_bn": "sha256:d6876c730998c06b",
+              "tools": "sha256:b77d6fd298ec95c8"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/mfs_C1.json",
+            "taskset_version": "v2.0",
+            "domain": "mfs",
+            "condition_id": "C1",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:50838d7ea16a8247",
+              "policy_bn": "sha256:d6876c730998c06b",
+              "tools": "sha256:b77d6fd298ec95c8"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/mfs_C2.json",
+            "taskset_version": "v2.0",
+            "domain": "mfs",
+            "condition_id": "C2",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:50838d7ea16a8247",
+              "policy_bn": "sha256:d6876c730998c06b",
+              "tools": "sha256:b77d6fd298ec95c8"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/mfs_C3.json",
+            "taskset_version": "v2.0",
+            "domain": "mfs",
+            "condition_id": "C3",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:50838d7ea16a8247",
+              "policy_bn": "sha256:d6876c730998c06b",
+              "tools": "sha256:b77d6fd298ec95c8"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/telecom_C0.json",
+            "taskset_version": "v2.0",
+            "domain": "telecom",
+            "condition_id": "C0",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:7fe76806f8a36881",
+              "policy_bn": "sha256:7dc8ed5c280de00e",
+              "tools": "sha256:27b73004c3875477"
+            }
+          },
+          {
+            "file": "results/ablation-normalized/telecom_C1.json",
+            "taskset_version": "v2.0",
+            "domain": "telecom",
+            "condition_id": "C1",
+            "trials": 1,
+            "seed": 1,
+            "agent_temperature": 0.0,
+            "user_temperature": 0.7,
+            "max_steps": 30,
+            "agent_model": "ollama_chat/qwen3.5:9b",
+            "user_model": "ollama_chat/qwen3.5:9b",
+            "prompt_hashes": {
+              "policy_en": "sha256:7fe76806f8a36881",
+              "policy_bn": "sha256:7dc8ed5c280de00e",
+              "tools": "sha256:27b73004c3875477"
+            }
+          }
+        ],
+        "trials": [
+          1
+        ],
+        "seeds": [
+          1
+        ]
+      }
+    },
+    "branch": {
+      "passed": true,
+      "reasons": [],
+      "branch": "feat/v5-full-baseline-and-freeze"
+    }
+  },
+  "gate_passed": false,
+  "blocking": [
+    "cmi_gold_manifest: 60 of 60 CMI gold rows are unreviewed; human CMI sign-off (issue #30) is required",
+    "pinned_baseline_config: pinned config status is 'proposed'; only 'verified' passes the gate",
+    "pilot_config: pilot was run on taskset ['v2.0'] but the active taskset is v5.0"
+  ]
+}

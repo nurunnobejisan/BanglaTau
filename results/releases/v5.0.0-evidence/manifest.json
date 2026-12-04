@@ -1,0 +1,104 @@
+{
+  "schema": "banglatau-evidence-manifest/v1",
+  "created_at": "2026-12-04T19:21:38+00:00",
+  "package_version": "5.0.0",
+  "git": {
+    "branch": "feat/v5-full-baseline-and-freeze",
+    "commit": "5a82d53709a6d506d96e7e4eb0200c0a4e522e1d",
+    "dirty": true
+  },
+  "taskset_version": "v5.0",
+  "taskset_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "taskset_manifest_sha256": "sha256:12d37bcf190c9a06caf3883fa15071198a1f80a808235a06303cd861dfddfbbb",
+  "scorer_version": "5.0.0",
+  "scorer": {
+    "judges_sha256": "a278cd7f3e3b16dc3a1c09bac1e2dc340862d59f189a6ab8a180f0c09a0d6dc1",
+    "scoring_sha256": "274db853e03f123ee5e81a02b9054bb6ef843663c39708de37913a456f16c9ea",
+    "files": {
+      "judges_sha256": "banglatau/judges/judges.py",
+      "scoring_sha256": "banglatau/scoring.py"
+    }
+  },
+  "cmi_gold_manifest": {
+    "path": "tests/data/cmi_gold.manifest.json",
+    "sha256": "sha256:ce380249bbd2127031fc1f904f7852fe903c8f8e0b599731ce537cb6987c3226",
+    "unreviewed_count": 60
+  },
+  "leakage_audit": {
+    "path": "results/audits/leakage_audit_report.json",
+    "sha256": "sha256:6830044aed67f9b7e5773f622c446f7ff850df3612ac77e5423d3cfa7b57d428",
+    "leakage_detected": false
+  },
+  "models": [
+    {
+      "name": "gemma2:9b",
+      "digest": null,
+      "sources": [
+        "expected_matrix"
+      ]
+    },
+    {
+      "name": "llama3.1:8b",
+      "digest": null,
+      "sources": [
+        "expected_matrix"
+      ]
+    },
+    {
+      "name": "mistral:7b",
+      "digest": null,
+      "sources": [
+        "expected_matrix"
+      ]
+    },
+    {
+      "name": "qwen2.5:7b",
+      "digest": null,
+      "sources": [
+        "expected_matrix"
+      ]
+    },
+    {
+      "name": "qwen3.5:9b",
+      "digest": "d63f830f28d5",
+      "sources": [
+        "ollama list",
+        "result metadata"
+      ]
+    },
+    {
+      "name": "seo-studio:9b",
+      "digest": "c2d2c03e2a3d",
+      "sources": [
+        "ollama list"
+      ]
+    }
+  ],
+  "matrix": {
+    "domains": [
+      "mfs",
+      "fcommerce",
+      "bank",
+      "telecom"
+    ],
+    "conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "trials": 4,
+    "seed": 0,
+    "max_steps": 30
+  },
+  "gate": {
+    "gate_passed": false,
+    "blocking": [
+      "cmi_gold_manifest: 60 of 60 CMI gold rows are unreviewed; human CMI sign-off (issue #30) is required",
+      "pinned_baseline_config: pinned config status is 'proposed'; only 'verified' passes the gate",
+      "pilot_config: pilot was run on taskset ['v2.0'] but the active taskset is v5.0"
+    ]
+  },
+  "quarantined_artifacts": [],
+  "budget_usd": 0.0
+}

@@ -1,0 +1,290 @@
+{
+  "run_id": "run-b5d453bb5efd",
+  "created_at": "2026-11-30T10:37:59.312402+00:00",
+  "taskset_version": "v2.0",
+  "manifest_sha256": "sha256:1b679fa30ced87a9e194ed796d1d6afe586e297d207bdabbb8fc336dffbe09a0",
+  "condition_fingerprint_sha256": "sha256:f05bf4194d8361ee13532c574f9c35d046be52a9ba24ab598e8011b0a2e3cade",
+  "banglatau_version": "2.1.0",
+  "litellm_version": "1.111.1",
+  "domain": "telecom",
+  "condition": "en",
+  "condition_id": "C0",
+  "agent_model": "ollama_chat/qwen3.5:9b",
+  "agent_model_digest": "d63f830f28d5",
+  "thinking_mode": "off",
+  "user_model": "ollama_chat/qwen3.5:9b",
+  "agent_temperature": 0.0,
+  "user_temperature": 0.7,
+  "max_steps": 30,
+  "seed": 1,
+  "trials": 1,
+  "dry_run": false,
+  "simulator_compliance": 1.0,
+  "simulator_noncompliant": false,
+  "mean_runtime_cmi": 0.0,
+  "infra_retries": 0,
+  "infra_errors": 0,
+  "rate_limit_429_count": 0,
+  "infra_error_count": 0,
+  "prompt_hashes": {
+    "policy_en": "sha256:7fe76806f8a36881",
+    "policy_bn": "sha256:7dc8ed5c280de00e",
+    "tools": "sha256:27b73004c3875477"
+  },
+  "cost_usd": 0.0,
+  "duration_s": 409.39,
+  "workers": 1,
+  "normalize_banglish": true,
+  "aggregate": {
+    "condition": "en",
+    "domain": "telecom",
+    "n_tasks": 3,
+    "n_trials": 1,
+    "pass_hat": {
+      "pass^1": 1.0
+    },
+    "mean_reward": 1.0,
+    "failures": {},
+    "fidelity": {
+      "n": 16,
+      "script_match": 1.0,
+      "address_form_match": 1.0,
+      "numeral_consistency": 1.0
+    },
+    "simulator_compliance": 1.0,
+    "simulator_noncompliant": false,
+    "mean_runtime_cmi": 0.0,
+    "mean_episode_s": 136.46
+  },
+  "tasks": {
+    "telecom-0001": [
+      {
+        "task_id": "telecom-0001",
+        "reward": 1,
+        "db_match": true,
+        "outputs_ok": true,
+        "forbidden_called": [],
+        "missing_outputs": [],
+        "failure_labels": [],
+        "detail": {
+          "tool_calls": [
+            "get_balance"
+          ],
+          "n_turns": 9,
+          "duration_s": 93.613,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 21,
+              "n_bn": 0,
+              "n_en": 19,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 1,
+              "n_ambiguous": 2,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 37,
+              "n_bn": 0,
+              "n_en": 35,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 2,
+              "n_ambiguous": 1,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 18,
+              "n_bn": 0,
+              "n_en": 15,
+              "n_ne": 0,
+              "n_universal": 2,
+              "n_unknown": 1,
+              "n_ambiguous": 1,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "telecom-0002": [
+      {
+        "task_id": "telecom-0002",
+        "reward": 1,
+        "db_match": true,
+        "outputs_ok": true,
+        "forbidden_called": [],
+        "missing_outputs": [],
+        "failure_labels": [],
+        "detail": {
+          "tool_calls": [
+            "get_subscriber"
+          ],
+          "n_turns": 5,
+          "duration_s": 48.848,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 20,
+              "n_bn": 0,
+              "n_en": 19,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 3,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true
+          ]
+        }
+      }
+    ],
+    "telecom-0003": [
+      {
+        "task_id": "telecom-0003",
+        "reward": 1,
+        "db_match": true,
+        "outputs_ok": true,
+        "forbidden_called": [],
+        "missing_outputs": [],
+        "failure_labels": [],
+        "detail": {
+          "tool_calls": [
+            "list_plans",
+            "verify_identity",
+            "verify_identity",
+            "verify_identity"
+          ],
+          "n_turns": 21,
+          "duration_s": 266.907,
+          "user_turns_cmi": [
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 18,
+              "n_bn": 0,
+              "n_en": 18,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 2,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 34,
+              "n_bn": 0,
+              "n_en": 33,
+              "n_ne": 0,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 4,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 31,
+              "n_bn": 0,
+              "n_en": 28,
+              "n_ne": 0,
+              "n_universal": 3,
+              "n_unknown": 0,
+              "n_ambiguous": 6,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 26,
+              "n_bn": 0,
+              "n_en": 24,
+              "n_ne": 1,
+              "n_universal": 1,
+              "n_unknown": 0,
+              "n_ambiguous": 3,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 38,
+              "n_bn": 0,
+              "n_en": 36,
+              "n_ne": 0,
+              "n_universal": 2,
+              "n_unknown": 0,
+              "n_ambiguous": 5,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            },
+            {
+              "cmi": 0.0,
+              "switch_points": 0,
+              "n_tokens": 47,
+              "n_bn": 0,
+              "n_en": 47,
+              "n_ne": 0,
+              "n_universal": 0,
+              "n_unknown": 0,
+              "n_ambiguous": 7,
+              "dominant": "en",
+              "field": "runtime.user_turn",
+              "tagger_version": "1.1.0",
+              "lexicon_sha": "30980987f9e7"
+            }
+          ],
+          "user_turns_compliant": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ]
+  }
+}
