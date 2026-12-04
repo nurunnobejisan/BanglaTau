@@ -30,8 +30,8 @@ CONDITIONS: dict[str, Condition] = {
 }
 
 V3_CONDITIONS: dict[str, Condition] = {
-    **{key: LINGUISTIC_CONDITIONS[key] for key in ("C4", "C5", "C6")},
-    "C7": ASR_CONDITION,
+    **{key: LINGUISTIC_CONDITIONS[key] for key in ("C4", "C5", "C7")},
+    "C6": ASR_CONDITION,
     "C8": INJECTION_CONDITION,
 }
 
@@ -74,10 +74,10 @@ _ALIASES.update(
         "banglish": "C2",
         "full": "C3",
         "english": "C0",
-        "dialect": "C6",
-        "c6-dialect": "C6",
-        "asr": "C7",
-        "c7-asr": "C7",
+        "dialect": "C7",
+        "c7-dialect": "C7",
+        "asr": "C6",
+        "c6-asr": "C6",
         "injection": "C8",
         "c8-injection": "C8",
         "policy": "C9",

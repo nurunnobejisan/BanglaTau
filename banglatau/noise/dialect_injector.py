@@ -1,4 +1,4 @@
-"""C6: Deterministic Bangladeshi regional dialect injector.
+"""C7: Deterministic Bangladeshi regional dialect injector.
 
 Injects authentic customer phrasing variants across four regional varieties:
 * ``sylheti``       (সিলেটি)
@@ -200,7 +200,7 @@ def _rng_for(seed: str) -> random.Random:
 
 
 class DialectInjector:
-    """Deterministic regional dialect injector for Condition C6."""
+    """Deterministic regional dialect injector for Condition C7."""
 
     def __init__(self, dialect: str = "auto") -> None:
         if dialect != "auto" and dialect not in DIALECTS:

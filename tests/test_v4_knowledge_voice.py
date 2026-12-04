@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from banglatau.conditions import get_condition
+from banglatau.domain_api import ToolError
 from banglatau.domains import load_domain
 from banglatau.knowledge.store import PolicyStore, load_corpus
 from banglatau.oracle import run_oracle
@@ -63,8 +64,6 @@ def test_search_policies_tool_requires_date_for_current_version() -> None:
 
 
 def test_record_policy_decision_rejects_future_doc(tmp_path=None) -> None:
-    from banglatau.domain_api import ToolError
-
     dom = load_domain("policy_rag")
     db = dom.fresh_db()
     spec = dom.tools["record_policy_decision"]

@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from banglatau.domains import load_domain  # noqa: E402
+
 from scripts.gen_fcommerce_tasks import TEMPLATES  # noqa: E402
 from scripts.taskgen import Draft, build_task  # noqa: E402
 

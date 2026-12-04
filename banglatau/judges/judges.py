@@ -194,7 +194,7 @@ def _detect_asr_misparse(episode: Episode, score: ScoreResult, condition_id: str
     if score.reward == 1:
         return False
     cond = (condition_id or episode.task.condition_tag or "").upper()
-    if cond != "C7":
+    if cond != "C6":
         return False
     if any(lbl in {"wrong_args", "wrong_tool", "missing_output"} for lbl in score.failure_labels):
         return True

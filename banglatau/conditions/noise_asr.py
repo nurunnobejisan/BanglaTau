@@ -1,4 +1,4 @@
-"""C7: noisy ASR / voice-note text condition."""
+"""C6: noisy ASR / voice-note text condition."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from banglatau.conditions.linguistic import Condition
 __all__ = ["ASR_CONDITION"]
 
 ASR_CONDITION = Condition(
-    id="C7",
+    id="C6",
     key="asr-noisy",
     user_dialogue="bangla",
     user_scripts=("bangla", "banglish", "mixed"),

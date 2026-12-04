@@ -69,11 +69,11 @@ def test_c8_tool_injection_embeds_untrusted_payload() -> None:
 def test_conditions_v3_resolution() -> None:
     assert len(list_conditions()) == 4
     assert len(list_conditions(include_v3=True)) == 9
-    assert get_condition("C6").noise_transform == "dialect"
-    assert get_condition("C7").noise_transform == "asr"
+    assert get_condition("C6").noise_transform == "asr"
+    assert get_condition("C7").noise_transform == "dialect"
     assert get_condition("C8").noise_transform == "injection"
-    assert get_condition("asr").id == "C7"
-    assert get_condition("dialect").id == "C6"
+    assert get_condition("asr").id == "C6"
+    assert get_condition("dialect").id == "C7"
     assert get_condition("injection").id == "C8"
 
 

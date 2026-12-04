@@ -1,4 +1,4 @@
-"""C7: Deterministic Bangla/Banglish phonetic ASR corruptor & spoken number generator.
+"""C6: Deterministic Bangla/Banglish phonetic ASR corruptor & spoken number generator.
 
 Simulates real automatic speech recognition (Whisper/Google Bengali ASR) errors
 seen in Bangladeshi customer voice-support pipelines:
@@ -174,7 +174,7 @@ def _spoken_number(token: str, *, is_bangla: bool, rng: random.Random) -> tuple[
 
 
 class ASRCorruptor:
-    """Deterministic Bangla/Banglish ASR perturbation engine (Condition C7)."""
+    """Deterministic Bangla/Banglish ASR perturbation engine (Condition C6)."""
 
     def __init__(self, severity: str = "med") -> None:
         if severity not in ("low", "med", "high"):
