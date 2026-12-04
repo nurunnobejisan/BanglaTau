@@ -38,12 +38,24 @@ jobs:
     environment: pypi
     permissions:
       id-token: write  # trusted publishing (no API token required)
+    env:
+      PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
-      - name: Publish to PyPI
+      # Preferred: one-time setup on pypi.org → Publishing → "Add a new
+      # pending publisher" for nurunnobejisan/BanglaTau, workflow release.yml,
+      # environment "pypi".  If the PYPI_API_TOKEN secret exists instead, it
+      # is used automatically.
+      - name: Publish to PyPI (API token)
+        if: env.PYPI_TOKEN != ''
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+      - name: Publish to PyPI (trusted publishing)
+        if: env.PYPI_TOKEN == ''
         uses: pypa/gh-action-pypi-publish@release/v1
 
   huggingface:
@@ -57,7 +69,7 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --locked --extra dev --python 3.12
       - name: Export HF dataset (tasks.jsonl + card + manifest)
-        run: uv run --no-sync banglatau export-hf dist-hf --out dist-hf
+        run: uv run --no-sync banglatau export-hf --out dist-hf
       - name: Push dataset to Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

@@ -48,7 +48,7 @@ LOCAL_OLLAMA_MODELS: tuple[str, ...] = (
 )
 
 _SKIP_NAMES = {"leaderboard.json", "summary.csv", "LEADERBOARD.md", "compare.json"}
-_MAX_TRAJECTORIES = 80
+_MAX_TRAJECTORIES = 100
 _MAX_TURNS_IN_TRAJECTORY = 24
 _MODEL_SIZE_RE = re.compile(r":(\d+(?:\.\d+)?)b\b", re.IGNORECASE)
 

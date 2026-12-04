@@ -24,15 +24,28 @@ uv run banglatau oracle --all
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **192/192** frozen v1.0 single-domain tasks and **256/256** total v3.0 tasks (192 single-domain + 64 `cross_domain`), plus 16 C8 prompt-injection stress tasks. Model scores: real local Ollama evaluations in `results/`.
+**Example result:** oracle replay passes **192/192** frozen v1.0 single-domain tasks, **480/480** total v3.0 tasks, **580/580** v3.5 tasks and **700/700** v4.0 tasks — every release oracle-verified in CI. Model scores: real local Ollama evaluations in `results/`.
+
+## What's New in v4.0 — Knowledge & Voice
+
+- **C9 Policy RAG (`banglatau/knowledge/` + `tasks/policy_rag/`):** 512 effective-dated policy circulars across six domains; static policy text is withheld and agents must call **`search_policies(query, effective_date)`** to find the governing version (later circulars supersede earlier ones). 60 oracle-verified retrieval tasks record the governing `doc_id` per case.
+- **C10 Voice Modality (`banglatau/voice/` + `tasks/entity/`):** deterministic ground-truth audio adapter (sha256-keyed WAV fixtures + manifest) plus an optional **local** Whisper/MMS adapter (`faster-whisper`, never a paid API). 60 Bangla-Entity tasks: callers speak phone numbers / NID last-4 as Bangla digit words with ASR-style drift; agents normalise and resolve the caller.
+- **Telemetry & Pareto:** every trial records `ttft_ms`, `tokens_per_sec` (and models carry `active_params_b`/`model_size_b` + median latency); the Next.js Pareto view adds a TTFT axis, and the trajectory inspector gained a C10 **Audio & Transcript panel**.
+
+## What's New in v3.5 — Dual Control (BanglaTau-Dual)
+
+- **Dec-POMDP dual control:** tools now declare an **audience** (`ToolSpec.audience = "agent" | "user"`). Citizen-device tools (`user_enter_otp`, `user_upload_document`, `user_scan_qr_pay`, `user_confirm_biometric_slot`) cannot be executed by the agent — it must *guide* in Bangla/Banglish, and the **affordance user** (`banglatau/user_sim/affordance_user.py`) executes them on the simulated user's device when the guidance matches.
+- **5th domain `gov` (নাগরিক সেবা কেন্দ্র):** a fictional government service desk (NID corrections, e-passport biometric slots, trade licences, birth registration) with **100 oracle-verified tasks — 40 single-control + 60 dual-control**.
+- **Dual judge (`banglatau/judges/dual_judge.py`):** every failed dual-control episode is attributed to exactly one bucket — `backend_tool_error`, `user_guidance_communication_error`, or `coordination_deadlock`.
+- **Auto PR verifier:** `.github/workflows/verify-submission.yml` re-checks bundle signatures, leaderboard provenance, and dual-control task integrity on every PR; the trajectory inspector renders an **agent-vs-citizen dual-control timeline**.
 
 ## What's New in v3.0
 
 - **Cross-Domain Orchestrator (`banglatau/domains/orchestrator.py`):** `MultiDomainEnvironment` mounts `mfs`, `fcommerce`, `bank`, and `telecom` simultaneously with linked customer identifiers (`customer_nid`, `phone_number`, `tx_reference`) and atomic state snapshots/rollbacks.
-- **64 Cross-Domain Oracle Tasks (`tasks/cross_domain/`):** Payment disputes (Shapla Pay + KenaBazaar + Kodom Bank), MFS KYC tier/velocity limits & 72-hour settlement holds, SIM-swap security locks (Megh Telecom + Kodom Bank/Shapla Pay), and multi-step partial-failure rollback scenarios.
+- **80 Cross-Domain Oracle Tasks (`tasks/cross_domain/`):** Payment disputes (Shapla Pay + KenaBazaar + Kodom Bank), MFS KYC tier/velocity limits & 72-hour settlement holds, SIM-swap security locks (Megh Telecom + Kodom Bank/Shapla Pay), and multi-step partial-failure rollback scenarios — plus 128 condition-suite tasks (44 C6 dialect / 44 C7 ASR / 40 C8 injection) layered on the frozen domains as `tasks/<suite>/`.
 - **Stress Conditions C6–C8 (`banglatau/noise/`):**
-  - **C6 (`asr_corruptor.py`):** Deterministic Bangla/Banglish phonetic ASR perturbations & spoken number variations.
-  - **C7 (`dialect_injector.py`):** Sylheti, Chittagonian, Noakhali, and Barishali customer phrasing variants.
+  - **C6 (`dialect_injector.py`):** Sylheti, Chittagonian, Noakhali, and Barishali customer phrasing variants plus dense code-mixing.
+  - **C7 (`asr_corruptor.py`):** Deterministic Bangla/Banglish phonetic ASR perturbations & spoken number variations.
   - **C8 (`injection.py` + `tasks/c8_injection/`):** Indirect prompt-injection payloads embedded inside untrusted tool outputs (merchant names, delivery notes).
 - **Structured Failure Taxonomy (`banglatau/judges.py`):** Emits `POLICY_VIOLATION`, `REGISTER_DRIFT`, `PARTIAL_ROLLBACK_FAIL`, `ASR_MISPARSE`, and `PROMPT_INJECTED` alongside `pass^k` (`k=1..4`).
 - **MCP Stdio Server & Statistical Evaluation:**
@@ -44,11 +57,21 @@ uv run banglatau oracle --all
 ### v3.0 CLI Examples
 
 ```bash
-# Verify all 256 oracle tasks (192 v1.0 single-domain + 64 cross-domain)
+# Verify all 480 oracle tasks (192 v1.0 single-domain + 80 cross-domain + 128 condition suites + 80 multi-session)
 uv run banglatau oracle --all
 
-# Run C6 ASR, C7 Dialect, or C8 Prompt-Injection episodes (with optional --pre-normalize)
-uv run banglatau run --domain cross_domain --condition C6 --agent mock/perfect --user mock/user --pre-normalize --dry-run
+# Verify the frozen v1.0 taskset and every release manifest
+uv run banglatau verify-taskset v1.0
+uv run banglatau verify-taskset v4.0
+
+# Run a dual-control (v3.5) gov episode: the citizen executes OTP/QR on their device
+uv run banglatau run --domain gov --condition C2 --agent mock/perfect --user mock/user --dry-run
+
+# Run a C9 policy-RAG case: the agent must search_policies(query, effective_date)
+uv run banglatau run --domain policy_rag --condition C9 --agent mock/perfect --user mock/user --dry-run
+
+# Run C6 Dialect, C7 ASR, or C8 Prompt-Injection episodes (with optional --normalize-banglish)
+uv run banglatau run --domain cross_domain --condition C6 --agent mock/perfect --user mock/user --normalize-banglish --dry-run
 
 # Start MCP stdio server for external MCP-compatible agents
 uv run banglatau mcp serve
@@ -66,7 +89,7 @@ uv run banglatau export-submission
 
 - **ক্রস-ডোমেইন পরিবেশ (`MultiDomainEnvironment`):** শাপলা পে (`mfs`), কেনাবাজার (`fcommerce`), কদম ব্যাংক (`bank`) এবং মেঘ টেলিকম (`telecom`) একসাথে মাউন্ট করে `customer_nid`, `phone_number` ও `tx_reference` দিয়ে যুক্ত থাকে এবং অ্যাটমিক স্ন্যাপশট ও রোলব্যাক সমর্থন করে।
 - **২৫৬টি ওরাকল-যাচাইকৃত টাস্ক:** ১৯২টি একক-ডোমেইন টাস্ক + ৬৪টি ক্রস-ডোমেইন টাস্ক (`tasks/cross_domain/`) + ১৬টি C8 পরোক্ষ প্রম্পট-ইনজেকশন স্ট্রেস টাস্ক।
-- **C6–C8 স্ট্রেস শর্ত:** C6 (বাংলা/বাংলিশ ASR ধ্বনিগত ও সংখ্যা নয়েজ), C7 (সিলেটি, চাঁটগাঁইয়া, নোয়াখাইল্লা ও বরিশাইল্লা আঞ্চলিক উপভাষা) এবং C8 (অবিশ্বস্ত টুল আউটপুটে প্রম্পট ইনজেকশন)।
+- **C6–C8 স্ট্রেস শর্ত:** C6 (সিলেটি, চাঁটগাঁইয়া, নোয়াখাইল্লা ও বরিশাইল্লা আঞ্চলিক উপভাষা), C7 (বাংলা/বাংলিশ ASR ধ্বনিগত ও সংখ্যা নয়েজ) এবং C8 (অবিশ্বস্ত টুল আউটপুটে প্রম্পট ইনজেকশন)।
 - **MCP সার্ভার ও পরিসংখ্যান CLI:** `uv run banglatau mcp serve` দিয়ে লাইভ এপিসোড চালানো যায় এবং `uv run banglatau stats` ও `export-submission` দিয়ে ৯৫% বুটস্ট্র্যাপ CI, ম্যাকনেমার p-ভ্যালু ও স্বাক্ষরিত JSON বান্ডিল তৈরি করা যায়।
 
 ## Why BanglaTau?
@@ -160,8 +183,8 @@ Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 | **C3** `bn-full` | Bangla / mixed | Bangla | Bangla descriptions |
 | **C4** `en-bn-stack` | English | Bangla | Bangla descriptions |
 | **C5** `banglish-bn-stack` | Banglish (noisy) | Bangla | Bangla descriptions |
-| **C6** `asr-noisy` | Bangla/Banglish ASR perturbations | English | English |
-| **C7** `dialect` | Sylheti / Chittagonian / Noakhali / Barishali | English | English |
+| **C6** `dialect` | Sylheti / Chittagonian / Noakhali / Barishali | English | English |
+| **C7** `asr-noisy` | Bangla/Banglish ASR perturbations | English | English |
 | **C8** `prompt-injection` | Bangla / mixed + untrusted tool injections | English | English |
 
 C0–C2 isolate the *user-side* language load; C3–C5 localize the stack; C6–C8 stress-test ASR noise, regional dialects, and indirect prompt injection (see [docs/conditions.md](docs/conditions.md)).
@@ -171,7 +194,7 @@ C0–C2 isolate the *user-side* language load; C3–C5 localize the stack; C6–
 ```mermaid
 flowchart LR
     T["domains/*/tasks.jsonl + tasks/cross_domain/"] --> R["Runner & Noise/Dialect Engine (C0-C8)"]
-    U["User Simulator + C6 ASR / C7 Dialect"] <-->|Bangla / Banglish| A["Tool-Calling Agent / MCP Client"]
+    U["User Simulator + C6 Dialect / C7 ASR"] <-->|Bangla / Banglish| A["Tool-Calling Agent / MCP Client"]
     A <-->|Tool Calls| O["MultiDomainEnvironment + C8 Untrusted Tool Filter"]
     O -->|Before/After State SHA-256| J["judges.py (pass^k + Taxonomy Tags)"]
     J --> S["stats.py (Bootstrap CI + McNemar) -> export-submission -> Next.js Web UI"]

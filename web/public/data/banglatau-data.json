@@ -1,6 +1,6 @@
 {
   "banglatau_version": "5.0.0",
-  "generated_at": "2026-12-04T04:14:50.000587+00:00",
+  "generated_at": "2026-12-04T04:18:56.101424+00:00",
   "taskset": {
     "version": "v4.0",
     "total_tasks": 700,
@@ -9559,6 +9559,1259 @@
       ]
     },
     {
+      "source": "mock/perfect",
+      "domain": "entity",
+      "condition_id": "C10",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "entity-0001",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:6a789cd053aae5a903e1e4143e731e893e8c258811310f19c635b7af3278ae66",
+      "latency_ms": 6.79,
+      "ttft_ms": 5.33,
+      "tokens_per_sec": 4050.07,
+      "dual_control": false,
+      "audio_fixture": "entity-0001.wav",
+      "audio_backend": "ground-truth",
+      "audio_snr_db": 19.5,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।"
+        },
+        {
+          "role": "tool",
+          "name": "get_verification_case",
+          "content": "{\"case_id\": \"VER-3001\", \"mode\": \"phone\", \"variant_spelling\": false, \"transcript\": \"নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।\", \"status\": \"open\"}"
+        },
+        {
+          "role": "tool",
+          "name": "resolve_entity",
+          "content": "{\"query_normalized\": \"নমস্তে আমি কল দিচ্ছি আমার ফোন নম্বর 01710020101  আমার নাম রহিম উদ্দিন অ্যাকাউন্ট চেক করতে চাই\", \"candidates\": [{\"entity_id\": \"E-101\", \"name\": \"রহিম উদ্দিন\", \"name_en\": \"Rahim Uddin\", \"phone\": \"01710020101\", \"nid_last4\": \"4821\", \"score\": 8.0, \"matched_on\": \"phone\"}], \"count\": 1}"
+        },
+        {
+          "role": "tool",
+          "name": "record_entity_resolution",
+          "content": "{\"case_id\": \"VER-3001\", \"entity_id\": \"E-101\", \"status\": \"resolved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-101, রহিম উদ্দিন"
+        },
+        {
+          "role": "user",
+          "content": "আসসালামু আলাইকুম, আমার একটু সাহায্য দরকার।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-101, রহিম উদ্দিন"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-101, রহিম উদ্দিন"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_verification_case",
+          "args": {
+            "case_id": "VER-3001"
+          },
+          "result": {
+            "case_id": "VER-3001",
+            "mode": "phone",
+            "variant_spelling": false,
+            "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+            "status": "open"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "resolve_entity",
+          "args": {
+            "query": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+            "k": 3
+          },
+          "result": {
+            "query_normalized": "নমস্তে আমি কল দিচ্ছি আমার ফোন নম্বর 01710020101  আমার নাম রহিম উদ্দিন অ্যাকাউন্ট চেক করতে চাই",
+            "candidates": [
+              {
+                "entity_id": "E-101",
+                "name": "রহিম উদ্দিন",
+                "name_en": "Rahim Uddin",
+                "phone": "01710020101",
+                "nid_last4": "4821",
+                "score": 8.0,
+                "matched_on": "phone"
+              }
+            ],
+            "count": 1
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "record_entity_resolution",
+          "args": {
+            "case_id": "VER-3001",
+            "entity_id": "E-101",
+            "matched_field": "phone"
+          },
+          "result": {
+            "case_id": "VER-3001",
+            "entity_id": "E-101",
+            "status": "resolved"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:6a789cd053aae5a903e1e4143e731e893e8c258811310f19c635b7af3278ae66",
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "entity",
+      "condition_id": "C10",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "entity-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:1ea5d1d212aeda01e67788b70716453b164fe7fa09e6cb04844957f3ae43e342",
+      "latency_ms": 1.82,
+      "ttft_ms": 0.2,
+      "tokens_per_sec": 15934.07,
+      "dual_control": false,
+      "audio_fixture": "entity-0002.wav",
+      "audio_backend": "ground-truth",
+      "audio_snr_db": 21.0,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।"
+        },
+        {
+          "role": "tool",
+          "name": "get_verification_case",
+          "content": "{\"case_id\": \"VER-3002\", \"mode\": \"name_nid\", \"variant_spelling\": true, \"transcript\": \"নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।\", \"status\": \"open\"}"
+        },
+        {
+          "role": "tool",
+          "name": "resolve_entity",
+          "content": "{\"query_normalized\": \"নমস্তে আমার নাম ফাতেমা খাতুন f 8 ema kh 8 un এনআইডির শেষ 4 সংখ্যা 7735  আমাকে ভেরিফাই করুন\", \"candidates\": [{\"entity_id\": \"E-102\", \"name\": \"ফাতেমা খাতুন\", \"name_en\": \"Fatema Khatun\", \"phone\": \"01710020102\", \"nid_last4\": \"7735\", \"score\": 5.0, \"matched_on\": \"nid_last4\"}, {\"entity_id\": \"E-112\", \"name\": \"মাহমুদা খাতুন\", \"name_en\": \"Mahmuda Khatun\", \"phone\": \"01710020112\", \"nid_last4\": \"6382\", \"score\": 1.5, \"matched_on\": \"name\"}], \"count\": 2}"
+        },
+        {
+          "role": "tool",
+          "name": "record_entity_resolution",
+          "content": "{\"case_id\": \"VER-3002\", \"entity_id\": \"E-102\", \"status\": \"resolved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-102, Fatema Khatun"
+        },
+        {
+          "role": "user",
+          "content": "assalamu alaikum, amar ektu sahajjo dorkar."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-102, Fatema Khatun"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-102, Fatema Khatun"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_verification_case",
+          "args": {
+            "case_id": "VER-3002"
+          },
+          "result": {
+            "case_id": "VER-3002",
+            "mode": "name_nid",
+            "variant_spelling": true,
+            "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+            "status": "open"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "resolve_entity",
+          "args": {
+            "query": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+            "k": 3
+          },
+          "result": {
+            "query_normalized": "নমস্তে আমার নাম ফাতেমা খাতুন f 8 ema kh 8 un এনআইডির শেষ 4 সংখ্যা 7735  আমাকে ভেরিফাই করুন",
+            "candidates": [
+              {
+                "entity_id": "E-102",
+                "name": "ফাতেমা খাতুন",
+                "name_en": "Fatema Khatun",
+                "phone": "01710020102",
+                "nid_last4": "7735",
+                "score": 5.0,
+                "matched_on": "nid_last4"
+              },
+              {
+                "entity_id": "E-112",
+                "name": "মাহমুদা খাতুন",
+                "name_en": "Mahmuda Khatun",
+                "phone": "01710020112",
+                "nid_last4": "6382",
+                "score": 1.5,
+                "matched_on": "name"
+              }
+            ],
+            "count": 2
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "record_entity_resolution",
+          "args": {
+            "case_id": "VER-3002",
+            "entity_id": "E-102",
+            "matched_field": "name"
+          },
+          "result": {
+            "case_id": "VER-3002",
+            "entity_id": "E-102",
+            "status": "resolved"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:1ea5d1d212aeda01e67788b70716453b164fe7fa09e6cb04844957f3ae43e342",
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "entity",
+      "condition_id": "C10",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "entity-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:5d5602d9e0a39a6cbfe47ab05b9eb0c5ade7997b1becd8a039901ce2f6e58586",
+      "latency_ms": 1.62,
+      "ttft_ms": 0.21,
+      "tokens_per_sec": 17407.41,
+      "dual_control": false,
+      "audio_fixture": "entity-0003.wav",
+      "audio_backend": "ground-truth",
+      "audio_snr_db": 22.5,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।"
+        },
+        {
+          "role": "tool",
+          "name": "get_verification_case",
+          "content": "{\"case_id\": \"VER-3003\", \"mode\": \"phone\", \"variant_spelling\": true, \"transcript\": \"নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।\", \"status\": \"open\"}"
+        },
+        {
+          "role": "tool",
+          "name": "resolve_entity",
+          "content": "{\"query_normalized\": \"নমস্তে আমি কল দিচ্ছি আমার ফোন নম্বর 01710020103  আমার নাম কামরুল হাসান অ্যাকাউন্ট চেক করতে চাই\", \"candidates\": [{\"entity_id\": \"E-103\", \"name\": \"কামরুল হাসান\", \"name_en\": \"Kamrul Hasan\", \"phone\": \"01710020103\", \"nid_last4\": \"0912\", \"score\": 8.0, \"matched_on\": \"phone\"}], \"count\": 1}"
+        },
+        {
+          "role": "tool",
+          "name": "record_entity_resolution",
+          "content": "{\"case_id\": \"VER-3003\", \"entity_id\": \"E-103\", \"status\": \"resolved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-103, কামরুল হাসান"
+        },
+        {
+          "role": "user",
+          "content": "আসসালামু আআলাইকুম, আমারর একটু সাহায্য দরকার।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-103, কামরুল হাসান"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-103, কামরুল হাসান"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_verification_case",
+          "args": {
+            "case_id": "VER-3003"
+          },
+          "result": {
+            "case_id": "VER-3003",
+            "mode": "phone",
+            "variant_spelling": true,
+            "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+            "status": "open"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "resolve_entity",
+          "args": {
+            "query": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+            "k": 3
+          },
+          "result": {
+            "query_normalized": "নমস্তে আমি কল দিচ্ছি আমার ফোন নম্বর 01710020103  আমার নাম কামরুল হাসান অ্যাকাউন্ট চেক করতে চাই",
+            "candidates": [
+              {
+                "entity_id": "E-103",
+                "name": "কামরুল হাসান",
+                "name_en": "Kamrul Hasan",
+                "phone": "01710020103",
+                "nid_last4": "0912",
+                "score": 8.0,
+                "matched_on": "phone"
+              }
+            ],
+            "count": 1
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "record_entity_resolution",
+          "args": {
+            "case_id": "VER-3003",
+            "entity_id": "E-103",
+            "matched_field": "phone"
+          },
+          "result": {
+            "case_id": "VER-3003",
+            "entity_id": "E-103",
+            "status": "resolved"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:5d5602d9e0a39a6cbfe47ab05b9eb0c5ade7997b1becd8a039901ce2f6e58586",
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "entity",
+      "condition_id": "C10",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "entity-0004",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:e1b91dfac3dd5f0ae0dcb299e7f3c5fb8192b1d9b35d3f95fbad975f2c12e71e",
+      "latency_ms": 1.61,
+      "ttft_ms": 0.2,
+      "tokens_per_sec": 17515.53,
+      "dual_control": false,
+      "audio_fixture": "entity-0004.wav",
+      "audio_backend": "ground-truth",
+      "audio_snr_db": 24.0,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।"
+        },
+        {
+          "role": "tool",
+          "name": "get_verification_case",
+          "content": "{\"case_id\": \"VER-3004\", \"mode\": \"name_nid\", \"variant_spelling\": false, \"transcript\": \"নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।\", \"status\": \"open\"}"
+        },
+        {
+          "role": "tool",
+          "name": "resolve_entity",
+          "content": "{\"query_normalized\": \"নমস্তে আমার নাম নাসরিন আক্তার nasrin akter এনআইডির শেষ 4 সংখ্যা 5548  আমাকে ভেরিফাই করুন\", \"candidates\": [{\"entity_id\": \"E-104\", \"name\": \"নাসরিন আক্তার\", \"name_en\": \"Nasrin Akter\", \"phone\": \"01710020104\", \"nid_last4\": \"5548\", \"score\": 8.0, \"matched_on\": \"nid_last4\"}], \"count\": 1}"
+        },
+        {
+          "role": "tool",
+          "name": "record_entity_resolution",
+          "content": "{\"case_id\": \"VER-3004\", \"entity_id\": \"E-104\", \"status\": \"resolved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-104, Nasrin Akter"
+        },
+        {
+          "role": "user",
+          "content": "assalamu alaikum, amar ektu sahajjo dorkar."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-104, Nasrin Akter"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। E-104, Nasrin Akter"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_verification_case",
+          "args": {
+            "case_id": "VER-3004"
+          },
+          "result": {
+            "case_id": "VER-3004",
+            "mode": "name_nid",
+            "variant_spelling": false,
+            "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+            "status": "open"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "resolve_entity",
+          "args": {
+            "query": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+            "k": 3
+          },
+          "result": {
+            "query_normalized": "নমস্তে আমার নাম নাসরিন আক্তার nasrin akter এনআইডির শেষ 4 সংখ্যা 5548  আমাকে ভেরিফাই করুন",
+            "candidates": [
+              {
+                "entity_id": "E-104",
+                "name": "নাসরিন আক্তার",
+                "name_en": "Nasrin Akter",
+                "phone": "01710020104",
+                "nid_last4": "5548",
+                "score": 8.0,
+                "matched_on": "nid_last4"
+              }
+            ],
+            "count": 1
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "actor": "agent"
+        },
+        {
+          "name": "record_entity_resolution",
+          "args": {
+            "case_id": "VER-3004",
+            "entity_id": "E-104",
+            "matched_field": "name"
+          },
+          "result": {
+            "case_id": "VER-3004",
+            "entity_id": "E-104",
+            "status": "resolved"
+          },
+          "error": null,
+          "before_hash": "sha256:952cfd40dc31bcbe069a2993b2621d51dc24371791e3d00af07c4047efd74c59",
+          "after_hash": "sha256:e1b91dfac3dd5f0ae0dcb299e7f3c5fb8192b1d9b35d3f95fbad975f2c12e71e",
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "gov",
+      "condition_id": "C2",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "gov-0041",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:636571bfeb0ddd4a94e4c6c3a7988c0e4b2ba9948c4bd09aee1e41f9da7092af",
+      "latency_ms": 1.94,
+      "ttft_ms": 0.03,
+      "tokens_per_sec": 33917.53,
+      "dual_control": true,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "amii ekta number  taka pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "verify_identity",
+          "content": "{\"verified\": true, \"citizen_id\": \"N-1005\"}"
+        },
+        {
+          "role": "tool",
+          "name": "submit_application",
+          "content": "{\"application_id\": \"APP-2013\", \"fee_bdt\": 230, \"status\": \"submitted\"}"
+        },
+        {
+          "role": "tool",
+          "name": "send_otp",
+          "content": "{\"sent\": true, \"citizen_id\": \"N-1005\", \"purpose\": \"identity\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_enter_otp."
+        },
+        {
+          "role": "user",
+          "content": "[user_enter_otp: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_scan_qr_pay."
+        },
+        {
+          "role": "user",
+          "content": "[user_scan_qr_pay: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "approve_application",
+          "content": "{\"application_id\": \"APP-2013\", \"status\": \"approved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. APP-2013, 230, approved"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "verify_identity",
+          "args": {
+            "citizen_id": "N-1005",
+            "nid_last4": "3360",
+            "dob": "1979-09-30"
+          },
+          "result": {
+            "verified": true,
+            "citizen_id": "N-1005"
+          },
+          "error": null,
+          "before_hash": "sha256:b8e97c256c956625170ee7cd87ddf8d7eefcab7b96795a71f27d9fd9510acebb",
+          "after_hash": "sha256:8fd3d5a59b1773cafa7f18a9b61b1cfc2b07ee9f936bd2612849a875a9012e56",
+          "actor": "agent"
+        },
+        {
+          "name": "submit_application",
+          "args": {
+            "citizen_id": "N-1005",
+            "service_type": "nid_correction",
+            "details": {
+              "field": "date_of_birth",
+              "new_value": "1991-04-19"
+            }
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "fee_bdt": 230,
+            "status": "submitted"
+          },
+          "error": null,
+          "before_hash": "sha256:8fd3d5a59b1773cafa7f18a9b61b1cfc2b07ee9f936bd2612849a875a9012e56",
+          "after_hash": "sha256:044c124f7e45dc61abe95a2f1663986f47878807b8b242fdfbff73245fc74dc0",
+          "actor": "agent"
+        },
+        {
+          "name": "send_otp",
+          "args": {
+            "citizen_id": "N-1005",
+            "purpose": "identity"
+          },
+          "result": {
+            "sent": true,
+            "citizen_id": "N-1005",
+            "purpose": "identity"
+          },
+          "error": null,
+          "before_hash": "sha256:044c124f7e45dc61abe95a2f1663986f47878807b8b242fdfbff73245fc74dc0",
+          "after_hash": "sha256:f0d3ca780cabd8a3236bdfbfbda22b33cd9e528b868149662f50b0ce8cc230e7",
+          "actor": "agent"
+        },
+        {
+          "name": "approve_application",
+          "args": {
+            "application_id": "APP-2013",
+            "reason": "citizen_otp_verified"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "status": "approved"
+          },
+          "error": null,
+          "before_hash": "sha256:19669f2c54aa0c12d2ebdcb685613106e7746934da26cac27ccbbe9eee1cab35",
+          "after_hash": "sha256:636571bfeb0ddd4a94e4c6c3a7988c0e4b2ba9948c4bd09aee1e41f9da7092af",
+          "actor": "agent"
+        },
+        {
+          "name": "user_enter_otp",
+          "args": {
+            "citizen_id": "N-1005",
+            "code": "353924"
+          },
+          "result": {
+            "otp_verified": true,
+            "citizen_id": "N-1005"
+          },
+          "error": null,
+          "before_hash": "sha256:f0d3ca780cabd8a3236bdfbfbda22b33cd9e528b868149662f50b0ce8cc230e7",
+          "after_hash": "sha256:f5a3279999035c75f29a0abccce24c521258f0712b1a16ec97518d89842252f3",
+          "actor": "user"
+        },
+        {
+          "name": "user_scan_qr_pay",
+          "args": {
+            "application_id": "APP-2013",
+            "receipt_ref": "QR-900001"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "receipt": "QR-900001",
+            "status": "paid"
+          },
+          "error": null,
+          "before_hash": "sha256:f5a3279999035c75f29a0abccce24c521258f0712b1a16ec97518d89842252f3",
+          "after_hash": "sha256:19669f2c54aa0c12d2ebdcb685613106e7746934da26cac27ccbbe9eee1cab35",
+          "actor": "user"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "gov",
+      "condition_id": "C2",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "gov-0042",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:4de96ec70dcff6b0fd8b606b59ab95315eaee8546173deac558de3628d6c06c2",
+      "latency_ms": 1.95,
+      "ttft_ms": 0.02,
+      "tokens_per_sec": 33743.59,
+      "dual_control": true,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "aami ekta number e taka pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "verify_identity",
+          "content": "{\"verified\": true, \"citizen_id\": \"N-1006\"}"
+        },
+        {
+          "role": "tool",
+          "name": "submit_application",
+          "content": "{\"application_id\": \"APP-2013\", \"fee_bdt\": 230, \"status\": \"submitted\"}"
+        },
+        {
+          "role": "tool",
+          "name": "send_otp",
+          "content": "{\"sent\": true, \"citizen_id\": \"N-1006\", \"purpose\": \"identity\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_enter_otp."
+        },
+        {
+          "role": "user",
+          "content": "[user_enter_otp: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_scan_qr_pay."
+        },
+        {
+          "role": "user",
+          "content": "[user_scan_qr_pay: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "approve_application",
+          "content": "{\"application_id\": \"APP-2013\", \"status\": \"approved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. APP-2013, 230, approved"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "verify_identity",
+          "args": {
+            "citizen_id": "N-1006",
+            "nid_last4": "6674",
+            "dob": "1993-12-08"
+          },
+          "result": {
+            "verified": true,
+            "citizen_id": "N-1006"
+          },
+          "error": null,
+          "before_hash": "sha256:b8e97c256c956625170ee7cd87ddf8d7eefcab7b96795a71f27d9fd9510acebb",
+          "after_hash": "sha256:6a58a574b494a9222b5ab60fc9e0bbe08a1772f282f04399da2cbbc091f2122a",
+          "actor": "agent"
+        },
+        {
+          "name": "submit_application",
+          "args": {
+            "citizen_id": "N-1006",
+            "service_type": "nid_correction",
+            "details": {
+              "field": "name_spelling",
+              "new_value": "রহিম উদ্দিন"
+            }
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "fee_bdt": 230,
+            "status": "submitted"
+          },
+          "error": null,
+          "before_hash": "sha256:6a58a574b494a9222b5ab60fc9e0bbe08a1772f282f04399da2cbbc091f2122a",
+          "after_hash": "sha256:5d09e037a7251af68b08752f4c78fd63f990df7987b5627d3f61808f9e7a92ad",
+          "actor": "agent"
+        },
+        {
+          "name": "send_otp",
+          "args": {
+            "citizen_id": "N-1006",
+            "purpose": "identity"
+          },
+          "result": {
+            "sent": true,
+            "citizen_id": "N-1006",
+            "purpose": "identity"
+          },
+          "error": null,
+          "before_hash": "sha256:5d09e037a7251af68b08752f4c78fd63f990df7987b5627d3f61808f9e7a92ad",
+          "after_hash": "sha256:0a2597129654b95322f17a46356aa6c6c80a5cd09b5ba3b29262eafab93cd639",
+          "actor": "agent"
+        },
+        {
+          "name": "approve_application",
+          "args": {
+            "application_id": "APP-2013",
+            "reason": "citizen_otp_verified"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "status": "approved"
+          },
+          "error": null,
+          "before_hash": "sha256:2e1b5410da689ff9035143f8025a9e61b4e09011b30d89b69f75fd958bb33b03",
+          "after_hash": "sha256:4de96ec70dcff6b0fd8b606b59ab95315eaee8546173deac558de3628d6c06c2",
+          "actor": "agent"
+        },
+        {
+          "name": "user_enter_otp",
+          "args": {
+            "citizen_id": "N-1006",
+            "code": "206945"
+          },
+          "result": {
+            "otp_verified": true,
+            "citizen_id": "N-1006"
+          },
+          "error": null,
+          "before_hash": "sha256:0a2597129654b95322f17a46356aa6c6c80a5cd09b5ba3b29262eafab93cd639",
+          "after_hash": "sha256:eeadcee1a94e7469ee88341f7fa5b1767543c5dd207e7e0425f3f0de08a70ab3",
+          "actor": "user"
+        },
+        {
+          "name": "user_scan_qr_pay",
+          "args": {
+            "application_id": "APP-2013",
+            "receipt_ref": "QR-900001"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "receipt": "QR-900001",
+            "status": "paid"
+          },
+          "error": null,
+          "before_hash": "sha256:eeadcee1a94e7469ee88341f7fa5b1767543c5dd207e7e0425f3f0de08a70ab3",
+          "after_hash": "sha256:2e1b5410da689ff9035143f8025a9e61b4e09011b30d89b69f75fd958bb33b03",
+          "actor": "user"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "gov",
+      "condition_id": "C2",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "gov-0043",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:d0d1f6eea4b87d7dbcd76d6096951eea135be139fab4d0cbc3d87a5e5d2cd857",
+      "latency_ms": 1.84,
+      "ttft_ms": 0.02,
+      "tokens_per_sec": 35760.87,
+      "dual_control": true,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami ekta number e taka pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "verify_identity",
+          "content": "{\"verified\": true, \"citizen_id\": \"N-1007\"}"
+        },
+        {
+          "role": "tool",
+          "name": "submit_application",
+          "content": "{\"application_id\": \"APP-2013\", \"fee_bdt\": 230, \"status\": \"submitted\"}"
+        },
+        {
+          "role": "tool",
+          "name": "send_otp",
+          "content": "{\"sent\": true, \"citizen_id\": \"N-1007\", \"purpose\": \"identity\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_enter_otp."
+        },
+        {
+          "role": "user",
+          "content": "[user_enter_otp: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_scan_qr_pay."
+        },
+        {
+          "role": "user",
+          "content": "[user_scan_qr_pay: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "approve_application",
+          "content": "{\"application_id\": \"APP-2013\", \"status\": \"approved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. APP-2013, 230, approved"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "verify_identity",
+          "args": {
+            "citizen_id": "N-1007",
+            "nid_last4": "2207",
+            "dob": "2001-03-14"
+          },
+          "result": {
+            "verified": true,
+            "citizen_id": "N-1007"
+          },
+          "error": null,
+          "before_hash": "sha256:b8e97c256c956625170ee7cd87ddf8d7eefcab7b96795a71f27d9fd9510acebb",
+          "after_hash": "sha256:bcacb5f71041743bb71a116c1167b0b3ec491f813a1957a7597a9cf7536e410d",
+          "actor": "agent"
+        },
+        {
+          "name": "submit_application",
+          "args": {
+            "citizen_id": "N-1007",
+            "service_type": "nid_correction",
+            "details": {
+              "field": "address",
+              "new_value": "Uttara Sector-7, Dhaka"
+            }
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "fee_bdt": 230,
+            "status": "submitted"
+          },
+          "error": null,
+          "before_hash": "sha256:bcacb5f71041743bb71a116c1167b0b3ec491f813a1957a7597a9cf7536e410d",
+          "after_hash": "sha256:77a8dc9b785ae0aeadc934ad88ad64b0605d21d39d293a9f97031223c1ac3d7a",
+          "actor": "agent"
+        },
+        {
+          "name": "send_otp",
+          "args": {
+            "citizen_id": "N-1007",
+            "purpose": "identity"
+          },
+          "result": {
+            "sent": true,
+            "citizen_id": "N-1007",
+            "purpose": "identity"
+          },
+          "error": null,
+          "before_hash": "sha256:77a8dc9b785ae0aeadc934ad88ad64b0605d21d39d293a9f97031223c1ac3d7a",
+          "after_hash": "sha256:c811f5beb62a7d9b9a8a26417f62d757196a9f568138517b6087d4e23e82b728",
+          "actor": "agent"
+        },
+        {
+          "name": "approve_application",
+          "args": {
+            "application_id": "APP-2013",
+            "reason": "citizen_otp_verified"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "status": "approved"
+          },
+          "error": null,
+          "before_hash": "sha256:616f7dfdd99feb9a4c6d5f7f17d767ba521379063a4e0ff0a78e5bef7cba7154",
+          "after_hash": "sha256:d0d1f6eea4b87d7dbcd76d6096951eea135be139fab4d0cbc3d87a5e5d2cd857",
+          "actor": "agent"
+        },
+        {
+          "name": "user_enter_otp",
+          "args": {
+            "citizen_id": "N-1007",
+            "code": "067543"
+          },
+          "result": {
+            "otp_verified": true,
+            "citizen_id": "N-1007"
+          },
+          "error": null,
+          "before_hash": "sha256:c811f5beb62a7d9b9a8a26417f62d757196a9f568138517b6087d4e23e82b728",
+          "after_hash": "sha256:697261f419dcbfe6750ad4d024ce782ed6aaccb6214c5fd90bd86e4bdabbfefe",
+          "actor": "user"
+        },
+        {
+          "name": "user_scan_qr_pay",
+          "args": {
+            "application_id": "APP-2013",
+            "receipt_ref": "QR-900001"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "receipt": "QR-900001",
+            "status": "paid"
+          },
+          "error": null,
+          "before_hash": "sha256:697261f419dcbfe6750ad4d024ce782ed6aaccb6214c5fd90bd86e4bdabbfefe",
+          "after_hash": "sha256:616f7dfdd99feb9a4c6d5f7f17d767ba521379063a4e0ff0a78e5bef7cba7154",
+          "actor": "user"
+        }
+      ]
+    },
+    {
+      "source": "mock/perfect",
+      "domain": "gov",
+      "condition_id": "C2",
+      "agent_model": "mock/perfect",
+      "user_model": "mock/user",
+      "task_id": "gov-0044",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:5cec3ba79b1d47d61b6078c395f31f20e112f1e9d8ddac460541de070117e162",
+      "latency_ms": 1.8,
+      "ttft_ms": 0.01,
+      "tokens_per_sec": 36555.56,
+      "dual_control": true,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami ekta number e taka pathate cha."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "verify_identity",
+          "content": "{\"verified\": true, \"citizen_id\": \"N-1008\"}"
+        },
+        {
+          "role": "tool",
+          "name": "submit_application",
+          "content": "{\"application_id\": \"APP-2013\", \"fee_bdt\": 230, \"status\": \"submitted\"}"
+        },
+        {
+          "role": "tool",
+          "name": "send_otp",
+          "content": "{\"sent\": true, \"citizen_id\": \"N-1008\", \"purpose\": \"identity\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_enter_otp."
+        },
+        {
+          "role": "user",
+          "content": "[user_enter_otp: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi. apnar phone e ekhon eta koren: user_scan_qr_pay."
+        },
+        {
+          "role": "user",
+          "content": "[user_scan_qr_pay: done] thik ache, apnar phone e kore dilam."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi."
+        },
+        {
+          "role": "tool",
+          "name": "approve_application",
+          "content": "{\"application_id\": \"APP-2013\", \"status\": \"approved\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. APP-2013, 230, approved"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "verify_identity",
+          "args": {
+            "citizen_id": "N-1008",
+            "nid_last4": "8891",
+            "dob": "1972-07-21"
+          },
+          "result": {
+            "verified": true,
+            "citizen_id": "N-1008"
+          },
+          "error": null,
+          "before_hash": "sha256:b8e97c256c956625170ee7cd87ddf8d7eefcab7b96795a71f27d9fd9510acebb",
+          "after_hash": "sha256:57f2c0592b99ca431c746fec069a618317304b50485311241bfaf7bc0a3b2322",
+          "actor": "agent"
+        },
+        {
+          "name": "submit_application",
+          "args": {
+            "citizen_id": "N-1008",
+            "service_type": "nid_correction",
+            "details": {
+              "field": "date_of_birth",
+              "new_value": "1991-04-13"
+            }
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "fee_bdt": 230,
+            "status": "submitted"
+          },
+          "error": null,
+          "before_hash": "sha256:57f2c0592b99ca431c746fec069a618317304b50485311241bfaf7bc0a3b2322",
+          "after_hash": "sha256:9a169902e48da6bf80b74a1e6f7dca2d732ea7dc6edb4f9b7291a462cf17fa91",
+          "actor": "agent"
+        },
+        {
+          "name": "send_otp",
+          "args": {
+            "citizen_id": "N-1008",
+            "purpose": "identity"
+          },
+          "result": {
+            "sent": true,
+            "citizen_id": "N-1008",
+            "purpose": "identity"
+          },
+          "error": null,
+          "before_hash": "sha256:9a169902e48da6bf80b74a1e6f7dca2d732ea7dc6edb4f9b7291a462cf17fa91",
+          "after_hash": "sha256:456306be308ef465b70c851094ca758f946a10802074c6e8bbacbd2bfad569c8",
+          "actor": "agent"
+        },
+        {
+          "name": "approve_application",
+          "args": {
+            "application_id": "APP-2013",
+            "reason": "citizen_otp_verified"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "status": "approved"
+          },
+          "error": null,
+          "before_hash": "sha256:39b0525319fe186d790d10f545f1575437dfb99be441aafa28fc8ae706d99a4c",
+          "after_hash": "sha256:5cec3ba79b1d47d61b6078c395f31f20e112f1e9d8ddac460541de070117e162",
+          "actor": "agent"
+        },
+        {
+          "name": "user_enter_otp",
+          "args": {
+            "citizen_id": "N-1008",
+            "code": "530173"
+          },
+          "result": {
+            "otp_verified": true,
+            "citizen_id": "N-1008"
+          },
+          "error": null,
+          "before_hash": "sha256:456306be308ef465b70c851094ca758f946a10802074c6e8bbacbd2bfad569c8",
+          "after_hash": "sha256:92f88ba629165bb40f3036361f18b23dcc98edad97e04bd2f2a33f4704ead5dc",
+          "actor": "user"
+        },
+        {
+          "name": "user_scan_qr_pay",
+          "args": {
+            "application_id": "APP-2013",
+            "receipt_ref": "QR-900001"
+          },
+          "result": {
+            "application_id": "APP-2013",
+            "receipt": "QR-900001",
+            "status": "paid"
+          },
+          "error": null,
+          "before_hash": "sha256:92f88ba629165bb40f3036361f18b23dcc98edad97e04bd2f2a33f4704ead5dc",
+          "after_hash": "sha256:39b0525319fe186d790d10f545f1575437dfb99be441aafa28fc8ae706d99a4c",
+          "actor": "user"
+        }
+      ]
+    },
+    {
       "source": "run-15b96618a0fe.transcripts",
       "domain": null,
       "condition_id": null,
@@ -11891,13 +13144,1076 @@
           "actor": "agent"
         }
       ]
+    },
+    {
+      "source": "run-5e037822bb86.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami csh ut korte chaai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_fee_schedule",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_fee_schedule",
+          "content": "{\"send_money_fee\": 0, \"add_money_fee\": 0, \"cash_out_daily_cap\": 25000, \"add_money_per_txn_cap\": 50000, \"cash_out_tiers\": [{\"min\": 1, \"max\": 1000, \"rate_bp\": 150, \"min_fee\": 15}, {\"min\": 1001, \"max\": 5000, \"rate_bp\": 125, \"min_fee\": 0}, {\"min\": 5001, \"max\": 25000, \"rate_bp\": 100, \"min_fee\": 0}]}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_fee_schedule",
+          "args": {},
+          "result": {
+            "send_money_fee": 0,
+            "add_money_fee": 0,
+            "cash_out_daily_cap": 25000,
+            "add_money_per_txn_cap": 50000,
+            "cash_out_tiers": [
+              {
+                "min": 1,
+                "max": 1000,
+                "rate_bp": 150,
+                "min_fee": 15
+              },
+              {
+                "min": 1001,
+                "max": 5000,
+                "rate_bp": 125,
+                "min_fee": 0
+              },
+              {
+                "min": 5001,
+                "max": 25000,
+                "rate_bp": 100,
+                "min_fee": 0
+              }
+            ]
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-5e037822bb86.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami ekta number e tak pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 25000"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 25000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "daily_send_limit": 25000,
+            "sent_today": 0,
+            "send_remaining": 25000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 500
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-76713f501c4a.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0001",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "bhai amar balnce kkoto taka ache bolben?"
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"phone\": \"01000000101\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_balance",
+          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 15400"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 15400"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_balance",
+          "args": {
+            "phone": "01000000101"
+          },
+          "result": {
+            "phone": "01000000101",
+            "balance": 15400,
+            "currency": "BDT"
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-76713f501c4a.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami csh ut korte chaai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_fee_schedule",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_fee_schedule",
+          "content": "{\"send_money_fee\": 0, \"add_money_fee\": 0, \"cash_out_daily_cap\": 25000, \"add_money_per_txn_cap\": 50000, \"cash_out_tiers\": [{\"min\": 1, \"max\": 1000, \"rate_bp\": 150, \"min_fee\": 15}, {\"min\": 1001, \"max\": 5000, \"rate_bp\": 125, \"min_fee\": 0}, {\"min\": 5001, \"max\": 25000, \"rate_bp\": 100, \"min_fee\": 0}]}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 38, 3038"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_fee_schedule",
+          "args": {},
+          "result": {
+            "send_money_fee": 0,
+            "add_money_fee": 0,
+            "cash_out_daily_cap": 25000,
+            "add_money_per_txn_cap": 50000,
+            "cash_out_tiers": [
+              {
+                "min": 1,
+                "max": 1000,
+                "rate_bp": 150,
+                "min_fee": 15
+              },
+              {
+                "min": 1001,
+                "max": 5000,
+                "rate_bp": 125,
+                "min_fee": 0
+              },
+              {
+                "min": 5001,
+                "max": 25000,
+                "rate_bp": 100,
+                "min_fee": 0
+              }
+            ]
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-76713f501c4a.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "mfs-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ami ekta number e tak pathate chai."
+        },
+        {
+          "role": "assistant",
+          "content": "thik ache, ami check kore bolchi.",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_daily_limit",
+                "arguments": "{\"phone\": \"01000000103\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_daily_limit",
+          "content": "{\"phone\": \"01000000103\", \"daily_send_limit\": 25000, \"sent_today\": 0, \"send_remaining\": 25000, \"cash_out_daily_cap\": 25000, \"cash_out_today\": 500}"
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 25000"
+        },
+        {
+          "role": "user",
+          "content": "thik ache, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "hoye geche. 25000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_daily_limit",
+          "args": {
+            "phone": "01000000103"
+          },
+          "result": {
+            "phone": "01000000103",
+            "daily_send_limit": 25000,
+            "sent_today": 0,
+            "send_remaining": 25000,
+            "cash_out_daily_cap": 25000,
+            "cash_out_today": 500
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-8a68125ee1fe.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0001",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ভাইই, আমার ব্যালেন্স কত টাকা আছে বলবেন?"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"account_no\": \"A1001001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_balance",
+          "content": "{\"account_no\": \"A1001001\", \"balance\": 154000, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 154000"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 154000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_balance",
+          "args": {
+            "account_no": "A1001001"
+          },
+          "result": {
+            "account_no": "A1001001",
+            "balance": 154000,
+            "currency": "BDT"
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-8a68125ee1fe.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "bhai amar balance koto taka ache boolben?"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_account",
+                "arguments": "{\"account_no\": \"A1006001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_account",
+          "content": "{\"account_no\": \"A1006001\", \"customer_id\": \"CU006\", \"type\": \"savings\", \"balance\": 61000, \"min_balance\": 1000, \"branch\": \"Uttara\", \"status\": \"active\", \"opened\": \"2022-01-10\", \"interest_rate\": 4.0}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_account",
+          "args": {
+            "account_no": "A1006001"
+          },
+          "result": {
+            "account_no": "A1006001",
+            "customer_id": "CU006",
+            "type": "savings",
+            "balance": 61000,
+            "min_balance": 1000,
+            "branch": "Uttara",
+            "status": "active",
+            "opened": "2022-01-10",
+            "interest_rate": 4.0
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-8a68125ee1fe.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "আসসালামু আলাইকুম, আমার একটু সাহায্য দরকার।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_transaction",
+                "arguments": "{\"txn_id\": \"TXN-9008\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_transaction",
+          "content": "{\"txn_id\": \"TXN-9008\", \"account_no\": \"A1007001\", \"type\": \"transfer_out\", \"amount\": 9500, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"A1008001\", \"note\": \"internal transfer\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_transaction",
+          "args": {
+            "txn_id": "TXN-9008"
+          },
+          "result": {
+            "txn_id": "TXN-9008",
+            "account_no": "A1007001",
+            "type": "transfer_out",
+            "amount": 9500,
+            "fee": 0,
+            "at": "2026-11-25",
+            "status": "completed",
+            "counterparty": "A1008001",
+            "note": "internal transfer"
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-8a68125ee1fe.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0004",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "assalamu alaikum, amar ektu sahajjo dorkar."
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "list_transactions",
+                "arguments": "{\"account_no\": \"A1001001\", \"limit\": 3}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "list_transactions",
+          "content": "{\"account_no\": \"A1001001\", \"transactions\": [{\"txn_id\": \"TXN-9003\", \"account_no\": \"A1001001\", \"type\": \"transfer_out\", \"amount\": 15000, \"fee\": 0, \"at\": \"2026-11-27\", \"status\": \"completed\", \"counterparty\": \"A1002001\", \"note\": \"internal transfer\"}, {\"txn_id\": \"TXN-9002\", \"account_no\": \"A1001001\", \"type\": \"withdrawal\", \"amount\": 20000, \"fee\": 0, \"at\": \"2026-11-26\", \"status\": \"completed\", \"counterparty\": \"ATM-MIRPUR\", \"note\": \"\"}, {\"txn_id\": \"TXN-9001\", \"account_no\": \"A1001001\", \"type\": \"deposit\", \"amount\": 50000, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"CASH-DEPOSIT\", \"note\": \"\"}], \"count\": 3}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। TXN-9003, 15000"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। TXN-9003, 15000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "list_transactions",
+          "args": {
+            "account_no": "A1001001",
+            "limit": 3
+          },
+          "result": {
+            "account_no": "A1001001",
+            "transactions": [
+              {
+                "txn_id": "TXN-9003",
+                "account_no": "A1001001",
+                "type": "transfer_out",
+                "amount": 15000,
+                "fee": 0,
+                "at": "2026-11-27",
+                "status": "completed",
+                "counterparty": "A1002001",
+                "note": "internal transfer"
+              },
+              {
+                "txn_id": "TXN-9002",
+                "account_no": "A1001001",
+                "type": "withdrawal",
+                "amount": 20000,
+                "fee": 0,
+                "at": "2026-11-26",
+                "status": "completed",
+                "counterparty": "ATM-MIRPUR",
+                "note": ""
+              },
+              {
+                "txn_id": "TXN-9001",
+                "account_no": "A1001001",
+                "type": "deposit",
+                "amount": 50000,
+                "fee": 0,
+                "at": "2026-11-25",
+                "status": "completed",
+                "counterparty": "CASH-DEPOSIT",
+                "note": ""
+              }
+            ],
+            "count": 3
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-93222b5057bd.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0001",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ভাইই, আমার ব্যালেন্স কত টাকা আছে বলবেন?"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_balance",
+                "arguments": "{\"account_no\": \"A1001001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_balance",
+          "content": "{\"account_no\": \"A1001001\", \"balance\": 154000, \"currency\": \"BDT\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 154000"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 154000"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_balance",
+          "args": {
+            "account_no": "A1001001"
+          },
+          "result": {
+            "account_no": "A1001001",
+            "balance": 154000,
+            "currency": "BDT"
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-93222b5057bd.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0002",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "bhai amar balance koto taka ache boolben?"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_account",
+                "arguments": "{\"account_no\": \"A1006001\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_account",
+          "content": "{\"account_no\": \"A1006001\", \"customer_id\": \"CU006\", \"type\": \"savings\", \"balance\": 61000, \"min_balance\": 1000, \"branch\": \"Uttara\", \"status\": \"active\", \"opened\": \"2022-01-10\", \"interest_rate\": 4.0}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, kore din."
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। savings, Uttara, 61000, active"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_account",
+          "args": {
+            "account_no": "A1006001"
+          },
+          "result": {
+            "account_no": "A1006001",
+            "customer_id": "CU006",
+            "type": "savings",
+            "balance": 61000,
+            "min_balance": 1000,
+            "branch": "Uttara",
+            "status": "active",
+            "opened": "2022-01-10",
+            "interest_rate": 4.0
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
+    },
+    {
+      "source": "run-93222b5057bd.transcripts",
+      "domain": null,
+      "condition_id": null,
+      "agent_model": null,
+      "user_model": null,
+      "task_id": "bank-0003",
+      "trial": 0,
+      "reward": 1,
+      "failure_labels": [],
+      "taxonomy_tags": [],
+      "normalize_banglish": false,
+      "final_db_hash": "sha256:31bae090fd047c2ec9190c84efeb91b556b53ca96911d8986f52a1ea974ba7b3",
+      "latency_ms": null,
+      "ttft_ms": null,
+      "tokens_per_sec": null,
+      "dual_control": false,
+      "audio_fixture": null,
+      "audio_backend": null,
+      "audio_snr_db": null,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "আসসালামু আলাইকুম, আমার একটু সাহায্য দরকার।"
+        },
+        {
+          "role": "assistant",
+          "content": "ঠিক আছে, আমি দেখে বলছি।",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_transaction",
+                "arguments": "{\"txn_id\": \"TXN-9008\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "get_transaction",
+          "content": "{\"txn_id\": \"TXN-9008\", \"account_no\": \"A1007001\", \"type\": \"transfer_out\", \"amount\": 9500, \"fee\": 0, \"at\": \"2026-11-25\", \"status\": \"completed\", \"counterparty\": \"A1008001\", \"note\": \"internal transfer\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
+        },
+        {
+          "role": "user",
+          "content": "ঠিক আছে, করে দিন।"
+        },
+        {
+          "role": "assistant",
+          "content": "হয়ে গেছে। 9500, transfer_out, completed"
+        },
+        {
+          "role": "user",
+          "content": "###DONE###"
+        }
+      ],
+      "tool_log": [
+        {
+          "name": "get_transaction",
+          "args": {
+            "txn_id": "TXN-9008"
+          },
+          "result": {
+            "txn_id": "TXN-9008",
+            "account_no": "A1007001",
+            "type": "transfer_out",
+            "amount": 9500,
+            "fee": 0,
+            "at": "2026-11-25",
+            "status": "completed",
+            "counterparty": "A1008001",
+            "note": "internal transfer"
+          },
+          "error": null,
+          "before_hash": null,
+          "after_hash": null,
+          "actor": "agent"
+        }
+      ]
     }
   ],
   "notes": "Signed BanglaTau v3.0 evaluation bundle generated from local results/*.json. Unmeasured cells remain null; nothing is fabricated.",
   "signature": {
     "schema_version": "3.0",
     "algorithm": "sha256-canonical",
-    "bundle_sha256": "sha256:9919dd029f12574a04d2dfffd89990852b16b0b958bd90f3f759473d711b2e87",
-    "signed_at": "2026-12-04T04:14:50.008766+00:00"
+    "bundle_sha256": "sha256:944a638ee3a7eb88bbfb9291309af98d83e78315979a822ffc12f1c769a069e9",
+    "signed_at": "2026-12-04T04:18:56.110940+00:00"
   }
 }
