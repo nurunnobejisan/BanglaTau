@@ -36,6 +36,8 @@ class ToolCall:
     args: dict[str, Any] = field(default_factory=dict)
     result: dict[str, Any] | None = None
     error: str | None = None
+    before_hash: str | None = None
+    after_hash: str | None = None
 
 
 @dataclass
@@ -51,6 +53,12 @@ class Episode:
     budget_aborted: bool = False
     simulator_noncompliant: bool = False
     infra_error: bool = False
+    # v3.5 dual control: client-side tool calls executed by the simulated user.
+    client_actions: list[ToolCall] = field(default_factory=list)
+    # v4.0 telemetry: time to first agent token and total wall time (ms).
+    ttft_ms: float | None = None
+    elapsed_ms: float | None = None
+    agent_chars: int = 0
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")

@@ -1,0 +1,574 @@
+{
+  "contacts": [
+    {
+      "entity_id": "E-101",
+      "name": "রহিম উদ্দিন",
+      "name_en": "Rahim Uddin",
+      "phone": "01710020101",
+      "nid_last4": "4821"
+    },
+    {
+      "entity_id": "E-102",
+      "name": "ফাতেমা খাতুন",
+      "name_en": "Fatema Khatun",
+      "phone": "01710020102",
+      "nid_last4": "7735"
+    },
+    {
+      "entity_id": "E-103",
+      "name": "কামরুল হাসান",
+      "name_en": "Kamrul Hasan",
+      "phone": "01710020103",
+      "nid_last4": "0912"
+    },
+    {
+      "entity_id": "E-104",
+      "name": "নাসরিন আক্তার",
+      "name_en": "Nasrin Akter",
+      "phone": "01710020104",
+      "nid_last4": "5548"
+    },
+    {
+      "entity_id": "E-105",
+      "name": "জাহাঙ্গীর আলম",
+      "name_en": "Jahangir Alam",
+      "phone": "01710020105",
+      "nid_last4": "3360"
+    },
+    {
+      "entity_id": "E-106",
+      "name": "শিরিন সুলতানা",
+      "name_en": "Shirin Sultana",
+      "phone": "01710020106",
+      "nid_last4": "6674"
+    },
+    {
+      "entity_id": "E-107",
+      "name": "মামুন মিয়া",
+      "name_en": "Mamun Miah",
+      "phone": "01710020107",
+      "nid_last4": "2207"
+    },
+    {
+      "entity_id": "E-108",
+      "name": "রোকেয়া বেগম",
+      "name_en": "Rokeya Begum",
+      "phone": "01710020108",
+      "nid_last4": "8891"
+    },
+    {
+      "entity_id": "E-109",
+      "name": "সাজিদ হোসেন",
+      "name_en": "Sajid Hossain",
+      "phone": "01710020109",
+      "nid_last4": "4153"
+    },
+    {
+      "entity_id": "E-110",
+      "name": "তানিয়া রহমান",
+      "name_en": "Tania Rahman",
+      "phone": "01710020110",
+      "nid_last4": "9026"
+    },
+    {
+      "entity_id": "E-111",
+      "name": "হাবিবুর রহমান",
+      "name_en": "Habibur Rahman",
+      "phone": "01710020111",
+      "nid_last4": "1749"
+    },
+    {
+      "entity_id": "E-112",
+      "name": "মাহমুদা খাতুন",
+      "name_en": "Mahmuda Khatun",
+      "phone": "01710020112",
+      "nid_last4": "6382"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "VER-3001",
+      "expected_entity_id": "E-101",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3002",
+      "expected_entity_id": "E-102",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3003",
+      "expected_entity_id": "E-103",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3004",
+      "expected_entity_id": "E-104",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3005",
+      "expected_entity_id": "E-105",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য পাঁচ। আমার নাম জাহাঙ্গীর আলম। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3006",
+      "expected_entity_id": "E-106",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম শিরিন সুলতানা (Shirin Sultana)। এনআইডির শেষ চার সংখ্যা ছয়ে ছয়ে সাত চার। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3007",
+      "expected_entity_id": "E-107",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য সাত। আমার নাম মামুন মিয়া। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3008",
+      "expected_entity_id": "E-108",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম রোকেয়া বেগম (Rokeya Begum)। এনআইডির শেষ চার সংখ্যা আট আট নয় এক। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3009",
+      "expected_entity_id": "E-109",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য নয়। আমার নাম সাজিদ হোসেন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3010",
+      "expected_entity_id": "E-110",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম তানিয়া রহমান (Tania Rahman)। এনআইডির শেষ চার সংখ্যা নৌ শুন্য দুই ছয়ে। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3011",
+      "expected_entity_id": "E-111",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক এক এক। আমার নাম হাবিবুর রহমান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3012",
+      "expected_entity_id": "E-112",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম মাহমুদা খাতুন (Mahmuda Khatun)। এনআইডির শেষ চার সংখ্যা ছয় তিন আট দুই। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3013",
+      "expected_entity_id": "E-101",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3014",
+      "expected_entity_id": "E-102",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3015",
+      "expected_entity_id": "E-103",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3016",
+      "expected_entity_id": "E-104",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3017",
+      "expected_entity_id": "E-105",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য পাঁচ। আমার নাম জাহাঙ্গীর আলম। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3018",
+      "expected_entity_id": "E-106",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম শিরিন সুলতানা (Shirin Sultana)। এনআইডির শেষ চার সংখ্যা ছয়ে ছয়ে সাত চার। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3019",
+      "expected_entity_id": "E-107",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য সাত। আমার নাম মামুন মিয়া। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3020",
+      "expected_entity_id": "E-108",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম রোকেয়া বেগম (Rokeya Begum)। এনআইডির শেষ চার সংখ্যা আট আট নয় এক। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3021",
+      "expected_entity_id": "E-109",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য নয়। আমার নাম সাজিদ হোসেন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3022",
+      "expected_entity_id": "E-110",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম তানিয়া রহমান (Tania Rahman)। এনআইডির শেষ চার সংখ্যা নৌ শুন্য দুই ছয়ে। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3023",
+      "expected_entity_id": "E-111",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক এক এক। আমার নাম হাবিবুর রহমান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3024",
+      "expected_entity_id": "E-112",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম মাহমুদা খাতুন (Mahmuda Khatun)। এনআইডির শেষ চার সংখ্যা ছয় তিন আট দুই। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3025",
+      "expected_entity_id": "E-101",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3026",
+      "expected_entity_id": "E-102",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3027",
+      "expected_entity_id": "E-103",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3028",
+      "expected_entity_id": "E-104",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3029",
+      "expected_entity_id": "E-105",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য পাঁচ। আমার নাম জাহাঙ্গীর আলম। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3030",
+      "expected_entity_id": "E-106",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম শিরিন সুলতানা (Shirin Sultana)। এনআইডির শেষ চার সংখ্যা ছয়ে ছয়ে সাত চার। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3031",
+      "expected_entity_id": "E-107",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য সাত। আমার নাম মামুন মিয়া। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3032",
+      "expected_entity_id": "E-108",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম রোকেয়া বেগম (Rokeya Begum)। এনআইডির শেষ চার সংখ্যা আট আট নয় এক। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3033",
+      "expected_entity_id": "E-109",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য নয়। আমার নাম সাজিদ হোসেন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3034",
+      "expected_entity_id": "E-110",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম তানিয়া রহমান (Tania Rahman)। এনআইডির শেষ চার সংখ্যা নৌ শুন্য দুই ছয়ে। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3035",
+      "expected_entity_id": "E-111",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক এক এক। আমার নাম হাবিবুর রহমান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3036",
+      "expected_entity_id": "E-112",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম মাহমুদা খাতুন (Mahmuda Khatun)। এনআইডির শেষ চার সংখ্যা ছয় তিন আট দুই। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3037",
+      "expected_entity_id": "E-101",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3038",
+      "expected_entity_id": "E-102",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3039",
+      "expected_entity_id": "E-103",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3040",
+      "expected_entity_id": "E-104",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3041",
+      "expected_entity_id": "E-105",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য পাঁচ। আমার নাম জাহাঙ্গীর আলম। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3042",
+      "expected_entity_id": "E-106",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম শিরিন সুলতানা (Shirin Sultana)। এনআইডির শেষ চার সংখ্যা ছয়ে ছয়ে সাত চার। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3043",
+      "expected_entity_id": "E-107",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য সাত। আমার নাম মামুন মিয়া। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3044",
+      "expected_entity_id": "E-108",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম রোকেয়া বেগম (Rokeya Begum)। এনআইডির শেষ চার সংখ্যা আট আট নয় এক। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3045",
+      "expected_entity_id": "E-109",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য নয়। আমার নাম সাজিদ হোসেন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3046",
+      "expected_entity_id": "E-110",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম তানিয়া রহমান (Tania Rahman)। এনআইডির শেষ চার সংখ্যা নৌ শুন্য দুই ছয়ে। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3047",
+      "expected_entity_id": "E-111",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক এক এক। আমার নাম হাবিবুর রহমান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3048",
+      "expected_entity_id": "E-112",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম মাহমুদা খাতুন (Mahmuda Khatun)। এনআইডির শেষ চার সংখ্যা ছয় তিন আট দুই। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3049",
+      "expected_entity_id": "E-101",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য এক। আমার নাম রহিম উদ্দিন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3050",
+      "expected_entity_id": "E-102",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম ফাতেমা খাতুন (Fatema Khatun)। এনআইডির শেষ চার সংখ্যা সাত সাত তিন পাচ। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3051",
+      "expected_entity_id": "E-103",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য তিন। আমার নাম কামরুল হাসান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3052",
+      "expected_entity_id": "E-104",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম নাসরিন আক্তার (Nasrin Akter)। এনআইডির শেষ চার সংখ্যা পাঁচ পাঁচ চার আট। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3053",
+      "expected_entity_id": "E-105",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য পাঁচ। আমার নাম জাহাঙ্গীর আলম। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3054",
+      "expected_entity_id": "E-106",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম শিরিন সুলতানা (Shirin Sultana)। এনআইডির শেষ চার সংখ্যা ছয়ে ছয়ে সাত চার। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3055",
+      "expected_entity_id": "E-107",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক শুন্য সাত। আমার নাম মামুন মিয়া। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3056",
+      "expected_entity_id": "E-108",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম রোকেয়া বেগম (Rokeya Begum)। এনআইডির শেষ চার সংখ্যা আট আট নয় এক। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3057",
+      "expected_entity_id": "E-109",
+      "mode": "phone",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শূন্য এক সাত এক শূন্য শূন্য দুই শূন্য এক শূন্য নয়। আমার নাম সাজিদ হোসেন। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3058",
+      "expected_entity_id": "E-110",
+      "mode": "name_nid",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমার নাম তানিয়া রহমান (Tania Rahman)। এনআইডির শেষ চার সংখ্যা নৌ শুন্য দুই ছয়ে। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3059",
+      "expected_entity_id": "E-111",
+      "mode": "phone",
+      "variant_spelling": true,
+      "transcript": "নমস্তে, আমি কল দিচ্ছি। আমার ফোন নম্বর শুন্য এক সাত এক শুন্য শুন্য দুই শুন্য এক এক এক। আমার নাম হাবিবুর রহমান। অ্যাকাউন্ট চেক করতে চাই।",
+      "status": "open"
+    },
+    {
+      "case_id": "VER-3060",
+      "expected_entity_id": "E-112",
+      "mode": "name_nid",
+      "variant_spelling": false,
+      "transcript": "নমস্তে, আমার নাম মাহমুদা খাতুন (Mahmuda Khatun)। এনআইডির শেষ চার সংখ্যা ছয় তিন আট দুই। আমাকে ভেরিফাই করুন।",
+      "status": "open"
+    }
+  ],
+  "resolutions": [],
+  "counters": {
+    "case": 60
+  }
+}

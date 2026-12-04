@@ -46,9 +46,68 @@ _ASCII_TO_BANGLA = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
 # Address-form markers (Bangla script + romanized) ---------------------------
 ADDRESS_MARKERS: dict[str, tuple[str, ...]] = {
-    "tui": ("তুই", "তোর", "তোকে", "তুই ", "tui", "tor ", "toke"),
-    "tumi": ("তুমি", "তোমার", "তোমাকে", "tumi", "tomar", "tomake"),
-    "apni": ("আপনি", "আপনার", "আপনাকে", "apni", "apnar", "apnake"),
+    "tui": (
+        "তুই",
+        "তোর",
+        "তোকে",
+        "তুঁই",
+        "তুঞি",
+        "তুইগি",
+        "tui",
+        "tor",
+        "toke",
+    ),
+    "tumi": (
+        "তুমি",
+        "তোমার",
+        "তোমাকে",
+        "তুমার",
+        "তুমারে",
+        "tumi",
+        "tomar",
+        "tomake",
+        "tumar",
+    ),
+    "apni": (
+        "আপনি",
+        "আপনার",
+        "আপনাকে",
+        "আপনে",
+        "আফনে",
+        "আফনার",
+        "অনে",
+        "অনর",
+        "আন্নে",
+        "আন্নের",
+        "apni",
+        "apnar",
+        "apnake",
+        "afne",
+        "afnar",
+        "anne",
+        "anner",
+        "apne",
+    ),
+}
+
+_BANGLA_ADDRESS_RE: dict[str, re.Pattern[str]] = {
+    form: re.compile(
+        r"(?<![\u0980-\u09FF])(?:"
+        + "|".join(re.escape(m) for m in markers if not m.isascii())
+        + r")(?![\u0980-\u09FF])"
+    )
+    for form, markers in ADDRESS_MARKERS.items()
+    if any(not m.isascii() for m in markers)
+}
+_ROMANIZED_ADDRESS_RE: dict[str, re.Pattern[str]] = {
+    form: re.compile(
+        r"(?<![A-Za-z])(?:"
+        + "|".join(re.escape(m) for m in markers if m.isascii())
+        + r")(?![A-Za-z])",
+        re.IGNORECASE,
+    )
+    for form, markers in ADDRESS_MARKERS.items()
+    if any(m.isascii() for m in markers)
 }
 
 
@@ -129,16 +188,20 @@ def _has_banglish_marker(text: str) -> bool:
 def address_form_of(text: str) -> str | None:
     """Return the address form used in ``text`` (strongest marker wins).
 
-    ``তুই`` beats ``তুমি`` beats ``আপনি`` when several appear (an agent that
-    says তুই to a customer is the failure we care about most).
+    Bangla-script and romanized markers are matched on token boundaries so
+    English words such as ``intuitive`` or ``tuition`` cannot masquerade as
+    ``তুই``/``tui``.  Regional respectful variants (``আফনে``, ``অনে``,
+    ``আন্নে``) count as ``apni``; intimate variants (``তুঞি``) count as
+    ``tui``.  ``তুই`` beats ``তুমি`` beats ``আপনি`` when several appear.
     """
-    lowered = f" {text.lower()} "
-    found = []
+    found: list[str] = []
     for form in ("tui", "tumi", "apni"):
-        for marker in ADDRESS_MARKERS[form]:
-            if marker in lowered or marker in text:
-                found.append(form)
-                break
+        bangla_pattern = _BANGLA_ADDRESS_RE.get(form)
+        romanized_pattern = _ROMANIZED_ADDRESS_RE.get(form)
+        if (bangla_pattern and bangla_pattern.search(text)) or (
+            romanized_pattern and romanized_pattern.search(text)
+        ):
+            found.append(form)
     if not found:
         return None
     for form in ("tui", "tumi", "apni"):

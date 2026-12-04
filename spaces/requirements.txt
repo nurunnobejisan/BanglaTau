@@ -1,0 +1,4 @@
+fastapi>=0.110
+uvicorn>=0.29
+# pydantic is pulled in by BanglaTau
+pydantic>=2.6,<3

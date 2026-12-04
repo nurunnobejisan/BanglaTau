@@ -19,7 +19,13 @@ def test_oracle_all_ok():
     summary = summarize(report)
     assert summary["ok"] is True
     assert summary["failed_tasks"] == 0
-    assert summary["total_tasks"] == load_manifest("v1.0")["total_tasks"]
+    assert summary["total_tasks"] == load_manifest("v5.0")["total_tasks"]
+
+
+def test_oracle_cross_domain():
+    results = run_oracle("cross_domain")
+    assert len(results) == 80
+    assert all(r.ok for r in results)
 
 
 def test_oracle_single_domain():

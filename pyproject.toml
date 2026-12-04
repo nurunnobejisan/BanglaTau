@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "banglatau"
-version = "2.1.0"
+version = "5.0.0"
 description = "BanglaTau: a fully localized, executable Tool-Agent-User benchmark for Bangla and Banglish customer-service agents"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -123,6 +123,11 @@ exclude_lines = [
 line-length = 100
 target-version = "py310"
 src = ["banglatau", "tests", "domains", "scripts"]
+# Unrelated workspace clutter and sibling projects are not part of the Python package.
+exclude = [
+    ".git", ".venv", "node_modules", "services", "packages", "contracts", "web", "build_sagaponack_deck.py",
+    "paper", "results", "train", ".cache*", "**/__pycache__", "out", ".pytest_cache",
+]
 
 [tool.ruff.lint]
 select = [
@@ -147,8 +152,14 @@ ignore = [
 "domains/*/tools.py" = ["E402"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 files = ["banglatau"]
+exclude = [
+    "domains/.*/tools.py",
+    "services/.*", "packages/.*", "web/.*", "train/.*", "results/.*", "paper/.*",
+    "scripts/.*", "tests/.*", "spaces/.*", ".venv/.*", "build_sagaponack_deck.py",
+    ".*/__pycache__/.*", "tasks/.*", "domains/.*",
+]
 warn_unused_configs = true
 disallow_untyped_defs = false
 check_untyped_defs = true

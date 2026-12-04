@@ -20,19 +20,35 @@ from pathlib import Path
 from typing import Any
 
 from banglatau.hashing import canonical_json
+from banglatau.metrics.stats import (
+    BootstrapCI,
+    BootstrapDiffCI,
+    McNemarResult,
+    ablation_mcnemar_report,
+    bootstrap_ci,
+    mcnemar_test,
+    paired_bootstrap_diff_ci,
+)
 from banglatau.realism import address_form_of, detect_script
 from banglatau.schema import load_tasks
 from banglatau.scoring import ScoreResult
 
 __all__ = [
+    "BootstrapCI",
+    "BootstrapDiffCI",
     "FidelityResult",
+    "McNemarResult",
+    "ablation_mcnemar_report",
     "action_consistency",
     "action_consistency_from_results",
     "address_form_match",
     "address_violation_breakdown",
     "aggregate",
+    "bootstrap_ci",
+    "mcnemar_test",
     "normalise_action_sequence",
     "numeral_consistency",
+    "paired_bootstrap_diff_ci",
     "pass_hat_k",
     "script_match",
 ]

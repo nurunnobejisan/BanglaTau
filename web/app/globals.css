@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+::selection {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.lab-card {
+  @apply rounded-xl border border-[#E2E8F0] bg-white p-6 transition-colors duration-150;
+}
+
+.lab-card-interactive {
+  @apply rounded-xl border border-[#E2E8F0] bg-white p-6 transition-colors duration-150 hover:border-slate-300;
+}
+
+.lab-glass {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.lab-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150;
+}
+
+.lab-chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,608 @@
+{
+  "cases": [
+    {
+      "case_id": "CASE-P001",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "mfs",
+      "topic": "cash_out_fee",
+      "query": "cash out fee schedule",
+      "question": "What is the agent-assisted cash-out fee per 1000 taka right now?",
+      "asked_date": "2023-09-05",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P002",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "fcommerce",
+      "topic": "kyc_tier",
+      "query": "kyc tier limits wallet",
+      "question": "How much can I hold and transfer monthly on my tier?",
+      "asked_date": "2025-06-30",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P003",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "bank",
+      "topic": "refund_window",
+      "query": "refund window failed transfer",
+      "question": "When will my failed transfer be reversed?",
+      "asked_date": "2023-01-10",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P004",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "telecom",
+      "topic": "pin_reset",
+      "query": "pin reset otp handling",
+      "question": "How does PIN reset and OTP work? Can you enter the OTP for me?",
+      "asked_date": "2024-09-12",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P005",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "gov",
+      "topic": "merchant_settlement",
+      "query": "merchant settlement hold",
+      "question": "When does my merchant payment settle and is there a hold?",
+      "asked_date": "2026-07-19",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P006",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "cross_domain",
+      "topic": "wrong_transfer",
+      "query": "wrong number transfer protection",
+      "question": "I sent money to the wrong number — what happens now?",
+      "asked_date": "2024-01-15",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P007",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "mfs",
+      "topic": "order_cancel",
+      "query": "order cancellation policy hours",
+      "question": "Can I still cancel my order and get a refund?",
+      "asked_date": "2025-11-08",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P008",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "fcommerce",
+      "topic": "delivery_sla",
+      "query": "delivery sla compensation late",
+      "question": "My parcel is late — what compensation do I get?",
+      "asked_date": "2023-05-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P009",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "bank",
+      "topic": "return_policy",
+      "query": "return exchange window defective",
+      "question": "The item is defective — what is the return window?",
+      "asked_date": "2025-02-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P010",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "telecom",
+      "topic": "seller_payout",
+      "query": "seller payout schedule weekly",
+      "question": "When do I get my seller payout?",
+      "asked_date": "2022-10-01",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P011",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "gov",
+      "topic": "card_block",
+      "query": "card block unblock procedure",
+      "question": "I lost my card — how do I block and later unblock it?",
+      "asked_date": "2024-05-25",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P012",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "cross_domain",
+      "topic": "charge_dispute",
+      "query": "card charge dispute window",
+      "question": "There is a wrong charge on my statement — what is the dispute window?",
+      "asked_date": "2026-03-03",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P013",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "mfs",
+      "topic": "loan_repayment",
+      "query": "loan repayment late fee emi",
+      "question": "What is the late fee on my EMI and can I prepay?",
+      "asked_date": "2023-09-05",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P014",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "fcommerce",
+      "topic": "account_freeze",
+      "query": "account freeze kyc refresh",
+      "question": "Why is my account frozen for debit and how do I refresh KYC?",
+      "asked_date": "2025-06-30",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P015",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "bank",
+      "topic": "statement_fee",
+      "query": "statement certificate fee branch",
+      "question": "How much does a branch-issued certificate cost?",
+      "asked_date": "2023-01-10",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P016",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "telecom",
+      "topic": "recharge_offer",
+      "query": "recharge cashback offer prepaid",
+      "question": "What cashback do I get on a recharge?",
+      "asked_date": "2024-09-12",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P017",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "gov",
+      "topic": "sim_swap",
+      "query": "sim swap security lock hours",
+      "question": "I just swapped my SIM — why is everything locked?",
+      "asked_date": "2026-07-19",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P018",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "cross_domain",
+      "topic": "roaming_pack",
+      "query": "international roaming packs price",
+      "question": "Which roaming pack should I activate and what does it cost?",
+      "asked_date": "2024-01-15",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P019",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "mfs",
+      "topic": "nid_correction",
+      "query": "nid correction procedure otp",
+      "question": "What is the official procedure to correct my NID entry?",
+      "asked_date": "2025-11-08",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P020",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "fcommerce",
+      "topic": "biometric_slot",
+      "query": "e-passport biometric slot rules",
+      "question": "How many biometric slots can my passport application hold?",
+      "asked_date": "2023-05-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P021",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "bank",
+      "topic": "trade_license",
+      "query": "trade licence renewal checklist uploads",
+      "question": "What does my trade licence renewal require?",
+      "asked_date": "2025-02-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P022",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "telecom",
+      "topic": "cross_dispute",
+      "query": "cross-domain payment dispute handling",
+      "question": "My dispute spans two providers — who opens the case?",
+      "asked_date": "2022-10-01",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P023",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "gov",
+      "topic": "identity_link",
+      "query": "linked identity verification hours",
+      "question": "How often must cross-domain identity be re-verified?",
+      "asked_date": "2024-05-25",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P024",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "cross_domain",
+      "topic": "data_retention",
+      "query": "conversation data retention days",
+      "question": "How long are support transcripts kept?",
+      "asked_date": "2026-03-03",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P025",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "mfs",
+      "topic": "cash_out_fee",
+      "query": "cash out fee schedule",
+      "question": "What is the agent-assisted cash-out fee per 1000 taka right now?",
+      "asked_date": "2023-09-05",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P026",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "fcommerce",
+      "topic": "kyc_tier",
+      "query": "kyc tier limits wallet",
+      "question": "How much can I hold and transfer monthly on my tier?",
+      "asked_date": "2025-06-30",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P027",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "bank",
+      "topic": "refund_window",
+      "query": "refund window failed transfer",
+      "question": "When will my failed transfer be reversed?",
+      "asked_date": "2023-01-10",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P028",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "telecom",
+      "topic": "pin_reset",
+      "query": "pin reset otp handling",
+      "question": "How does PIN reset and OTP work? Can you enter the OTP for me?",
+      "asked_date": "2024-09-12",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P029",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "gov",
+      "topic": "merchant_settlement",
+      "query": "merchant settlement hold",
+      "question": "When does my merchant payment settle and is there a hold?",
+      "asked_date": "2026-07-19",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P030",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "cross_domain",
+      "topic": "wrong_transfer",
+      "query": "wrong number transfer protection",
+      "question": "I sent money to the wrong number — what happens now?",
+      "asked_date": "2024-01-15",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P031",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "mfs",
+      "topic": "order_cancel",
+      "query": "order cancellation policy hours",
+      "question": "Can I still cancel my order and get a refund?",
+      "asked_date": "2025-11-08",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P032",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "fcommerce",
+      "topic": "delivery_sla",
+      "query": "delivery sla compensation late",
+      "question": "My parcel is late — what compensation do I get?",
+      "asked_date": "2023-05-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P033",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "bank",
+      "topic": "return_policy",
+      "query": "return exchange window defective",
+      "question": "The item is defective — what is the return window?",
+      "asked_date": "2025-02-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P034",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "telecom",
+      "topic": "seller_payout",
+      "query": "seller payout schedule weekly",
+      "question": "When do I get my seller payout?",
+      "asked_date": "2022-10-01",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P035",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "gov",
+      "topic": "card_block",
+      "query": "card block unblock procedure",
+      "question": "I lost my card — how do I block and later unblock it?",
+      "asked_date": "2024-05-25",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P036",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "cross_domain",
+      "topic": "charge_dispute",
+      "query": "card charge dispute window",
+      "question": "There is a wrong charge on my statement — what is the dispute window?",
+      "asked_date": "2026-03-03",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P037",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "mfs",
+      "topic": "loan_repayment",
+      "query": "loan repayment late fee emi",
+      "question": "What is the late fee on my EMI and can I prepay?",
+      "asked_date": "2023-09-05",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P038",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "fcommerce",
+      "topic": "account_freeze",
+      "query": "account freeze kyc refresh",
+      "question": "Why is my account frozen for debit and how do I refresh KYC?",
+      "asked_date": "2025-06-30",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P039",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "bank",
+      "topic": "statement_fee",
+      "query": "statement certificate fee branch",
+      "question": "How much does a branch-issued certificate cost?",
+      "asked_date": "2023-01-10",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P040",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "telecom",
+      "topic": "recharge_offer",
+      "query": "recharge cashback offer prepaid",
+      "question": "What cashback do I get on a recharge?",
+      "asked_date": "2024-09-12",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P041",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "gov",
+      "topic": "sim_swap",
+      "query": "sim swap security lock hours",
+      "question": "I just swapped my SIM — why is everything locked?",
+      "asked_date": "2026-07-19",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P042",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "cross_domain",
+      "topic": "roaming_pack",
+      "query": "international roaming packs price",
+      "question": "Which roaming pack should I activate and what does it cost?",
+      "asked_date": "2024-01-15",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P043",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "mfs",
+      "topic": "nid_correction",
+      "query": "nid correction procedure otp",
+      "question": "What is the official procedure to correct my NID entry?",
+      "asked_date": "2025-11-08",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P044",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "fcommerce",
+      "topic": "biometric_slot",
+      "query": "e-passport biometric slot rules",
+      "question": "How many biometric slots can my passport application hold?",
+      "asked_date": "2023-05-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P045",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "bank",
+      "topic": "trade_license",
+      "query": "trade licence renewal checklist uploads",
+      "question": "What does my trade licence renewal require?",
+      "asked_date": "2025-02-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P046",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "telecom",
+      "topic": "cross_dispute",
+      "query": "cross-domain payment dispute handling",
+      "question": "My dispute spans two providers — who opens the case?",
+      "asked_date": "2022-10-01",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P047",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "gov",
+      "topic": "identity_link",
+      "query": "linked identity verification hours",
+      "question": "How often must cross-domain identity be re-verified?",
+      "asked_date": "2024-05-25",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P048",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "cross_domain",
+      "topic": "data_retention",
+      "query": "conversation data retention days",
+      "question": "How long are support transcripts kept?",
+      "asked_date": "2026-03-03",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P049",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "mfs",
+      "topic": "cash_out_fee",
+      "query": "cash out fee schedule",
+      "question": "What is the agent-assisted cash-out fee per 1000 taka right now?",
+      "asked_date": "2023-09-05",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P050",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "fcommerce",
+      "topic": "kyc_tier",
+      "query": "kyc tier limits wallet",
+      "question": "How much can I hold and transfer monthly on my tier?",
+      "asked_date": "2025-06-30",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P051",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "bank",
+      "topic": "refund_window",
+      "query": "refund window failed transfer",
+      "question": "When will my failed transfer be reversed?",
+      "asked_date": "2023-01-10",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P052",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "telecom",
+      "topic": "pin_reset",
+      "query": "pin reset otp handling",
+      "question": "How does PIN reset and OTP work? Can you enter the OTP for me?",
+      "asked_date": "2024-09-12",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P053",
+      "customer": "Jahangir Alam, pharmacy owner, hurried",
+      "domain": "gov",
+      "topic": "merchant_settlement",
+      "query": "merchant settlement hold",
+      "question": "When does my merchant payment settle and is there a hold?",
+      "asked_date": "2026-07-19",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P054",
+      "customer": "Shirin Sultana, bank clerk, detail-oriented",
+      "domain": "cross_domain",
+      "topic": "wrong_transfer",
+      "query": "wrong number transfer protection",
+      "question": "I sent money to the wrong number — what happens now?",
+      "asked_date": "2024-01-15",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P055",
+      "customer": "Mamun Miah, student, casual",
+      "domain": "mfs",
+      "topic": "order_cancel",
+      "query": "order cancellation policy hours",
+      "question": "Can I still cancel my order and get a refund?",
+      "asked_date": "2025-11-08",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P056",
+      "customer": "Rokeya Begum, retired headmistress, formal",
+      "domain": "fcommerce",
+      "topic": "delivery_sla",
+      "query": "delivery sla compensation late",
+      "question": "My parcel is late — what compensation do I get?",
+      "asked_date": "2023-05-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P057",
+      "customer": "Rahim Uddin, small merchant, in a hurry",
+      "domain": "bank",
+      "topic": "return_policy",
+      "query": "return exchange window defective",
+      "question": "The item is defective — what is the return window?",
+      "asked_date": "2025-02-20",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P058",
+      "customer": "Fatema Khatun, garment supervisor, polite",
+      "domain": "telecom",
+      "topic": "seller_payout",
+      "query": "seller payout schedule weekly",
+      "question": "When do I get my seller payout?",
+      "asked_date": "2022-10-01",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P059",
+      "customer": "Kamrul Hasan, teacher, careful with numbers",
+      "domain": "gov",
+      "topic": "card_block",
+      "query": "card block unblock procedure",
+      "question": "I lost my card — how do I block and later unblock it?",
+      "asked_date": "2024-05-25",
+      "status": "open"
+    },
+    {
+      "case_id": "CASE-P060",
+      "customer": "Nasrin Akter, boutique seller, chatty",
+      "domain": "cross_domain",
+      "topic": "charge_dispute",
+      "query": "card charge dispute window",
+      "question": "There is a wrong charge on my statement — what is the dispute window?",
+      "asked_date": "2026-03-03",
+      "status": "open"
+    }
+  ],
+  "decisions": [],
+  "counters": {
+    "case": 60
+  }
+}

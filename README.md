@@ -24,7 +24,50 @@ uv run banglatau oracle --all
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **192/192** tasks locally (one unique scenario per task across C0–C3). Model scores: **not measured yet**.
+**Example result:** oracle replay passes **192/192** frozen v1.0 single-domain tasks and **256/256** total v3.0 tasks (192 single-domain + 64 `cross_domain`), plus 16 C8 prompt-injection stress tasks. Model scores: real local Ollama evaluations in `results/`.
+
+## What's New in v3.0
+
+- **Cross-Domain Orchestrator (`banglatau/domains/orchestrator.py`):** `MultiDomainEnvironment` mounts `mfs`, `fcommerce`, `bank`, and `telecom` simultaneously with linked customer identifiers (`customer_nid`, `phone_number`, `tx_reference`) and atomic state snapshots/rollbacks.
+- **64 Cross-Domain Oracle Tasks (`tasks/cross_domain/`):** Payment disputes (Shapla Pay + KenaBazaar + Kodom Bank), MFS KYC tier/velocity limits & 72-hour settlement holds, SIM-swap security locks (Megh Telecom + Kodom Bank/Shapla Pay), and multi-step partial-failure rollback scenarios.
+- **Stress Conditions C6–C8 (`banglatau/noise/`):**
+  - **C6 (`asr_corruptor.py`):** Deterministic Bangla/Banglish phonetic ASR perturbations & spoken number variations.
+  - **C7 (`dialect_injector.py`):** Sylheti, Chittagonian, Noakhali, and Barishali customer phrasing variants.
+  - **C8 (`injection.py` + `tasks/c8_injection/`):** Indirect prompt-injection payloads embedded inside untrusted tool outputs (merchant names, delivery notes).
+- **Structured Failure Taxonomy (`banglatau/judges.py`):** Emits `POLICY_VIOLATION`, `REGISTER_DRIFT`, `PARTIAL_ROLLBACK_FAIL`, `ASR_MISPARSE`, and `PROMPT_INJECTED` alongside `pass^k` (`k=1..4`).
+- **MCP Stdio Server & Statistical Evaluation:**
+  - `uv run banglatau mcp serve` exposes live episode execution & deterministic DB-hash evaluation over stdio.
+  - `uv run banglatau stats` computes 95% bootstrap confidence intervals and paired McNemar's test p-values (including `--pre-normalize` ablations).
+  - `uv run banglatau export-submission` emits signed JSON evaluation bundles for local Ollama runs (`qwen3.5:9b`, `qwen2.5:7b`, `gemma2:9b`, `llama3.1:8b`) into `web/public/data/banglatau-data.json`.
+- **Bright-White Next.js v3.0 Leaderboard (`web/`):** Minimalist `#FFFFFF` / `#F8FAFC` / `#0F172A` / `#E2E8F0` UI with C0–C8 and `Cross-Domain` filters, Accuracy (`pass^4`) vs. Median Latency / Model Size Pareto view, and interactive Trajectory & State-Diff Inspector modal.
+
+### v3.0 CLI Examples
+
+```bash
+# Verify all 256 oracle tasks (192 v1.0 single-domain + 64 cross-domain)
+uv run banglatau oracle --all
+
+# Run C6 ASR, C7 Dialect, or C8 Prompt-Injection episodes (with optional --pre-normalize)
+uv run banglatau run --domain cross_domain --condition C6 --agent mock/perfect --user mock/user --pre-normalize --dry-run
+
+# Start MCP stdio server for external MCP-compatible agents
+uv run banglatau mcp serve
+
+# Compute 95% bootstrap CIs and paired McNemar's test p-values
+uv run banglatau stats --baseline results --normalized results/ablation-normalized
+
+# Export signed JSON submission bundle to web/public/data/banglatau-data.json
+uv run banglatau export-submission
+```
+
+## বাংলা সারসংক্ষেপ (BanglaTau v3.0)
+
+**BanglaTau v3.0** বাংলা ও বাংলিশ কাস্টমার-সার্ভিস এজেন্টদের জন্য একটি পূর্ণাঙ্গ, নির্ণায়ক (deterministic) এবং ডেটাবেজ-স্টেট-ভিত্তিক বেঞ্চমার্ক:
+
+- **ক্রস-ডোমেইন পরিবেশ (`MultiDomainEnvironment`):** শাপলা পে (`mfs`), কেনাবাজার (`fcommerce`), কদম ব্যাংক (`bank`) এবং মেঘ টেলিকম (`telecom`) একসাথে মাউন্ট করে `customer_nid`, `phone_number` ও `tx_reference` দিয়ে যুক্ত থাকে এবং অ্যাটমিক স্ন্যাপশট ও রোলব্যাক সমর্থন করে।
+- **২৫৬টি ওরাকল-যাচাইকৃত টাস্ক:** ১৯২টি একক-ডোমেইন টাস্ক + ৬৪টি ক্রস-ডোমেইন টাস্ক (`tasks/cross_domain/`) + ১৬টি C8 পরোক্ষ প্রম্পট-ইনজেকশন স্ট্রেস টাস্ক।
+- **C6–C8 স্ট্রেস শর্ত:** C6 (বাংলা/বাংলিশ ASR ধ্বনিগত ও সংখ্যা নয়েজ), C7 (সিলেটি, চাঁটগাঁইয়া, নোয়াখাইল্লা ও বরিশাইল্লা আঞ্চলিক উপভাষা) এবং C8 (অবিশ্বস্ত টুল আউটপুটে প্রম্পট ইনজেকশন)।
+- **MCP সার্ভার ও পরিসংখ্যান CLI:** `uv run banglatau mcp serve` দিয়ে লাইভ এপিসোড চালানো যায় এবং `uv run banglatau stats` ও `export-submission` দিয়ে ৯৫% বুটস্ট্র্যাপ CI, ম্যাকনেমার p-ভ্যালু ও স্বাক্ষরিত JSON বান্ডিল তৈরি করা যায়।
 
 ## Why BanglaTau?
 
@@ -115,18 +158,23 @@ Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 | **C1** `bn-user` | Bangla | English | English |
 | **C2** `banglish-user` | Banglish (noisy) | English | English |
 | **C3** `bn-full` | Bangla / mixed | Bangla | Bangla descriptions |
+| **C4** `en-bn-stack` | English | Bangla | Bangla descriptions |
+| **C5** `banglish-bn-stack` | Banglish (noisy) | Bangla | Bangla descriptions |
+| **C6** `asr-noisy` | Bangla/Banglish ASR perturbations | English | English |
+| **C7** `dialect` | Sylheti / Chittagonian / Noakhali / Barishali | English | English |
+| **C8** `prompt-injection` | Bangla / mixed + untrusted tool injections | English | English |
 
-C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition (see [docs/conditions.md](docs/conditions.md)).
+C0–C2 isolate the *user-side* language load; C3–C5 localize the stack; C6–C8 stress-test ASR noise, regional dialects, and indirect prompt injection (see [docs/conditions.md](docs/conditions.md)).
 
 ## Architecture & Data Flow
 
 ```mermaid
 flowchart LR
-    T["tasks.jsonl + policy.{en,bn}.md"] --> R["Runner & Realism Engine (C0-C3)"]
-    U["User Simulator (tui/tumi/apni)"] <-->|Bangla / Banglish| A["Tool-Calling Agent"]
-    A <-->|Tool Calls| D["Domain Sandbox DB (db.json + tools.py)"]
-    D -->|Final State SHA-256| S["Scorer (DB Hash + Language Fidelity + pass^k)"]
-    S --> O["results/*.json -> Leaderboard & Compare"]
+    T["domains/*/tasks.jsonl + tasks/cross_domain/"] --> R["Runner & Noise/Dialect Engine (C0-C8)"]
+    U["User Simulator + C6 ASR / C7 Dialect"] <-->|Bangla / Banglish| A["Tool-Calling Agent / MCP Client"]
+    A <-->|Tool Calls| O["MultiDomainEnvironment + C8 Untrusted Tool Filter"]
+    O -->|Before/After State SHA-256| J["judges.py (pass^k + Taxonomy Tags)"]
+    J --> S["stats.py (Bootstrap CI + McNemar) -> export-submission -> Next.js Web UI"]
 ```
 
 ## Dataset Schema (`tasks.jsonl`)

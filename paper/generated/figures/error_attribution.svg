@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="280" viewBox="0 0 680 280">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="18" font-size="13" font-family="sans-serif">Error attribution (failure/taxonomy counts)</text>
+<rect x="50.0" y="30.0" width="50.0" height="190.0" fill="#2563EB"/>
+<text x="50.0" y="236" font-size="9" font-family="sans-serif">missing_output</text>
+<text x="50.0" y="27.0" font-size="9" font-family="sans-serif">42.00</text>
+<rect x="110.0" y="165.7" width="50.0" height="54.3" fill="#2563EB"/>
+<text x="110.0" y="236" font-size="9" font-family="sans-serif">REGISTER_DRIFT</text>
+<text x="110.0" y="162.7" font-size="9" font-family="sans-serif">12.00</text>
+<rect x="170.0" y="170.2" width="50.0" height="49.8" fill="#2563EB"/>
+<text x="170.0" y="236" font-size="9" font-family="sans-serif">wrong_language</text>
+<text x="170.0" y="167.2" font-size="9" font-family="sans-serif">11.00</text>
+<rect x="230.0" y="201.9" width="50.0" height="18.1" fill="#2563EB"/>
+<text x="230.0" y="236" font-size="9" font-family="sans-serif">step_limit</text>
+<text x="230.0" y="198.9" font-size="9" font-family="sans-serif">4.00</text>
+<rect x="290.0" y="215.5" width="50.0" height="4.5" fill="#2563EB"/>
+<text x="290.0" y="236" font-size="9" font-family="sans-serif">address_violat</text>
+<text x="290.0" y="212.5" font-size="9" font-family="sans-serif">1.00</text>
+<rect x="350.0" y="220.0" width="50.0" height="0.0" fill="#2563EB"/>
+<text x="350.0" y="236" font-size="9" font-family="sans-serif">POLICY_VIOLATI</text>
+<text x="350.0" y="217.0" font-size="9" font-family="sans-serif">0.00</text>
+<rect x="410.0" y="220.0" width="50.0" height="0.0" fill="#2563EB"/>
+<text x="410.0" y="236" font-size="9" font-family="sans-serif">PARTIAL_ROLLBA</text>
+<text x="410.0" y="217.0" font-size="9" font-family="sans-serif">0.00</text>
+<rect x="470.0" y="220.0" width="50.0" height="0.0" fill="#2563EB"/>
+<text x="470.0" y="236" font-size="9" font-family="sans-serif">ASR_MISPARSE</text>
+<text x="470.0" y="217.0" font-size="9" font-family="sans-serif">0.00</text>
+<rect x="530.0" y="220.0" width="50.0" height="0.0" fill="#2563EB"/>
+<text x="530.0" y="236" font-size="9" font-family="sans-serif">PROMPT_INJECTE</text>
+<text x="530.0" y="217.0" font-size="9" font-family="sans-serif">0.00</text>
+<rect x="590.0" y="220.0" width="50.0" height="0.0" fill="#2563EB"/>
+<text x="590.0" y="236" font-size="9" font-family="sans-serif">SECURITY_GATE</text>
+<text x="590.0" y="217.0" font-size="9" font-family="sans-serif">0.00</text>
+<line x1="50" y1="220" x2="660" y2="220" stroke="#0F172A"/>
+</svg>

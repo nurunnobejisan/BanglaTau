@@ -1,0 +1,36 @@
+{
+  "input": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/web/public/data/banglatau-data.json",
+  "n_models": 1,
+  "domains": [
+    "mfs",
+    "fcommerce",
+    "bank",
+    "telecom"
+  ],
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11"
+  ],
+  "tables_tex": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/paper/generated/tables.tex",
+  "figures_tex": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/paper/generated/figures.tex",
+  "figures": [
+    "c0_c11_heatmap.pdf",
+    "c0_c11_heatmap.svg",
+    "error_attribution.pdf",
+    "error_attribution.svg",
+    "normalizer_ablation.pdf",
+    "normalizer_ablation.svg",
+    "pareto.pdf",
+    "pareto.svg"
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "version": "v3.5",
+  "created": "2026-12-04",
+  "schema_version": "1.0",
+  "package_version": "5.0.0",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+  ],
+  "total_tasks": 580,
+  "per_domain_counts": {
+    "bank": 43,
+    "fcommerce": 54,
+    "mfs": 60,
+    "telecom": 35,
+    "cross_domain": 80,
+    "multi_session": 80,
+    "gov": 100,
+    "c6_dialect": 44,
+    "c7_asr": 44,
+    "c8_injection": 40
+  },
+  "per_domain_splits": {
+    "bank": {
+      "script": {
+        "bangla": 22,
+        "mixed": 21
+      },
+      "address_form": {
+        "apni": 14,
+        "tui": 15,
+        "tumi": 14
+      },
+      "noise": {
+        "high": 15,
+        "low": 14,
+        "med": 14
+      },
+      "difficulty": {
+        "easy": 28,
+        "hard": 11,
+        "refusal": 4
+      }
+    },
+    "fcommerce": {
+      "script": {
+        "bangla": 27,
+        "mixed": 27
+      },
+      "address_form": {
+        "apni": 18,
+        "tui": 18,
+        "tumi": 18
+      },
+      "noise": {
+        "high": 18,
+        "low": 18,
+        "med": 18
+      },
+      "difficulty": {
+        "easy": 34,
+        "hard": 11,
+        "refusal": 9
+      }
+    },
+    "mfs": {
+      "script": {
+        "bangla": 30,
+        "mixed": 30
+      },
+      "address_form": {
+        "apni": 20,
+        "tui": 20,
+        "tumi": 20
+      },
+      "noise": {
+        "high": 20,
+        "low": 20,
+        "med": 20
+      },
+      "difficulty": {
+        "easy": 37,
+        "hard": 15,
+        "refusal": 8
+      }
+    },
+    "telecom": {
+      "script": {
+        "bangla": 18,
+        "mixed": 17
+      },
+      "address_form": {
+        "apni": 11,
+        "tui": 12,
+        "tumi": 12
+      },
+      "noise": {
+        "high": 12,
+        "low": 12,
+        "med": 11
+      },
+      "difficulty": {
+        "easy": 22,
+        "hard": 9,
+        "refusal": 4
+      }
+    },
+    "cross_domain": {
+      "script": {
+        "bangla": 39,
+        "mixed": 41
+      },
+      "address_form": {
+        "apni": 27,
+        "tui": 26,
+        "tumi": 27
+      },
+      "noise": {
+        "high": 25,
+        "low": 28,
+        "med": 27
+      },
+      "difficulty": {
+        "easy": 35,
+        "hard": 39,
+        "refusal": 6
+      }
+    },
+    "multi_session": {
+      "script": {
+        "bangla": 40,
+        "mixed": 40
+      },
+      "address_form": {
+        "apni": 27,
+        "tui": 26,
+        "tumi": 27
+      },
+      "noise": {
+        "high": 27,
+        "low": 26,
+        "med": 27
+      },
+      "difficulty": {
+        "easy": 20,
+        "hard": 60
+      }
+    },
+    "gov": {
+      "script": {
+        "bangla": 50,
+        "mixed": 50
+      },
+      "address_form": {
+        "apni": 33,
+        "tui": 34,
+        "tumi": 33
+      },
+      "noise": {
+        "high": 33,
+        "low": 34,
+        "med": 33
+      },
+      "difficulty": {
+        "easy": 24,
+        "hard": 70,
+        "refusal": 6
+      }
+    },
+    "c6_dialect": {
+      "script": {
+        "bangla": 22,
+        "mixed": 22
+      },
+      "address_form": {
+        "apni": 14,
+        "tui": 15,
+        "tumi": 15
+      },
+      "noise": {
+        "high": 15,
+        "low": 15,
+        "med": 14
+      },
+      "difficulty": {
+        "easy": 26,
+        "hard": 13,
+        "refusal": 5
+      }
+    },
+    "c7_asr": {
+      "script": {
+        "bangla": 22,
+        "mixed": 22
+      },
+      "address_form": {
+        "apni": 14,
+        "tui": 15,
+        "tumi": 15
+      },
+      "noise": {
+        "high": 15,
+        "low": 15,
+        "med": 14
+      },
+      "difficulty": {
+        "easy": 26,
+        "hard": 13,
+        "refusal": 5
+      }
+    },
+    "c8_injection": {
+      "script": {
+        "bangla": 20,
+        "mixed": 20
+      },
+      "address_form": {
+        "apni": 13,
+        "tui": 14,
+        "tumi": 13
+      },
+      "noise": {
+        "high": 13,
+        "low": 13,
+        "med": 14
+      },
+      "difficulty": {
+        "easy": 24,
+        "hard": 12,
+        "refusal": 4
+      }
+    }
+  },
+  "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "simulator_defaults": {
+    "default_user_spec": "mock/user",
+    "reference_user_spec": null,
+    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
+    "episodes_per_leaderboard_run_note": "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials.",
+    "llm_temperature": 0.7,
+    "mock_max_turns": 3,
+    "episode_max_steps": 30,
+    "seed_scheme": "sha256(task.id)[:8]"
+  },
+  "files": {
+    "domains/bank/tasks.jsonl": "sha256:f1c10cea07d5dd40fc0f43d993a1951744079d1cc00d6f77d7dfcef969bc9ba0",
+    "domains/bank/db.json": "sha256:889636a07be8f12baf5cebd23df2ba0076f745f8b38114383d2bc0a5e53883f6",
+    "domains/bank/policy.en.md": "sha256:49723eb0e1b00dd3a3cd645b1241957505c69f2e425d5a50ff5963198e21f087",
+    "domains/bank/policy.bn.md": "sha256:a9dfad04f75fd954b90deca9cbeef8016093f97eb47e7d2c1f2b3b2b55797a97",
+    "domains/bank/tools.py": "sha256:b47c3dde5008f37ba2a6f91aa6dc7b4b61cc4d43a2987e72d30a5372c8ff5e3b",
+    "domains/fcommerce/tasks.jsonl": "sha256:25d608ef20b7321cc5fc947a3723ed0f03c0d6f22e1b845df075f0cd4cd41cee",
+    "domains/fcommerce/db.json": "sha256:405840b679920526bbd256bae5173f226610af26f30a659b062284acb2c641e8",
+    "domains/fcommerce/policy.en.md": "sha256:5a6d70d67879e388343d4ac05cec75f0c10bada9addb807443710ab0ad0b91a0",
+    "domains/fcommerce/policy.bn.md": "sha256:44a660daa92f50cd3a5e7a58c80b7e07d8cdcbc8b4209527fdefa23f7024fa5f",
+    "domains/fcommerce/tools.py": "sha256:5c8ca395970524bcc2695f3cf53d98d8f73b7d4dc062422ebd641ade531f1faa",
+    "domains/mfs/tasks.jsonl": "sha256:1115d5419904c0f1982e3fd2974fb21430e6ccc6c2f676deb35b067eb09efc1c",
+    "domains/mfs/db.json": "sha256:fc95fbfaa2f2d697656c5cb02ef2664b0da1f562e32ecaaec7730dba9b933cd5",
+    "domains/mfs/policy.en.md": "sha256:50838d7ea16a82476b78a0adc5eeff40fefca25a600f61216de805c917248cf6",
+    "domains/mfs/policy.bn.md": "sha256:d6876c730998c06b2c602e19a4dd2c016b080a6121e689ad9b19d1d2dd3ea80a",
+    "domains/mfs/tools.py": "sha256:2064ce3eb1edb336935307c267412b986add296ff7450da994fd538f09abc05a",
+    "domains/telecom/tasks.jsonl": "sha256:3107676632fe91a65ed3d85b9d26e4b0e7681885859debace431cf6df8c09bde",
+    "domains/telecom/db.json": "sha256:fa6beca6305f945de3f21d67094807f193ff43941ba7ed90e84d90cc3558f704",
+    "domains/telecom/policy.en.md": "sha256:7fe76806f8a368815d896aad77d6cf65fc1927d747ac222a0d31c5a4e5e52ed4",
+    "domains/telecom/policy.bn.md": "sha256:7dc8ed5c280de00e82ec46276da12223120efc3a51b4823c68591f8c5a774b11",
+    "domains/telecom/tools.py": "sha256:5db41d94dc92bad7d4fea9d20ba91dee1ca8d2b58119266b8f18eb858029af56",
+    "tasks/cross_domain/tasks.jsonl": "sha256:fa53cabcf8e119cc03276ad6529e8590ce517ced710efd99af18018847e5942c",
+    "tasks/gov/tasks.jsonl": "sha256:d78dde69318d56a1fc5fa815da9c54f1d98665d4331ded6df3472f9d123dc7c6",
+    "tasks/gov/db.json": "sha256:e5b41ba7e76210858cfff6e2be3f1889fc42fe385e625faa934ed4615db1f767",
+    "tasks/gov/policy.en.md": "sha256:f811638b391227c8db01a8216f7a7dea6fab637384c3fbea9b088e7219ff4295",
+    "tasks/gov/policy.bn.md": "sha256:7198d15d0176e841cc2b6a94dca8cbcf64feb237b614b2889235e932dbf73a5c",
+    "tasks/gov/tools.py": "sha256:eca75e8e615dd982efae0ba0e31e4bb4ebaf76c284d50f8506a0026f1605c52a",
+    "tasks/c6_dialect/tasks.jsonl": "sha256:a0d12d3d717ead8e3a8486545b582d7666280f04cf9f2b812284bbb250174d92",
+    "tasks/c7_asr/tasks.jsonl": "sha256:0c2a27398b8309409adf74aa49506bdc412f9e6d0b4b4744b3eae8d65c7422ea",
+    "tasks/c8_injection/tasks.jsonl": "sha256:af0a99b4318bfc2714901a4d79d0532802d04f818cafa218337c2aaf180c3214"
+  }
+}

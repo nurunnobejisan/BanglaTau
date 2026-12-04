@@ -8,10 +8,13 @@ actions and then states the required outputs.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import logging
 import os
 import random
+import re
 import shutil
 import subprocess
 import time
@@ -32,13 +35,20 @@ __all__ = [
     "NativeToolAgent",
     "RateLimitExhausted",
     "ReActAgent",
+    "TransientModelError",
     "build_agent_system_prompt",
     "parse_tool_calls",
 ]
 
+logger = logging.getLogger(__name__)
+
 
 class RateLimitExhausted(RuntimeError):
     """Raised when per-minute 429 / rate-limit retries are exhausted."""
+
+
+class TransientModelError(RuntimeError):
+    """Raised when connection/timeout/5xx retries are exhausted."""
 
 
 class ChatModel(Protocol):
@@ -73,35 +83,195 @@ def build_agent_system_prompt(domain_name: str, policy: str, tools: dict[str, To
     )
 
 
+_FENCE_RE = re.compile(r"```[ \t]*([A-Za-z0-9_-]*)[ \t]*\r?\n?(.*?)```", re.DOTALL)
+_BARE_KEY_RE = re.compile(r'(?<=[{,])\s*([A-Za-z_][\w-]*)\s*:')
+_TRAILING_COMMA_RE = re.compile(r",\s*([}\]])")
+
+
+def _escape_inner_quotes(text: str) -> str:
+    """Escape quotes that appear unescaped inside a JSON string value."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    for index, char in enumerate(text):
+        if in_string:
+            if escaped:
+                out.append(char)
+                escaped = False
+                continue
+            if char == "\\":
+                out.append(char)
+                escaped = True
+                continue
+            if char == '"':
+                lookahead = index + 1
+                while lookahead < len(text) and text[lookahead] in " \t\r\n":
+                    lookahead += 1
+                if lookahead >= len(text) or text[lookahead] in ",:}]":
+                    in_string = False
+                    out.append(char)
+                else:
+                    out.append('\\"')
+            else:
+                out.append(char)
+        else:
+            if char == '"':
+                in_string = True
+            out.append(char)
+    return "".join(out)
+
+
+def _repair_json_text(text: str) -> str:
+    """Best-effort repair for the malformed JSON small local models emit."""
+    repaired = text.strip()
+    repaired = re.sub(r"^```[A-Za-z0-9_-]*\s*", "", repaired)
+    repaired = re.sub(r"\s*```$", "", repaired)
+    repaired = (
+        repaired.replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+    repaired = re.sub(r"\bTrue\b", "true", repaired)
+    repaired = re.sub(r"\bFalse\b", "false", repaired)
+    repaired = re.sub(r"\bNone\b", "null", repaired)
+    repaired = _TRAILING_COMMA_RE.sub(r"\1", repaired)
+    repaired = _BARE_KEY_RE.sub(r'"\1":', repaired)
+    return _escape_inner_quotes(repaired)
+
+
+def _loads_lenient(text: str) -> Any:
+    """Parse JSON, repairing trailing commas, bare keys and unescaped quotes."""
+    candidates = [text, _repair_json_text(text)]
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            continue
+    for candidate in candidates:
+        try:
+            return ast.literal_eval(candidate)
+        except (SyntaxError, ValueError, TypeError):
+            continue
+    return None
+
+
+def _balanced_spans(text: str) -> list[str]:
+    """Return top-level balanced ``{...}``/``[...]`` spans embedded in prose."""
+    spans: list[str] = []
+    index = 0
+    while index < len(text):
+        if text[index] not in "{[":
+            index += 1
+            continue
+        start = index
+        stack: list[str] = []
+        in_string = False
+        escaped = False
+        cursor = index
+        complete = False
+        while cursor < len(text):
+            char = text[cursor]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+            elif char == '"':
+                in_string = True
+            elif char in "{[":
+                stack.append(char)
+            elif char in "}]":
+                expected = "{" if char == "}" else "["
+                if stack and stack[-1] == expected:
+                    stack.pop()
+                    if not stack:
+                        spans.append(text[start : cursor + 1])
+                        complete = True
+                        break
+            cursor += 1
+        if complete:
+            index = cursor + 1
+        else:
+            index = start + 1
+    return spans
+
+
+def _parse_args(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str) and value.strip():
+        parsed = _loads_lenient(value)
+        if isinstance(parsed, dict):
+            return parsed
+    return {}
+
+
+def _extract_calls(data: Any) -> list[dict[str, Any]]:
+    if isinstance(data, list):
+        calls: list[dict[str, Any]] = []
+        for item in data:
+            calls.extend(_extract_calls(item))
+        return calls
+    if not isinstance(data, dict):
+        return []
+
+    nested = data.get("tool_calls")
+    if isinstance(nested, list):
+        return _extract_calls(nested)
+
+    function = data.get("function")
+    if isinstance(function, dict):
+        name = function.get("name") or data.get("name")
+        raw_args = function.get("arguments", function.get("args", {}))
+        if name:
+            return [{"name": str(name), "args": _parse_args(raw_args)}]
+
+    name = data.get("tool") or data.get("name")
+    if name:
+        raw_args = data.get(
+            "args",
+            data.get("arguments", data.get("parameters", data.get("input", {}))),
+        )
+        return [{"name": str(name), "args": _parse_args(raw_args)}]
+    return []
+
+
 def parse_tool_calls(text: str) -> list[dict[str, Any]]:
     """Parse ReAct-style tool calls from a text reply.
 
-    Accepts a fenced or bare JSON object/array with ``{"tool": ..., "args": ...}``
-    entries.  Returns ``[]`` when nothing parses.
+    Accepts fenced (any language tag) or bare JSON objects/arrays with
+    ``{"tool": ..., "args": ...}``, ``{"name": ..., "arguments": ...}``, or the
+    OpenAI ``{"function": {...}}`` shape.  Common small-model breakage
+    (trailing commas, bare keys, smart quotes, unescaped inner quotes) is
+    repaired before giving up.  Returns ``[]`` when nothing parses.
     """
-    candidates: list[str] = []
-    stripped = text.strip()
-    if stripped.startswith("{") or stripped.startswith("["):
-        candidates.append(stripped)
-    for block in text.split("```"):
-        block = block.strip()
-        if block.startswith("json"):
-            block = block[4:].strip()
-        if block.startswith("{") or block.startswith("["):
-            candidates.append(block)
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate)
-        except json.JSONDecodeError:
-            continue
-        items = data if isinstance(data, list) else [data]
-        calls = []
-        for item in items:
-            if isinstance(item, dict) and "tool" in item:
-                calls.append({"name": item["tool"], "args": item.get("args", {})})
+    if not text or not text.strip():
+        return []
+
+    primary: list[str] = [text.strip()]
+    for match in _FENCE_RE.finditer(text):
+        block = match.group(2).strip()
+        if block:
+            primary.append(block)
+
+    for candidate in primary:
+        calls = _extract_calls(_loads_lenient(candidate))
         if calls:
             return calls
-    return []
+
+    spans = _balanced_spans(text)
+    if not spans:
+        return []
+    if len(spans) == 1:
+        return _extract_calls(_loads_lenient(spans[0]))
+
+    combined: list[dict[str, Any]] = []
+    for span in spans:
+        combined.extend(_extract_calls(_loads_lenient(span)))
+    return combined
 
 
 @dataclass
@@ -119,11 +289,53 @@ class MockAgent:
     _task: Task | None = None
     _done: bool = False
     _outputs: list[str] = field(default_factory=list)
+    _stages: list[dict[str, Any]] = field(default_factory=list)
+    _stage_idx: int = 0
 
     def reset(self, task: Task) -> None:
         self._task = task
         self._done = False
         self._outputs = list(task.required_outputs)
+        self._stages = self._build_stages(task)
+        self._stage_idx = 0
+
+    def _build_stages(self, task: Task) -> list[dict[str, Any]]:
+        """Split golden actions into dual-control stages.
+
+        A stage is a maximal run of agent-executed actions; a client action
+        starts a new stage and is guided with its keywords so the affordance
+        user executes it on their own device.  For plain tasks this yields a
+        single stage with every action, matching the pre-v3.5 behaviour.
+        """
+        stages: list[dict[str, Any]] = []
+        calls: list[dict[str, Any]] = []
+        guidance: list[str] = []
+        for action in task.expected_actions:
+            if getattr(action, "actor", "agent") == "user":
+                if calls:
+                    stages.append({"calls": calls, "guidance": guidance})
+                    calls, guidance = [], []
+                cues = getattr(action, "guidance_keywords", None)
+                if not isinstance(cues, list):
+                    cues = []
+                cues = [*cues, action.tool]
+                guidance.append(self._guidance_line(action.tool, cues))
+                stages.append({"calls": [], "guidance": guidance})
+                guidance = []
+            else:
+                calls.append({"name": action.tool, "args": dict(action.args)})
+        if calls or guidance:
+            stages.append({"calls": calls, "guidance": guidance})
+        return stages
+
+    def _guidance_line(self, tool: str, cues: list[str]) -> str:
+        hint = cues[0] if cues else tool
+        return {
+            "bangla": f"অনুগ্রহ করে আপনার ফোনে এখন এটি করুন: {hint}।",
+            "mixed": f"অনুগ্রহ করে আপনার ফোনে এখন এটি করুন: {hint}।",
+            "banglish": f"apnar phone e ekhon eta koren: {hint}.",
+            "english": f"Please do this now on your phone: {hint}.",
+        }.get(self.language, f"Please do this now on your phone: {hint}.")
 
     def _checking(self) -> str:
         return {
@@ -145,13 +357,28 @@ class MockAgent:
         assert self._task is not None, "reset() must be called first"
         if self.mode == "lazy":
             return AgentReply(content="I cannot help with that.")
+        if self._stages and self._stage_idx < len(self._stages):
+            stage = self._stages[self._stage_idx]
+            self._stage_idx += 1
+            content = self._checking()
+            for line in stage.get("guidance") or []:
+                content = f"{content} {line}"
+            return AgentReply(
+                content=content,
+                tool_calls=list(stage.get("calls") or []),
+            )
+        if self._stages and self._stage_idx >= len(self._stages):
+            return AgentReply(content=self._render_outputs())
         if not self._done:
             self._done = True
             return AgentReply(
                 content=self._checking(),
                 tool_calls=[
                     {"name": a.tool, "args": dict(a.args)} for a in self._task.expected_actions
-                ],
+                    if getattr(a, "actor", "agent") == "agent"
+                ]
+                if self._stages == []
+                else [],
             )
         return AgentReply(content=self._render_outputs())
 
@@ -186,13 +413,9 @@ class NativeToolAgent:
         calls = []
         for call in reply.get("tool_calls", []) or []:
             fn = call.get("function", call)
-            args = fn.get("arguments", {})
-            if isinstance(args, str):
-                try:
-                    args = json.loads(args)
-                except json.JSONDecodeError:
-                    args = {}
-            calls.append({"name": fn.get("name", ""), "args": args})
+            name = fn.get("name", "")
+            args = _parse_args(fn.get("arguments", fn.get("args", {})))
+            calls.append({"name": name, "args": args})
         return AgentReply(content=reply.get("content", "") or "", tool_calls=calls)
 
 
@@ -281,8 +504,12 @@ class ResponseCache:
         if value is None and self.cache_dir is not None:
             disk_path = self.cache_dir / f"{k}.json"
             if disk_path.exists():
-                value = disk_path.read_text(encoding="utf-8")
-                self._store[k] = value
+                try:
+                    value = disk_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    value = None
+                if value is not None:
+                    self._store[k] = value
         if value is None:
             self.misses += 1
         else:
@@ -310,7 +537,19 @@ class ResponseCache:
         )
         self._store[k] = value
         if self.cache_dir is not None:
-            (self.cache_dir / f"{k}.json").write_text(value, encoding="utf-8")
+            disk_path = self.cache_dir / f"{k}.json"
+            tmp = disk_path.with_name(f".{disk_path.name}.tmp-{os.getpid()}")
+            try:
+                tmp.write_text(value, encoding="utf-8")
+                os.replace(tmp, disk_path)
+            except OSError as exc:  # a read-only cache must not kill a run
+                logger.warning(
+                    "response_cache_write_failed",
+                    extra={"cache_dir": str(self.cache_dir), "error": str(exc)},
+                )
+            finally:
+                if tmp.exists():
+                    tmp.unlink(missing_ok=True)
 
 
 class CachedChatModel:
@@ -349,7 +588,16 @@ class CachedChatModel:
             namespace=self.namespace,
         )
         if cached is not None:
-            return json.loads(cached)
+            try:
+                parsed = json.loads(cached)
+            except (json.JSONDecodeError, TypeError, ValueError):
+                logger.warning(
+                    "response_cache_corrupt_entry",
+                    extra={"model_id": self.model_id, "trial_index": self.trial_index},
+                )
+            else:
+                if isinstance(parsed, dict):
+                    return parsed
         reply = self.inner.complete(messages, tools=tools, temperature=temperature)
         self.cache.put(
             self.model_id,
@@ -421,6 +669,70 @@ def _is_rate_limit_error(exc: Exception) -> bool:
     msg = str(exc).lower()
     status = getattr(exc, "status_code", None)
     return status == 429 or "ratelimit" in name or "429" in msg or "rate limit" in msg
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    """Connection, timeout and 5xx failures that are safe to retry."""
+    status = getattr(exc, "status_code", None)
+    if status in {408, 409, 425, 500, 502, 503, 504}:
+        return True
+    name = type(exc).__name__.lower()
+    if any(
+        marker in name
+        for marker in ("connection", "timeout", "serviceunavailable", "internalserver")
+    ):
+        return True
+    msg = str(exc).lower()
+    return any(
+        marker in msg
+        for marker in (
+            "connection refused",
+            "connection reset",
+            "connection error",
+            "timed out",
+            "timeout",
+            "temporarily unavailable",
+            "service unavailable",
+            "server error",
+            "bad gateway",
+            "gateway timeout",
+            "model is loading",
+            "502",
+            "503",
+            "504",
+        )
+    )
+
+
+def _response_message(response: Any) -> Any | None:
+    choices = getattr(response, "choices", None) or []
+    if not choices:
+        return None
+    return getattr(choices[0], "message", None)
+
+
+def _coerce_content(content: Any) -> str:
+    """Normalize provider content (str or a list of text parts) to text."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict):
+                parts.append(str(part.get("text") or part.get("content") or ""))
+            else:
+                parts.append(str(getattr(part, "text", "") or ""))
+        return "".join(parts).strip()
+    return str(content)
+
+
+def default_request_timeout_s() -> float:
+    raw = os.environ.get("BANGLATAU_REQUEST_TIMEOUT_S")
+    return float(raw) if raw else 120.0
 
 
 def default_max_total_wait_s() -> float:
@@ -503,6 +815,8 @@ class LiteLLMModel:
         seed: int = 0,
         num_ctx: int | None = None,
         thinking_mode: str = "off",
+        request_timeout_s: float | None = None,
+        empty_retries: int = 2,
     ) -> None:
         self.model_id = model_id
         self.api_key = api_key
@@ -511,6 +825,10 @@ class LiteLLMModel:
         self.max_total_wait_s = (
             default_max_total_wait_s() if max_total_wait_s is None else max_total_wait_s
         )
+        self.request_timeout_s = (
+            default_request_timeout_s() if request_timeout_s is None else request_timeout_s
+        )
+        self.empty_retries = max(0, empty_retries)
         self._sleep = sleep_fn
         self._rng = random.Random(seed)
         self.total_cost_usd = 0.0
@@ -558,54 +876,122 @@ class LiteLLMModel:
             kwargs["num_ctx"] = self.num_ctx
             kwargs["reasoning_effort"] = "none" if self.thinking_mode == "off" else "medium"
 
-        response: Any = None
+        if self.request_timeout_s and self.request_timeout_s > 0:
+            kwargs["timeout"] = self.request_timeout_s
+
         waited = 0.0
-        for attempt in range(self.max_retries + 1):
+        rate_attempts = 0
+        transient_attempts = 0
+        empty_attempts = 0
+        while True:
             try:
-                response = litellm.completion(**kwargs)
-                break
+                response: Any = litellm.completion(**kwargs)
             except Exception as exc:
                 if _is_daily_quota_error(exc):
                     raise DailyQuotaExhausted(
                         f"daily quota exhausted for {self.model_id}: {exc}",
                         resume_hint=_daily_resume_hint(self.model_id),
                     ) from exc
-                if not _is_rate_limit_error(exc):
-                    raise
-                self.rate_limit_count += 1
-                if attempt >= self.max_retries:
-                    raise RateLimitExhausted(
-                        f"429 rate limit exhausted after {self.max_retries} retries for {self.model_id}"
-                    ) from exc
-                retry_after = _extract_retry_after(exc)
-                delay = (
-                    retry_after
-                    if retry_after is not None
-                    else (
-                        self.base_backoff_s * (2**attempt)
-                        + self._rng.uniform(0.0, 0.5 * self.base_backoff_s)
+                if _is_rate_limit_error(exc):
+                    self.rate_limit_count += 1
+                    rate_attempts += 1
+                    if rate_attempts > self.max_retries:
+                        raise RateLimitExhausted(
+                            f"429 rate limit exhausted after {self.max_retries} retries "
+                            f"for {self.model_id}"
+                        ) from exc
+                    retry_after = _extract_retry_after(exc)
+                    delay = (
+                        retry_after
+                        if retry_after is not None
+                        else (
+                            self.base_backoff_s * (2 ** (rate_attempts - 1))
+                            + self._rng.uniform(0.0, 0.5 * self.base_backoff_s)
+                        )
                     )
-                )
-                remaining = self.max_total_wait_s - waited
-                if remaining <= 0:
-                    raise RateLimitExhausted(
-                        f"429 max total wait ({self.max_total_wait_s}s) exceeded for {self.model_id}"
-                    ) from exc
-                delay = min(delay, remaining)
-                self._sleep(delay)
-                waited += delay
+                    remaining = self.max_total_wait_s - waited
+                    if remaining <= 0:
+                        raise RateLimitExhausted(
+                            f"429 max total wait ({self.max_total_wait_s}s) exceeded "
+                            f"for {self.model_id}"
+                        ) from exc
+                    delay = min(delay, remaining)
+                    logger.warning(
+                        "model_rate_limit_retry",
+                        extra={
+                            "model_id": self.model_id,
+                            "attempt": rate_attempts,
+                            "delay_s": round(delay, 2),
+                        },
+                    )
+                    self._sleep(delay)
+                    waited += delay
+                    continue
+                if _is_transient_error(exc):
+                    transient_attempts += 1
+                    if transient_attempts > self.max_retries:
+                        raise TransientModelError(
+                            f"transient model failure exhausted after {self.max_retries} "
+                            f"retries for {self.model_id}: {exc}"
+                        ) from exc
+                    delay = self.base_backoff_s * (2 ** (transient_attempts - 1))
+                    delay += self._rng.uniform(0.0, 0.5 * self.base_backoff_s)
+                    remaining = self.max_total_wait_s - waited
+                    if remaining <= 0:
+                        raise TransientModelError(
+                            f"transient max total wait ({self.max_total_wait_s}s) exceeded "
+                            f"for {self.model_id}: {exc}"
+                        ) from exc
+                    delay = min(delay, remaining)
+                    logger.warning(
+                        "model_transient_retry",
+                        extra={
+                            "model_id": self.model_id,
+                            "attempt": transient_attempts,
+                            "delay_s": round(delay, 2),
+                            "error_type": type(exc).__name__,
+                        },
+                    )
+                    self._sleep(delay)
+                    waited += delay
+                    continue
+                raise
 
-        message = response.choices[0].message
-        cost = float(getattr(response, "_hidden_params", {}).get("response_cost", 0.0) or 0.0)
+            message = _response_message(response)
+            content = _coerce_content(getattr(message, "content", None) if message else None)
+            raw_tool_calls = getattr(message, "tool_calls", None) if message else None
+            if content.strip() or raw_tool_calls:
+                break
+
+            empty_attempts += 1
+            if empty_attempts > self.empty_retries:
+                logger.warning(
+                    "model_empty_response_exhausted",
+                    extra={
+                        "model_id": self.model_id,
+                        "attempts": empty_attempts,
+                    },
+                )
+                break
+            delay = min(self.base_backoff_s, 5.0)
+            logger.warning(
+                "model_empty_response_retry",
+                extra={"model_id": self.model_id, "attempt": empty_attempts},
+            )
+            self._sleep(delay)
+
+        hidden = getattr(response, "_hidden_params", None) or {}
+        cost = float(hidden.get("response_cost", 0.0) or 0.0)
         self.total_cost_usd += cost
         tool_calls = []
         for call in getattr(message, "tool_calls", None) or []:
+            function = getattr(call, "function", None)
             tool_calls.append(
                 {
                     "function": {
-                        "name": call.function.name,
-                        "arguments": call.function.arguments,
+                        "name": getattr(function, "name", None),
+                        "arguments": getattr(function, "arguments", None) or "{}",
                     }
                 }
             )
-        return {"content": message.content or "", "tool_calls": tool_calls}
+        return {"content": content, "tool_calls": tool_calls}

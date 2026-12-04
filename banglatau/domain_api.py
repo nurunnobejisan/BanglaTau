@@ -16,9 +16,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, get_type_hints
+from typing import Any, Literal, TypeVar, get_type_hints
 
 from pydantic import BaseModel
+
+_ArgsT = TypeVar("_ArgsT", bound=BaseModel)
 
 __all__ = ["ToolError", "ToolSpec", "tool"]
 
@@ -37,8 +39,12 @@ class ToolSpec:
     description: str
     description_bn: str
     args_model: type[BaseModel]
-    fn: Callable[[dict[str, Any], BaseModel], dict[str, Any]]
+    fn: Callable[[dict[str, Any], Any], dict[str, Any]]
     mutating: bool
+    # v3.5 dual control: "agent" tools run on the backend; "user" tools are
+    # client-side affordances (OTP entry, QR payment, document upload) that the
+    # simulated user executes on their own device.  "any" is callable by both.
+    audience: Literal["agent", "user", "any"] = "agent"
 
     def openai_schema(self, lang: str = "en") -> dict[str, Any]:
         """OpenAI-style function schema for native function calling.
@@ -67,10 +73,11 @@ def tool(
     description: str,
     description_bn: str,
     mutating: bool,
-) -> Callable[[Callable[[dict[str, Any], BaseModel], dict[str, Any]]], Callable[..., Any]]:
+    audience: Literal["agent", "user", "any"] = "agent",
+) -> Callable[[Callable[[dict[str, Any], _ArgsT], dict[str, Any]]], Callable[[dict[str, Any], _ArgsT], dict[str, Any]]]:
     """Register ``fn`` in ``registry`` under ``name``."""
 
-    def deco(fn: Callable[[dict[str, Any], BaseModel], dict[str, Any]]) -> Callable[..., Any]:
+    def deco(fn: Callable[[dict[str, Any], _ArgsT], dict[str, Any]]) -> Callable[[dict[str, Any], _ArgsT], dict[str, Any]]:
         # The pydantic args model is the single annotation on the second parameter.
         # Resolve string annotations (from `from __future__ import annotations`).
         hints = get_type_hints(fn)
@@ -84,6 +91,7 @@ def tool(
             args_model=args_model,
             fn=fn,
             mutating=mutating,
+            audience=audience,
         )
         return fn
 

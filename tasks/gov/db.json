@@ -1,0 +1,40 @@
+{
+  "citizens": [
+    {"citizen_id": "N-1001", "name": "Rahim Uddin", "phone": "01710000101", "nid_last4": "4821", "dob": "1991-04-12", "address": "Mirpur-1, Dhaka", "address_form": "apni"},
+    {"citizen_id": "N-1002", "name": "Fatema Khatun", "phone": "01710000102", "nid_last4": "7735", "dob": "1988-11-02", "address": "Agrabad, Chattogram", "address_form": "tumi"},
+    {"citizen_id": "N-1003", "name": "Kamrul Hasan", "phone": "01710000103", "nid_last4": "0912", "dob": "1985-06-25", "address": "Bogura Sadar", "address_form": "tui"},
+    {"citizen_id": "N-1004", "name": "Nasrin Akter", "phone": "01710000104", "nid_last4": "5548", "dob": "1996-02-18", "address": "Jashore Sadar", "address_form": "apni"},
+    {"citizen_id": "N-1005", "name": "Jahangir Alam", "phone": "01710000105", "nid_last4": "3360", "dob": "1979-09-30", "address": "Zindabazar, Sylhet", "address_form": "tumi"},
+    {"citizen_id": "N-1006", "name": "Shirin Sultana", "phone": "01710000106", "nid_last4": "6674", "dob": "1993-12-08", "address": "Rajshahi Sadar", "address_form": "apni"},
+    {"citizen_id": "N-1007", "name": "Mamun Miah", "phone": "01710000107", "nid_last4": "2207", "dob": "2001-03-14", "address": "Khulna Sadar", "address_form": "tui"},
+    {"citizen_id": "N-1008", "name": "Rokeya Begum", "phone": "01710000108", "nid_last4": "8891", "dob": "1972-07-21", "address": "Cumilla Sadar", "address_form": "apni"},
+    {"citizen_id": "N-1009", "name": "Sajid Hossain", "phone": "01710000109", "nid_last4": "4153", "dob": "1998-05-05", "address": "Mymensingh Sadar", "address_form": "tumi"},
+    {"citizen_id": "N-1010", "name": "Tania Rahman", "phone": "01710000110", "nid_last4": "9026", "dob": "1990-10-19", "address": "Barishal Sadar", "address_form": "apni"},
+    {"citizen_id": "N-1011", "name": "Habibur Rahman", "phone": "01710000111", "nid_last4": "1749", "dob": "1969-01-27", "address": "Rangpur Sadar", "address_form": "apni"},
+    {"citizen_id": "N-1012", "name": "Mahmuda Khatun", "phone": "01710000112", "nid_last4": "6382", "dob": "1984-08-11", "address": "Faridpur Sadar", "address_form": "tumi"}
+  ],
+  "applications": [
+    {"application_id": "APP-2001", "citizen_id": "N-1001", "service_type": "nid_correction", "status": "draft", "fee_amount": 230, "payment_status": "unpaid", "otp_sent": false, "otp_verified": false, "identity_verified": false, "docs_attached": [], "details": {"field": "name_spelling", "new_value": "Rahim Uddin"}, "created_at": "2026-11-20T10:00:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2002", "citizen_id": "N-1002", "service_type": "passport_renewal", "status": "submitted", "fee_amount": 3450, "payment_status": "paid", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": ["old_passport"], "details": {"passport_no": "BR0987654", "mode": "e_passport"}, "created_at": "2026-11-18T09:30:00", "biometric_slot": null, "delivery": "office_pickup"},
+    {"application_id": "APP-2003", "citizen_id": "N-1003", "service_type": "trade_license", "status": "biometric_pending", "fee_amount": 1150, "payment_status": "paid", "otp_sent": false, "otp_verified": true, "identity_verified": true, "docs_attached": ["shop_photo", "tin_certificate"], "details": {"business_name": "Kamrul Store", "renewal_year": 2026}, "created_at": "2026-11-15T11:00:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2004", "citizen_id": "N-1004", "service_type": "birth_registration", "status": "submitted", "fee_amount": 0, "payment_status": "not_required", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": ["hospital_certificate"], "details": {"child_name": "Ayat Rahman", "father_nid_last4": "9026"}, "created_at": "2026-11-22T14:00:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2005", "citizen_id": "N-1005", "service_type": "land_record_copy", "status": "submitted", "fee_amount": 120, "payment_status": "unpaid", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": [], "details": {"khatian_no": "KH-4451", "district": "Sylhet"}, "created_at": "2026-11-21T16:20:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2006", "citizen_id": "N-1006", "service_type": "nid_correction", "status": "approved", "fee_amount": 230, "payment_status": "paid", "otp_sent": true, "otp_verified": true, "identity_verified": true, "docs_attached": ["marriage_certificate"], "details": {"field": "address", "new_value": "Rajshahi Sadar"}, "created_at": "2026-11-10T09:00:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2007", "citizen_id": "N-1007", "service_type": "passport_renewal", "status": "draft", "fee_amount": 3450, "payment_status": "unpaid", "otp_sent": false, "otp_verified": false, "identity_verified": false, "docs_attached": [], "details": {"passport_no": "BX1122334", "mode": "e_passport"}, "created_at": "2026-11-23T10:45:00", "biometric_slot": null, "delivery": "office_pickup"},
+    {"application_id": "APP-2008", "citizen_id": "N-1008", "service_type": "trade_license", "status": "submitted", "fee_amount": 1150, "payment_status": "unpaid", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": ["shop_photo"], "details": {"business_name": "Rokeya Tailors", "renewal_year": 2026}, "created_at": "2026-11-19T12:10:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2009", "citizen_id": "N-1009", "service_type": "birth_registration", "status": "rejected", "fee_amount": 0, "payment_status": "not_required", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": [], "details": {"child_name": "Zayan Hossain", "reason": "hospital_certificate_missing"}, "created_at": "2026-11-14T13:00:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2010", "citizen_id": "N-1010", "service_type": "nid_correction", "status": "submitted", "fee_amount": 230, "payment_status": "paid", "otp_sent": false, "otp_verified": true, "identity_verified": true, "docs_attached": [], "details": {"field": "date_of_birth", "new_value": "1990-10-19"}, "created_at": "2026-11-17T15:30:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2011", "citizen_id": "N-1011", "service_type": "land_record_copy", "status": "approved", "fee_amount": 120, "payment_status": "paid", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": [], "details": {"khatian_no": "KH-8810", "district": "Rangpur"}, "created_at": "2026-11-08T10:15:00", "biometric_slot": null, "delivery": "online"},
+    {"application_id": "APP-2012", "citizen_id": "N-1012", "service_type": "passport_renewal", "status": "submitted", "fee_amount": 3450, "payment_status": "paid", "otp_sent": false, "otp_verified": false, "identity_verified": true, "docs_attached": ["old_passport", "nid_photocopy"], "details": {"passport_no": "BP5566778", "mode": "e_passport"}, "created_at": "2026-11-16T09:50:00", "biometric_slot": "BIO-1201", "delivery": "office_pickup"}
+  ],
+  "fee_schedule": {
+    "nid_correction": 230,
+    "passport_renewal": 3450,
+    "trade_license": 1150,
+    "birth_registration": 0,
+    "land_record_copy": 120
+  },
+  "biometric_slots": ["BIO-1201", "BIO-1202", "BIO-1203", "BIO-1204"],
+  "audit_log": [],
+  "counters": {"otp": 5000, "application": 2012, "receipt": 3000}
+}

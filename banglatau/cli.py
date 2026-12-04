@@ -33,13 +33,16 @@ from banglatau.compare import (
     render_compare_markdown,
 )
 from banglatau.conditions import conditions_as_json
-from banglatau.domains import list_domains, load_domain
+from banglatau.domains import list_all_domains, list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
+from banglatau.mcp_server import serve_stdio
+from banglatau.metrics.stats import ablation_mcnemar_report
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
 from banglatau.paths import results_dir
 from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
 from banglatau.schema import load_tasks
 from banglatau.tasksets import load_manifest, verify_taskset
+from banglatau.webexport import LOCAL_OLLAMA_MODELS, collect_results, export_submission
 
 __all__ = ["build_parser", "main"]
 
@@ -106,6 +109,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         limit=args.limit,
         max_total_wait_s=args.max_wait,
+        normalize_banglish=bool(getattr(args, "pre_normalize", False)),
+        perturb_seed=getattr(args, "perturb_seed", None),
     )
     result = run_experiment(config, out=out)
     summary = summarize_result(result)
@@ -117,7 +122,9 @@ def cmd_run(args: argparse.Namespace) -> int:
 def _default_out_path(args: argparse.Namespace) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     safe_agent = args.agent.replace("/", "-").replace(":", "-")
-    return results_dir() / f"{stamp}_{args.domain}_{args.condition}_{safe_agent}.json"
+    seed = getattr(args, "perturb_seed", None)
+    suffix = f"_p{seed}" if seed is not None else ""
+    return results_dir() / f"{stamp}_{args.domain}_{args.condition}_{safe_agent}{suffix}.json"
 
 
 def cmd_score(args: argparse.Namespace) -> int:
@@ -150,13 +157,13 @@ def cmd_leaderboard(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_conditions(_: argparse.Namespace) -> int:
-    print(conditions_as_json())
+def cmd_conditions(args: argparse.Namespace) -> int:
+    print(conditions_as_json(include_v3=bool(getattr(args, "all", False))))
     return 0
 
 
 def cmd_tasks(args: argparse.Namespace) -> int:
-    names = [args.domain] if args.domain else list_domains()
+    names = [args.domain] if args.domain else list_all_domains()
     payload: dict[str, Any] = {}
     for name in names:
         tasks = load_tasks(name)
@@ -273,7 +280,7 @@ def cmd_verify_taskset(args: argparse.Namespace) -> int:
 
 def cmd_run_suite(args: argparse.Namespace) -> int:
     dom_list = (
-        list_domains()
+        list_all_domains()
         if args.domains == "all"
         else [d.strip() for d in args.domains.split(",") if d.strip()]
     )
@@ -294,6 +301,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         "trials": args.trials,
         "total_episodes": total_tasks * len(cond_list) * args.trials,
         "out_dir": str(out_dir),
+        "perturb_seed": getattr(args, "perturb_seed", None),
     }
     print(json.dumps({"plan": plan}, ensure_ascii=False))
     summary = run_suite(
@@ -310,6 +318,8 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         limit=args.limit,
         max_total_wait_s=args.max_wait,
+        normalize_banglish=bool(getattr(args, "pre_normalize", False)),
+        perturb_seed=getattr(args, "perturb_seed", None),
     )
     _print_json(summary)
     return 1 if summary["aborted_on_budget"] else 0
@@ -330,6 +340,52 @@ def cmd_export_summary(args: argparse.Namespace) -> int:
     out_csv = Path(args.out) if args.out else (results_dir() / "summary.csv")
     written = export_summary_csv(paths, out_csv=out_csv)
     _print_json({"summary_csv": str(written)})
+    return 0
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    if getattr(args, "action", "serve") == "serve":
+        return serve_stdio(default_pre_normalize=bool(getattr(args, "pre_normalize", False)))
+    return 2
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    base_paths = [Path(p) for p in (args.baseline or [results_dir()])]
+    treat_paths = [Path(p) for p in (args.normalized or [results_dir() / "ablation-normalized"])]
+    base_docs = [
+        d for d in collect_results(base_paths) if not bool(d.get("normalize_banglish", False))
+    ]
+    treat_docs = [
+        d for d in collect_results(treat_paths) if bool(d.get("normalize_banglish", False))
+    ]
+    if not treat_docs and args.normalized:
+        treat_docs = collect_results(treat_paths)
+    report = ablation_mcnemar_report(
+        base_docs, treat_docs, n_resamples=args.resamples, seed=args.seed
+    )
+    _print_json(report)
+    return 0
+
+
+def cmd_export_submission(args: argparse.Namespace) -> int:
+    paths = [Path(p) for p in args.paths] if args.paths else [results_dir()]
+    out_path = Path(args.out) if args.out else None
+    models = tuple(args.models.split(",")) if args.models else LOCAL_OLLAMA_MODELS
+    written = export_submission(
+        paths=paths,
+        out=out_path,
+        models_filter=models,
+        include_all_models=bool(args.all_models),
+    )
+    bundle = json.loads(written.read_text(encoding="utf-8"))
+    _print_json(
+        {
+            "out": str(written),
+            "models": len(bundle.get("models") or []),
+            "trajectories": len(bundle.get("trajectories") or []),
+            "bundle_sha256": (bundle.get("signature") or {}).get("bundle_sha256"),
+        }
+    )
     return 0
 
 
@@ -395,6 +451,69 @@ def _hf_card(total: int) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _add_run_arguments(p: argparse.ArgumentParser) -> None:
+    """Shared arguments for ``run`` and its ``eval`` alias."""
+    p.add_argument("--domain", required=True, choices=list_all_domains())
+    p.add_argument(
+        "--condition",
+        default="C2",
+        help="C0..C11 or alias (en, bn-user, banglish-user, bn-full, asr, dialect, injection, persist)",
+    )
+    p.add_argument("--agent", default="mock/perfect", help="mock/perfect or a LiteLLM model id")
+    p.add_argument("--user", default="mock/user", help="mock/user or a LiteLLM model id")
+    p.add_argument("--trials", type=int, default=1)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--max-steps", type=int, default=30)
+    p.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
+    p.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
+    p.add_argument(
+        "--pre-normalize",
+        "--normalize-banglish",
+        dest="pre_normalize",
+        action="store_true",
+        help="pre-normalize Banglish user turns with banglish-normalizer before agent sees them (aliases: --pre-normalize, --normalize-banglish)",
+    )
+    p.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
+    p.add_argument(
+        "--max-wait",
+        type=float,
+        default=None,
+        help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
+    )
+    p.add_argument(
+        "--perturb-seed",
+        type=int,
+        default=None,
+        help="deterministically perturb names, phones, BDT amounts, dates and ids",
+    )
+    p.add_argument("--out", help="result JSON path")
+
+
+
+
+def cmd_init_domain(args: argparse.Namespace) -> int:
+    from banglatau.scaffold import init_domain
+
+    target = init_domain(
+        args.name,
+        Path(args.openapi),
+        Path(args.out) if args.out else None,
+        root=Path.cwd(),
+    )
+    _print_json({"ok": True, "domain": args.name, "path": str(target)})
+    return 0
+
+def cmd_export_web(args: argparse.Namespace) -> int:
+    from banglatau.webexport import export_web
+
+    target = export_web(
+        paths=[Path(p) for p in args.paths] if args.paths else None,
+        out=Path(args.out) if args.out else None,
+    )
+    _print_json({"out": str(target)})
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="banglatau",
@@ -402,6 +521,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"banglatau {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_id = sub.add_parser("init-domain", help="scaffold a new executable domain from an OpenAPI JSON spec")
+    p_id.add_argument("--name", required=True, help="new domain name")
+    p_id.add_argument("--openapi", required=True, help="path to OpenAPI 3.x JSON spec")
+    p_id.add_argument("--out", help="output directory (default domains/<name>)")
+    p_id.set_defaults(func=cmd_init_domain)
 
     p_oracle = sub.add_parser("oracle", help="replay golden actions and verify DB hashes")
     p_oracle.add_argument("--domain", help="one domain (default: all)")
@@ -414,28 +539,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_oracle.set_defaults(func=cmd_oracle)
 
     p_run = sub.add_parser("run", help="run an experiment")
-    p_run.add_argument("--domain", required=True, choices=list_domains())
-    p_run.add_argument(
-        "--condition",
-        default="C2",
-        help="C0|C1|C2|C3 or alias (en, bn-user, banglish-user, bn-full)",
-    )
-    p_run.add_argument("--agent", default="mock/perfect", help="mock/perfect or a LiteLLM model id")
-    p_run.add_argument("--user", default="mock/user", help="mock/user or a LiteLLM model id")
-    p_run.add_argument("--trials", type=int, default=1)
-    p_run.add_argument("--seed", type=int, default=0)
-    p_run.add_argument("--max-steps", type=int, default=30)
-    p_run.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
-    p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
-    p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
-    p_run.add_argument(
-        "--max-wait",
-        type=float,
-        default=None,
-        help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
-    )
-    p_run.add_argument("--out", help="result JSON path")
+    _add_run_arguments(p_run)
     p_run.set_defaults(func=cmd_run)
+
+    p_eval = sub.add_parser("eval", help="alias for run (v4.5+ evaluation entry point)")
+    _add_run_arguments(p_eval)
+    p_eval.set_defaults(func=cmd_run)
 
     p_score = sub.add_parser("score", help="summarise a result file")
     p_score.add_argument("result")
@@ -447,6 +556,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lb.set_defaults(func=cmd_leaderboard)
 
     p_cond = sub.add_parser("conditions", help="print the condition matrix")
+    p_cond.add_argument("--all", action="store_true", help="include v3.0 C4-C8 conditions")
     p_cond.set_defaults(func=cmd_conditions)
 
     p_tasks = sub.add_parser("tasks", help="count tasks per domain")
@@ -501,6 +611,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
     )
     p_rs.add_argument("--dry-run", action="store_true")
+    p_rs.add_argument(
+        "--pre-normalize",
+        "--normalize-banglish",
+        dest="pre_normalize",
+        action="store_true",
+        help="pre-normalize Banglish user turns with banglish-normalizer (aliases: --pre-normalize, --normalize-banglish)",
+    )
+    p_rs.add_argument(
+        "--perturb-seed",
+        type=int,
+        default=None,
+        help="deterministically perturb names, phones, BDT amounts, dates and ids",
+    )
     p_rs.set_defaults(func=cmd_run_suite)
 
     p_cmp = sub.add_parser(
@@ -516,6 +639,63 @@ def build_parser() -> argparse.ArgumentParser:
     p_es.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_es.add_argument("--out", default=None)
     p_es.set_defaults(func=cmd_export_summary)
+
+    p_mcp = sub.add_parser("mcp", help="MCP stdio server for live episode evaluation")
+    p_mcp.add_argument("action", choices=["serve"], nargs="?", default="serve")
+    p_mcp.add_argument(
+        "--pre-normalize",
+        "--normalize-banglish",
+        dest="pre_normalize",
+        action="store_true",
+        help="enable banglish-normalizer pre-normalization by default in MCP sessions",
+    )
+    p_mcp.set_defaults(func=cmd_mcp)
+
+    # v3.0 spelling kept as a top-level command: `banglatau mcp-serve`.
+    p_mcp_serve = sub.add_parser(
+        "mcp-serve", help="alias of `banglatau mcp serve` (MCP stdio server)"
+    )
+    p_mcp_serve.add_argument(
+        "--pre-normalize",
+        "--normalize-banglish",
+        dest="pre_normalize",
+        action="store_true",
+        help="enable banglish-normalizer pre-normalization by default in MCP sessions",
+    )
+    p_mcp_serve.set_defaults(func=cmd_mcp)
+
+    p_stats = sub.add_parser(
+        "stats",
+        help="compute 95%% bootstrap CIs and paired McNemar's test p-values for --pre-normalize ablations",
+    )
+    p_stats.add_argument("--baseline", nargs="*", default=None, help="baseline result paths")
+    p_stats.add_argument(
+        "--normalized", nargs="*", default=None, help="--pre-normalize result paths"
+    )
+    p_stats.add_argument("--resamples", type=int, default=10_000)
+    p_stats.add_argument("--seed", type=int, default=0)
+    p_stats.set_defaults(func=cmd_stats)
+
+
+
+    p_ew = sub.add_parser("export-web", help="signed banglatau-data.json for web")
+    p_ew.add_argument("paths", nargs="*", default=None)
+    p_ew.add_argument("--out", default=None)
+    p_ew.set_defaults(func=cmd_export_web)
+
+    p_sub = sub.add_parser(
+        "export-submission",
+        help="generate signed JSON evaluation bundles for web/public/data/banglatau-data.json",
+    )
+    p_sub.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
+    p_sub.add_argument("--out", default=None, help="output JSON path (default: web/public/data/banglatau-data.json)")
+    p_sub.add_argument(
+        "--models",
+        default=None,
+        help="comma-separated Ollama model tags (default: qwen3.5:9b,qwen2.5:7b,gemma2:9b,llama3.1:8b)",
+    )
+    p_sub.add_argument("--all-models", action="store_true", help="include non-Ollama / other models")
+    p_sub.set_defaults(func=cmd_export_submission)
 
     return parser
 

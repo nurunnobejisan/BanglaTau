@@ -1,0 +1,43 @@
+% C0-C11 pass^1 heatmap (null = unmeasured; no fabrication)
+\begin{tabular}{lcccccccccccc}
+\toprule
+Domain & C0 & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11 \\
+\midrule
+mfs & 0.333 & 0.000 & 0.000 & 0.000 & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata \\
+fcommerce & 0.333 & 0.000 & 0.333 & 0.333 & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata \\
+bank & 0.000 & 0.167 & 0.000 & 0.000 & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata \\
+telecom & 0.833 & 0.833 & 0.667 & 0.667 & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata & \nodata \\
+\bottomrule
+\end{tabular}
+
+% Anti-contamination audit (static vs perturbed)
+\begin{tabular}{lc}
+\toprule Metric & Value \\ \midrule
+static\_oracle\_pass & 1.000 \\
+perturbed\_oracle\_pass & 1.000 \\
+contamination\_delta & 0.000 \\
+canary\_change\_rate & 0.993 \\
+oracle\_isomorphic\_rate & 1.000 \\
+n\_tasks & 272.000 \\
+\bottomrule\end{tabular}
+
+\begin{tabular}{lc}\toprule Failure & Count \\ \midrule
+missing\_output & 42 \\
+REGISTER\_DRIFT & 12 \\
+wrong\_language & 11 \\
+step\_limit & 4 \\
+address\_violation & 1 \\
+POLICY\_VIOLATION & 0 \\
+PARTIAL\_ROLLBACK\_FAIL & 0 \\
+ASR\_MISPARSE & 0 \\
+PROMPT\_INJECTED & 0 \\
+SECURITY\_GATE & 0 \\
+\bottomrule\end{tabular}
+
+\begin{tabular}{lc}\toprule Model & Normalizer \Delta \\ \midrule
+ollama\_chat/qwen3.5:9b & -- \\
+\bottomrule\end{tabular}
+
+\begin{tabular}{lcc}\toprule Model & Accuracy & Median latency (ms) \\ \midrule
+ollama\_chat/qwen3.5:9b & 0.333 & -- \\
+\bottomrule\end{tabular}

@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-__all__ = ["domains_dir", "repo_root", "results_dir"]
+__all__ = ["domains_dir", "repo_root", "results_dir", "tasks_dir"]
 
 
 def repo_root() -> Path:
@@ -31,9 +31,20 @@ def domains_dir() -> Path:
     if env:
         return Path(env).expanduser().resolve()
     pkg_domains = Path(__file__).resolve().parent / "domains"
-    if pkg_domains.is_dir():
+    if (pkg_domains / "mfs" / "db.json").is_file():
         return pkg_domains
     return repo_root() / "domains"
+
+
+def tasks_dir() -> Path:
+    """Return the top-level ``tasks/`` directory (used for cross-domain tasks)."""
+    env = os.environ.get("BANGLATAU_TASKS")
+    if env:
+        return Path(env).expanduser().resolve()
+    pkg_tasks = Path(__file__).resolve().parent / "tasks"
+    if (pkg_tasks / "cross_domain" / "tasks.jsonl").is_file():
+        return pkg_tasks
+    return repo_root() / "tasks"
 
 
 def results_dir() -> Path:

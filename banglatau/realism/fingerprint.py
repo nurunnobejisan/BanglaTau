@@ -11,7 +11,8 @@ import hashlib
 import json
 from typing import Any
 
-from banglatau.conditions import conditions_as_json, list_conditions
+from banglatau.conditions import CONDITIONS as CORE_CONDITIONS
+from banglatau.conditions import list_conditions
 from banglatau.realism.engine import (
     _OPENINGS_BANGLISH,
     _OPENINGS_BN,
@@ -102,9 +103,23 @@ def condition_fingerprint() -> dict[str, Any]:
                 "tool_desc_lang": cond.tool_desc_lang,
             }
 
+    # v1.0 frozen the *core* condition matrix.  Keep this projection stable even
+    # as later releases add fields (modality, knowledge_intensive, description)
+    # to the public CLI matrix; otherwise the v1.0 manifest fingerprint changes.
+    conditions_matrix = [
+        {
+            "id": cond.id,
+            "key": cond.key,
+            "user_dialogue": cond.user_dialogue,
+            "policy_lang": cond.policy_lang,
+            "tool_desc_lang": cond.tool_desc_lang,
+        }
+        for cond in CORE_CONDITIONS.values()
+    ]
+
     return {
         "condition_resolution": condition_resolution,
-        "conditions_matrix": json.loads(conditions_as_json()),
+        "conditions_matrix": conditions_matrix,
         "lexicon": {k: list(v) for k, v in sorted(LEXICON.items())},
         "mock_acks": mock_acks,
         "openings": {

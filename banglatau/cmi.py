@@ -93,11 +93,29 @@ _CODE_OR_ID_RE = re.compile(
     r"^(?:\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?|\d{1,2}:\d{2}(?::\d{2})?|(?:[A-Za-z]+-)+[A-Za-z0-9-]*\d[A-Za-z0-9-]*|[A-Za-z]+\d+[A-Za-z0-9]*|[0-9\u09E6-\u09EF]+(?:[.,][0-9\u09E6-\u09EF]+)*[A-Za-z]+)$"
 )
 _AMOUNT_RE = re.compile(
-    r"^(?:[৳$€£₹][0-9\u09E6-\u09EF.,]+|[0-9\u09E6-\u09EF.,]+(?:tk|taka|টাকা|%))$",
+    r"^(?:[৳$€£₹][0-9\u09E6-\u09EF.,]+"
+    r"|[0-9\u09E6-\u09EF.,]+(?:tk|taka|bdt|টাকা|৳|%))$",
     re.IGNORECASE,
 )
 _NUMBER_RE = re.compile(r"^[0-9\u09E6-\u09EF]+(?:[.,][0-9\u09E6-\u09EF]+)*$")
 _LATIN_WORD_RE = re.compile(r"^[A-Za-z]+(?:'[A-Za-z]+)?$")
+_ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+_CURRENCY_WORDS = frozenset({"bdt", "tk", "৳"})
+
+
+def _strip_stray_zero_width(text: str) -> str:
+    """Remove ZWJ/ZWNJ only when they are not joining two Bangla letters."""
+
+    def _keep(match: re.Match[str]) -> str:
+        start, end = match.start(), match.end()
+        before = text[start - 1] if start > 0 else ""
+        after = text[end] if end < len(text) else ""
+        if before and after and _BANGLA_LETTER_RE.match(before) and _BANGLA_LETTER_RE.match(after):
+            return match.group(0)
+        return ""
+
+    return _ZERO_WIDTH_RE.sub(_keep, text)
+
 
 _EN_CONTRACTIONS = frozenset(
     {
@@ -349,6 +367,7 @@ def tokenize(text: str) -> list[str]:
     if not text:
         return []
     norm = unicodedata.normalize("NFC", text).replace("\u2019", "'")
+    norm = _strip_stray_zero_width(norm)
     tokens: list[str] = []
     for tok in _TOKEN_RE.findall(norm):
         if tok.lower().endswith("'s") and len(tok) > 2 and _LATIN_WORD_RE.match(tok):
@@ -361,6 +380,8 @@ def tokenize(text: str) -> list[str]:
 def _classify_token(tok: str, lex: _Lexicons) -> Literal["bn", "en", "ne", "univ", "unk", "ambig"]:
     if _BANGLA_LETTER_RE.search(tok):
         return "bn"
+    if tok.lower() in _CURRENCY_WORDS:
+        return "univ"
     if (
         _URL_RE.match(tok)
         or _EMAIL_RE.match(tok)

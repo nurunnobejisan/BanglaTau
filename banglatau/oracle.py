@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from banglatau.domain_api import ToolError, ToolSpec
-from banglatau.domains import Domain, list_domains, load_domain
+from banglatau.domains import Domain, list_all_domains, load_domain
 from banglatau.hashing import db_hash, verify_hash
 from banglatau.schema import Task, validate_tasks
 
@@ -125,9 +125,9 @@ def run_oracle(domain_name: str, root: Any = None) -> list[OracleResult]:
 def run_oracle_all(root: Any = None) -> dict[str, list[OracleResult]]:
     """Run the oracle over every task of every domain (plus schema validation)."""
     # Schema validation first: a malformed task file must fail loudly.
-    validate_tasks(root=root)
+    validate_tasks(root=root, include_cross_domain=True)
     report: dict[str, list[OracleResult]] = {}
-    for name in list_domains(root=root):
+    for name in list_all_domains(root=root):
         report[name] = run_oracle(name, root=root)
     return report
 

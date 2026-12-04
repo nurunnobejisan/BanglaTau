@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="18" font-size="13" font-family="sans-serif">Pareto: accuracy vs median latency</text>
+<line x1="60" y1="300" x2="540" y2="300" stroke="#0F172A"/>
+<line x1="60" y1="300" x2="60" y2="30" stroke="#0F172A"/>
+<text x="300" y="330" font-size="11" font-family="sans-serif">median latency (ms)</text>
+<text x="8" y="170" font-size="11" font-family="sans-serif">accuracy</text>
+<circle cx="60.0" cy="213.3" r="4" fill="#2563EB"/>
+<text x="66.0" y="216.3" font-size="9" font-family="sans-serif">ollama_chat/qwen3.</text>
+</svg>
