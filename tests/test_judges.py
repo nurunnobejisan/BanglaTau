@@ -89,7 +89,7 @@ def test_judge_detects_asr_misparse() -> None:
         tool_calls=[ToolCall(name="get_balance", args={"phone": "01000000999"}, error="not found")],
         final_db=dom.fresh_db(),
     )
-    verdict = evaluate_episode(task, ep, condition_id="C6")
+    verdict = evaluate_episode(task, ep, condition_id="C7")
     assert verdict.passed is False
     assert "ASR_MISPARSE" in verdict.taxonomy_tags
 
