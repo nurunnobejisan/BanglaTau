@@ -1,0 +1,72 @@
+{
+  "benchmark_version": "v5.0.0",
+  "cmi": {
+    "frozen": false,
+    "label": "Provisional (Pending CMI Freeze)",
+    "reason": "manifest missing"
+  },
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "generated_at_utc": "2026-12-05T05:48:41.883636+00:00",
+  "matrix": {
+    "tier1_open_weight": {
+      "mfs": {
+        "C0": "Unmeasured / Pending",
+        "C1": "Unmeasured / Pending",
+        "C2": "Unmeasured / Pending",
+        "C3": "Unmeasured / Pending"
+      }
+    }
+  },
+  "models": {
+    "tier1_open_weight": {
+      "conditions": [
+        "en"
+      ],
+      "cost_usd": 0.0,
+      "domains": [
+        "mfs"
+      ],
+      "failure_splits": {
+        "fidelity_failure": 0,
+        "infra_error": 0,
+        "pass": 0,
+        "task_failure": 1
+      },
+      "model_ids": [
+        "ollama/qwen3.5:9b"
+      ],
+      "model_tier": "tier1_open_weight",
+      "n_episodes": 1,
+      "n_tasks": 1,
+      "pass^1": 0.0,
+      "pass_at_1": 0.0,
+      "reference_user_ids": [
+        "ollama/qwen3.5:9b"
+      ],
+      "runtime_s": 139.350285,
+      "tokens_in": 22103,
+      "tokens_out": 269,
+      "trials_per_task": [
+        1
+      ]
+    }
+  },
+  "pin_drift": [],
+  "reference_user_spec": {
+    "max_turns": 30,
+    "model": "ollama/qwen3.5:9b",
+    "prompt_template": "banglatau.simulator.build_simulator_prompt",
+    "prompt_template_sha256": "sha256:286100b12a53e7463dc86feab9c006d5aa85715b5325cac542ea1057e081fde9",
+    "seed_policy": "fixed seed 0; per-trial namespace sha256(task.id)[:8] via set_trial",
+    "temperature": 0.7
+  },
+  "schema": "banglatau.baseline_summary/v1",
+  "scorer_version": "2.1.0",
+  "taskset_version": "v1.0",
+  "trials_per_task": 4
+}

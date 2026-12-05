@@ -1,0 +1,144 @@
+{
+  "schema": "banglatau.budget_plan/v1",
+  "created_at_utc": "2026-12-04T18:52:58.815271+00:00",
+  "status": "PENDING_APPROVAL",
+  "approval_required_before_paid_runs": true,
+  "pilot_basis": {
+    "pilot_run": "C0/C2 ollama/qwen3.5:9b (local, $0) — ATTEMPTED but did not complete within 10 min on this machine (process produced no output; killed). Harness end-to-end verified separately via mock/perfect smoke (trajectory JSONL + offline rescore deterministic).",
+    "pilot_artifacts": "results/runs/pilot_v5_c0_c2/ (harness smoke + this plan)",
+    "token_estimate_method": "static prompt measurement: agent first-call prompt ~4034 tokens (mfs policy+14 tools) + simulator prompt ~494 tokens; conservative per-episode total 8000 in / 1100 out (agent+user). For paid tiers the reference user remains local ollama/qwen3.5:9b ($0) per pinned reference_user_spec, so paid exposure is agent-only: ~6000 in / 800 out per episode.",
+    "agent_prompt_tokens_measured": 4034,
+    "sim_prompt_tokens_measured": 494,
+    "assumed_agent_tokens_in_per_episode": 6000,
+    "assumed_agent_tokens_out_per_episode": 800,
+    "assumed_user_tokens_in_per_episode": 2000,
+    "assumed_user_tokens_out_per_episode": 300,
+    "note": "Estimates are conservative upper-bounds for planning; actuals come from saved trajectory telemetry. If observed avg tokens/episode exceeds estimate by >25%, stop and re-approve."
+  },
+  "matrix": {
+    "domains": [
+      "mfs",
+      "fcommerce",
+      "bank",
+      "telecom"
+    ],
+    "conditions": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "trials_per_task": 4,
+    "total_tasks": 192,
+    "episodes_per_model_full_matrix": 3072
+  },
+  "models": [
+    {
+      "tier": "tier1_open_weight",
+      "role": "Open-weight / $0 local",
+      "agent_model_id": "ollama/qwen3.5:9b",
+      "user_model_id": "ollama/qwen3.5:9b",
+      "provider": "ollama (local)",
+      "endpoint": "http://127.0.0.1:11434 (LiteLLM ollama/ prefix)",
+      "configured": true,
+      "tool_call_support": "via LiteLLM ollama_chat/native (to verify in pilot)",
+      "pricing_usd_per_1m_tokens": {
+        "input": 0.0,
+        "output": 0.0
+      },
+      "projected_tokens_in": 24576000,
+      "projected_tokens_out": 3379200,
+      "estimated_cost_usd": 0.0,
+      "max_budget_usd_cap": 0.0,
+      "notes": "Installed locally (7.6 GB, verified via `ollama list`). Zero API cost. Pilot attempt did not complete within 10 min on this machine; may need smaller quantization or longer timeout for full matrix."
+    },
+    {
+      "tier": "tier2_mid_tier",
+      "role": "Mid-tier / lowest-cost capable API (free-tier via configured gateway)",
+      "agent_model_id": "deepseek-v4-flash:free",
+      "user_model_id": "ollama/qwen3.5:9b",
+      "provider": "TokenHarbor gateway (OPENAI_BASE_URL=https://tokenharbor.ai/v1)",
+      "endpoint": "https://tokenharbor.ai/v1 (OpenAI-compatible, LiteLLM model id as configured)",
+      "configured": true,
+      "tool_call_support": "gateway reports tool_call=true",
+      "pricing_usd_per_1m_tokens": {
+        "input": 0.0,
+        "output": 0.0,
+        "source": "gateway /v1/models listing"
+      },
+      "projected_tokens_in": 18432000,
+      "projected_tokens_out": 2457600,
+      "estimated_cost_usd": 0.0,
+      "max_budget_usd_cap": 1.0,
+      "notes": "Free-tier on configured gateway; $1 cap is a circuit breaker against unexpected metering. Identity/capability of gateway model name is UNVERIFIED (see risk). Alternative paid mid-tier: qwen3.7-flash ($0.03/$0.13 per 1M) ≈ $0.74 in + $0.32 out = $1.06 for agent-only full matrix."
+    },
+    {
+      "tier": "tier3_frontier",
+      "role": "Frontier / strongest configured API",
+      "agent_model_id": "claude-opus-5.5",
+      "user_model_id": "ollama/qwen3.5:9b",
+      "provider": "TokenHarbor gateway (OPENAI_BASE_URL=https://tokenharbor.ai/v1)",
+      "endpoint": "https://tokenharbor.ai/v1 (OpenAI-compatible, LiteLLM model id as configured)",
+      "configured": true,
+      "tool_call_support": "gateway reports tool_call=true, reasoning supported",
+      "pricing_usd_per_1m_tokens": {
+        "input": 4.0,
+        "output": 20.0,
+        "source": "gateway /v1/models listing"
+      },
+      "projected_tokens_in": 18432000,
+      "projected_tokens_out": 2457600,
+      "estimated_cost_usd": 122.88,
+      "max_budget_usd_cap": 150.0,
+      "notes": "EXPENSIVE. Agent-only estimate at 6k/800 tokens per episode: ~$73.73 input + $49.15 output = $122.88. Recommended hard cap $150.00 (includes retry/overhead headroom). DO NOT RUN without explicit approval. Model identity is gateway-reported and UNVERIFIED."
+    }
+  ],
+  "alternatives_considered": [
+    {
+      "model": "qwen3.7-flash",
+      "tier": "mid",
+      "in_per_1m": 0.03,
+      "out_per_1m": 0.13,
+      "est_cost_usd": 0.87,
+      "note": "cheapest paid tool-capable model on gateway"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "tier": "mid",
+      "in_per_1m": 0.1,
+      "out_per_1m": 0.5,
+      "est_cost_usd": 3.07
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "tier": "frontier/mid",
+      "in_per_1m": 2.0,
+      "out_per_1m": 10.0,
+      "est_cost_usd": 61.44
+    },
+    {
+      "model": "deepseek-v4.1-flash:free",
+      "tier": "mid-free",
+      "in_per_1m": 0.0,
+      "out_per_1m": 0.0,
+      "est_cost_usd": 0.0
+    }
+  ],
+  "risks": [
+    "Gateway model IDs/names (e.g. claude-opus-5.5, gpt-6.2-sol) are not standard public model names; capability/identity is unverified. Treat as gateway aliases until confirmed by a real response.",
+    "No real-model pilot completed (local ollama run stalled >10 min). Real token/cost/latency numbers are unknown until first approved run.",
+    "Tool-calling format compatibility (LiteLLM -> TokenHarbor OpenAI-compatible endpoint) unverified for the selected models.",
+    "Full matrix (3072 episodes/model) is large; a small paid smoke (1 domain, C0, 2 tasks, 1 trial) is recommended before full matrix.",
+    "Reference user pinned to local ollama/qwen3.5:9b means paid runs depend on local Ollama being responsive."
+  ],
+  "recommended_approval": {
+    "approve_now": [
+      "tier1_open_weight (ollama/qwen3.5:9b, $0)"
+    ],
+    "approve_with_cap": [
+      "tier2_mid_tier (deepseek-v4-flash:free, $0, hard cap $1.00 circuit breaker)",
+      "tier3_frontier ONLY after a 2-task paid smoke confirms identity+tool-calling; hard cap $150.00"
+    ],
+    "suggested_first_paid_smoke": "BANGLATAU_BUDGET_USD=0.25 uv run banglatau run --domain mfs --condition C0 --agent deepseek-v4-flash:free --user ollama/qwen3.5:9b --trials 1 --limit 2 --out results/runs/pilot_v5_c0_c2/smoke_tier2.json"
+  }
+}

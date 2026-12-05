@@ -105,8 +105,15 @@
   "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
   "simulator_defaults": {
     "default_user_spec": "mock/user",
-    "reference_user_spec": null,
-    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
+    "reference_user_spec": {
+      "model": "ollama/qwen3.5:9b",
+      "prompt_template": "banglatau.simulator.build_simulator_prompt",
+      "prompt_template_sha256": "sha256:286100b12a53e7463dc86feab9c006d5aa85715b5325cac542ea1057e081fde9",
+      "temperature": 0.7,
+      "max_turns": 30,
+      "seed_policy": "fixed seed 0; per-trial namespace sha256(task.id)[:8] via set_trial"
+    },
+    "reference_user_spec_note": "Pinned by Issue #33 for the v5.0.0 baseline; leaderboard results must use this reference user (never mock/user). Validated by the C0/C2 pilot.",
     "episodes_per_leaderboard_run_note": "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials.",
     "llm_temperature": 0.7,
     "mock_max_turns": 3,

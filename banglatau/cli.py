@@ -107,7 +107,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         limit=args.limit,
         max_total_wait_s=args.max_wait,
     )
-    result = run_experiment(config, out=out)
+    trajectory_out = Path(args.trajectories) if args.trajectories else None
+    result = run_experiment(config, out=out, trajectory_out=trajectory_out)
     summary = summarize_result(result)
     summary["result_file"] = str(out)
     _print_json(summary)
@@ -138,6 +139,27 @@ def cmd_score(args: argparse.Namespace) -> int:
         summary["tasks"] = data.get("tasks", {})
     _print_json(summary)
     return 0
+
+
+def cmd_rescore(args: argparse.Namespace) -> int:
+    from banglatau.rescore import rescore_paths
+
+    paths: list[Path] = []
+    for raw in args.paths:
+        path = Path(raw)
+        if path.is_dir():
+            paths.extend(sorted(p for p in path.glob("**/*.jsonl*") if p.name != "index.jsonl"))
+        elif path.exists():
+            paths.append(path)
+        else:
+            print(f"error: no such path: {path}", file=sys.stderr)
+            return 2
+    if not paths:
+        print("error: no trajectory .jsonl files found", file=sys.stderr)
+        return 2
+    report = rescore_paths(paths)
+    _print_json(report)
+    return 0 if report["deterministic"] else 1
 
 
 def cmd_leaderboard(args: argparse.Namespace) -> int:
@@ -310,6 +332,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         limit=args.limit,
         max_total_wait_s=args.max_wait,
+        trajectory_dir=Path(args.trajectory_dir) if args.trajectory_dir else None,
     )
     _print_json(summary)
     return 1 if summary["aborted_on_budget"] else 0
@@ -435,12 +458,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="max total 429 retry wait seconds (default: 300 or BANGLATAU_MAX_WAIT_S)",
     )
     p_run.add_argument("--out", help="result JSON path")
+    p_run.add_argument(
+        "--trajectories",
+        help="raw trajectory JSONL path (default: <out>.jsonl)",
+    )
     p_run.set_defaults(func=cmd_run)
 
     p_score = sub.add_parser("score", help="summarise a result file")
     p_score.add_argument("result")
     p_score.add_argument("--per-task", action="store_true")
     p_score.set_defaults(func=cmd_score)
+
+    p_rescore = sub.add_parser(
+        "rescore", help="deterministically re-score raw trajectory JSONL offline"
+    )
+    p_rescore.add_argument("paths", nargs="+", help="trajectory .jsonl files or directories")
+    p_rescore.set_defaults(func=cmd_rescore)
 
     p_lb = sub.add_parser("leaderboard", help="build or show the leaderboard")
     p_lb.add_argument("action", choices=["build", "show"], nargs="?", default="show")
@@ -490,6 +523,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--conditions", default="C0,C1,C2,C3", help="comma-separated conditions")
     p_rs.add_argument("--budget", type=float, default=5.0)
     p_rs.add_argument("--out-dir", default=None)
+    p_rs.add_argument(
+        "--trajectory-dir", default=None, help="raw trajectory JSONL directory (default: <out-dir>)"
+    )
     p_rs.add_argument("--cache-dir", default=None)
     p_rs.add_argument("--max-steps", type=int, default=30)
     p_rs.add_argument("--seed", type=int, default=0)

@@ -1,0 +1,1 @@
+{"archive": "tier1_open_weight/mfs/en.jsonl.gz", "condition": "en", "domain": "mfs", "outcome_bucket": "task_failure", "sha256": "sha256:8109755015e5c9d7bbcf4caa4771c97726d9809e02c3c605a636defd54f10424", "task_id": "mfs-0001", "tier": "tier1_open_weight", "trial": 0}

@@ -1,0 +1,69 @@
+{
+  "spec_version": "1.0",
+  "benchmark_version": "v5.0.0",
+  "taskset_version": "v1.0",
+  "taskset_files_sha256": {
+    "domains/bank/tasks.jsonl": "sha256:f1c10cea07d5dd40fc0f43d993a1951744079d1cc00d6f77d7dfcef969bc9ba0",
+    "domains/fcommerce/tasks.jsonl": "sha256:25d608ef20b7321cc5fc947a3723ed0f03c0d6f22e1b845df075f0cd4cd41cee",
+    "domains/mfs/tasks.jsonl": "sha256:1115d5419904c0f1982e3fd2974fb21430e6ccc6c2f676deb35b067eb09efc1c",
+    "domains/telecom/tasks.jsonl": "sha256:3107676632fe91a65ed3d85b9d26e4b0e7681885859debace431cf6df8c09bde"
+  },
+  "taskset_aggregate_sha256": "sha256:b0f91d3e8534f4e4e953632cc7c022e15815ef105e09eef73fa21fec8e9e4059",
+  "manifest_sha256": "sha256:6ccc1e1a09c89bc7966b8c9c1611e0aec12c3f72a664035e47c443526f84fddf",
+  "scorer_version": "2.1.0",
+  "scorer_files_sha256": {
+    "banglatau/scoring.py": "sha256:db967744fd0d8fd90aa994a97bcc195c1d4b8e702bf8f13c1b9d25d24e0f8860",
+    "banglatau/hashing.py": "sha256:72e6d4185bd26e8bab8e6af1b541d67031a2492ef96a6888565e7b575a6690f5",
+    "banglatau/metrics.py": "sha256:a5dee761fbd18a27c38d89fcea9319eb9134569a0615c9e3703512e195a6caeb",
+    "domains/bank/tools.py": "sha256:b47c3dde5008f37ba2a6f91aa6dc7b4b61cc4d43a2987e72d30a5372c8ff5e3b",
+    "domains/fcommerce/tools.py": "sha256:5c8ca395970524bcc2695f3cf53d98d8f73b7d4dc062422ebd641ade531f1faa",
+    "domains/mfs/tools.py": "sha256:2064ce3eb1edb336935307c267412b986add296ff7450da994fd538f09abc05a",
+    "domains/telecom/tools.py": "sha256:5db41d94dc92bad7d4fea9d20ba91dee1ca8d2b58119266b8f18eb858029af56",
+    "domains/bank/db.json": "sha256:889636a07be8f12baf5cebd23df2ba0076f745f8b38114383d2bc0a5e53883f6",
+    "domains/fcommerce/db.json": "sha256:405840b679920526bbd256bae5173f226610af26f30a659b062284acb2c641e8",
+    "domains/mfs/db.json": "sha256:fc95fbfaa2f2d697656c5cb02ef2664b0da1f562e32ecaaec7730dba9b933cd5",
+    "domains/telecom/db.json": "sha256:fa6beca6305f945de3f21d67094807f193ff43941ba7ed90e84d90cc3558f704"
+  },
+  "scorer_aggregate_sha256": "sha256:24a6b3f8f034a3d8ca1b8d6a17f1da1138c1581e15e3362d0211224f9649e620",
+  "scorer_note": "This codebase has no judges.py; the deterministic scorer is banglatau/scoring.py plus banglatau/hashing.py (DB hash) and the per-domain tools.py/db.json verifiers listed above.",
+  "reference_user_spec": {
+    "model": "ollama/qwen3.5:9b",
+    "prompt_template": "banglatau.simulator.build_simulator_prompt",
+    "prompt_template_sha256": "sha256:286100b12a53e7463dc86feab9c006d5aa85715b5325cac542ea1057e081fde9",
+    "temperature": 0.7,
+    "max_turns": 30,
+    "seed_policy": "fixed seed 0; per-trial namespace sha256(task.id)[:8] via set_trial"
+  },
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "trials_per_task": 4,
+  "harness_contract": {
+    "trajectory_schema": "banglatau.trajectory/v1",
+    "required_per_trajectory_fields": [
+      "tokens_in",
+      "tokens_out",
+      "cost_usd",
+      "latency_s",
+      "outcome_bucket",
+      "failure_labels",
+      "infra_error_reason"
+    ],
+    "failure_buckets": {
+      "infra_error": "timeout / rate limit / connection reset / malformed transport JSON; trial void",
+      "task_failure": "policy, tool, output, step-limit or budget failures",
+      "fidelity_failure": "address_violation / wrong_language / simulator_noncompliant",
+      "pass": "reward == 1"
+    },
+    "precedence": "infra_error > pass > fidelity_failure > task_failure",
+    "cost_source": "LiteLLM response_cost (_hidden_params), summed per call",
+    "token_source": "LiteLLM usage.prompt_tokens / usage.completion_tokens",
+    "rescore_schema": "banglatau.rescore/v1",
+    "rescore_command": "banglatau rescore <trajectory.jsonl>"
+  },
+  "pinned_at_utc": "2026-12-05T05:48:36.730668+00:00",
+  "pinned_by": "Issue #33 - First Real-Model Baseline"
+}

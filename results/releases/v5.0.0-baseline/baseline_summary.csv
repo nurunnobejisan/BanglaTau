@@ -1,0 +1,2 @@
+model_tier,model_id,domains,conditions,trials_per_task,n_tasks,n_episodes,pass@1,pass^1,pass^2,pass^3,pass^4,task_failure,fidelity_failure,infra_error,tokens_in,tokens_out,cost_usd,runtime_s
+tier1_open_weight,ollama/qwen3.5:9b,mfs,en,1,1,1,0.0,0.0,,,,1,0,0,22103,269,0.0,139.350285

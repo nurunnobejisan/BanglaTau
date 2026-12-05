@@ -591,7 +591,7 @@ class LiteLLMModel:
         """Pin deterministic provider seed for one task/trial."""
         self._trial_index = trial_index
         self._trial_namespace = namespace
-        payload = f"{self._base_seed}:{namespace}:{trial_index}".encode("utf-8")
+        payload = f"{self._base_seed}:{namespace}:{trial_index}".encode()
         self.seed = int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
 
     def complete(
