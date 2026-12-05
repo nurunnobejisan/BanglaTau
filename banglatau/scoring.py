@@ -11,6 +11,7 @@ reports and the leaderboard shows as a breakdown.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,6 +29,27 @@ __all__ = [
 ]
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+# Zero-width format characters (ZWSP, ZWNJ, ZWJ, word joiner, BOM).  Bangla input
+# methods insert ZWNJ/ZWJ inconsistently, so they must never decide a match.
+_ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
+
+# Digit grouping: western (1,000 / 1,234,567) and South-Asian lakh/crore
+# (1,00,000 / 12,34,567).  Anything else (e.g. the list "3,4") is left alone.
+_GROUPED_NUMBER_RE = re.compile(
+    r"(?<![\d,.])(?:\d{1,2}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+)(?!\d|,\d)"
+)
+_DECIMAL_RE = re.compile(r"(?<![\d.])(\d+)\.(\d+)(?!\.?\d)")
+
+# Currency spellings: ৳ (U+09F3), ৲ (U+09F2), Tk, Tk., BDT, taka, টাকা.  All fold to
+# the single token ``bdt`` placed *after* the amount, so "৳500", "Tk. 500",
+# "500tk" and "৫০০ টাকা" are all equal after normalisation.
+_CUR_SYMBOL = r"[\u09f2\u09f3]"
+_CUR_ASCII = r"(?<![a-z])(?:tk\.?|bdt|taka)(?![a-z])"
+_CUR_BANGLA = "টাকা"
+_CUR_PREFIX_RE = re.compile(rf"(?:{_CUR_SYMBOL}|{_CUR_ASCII})\s*(\d+(?:\.\d+)?)")
+_CUR_SUFFIX_RE = re.compile(rf"(\d)\s*(?:{_CUR_SYMBOL}|{_CUR_ASCII}|{_CUR_BANGLA})")
+_CUR_ANY_RE = re.compile(rf"{_CUR_SYMBOL}|{_CUR_ASCII}|{_CUR_BANGLA}")
 
 
 @dataclass
@@ -83,22 +105,68 @@ class ScoreResult:
         }
 
 
+def _fold_decimal(match: re.Match[str]) -> str:
+    frac = match.group(2).rstrip("0")
+    return f"{match.group(1)}.{frac}" if frac else match.group(1)
+
+
 def _normalise(text: str) -> str:
-    """Lowercase, normalise Bangla digits and collapse whitespace."""
-    return re.sub(r"\s+", " ", text.translate(_BANGLA_DIGITS).lower()).strip()
+    """Canonicalise text for required-output matching.
+
+    Applied identically to the needle and the haystack, in this order:
+
+    1. Unicode NFKC (composes Bangla nukta letters such as ``য়``/``ড়``, folds
+       full-width digits) and removal of zero-width joiners.
+    2. Lowercase; Bangla digits ``০-৯`` → ASCII.
+    3. Digit-group separators removed (``1,000`` / ``১,০০০`` / ``1,00,000`` →
+       plain digits).
+    4. Decimals canonicalised (``8.0`` → ``8``, ``5.50`` → ``5.5``).
+    5. Currency (``৳``, ``Tk``, ``BDT``, ``taka``, ``টাকা``) → ``<amount> bdt``.
+    6. Whitespace collapsed.
+
+    It deliberately never changes *which digits* appear, so a wrong amount
+    still fails to match.
+    """
+    s = unicodedata.normalize("NFKC", text).translate(_ZERO_WIDTH).lower()
+    s = s.translate(_BANGLA_DIGITS)
+    s = _GROUPED_NUMBER_RE.sub(lambda m: m.group(0).replace(",", ""), s)
+    s = _DECIMAL_RE.sub(_fold_decimal, s)
+    s = _CUR_PREFIX_RE.sub(r"\1 bdt", s)
+    s = _CUR_SUFFIX_RE.sub(r"\1 bdt", s)
+    s = _CUR_ANY_RE.sub("bdt", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _contains(haystack: str, needle: str) -> bool:
+    """Substring test that never matches *inside a longer number*.
+
+    ``"500"`` must not be satisfied by ``"1500"``, ``"5000"`` or ``"500.50"``,
+    and ``"TXN-9003"`` must not be satisfied by ``"TXN-90031"``.  Non-numeric
+    edges keep plain substring semantics (so ``টাকা`` still matches ``টাকায়``).
+    """
+    if not needle:
+        return False
+    pattern = re.escape(needle)
+    if needle[0].isdigit():
+        pattern = r"(?<!\d)(?<!\d\.)" + pattern
+    if needle[-1].isdigit():
+        pattern += r"(?!\d)(?!\.\d)"
+    return re.search(pattern, haystack) is not None
 
 
 def match_required_outputs(required: list[str], agent_text: str) -> list[str]:
     """Return the required outputs that are *missing* from ``agent_text``.
 
     A required output may list alternatives with ``||`` (e.g.
-    ``"completed||সম্পন্ন"``).  Matching is case-insensitive and digit-normalised.
+    ``"completed||সম্পন্ন"``).  Matching is case-insensitive, Unicode-normalised,
+    and digit/currency-normalised (see :func:`_normalise`); a numeric needle is
+    never satisfied by a longer number that merely contains it.
     """
     haystack = _normalise(agent_text)
     missing: list[str] = []
     for needle in required:
         alternatives = [a for a in needle.split("||") if a.strip()]
-        if not any(_normalise(alt) in haystack for alt in alternatives):
+        if not any(_contains(haystack, _normalise(alt)) for alt in alternatives):
             missing.append(needle)
     return missing
 

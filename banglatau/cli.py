@@ -504,7 +504,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.set_defaults(func=cmd_run_suite)
 
     p_cmp = sub.add_parser(
-        "compare", help="paired cross-condition comparison with bootstrap 95% CI"
+        "compare", help="paired cross-condition comparison with bootstrap 95%% CI"
     )
     p_cmp.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_cmp.add_argument("--resamples", type=int, default=10_000)
