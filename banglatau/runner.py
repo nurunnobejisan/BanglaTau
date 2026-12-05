@@ -14,6 +14,8 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import subprocess
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -42,8 +44,9 @@ from banglatau.domains import Domain, list_domains, load_domain
 from banglatau.metrics import aggregate
 from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
+from banglatau.realism.surface import apply_asr_noise_bn, apply_heavy_code_switch
 from banglatau.schema import Task
-from banglatau.scoring import Episode, ScoreResult, ToolCall, score_episode
+from banglatau.scoring import Episode, ScoreResult, ToolCall, is_quarantined_trial, score_episode
 from banglatau.simulator import DONE_TOKEN, LLMUserSimulator, MockUserSimulator
 
 __all__ = [
@@ -180,11 +183,13 @@ def make_simulator(
 
 def _profile_for(task: Task, condition: Condition) -> RealismProfile:
     script: str = task.user.script
-    if condition.id == "C0":
+    if condition.id in {"C0", "C4"}:
         script = "english"
     elif condition.id == "C2":
         script = "banglish"
-    elif condition.id in {"C1", "C3"} and script == "banglish":
+    elif condition.id == "C5":
+        script = "mixed"
+    elif condition.id in {"C1", "C3", "C6", "C8"} and script == "banglish":
         script = "bangla"
     noise = condition.bn_user_noise or task.user.noise
     return RealismProfile(
@@ -238,6 +243,27 @@ def _charge_model_cost(obj: object, budget: BudgetGuard | None, prev_spent: floa
     return total
 
 
+def _apply_surface_mode(message: str, condition: Condition, seed: str) -> str:
+    if DONE_TOKEN in message:
+        return message
+    if condition.surface_mode == "code_switch_heavy":
+        return apply_heavy_code_switch(message, seed=seed)
+    if condition.surface_mode == "asr_noisy":
+        return apply_asr_noise_bn(message, seed=seed)
+    return message
+
+
+def _classify_infra_exc(exc: Exception) -> str:
+    msg = str(exc).lower()
+    if isinstance(exc, RateLimitExhausted) or "429" in msg or "rate limit" in msg:
+        return "rate_limit"
+    if isinstance(exc, TimeoutError) or "timeout" in msg or "timed out" in msg:
+        return "infra_timeout"
+    if isinstance(exc, json.JSONDecodeError) or "json" in msg or "malformed" in msg:
+        return "malformed_provider_json"
+    return "infra_timeout"
+
+
 def run_episode(
     task: Task,
     domain: Domain,
@@ -275,7 +301,7 @@ def run_episode(
 
     try:
         user_message = simulator.respond(transcript)
-    except RateLimitExhausted:
+    except (RateLimitExhausted, TimeoutError, json.JSONDecodeError) as exc:
         return Episode(
             task=task,
             transcript=transcript,
@@ -283,7 +309,18 @@ def run_episode(
             final_db=db,
             expected_script=profile.script,
             infra_error=True,
+            infra_fault_kind=_classify_infra_exc(exc),
         )
+    if not user_message.strip():
+        return Episode(
+            task=task,
+            transcript=transcript,
+            tool_calls=tool_log,
+            final_db=db,
+            expected_script=profile.script,
+            simulator_stall=True,
+        )
+    user_message = _apply_surface_mode(user_message, condition, f"{task.id}:0")
     sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
@@ -296,10 +333,10 @@ def run_episode(
         )
 
     hit_step_limit = True
-    for _ in range(max_steps):
+    for step_idx in range(max_steps):
         try:
             reply = agent.act(transcript)
-        except RateLimitExhausted:
+        except (RateLimitExhausted, TimeoutError, json.JSONDecodeError) as exc:
             return Episode(
                 task=task,
                 transcript=transcript,
@@ -307,6 +344,7 @@ def run_episode(
                 final_db=db,
                 expected_script=profile.script,
                 infra_error=True,
+                infra_fault_kind=_classify_infra_exc(exc),
             )
         agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
         if reply.content:
@@ -323,7 +361,7 @@ def run_episode(
         if not reply.tool_calls:
             try:
                 user_message = simulator.respond(transcript)
-            except RateLimitExhausted:
+            except (RateLimitExhausted, TimeoutError, json.JSONDecodeError) as exc:
                 return Episode(
                     task=task,
                     transcript=transcript,
@@ -331,7 +369,18 @@ def run_episode(
                     final_db=db,
                     expected_script=profile.script,
                     infra_error=True,
+                    infra_fault_kind=_classify_infra_exc(exc),
                 )
+            if not user_message.strip():
+                return Episode(
+                    task=task,
+                    transcript=transcript,
+                    tool_calls=tool_log,
+                    final_db=db,
+                    expected_script=profile.script,
+                    simulator_stall=True,
+                )
+            user_message = _apply_surface_mode(user_message, condition, f"{task.id}:{step_idx + 1}")
             sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
             transcript.append({"role": "user", "content": user_message})
             if DONE_TOKEN in user_message:
@@ -349,10 +398,12 @@ def run_episode(
 
 def _user_turn_compliant(condition_id: str, text: str) -> bool:
     actual = detect_script(text)
-    if condition_id == "C0":
+    if condition_id in {"C0", "C4"}:
         return actual == "english"
     if condition_id == "C2":
         return actual == "banglish"
+    if condition_id == "C5":
+        return actual in {"mixed", "banglish", "bangla"}
     return actual in {"bangla", "mixed"}
 
 
@@ -384,6 +435,13 @@ def run_trials(
                 comp_flags.append(_user_turn_compliant(condition.id, m["content"]))
         score.detail["user_turns_cmi"] = user_cmis
         score.detail["user_turns_compliant"] = comp_flags
+        score.detail["expected_script"] = profile.script
+        score.detail["expected_address_form"] = profile.address_form
+        score.detail["expected_db_hash"] = task.final_db_hash
+        from banglatau.hashing import db_hash
+
+        score.detail["actual_db_hash"] = db_hash(episode.final_db)
+        score.detail["transcript"] = episode.transcript
         scores.append(score)
         replies.extend(
             (profile.script, profile.address_form, m["content"])
@@ -407,9 +465,25 @@ class RunConfig:
     limit: int | None = None
     cache_dir: Path | None = None
     max_total_wait_s: float | None = None
+    taskset_version: str = "v1.0"
+    domains_root: Path | None = None
 
     def condition_obj(self) -> Condition:
         return get_condition(self.condition)
+
+
+def _git_commit_sha() -> str | None:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+        return proc.stdout.strip() if proc.returncode == 0 and proc.stdout.strip() else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def _prompt_hash(payload: str) -> str:
@@ -431,7 +505,8 @@ def run_experiment(
     cache: ResponseCache | None = None,
 ) -> dict[str, Any]:
     """Run a full experiment (all tasks of a domain) and return the result JSON."""
-    domain = load_domain(config.domain)
+    t_start = time.perf_counter()
+    domain = load_domain(config.domain, root=config.domains_root)
     condition = config.condition_obj()
     shared_cache = cache or (ResponseCache(config.cache_dir) if config.cache_dir else None)
     agent = make_agent(
@@ -465,7 +540,7 @@ def run_experiment(
     for task in tasks:
         prev_trials = existing_tasks.get(task.id)
         if prev_trials and all(
-            "infra_error" not in (t.get("failure_labels") or []) for t in prev_trials
+            not is_quarantined_trial(t.get("failure_labels") or []) for t in prev_trials
         ):
             restored = [
                 ScoreResult(
@@ -515,32 +590,48 @@ def run_experiment(
     from banglatau.tasksets import _manifest_path, sha256_file
 
     agent_model_obj = getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None))
-    agent_429 = int(getattr(agent_model_obj, "rate_limit_count", 0) or 0)
-    sim_429 = int(
-        getattr(
-            getattr(getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)),
-            "rate_limit_count",
-            0,
-        )
-        or 0
+    sim_model_obj = getattr(
+        getattr(simulator, "model", None), "inner", getattr(simulator, "model", None)
     )
+    agent_429 = int(getattr(agent_model_obj, "rate_limit_count", 0) or 0)
+    sim_429 = int(getattr(sim_model_obj, "rate_limit_count", 0) or 0)
     infra_retries = agent_429 + sim_429
     infra_errors = sum(
         1 for scores in scores_by_task.values() for s in scores if "infra_error" in s.failure_labels
     )
+    quarantined_count = sum(
+        1
+        for scores in scores_by_task.values()
+        for s in scores
+        if is_quarantined_trial(s.failure_labels)
+    )
+    total_ep_count = sum(len(scores) for scores in scores_by_task.values())
+    quarantine_rate = round(quarantined_count / total_ep_count, 4) if total_ep_count else 0.0
     agent_model_digest = (
         ollama_model_digest(config.agent) if is_ollama_model(config.agent) else None
     )
     thinking_mode = (
         getattr(agent_model_obj, "thinking_mode", None) if is_ollama_model(config.agent) else None
     )
+    ollama_num_ctx = (
+        int(getattr(agent_model_obj, "num_ctx", 16384)) if is_ollama_model(config.agent) else None
+    )
+    token_usage = {
+        "agent_prompt_tokens": int(getattr(agent_model_obj, "prompt_tokens", 0) or 0),
+        "agent_completion_tokens": int(getattr(agent_model_obj, "completion_tokens", 0) or 0),
+        "sim_prompt_tokens": int(getattr(sim_model_obj, "prompt_tokens", 0) or 0),
+        "sim_completion_tokens": int(getattr(sim_model_obj, "completion_tokens", 0) or 0),
+    }
+    token_usage["total_tokens"] = sum(token_usage.values())
+    wall_clock_s = round(time.perf_counter() - t_start, 4)
 
-    mpath = _manifest_path("v1.0")
+    mpath = _manifest_path(config.taskset_version)
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
     result = {
         "run_id": f"run-{uuid.uuid4().hex[:12]}",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "taskset_version": "v1.0",
+        "git_commit_sha": _git_commit_sha(),
+        "taskset_version": config.taskset_version,
         "manifest_sha256": manifest_sha,
         "condition_fingerprint_sha256": condition_fingerprint_sha256(),
         "banglatau_version": __version__,
@@ -550,6 +641,7 @@ def run_experiment(
         "condition_id": condition.id,
         "agent_model": config.agent,
         "agent_model_digest": agent_model_digest,
+        "num_ctx": ollama_num_ctx,
         "thinking_mode": thinking_mode,
         "user_model": config.user,
         "agent_temperature": getattr(agent, "temperature", 0.0),
@@ -564,10 +656,14 @@ def run_experiment(
         "simulator_compliance": compliance_rate,
         "simulator_noncompliant": noncompliant,
         "mean_runtime_cmi": mean_cmi,
+        "quarantine_rate": quarantine_rate,
+        "quarantined_trials": quarantined_count,
         "infra_retries": infra_retries,
         "infra_errors": infra_errors,
         "rate_limit_429_count": infra_retries,
         "infra_error_count": infra_errors,
+        "wall_clock_s": wall_clock_s,
+        "token_usage": token_usage,
         "prompt_hashes": {
             "policy_en": _prompt_hash(domain.policy_en),
             "policy_bn": _prompt_hash(domain.policy_bn),

@@ -16,6 +16,7 @@ from banglatau.metrics import (
     pass_hat_k,
 )
 from banglatau.paths import results_dir
+from banglatau.scoring import is_quarantined_trial
 
 __all__ = [
     "compare_results",
@@ -24,7 +25,7 @@ __all__ = [
     "render_compare_markdown",
 ]
 
-_COND_ORDER = ("C0", "C1", "C2", "C3")
+_COND_ORDER = ("C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9")
 
 
 def _load_result_files(paths: Sequence[Path]) -> list[dict[str, Any]]:
@@ -80,13 +81,18 @@ def paired_bootstrap_ci(
     }
 
 
-def _task_pass1_map(result: dict[str, Any]) -> dict[str, float]:
+def _task_passk_map(result: dict[str, Any], k: int = 1) -> dict[str, float]:
     out: dict[str, float] = {}
     for tid, trials in (result.get("tasks") or {}).items():
-        if trials:
-            rs = [int(t.get("reward", 0)) for t in trials]
-            out[tid] = pass_hat_k(sum(rs), len(rs), 1)
+        clean = [t for t in trials if not is_quarantined_trial(t.get("failure_labels") or [])]
+        if len(clean) >= k:
+            rs = [int(t.get("reward", 0)) for t in clean]
+            out[tid] = pass_hat_k(sum(rs), len(rs), k)
     return out
+
+
+def _task_pass1_map(result: dict[str, Any]) -> dict[str, float]:
+    return _task_passk_map(result, 1)
 
 
 def _compare_pair(
@@ -130,7 +136,7 @@ def _compare_pair(
 
         deltas: dict[str, Any] = {}
         if "C0" in dom_p1_maps:
-            for cx in ("C1", "C2", "C3"):
+            for cx in ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"):
                 if cx in dom_p1_maps:
                     shared = sorted(set(dom_p1_maps["C0"]) & set(dom_p1_maps[cx]))
                     diffs = [dom_p1_maps[cx][t] - dom_p1_maps["C0"][t] for t in shared]
@@ -151,7 +157,7 @@ def _compare_pair(
 
     overall_deltas: dict[str, Any] = {}
     if "C0" in overall_pass1_by_cond:
-        for cx in ("C1", "C2", "C3"):
+        for cx in ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"):
             if cx in overall_pass1_by_cond:
                 shared = sorted(set(overall_pass1_by_cond["C0"]) & set(overall_pass1_by_cond[cx]))
                 diffs = [

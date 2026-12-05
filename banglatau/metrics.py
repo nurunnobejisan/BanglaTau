@@ -22,7 +22,7 @@ from typing import Any
 from banglatau.hashing import canonical_json
 from banglatau.realism import address_form_of, detect_script
 from banglatau.schema import load_tasks
-from banglatau.scoring import ScoreResult
+from banglatau.scoring import ScoreResult, is_quarantined_trial
 
 __all__ = [
     "FidelityResult",
@@ -119,9 +119,15 @@ class Aggregate:
     condition: str
     domain: str
     n_tasks: int
-    rewards: dict[str, list[int]] = field(default_factory=dict)  # task_id -> rewards
+    rewards: dict[str, list[int]] = field(default_factory=dict)  # task_id -> clean rewards
+    quarantined_trials: int = 0
+    total_trials: int = 0
     failures: Counter[str] = field(default_factory=Counter)
     fidelity: FidelityResult = field(default_factory=FidelityResult)
+
+    @property
+    def quarantine_rate(self) -> float:
+        return round(self.quarantined_trials / self.total_trials, 4) if self.total_trials else 0.0
 
     def pass_at(self, k: int) -> float:
         if not self.rewards:
@@ -129,18 +135,42 @@ class Aggregate:
         values = [pass_hat_k(sum(rs), len(rs), k) for rs in self.rewards.values() if len(rs) >= k]
         return sum(values) / len(values) if values else 0.0
 
+    def bootstrap_pass_ci(
+        self, k: int, *, n_resamples: int = 1_000, seed: int = 0
+    ) -> dict[str, float]:
+        import random
+
+        values = [pass_hat_k(sum(rs), len(rs), k) for rs in self.rewards.values() if len(rs) >= k]
+        if not values:
+            return {"mean": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+        mean_v = sum(values) / len(values)
+        if len(values) == 1:
+            v = round(mean_v, 4)
+            return {"mean": v, "ci_low": v, "ci_high": v}
+        rng = random.Random(seed + k)
+        n = len(values)
+        samples = sorted(sum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_resamples))
+        lo = samples[int(0.025 * (n_resamples - 1))]
+        hi = samples[int(0.975 * (n_resamples - 1))]
+        return {"mean": round(mean_v, 4), "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+
     def as_dict(self) -> dict[str, Any]:
-        n_trials = min((len(v) for v in self.rewards.values()), default=0)
+        non_empty = [len(v) for v in self.rewards.values() if v]
+        n_trials = max(non_empty, default=0)
         ks = [k for k in (1, 2, 3, 4) if k <= n_trials]
+        clean_denom = sum(len(v) for v in self.rewards.values())
         return {
             "condition": self.condition,
             "domain": self.domain,
             "n_tasks": self.n_tasks,
             "n_trials": n_trials,
+            "total_trials": self.total_trials,
+            "quarantined_trials": self.quarantined_trials,
+            "quarantine_rate": self.quarantine_rate,
             "pass_hat": {f"pass^{k}": round(self.pass_at(k), 4) for k in ks},
+            "pass_hat_ci95": {f"pass^{k}": self.bootstrap_pass_ci(k) for k in ks},
             "mean_reward": round(
-                sum(sum(v) for v in self.rewards.values())
-                / max(1, sum(len(v) for v in self.rewards.values())),
+                sum(sum(v) for v in self.rewards.values()) / max(1, clean_denom),
                 4,
             ),
             "failures": dict(self.failures),
@@ -154,16 +184,18 @@ def aggregate(
     scores_by_task: dict[str, list[ScoreResult]],
     replies: Sequence[tuple[str, str, str]] = (),
 ) -> Aggregate:
-    """Aggregate per-task score lists (one list per trial) plus fidelity labels.
-
-    ``replies`` is a sequence of ``(expected_script, expected_address_form,
-    reply_text)`` triples collected from agent turns.
-    """
+    """Aggregate per-task score lists, excluding quarantined faults from denominators."""
     agg = Aggregate(condition=condition, domain=domain, n_tasks=len(scores_by_task))
     for task_id, results in scores_by_task.items():
-        agg.rewards[task_id] = [r.reward for r in results]
+        clean: list[int] = []
         for result in results:
+            agg.total_trials += 1
             agg.failures.update(result.failure_labels)
+            if is_quarantined_trial(result.failure_labels):
+                agg.quarantined_trials += 1
+            else:
+                clean.append(result.reward)
+        agg.rewards[task_id] = clean
     for expected_script, expected_form, reply in replies:
         agg.fidelity.total += 1
         agg.fidelity.script_ok += int(script_match(expected_script, reply))

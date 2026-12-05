@@ -514,6 +514,9 @@ class LiteLLMModel:
         self._sleep = sleep_fn
         self._rng = random.Random(seed)
         self.total_cost_usd = 0.0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
+        self.total_tokens = 0
         self.rate_limit_count = 0
         self.num_ctx = default_ollama_num_ctx() if num_ctx is None else num_ctx
         if is_ollama_model(model_id) and self.num_ctx < DEFAULT_OLLAMA_NUM_CTX:
@@ -598,6 +601,14 @@ class LiteLLMModel:
         message = response.choices[0].message
         cost = float(getattr(response, "_hidden_params", {}).get("response_cost", 0.0) or 0.0)
         self.total_cost_usd += cost
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            p_tok = int(getattr(usage, "prompt_tokens", 0) or 0)
+            c_tok = int(getattr(usage, "completion_tokens", 0) or 0)
+            t_tok = int(getattr(usage, "total_tokens", p_tok + c_tok) or (p_tok + c_tok))
+            self.prompt_tokens += p_tok
+            self.completion_tokens += c_tok
+            self.total_tokens += t_tok
         tool_calls = []
         for call in getattr(message, "tool_calls", None) or []:
             tool_calls.append(

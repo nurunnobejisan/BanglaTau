@@ -161,8 +161,8 @@ def cmd_leaderboard(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_conditions(_: argparse.Namespace) -> int:
-    print(conditions_as_json())
+def cmd_conditions(args: argparse.Namespace) -> int:
+    print(conditions_as_json(include_extended=bool(getattr(args, "all", False))))
     return 0
 
 
@@ -277,9 +277,35 @@ def cmd_cmi(args: argparse.Namespace) -> int:
 
 
 def cmd_verify_taskset(args: argparse.Namespace) -> int:
-    result = verify_taskset(args.taskset_version)
-    _print_json(result)
-    return 0 if result["ok"] else 1
+    versions = list(args.taskset_versions) or ["v1.0"]
+    results = [verify_taskset(v) for v in versions]
+    if len(results) == 1:
+        _print_json(results[0])
+        return 0 if results[0]["ok"] else 1
+    ok = all(r["ok"] for r in results)
+    _print_json({"ok": ok, "results": results})
+    return 0 if ok else 1
+
+
+def cmd_annotate(args: argparse.Namespace) -> int:
+    from banglatau.annotate import evaluate_annotations, export_blind_samples
+
+    if args.annotate_action == "export":
+        src = [Path(p) for p in args.inputs] if args.inputs else [results_dir()]
+        res = export_blind_samples(
+            src,
+            Path(args.out),
+            max_samples=args.max_samples,
+            seed=args.seed,
+        )
+        _print_json(res)
+        return 0
+    rep = evaluate_annotations(
+        Path(args.annotated_file),
+        out_report=Path(args.out) if args.out else None,
+    )
+    _print_json(rep)
+    return 0
 
 
 def cmd_run_suite(args: argparse.Namespace) -> int:
@@ -458,6 +484,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_lb.set_defaults(func=cmd_leaderboard)
 
     p_cond = sub.add_parser("conditions", help="print the condition matrix")
+    p_cond.add_argument(
+        "--all", action="store_true", help="include extended conditions C4-C9 alongside C0-C3"
+    )
     p_cond.set_defaults(func=cmd_conditions)
 
     p_tasks = sub.add_parser("tasks", help="count tasks per domain")
@@ -487,9 +516,23 @@ def build_parser() -> argparse.ArgumentParser:
         "verify-taskset", help="verify frozen taskset hashes, counts, and uniqueness"
     )
     p_vt.add_argument(
-        "taskset_version", nargs="?", default="v1.0", help="taskset version (default: v1.0)"
+        "taskset_versions", nargs="*", help="taskset version(s) (default: v1.0)"
     )
     p_vt.set_defaults(func=cmd_verify_taskset)
+
+    p_ann = sub.add_parser("annotate", help="export blind human samples or evaluate agreement")
+    ann_sub = p_ann.add_subparsers(dest="annotate_action", required=True)
+    p_ann_exp = ann_sub.add_parser("export", help="export stratified blind trajectory samples")
+    p_ann_exp.add_argument("--in", dest="inputs", nargs="*", help="result files or dirs")
+    p_ann_exp.add_argument("--out", default="eval/human/export", help="output directory")
+    p_ann_exp.add_argument("--max-samples", type=int, default=100)
+    p_ann_exp.add_argument("--seed", type=int, default=42)
+    p_ann_exp.set_defaults(func=cmd_annotate)
+
+    p_ann_eval = ann_sub.add_parser("evaluate", help="compute kappa/alpha vs human labels")
+    p_ann_eval.add_argument("annotated_file", help="annotated blind_samples.jsonl")
+    p_ann_eval.add_argument("--out", default=None, help="report JSON path")
+    p_ann_eval.set_defaults(func=cmd_annotate)
 
     p_rs = sub.add_parser(
         "run-suite", help="run domain x condition suite with shared budget and resume"

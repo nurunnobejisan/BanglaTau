@@ -72,7 +72,7 @@ def test_condition_aliases_are_case_and_separator_insensitive() -> None:
 
 def test_condition_error_lists_valid_names() -> None:
     with pytest.raises(KeyError) as excinfo:
-        get_condition("C9")
+        get_condition("C99")
     assert "banglish-user" in str(excinfo.value)
 
 

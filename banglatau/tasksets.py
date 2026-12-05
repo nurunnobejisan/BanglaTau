@@ -7,6 +7,7 @@ import json
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -123,8 +124,10 @@ def build_manifest(
     *,
     dom_root: Path | None = None,
     created: str | None = None,
+    conditions: Sequence[str] | None = None,
+    check_balance: bool = True,
 ) -> dict[str, Any]:
-    """Build a frozen taskset manifest dict from the current domains."""
+    """Build a frozen taskset manifest dict from ``dom_root``."""
     root = dom_root or domains_dir()
     per_domain: dict[str, int] = {}
     per_domain_splits: dict[str, dict[str, dict[str, int]]] = {}
@@ -134,14 +137,28 @@ def build_manifest(
         per_domain[name] = len(tasks)
         per_domain_splits[name] = _domain_splits(tasks)
 
-    files = {rel: sha256_file(fpath) for rel, fpath in _benchmark_files(root)}
+    from banglatau.paths import repo_root
 
-    return {
+    rroot = repo_root()
+    files: dict[str, str] = {}
+    for rel, fpath in _benchmark_files(root):
+        if fpath.is_relative_to(rroot):
+            key = str(fpath.relative_to(rroot)).replace("\\", "/")
+        else:
+            key = rel
+        files[key] = sha256_file(fpath)
+
+    cond_list = list(conditions) if conditions is not None else list(CONDITIONS)
+    dom_root_rel: str | None = None
+    if root.is_relative_to(rroot) and root != (rroot / "domains"):
+        dom_root_rel = str(root.relative_to(rroot)).replace("\\", "/")
+
+    payload: dict[str, Any] = {
         "version": version,
         "created": created or date.today().isoformat(),
         "schema_version": SCHEMA_VERSION,
         "package_version": __version__,
-        "conditions": list(CONDITIONS),
+        "conditions": cond_list,
         "total_tasks": sum(per_domain.values()),
         "per_domain_counts": per_domain,
         "per_domain_splits": per_domain_splits,
@@ -154,7 +171,7 @@ def build_manifest(
                 "reference_user_spec, not mock/user."
             ),
             "episodes_per_leaderboard_run_note": (
-                "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials."
+                f"One leaderboard run = total_tasks x {len(cond_list)} conditions x k trials."
             ),
             "llm_temperature": 0.7,
             "mock_max_turns": 3,
@@ -163,6 +180,11 @@ def build_manifest(
         },
         "files": files,
     }
+    if dom_root_rel is not None:
+        payload["domains_root"] = dom_root_rel
+    if not check_balance:
+        payload["enforce_split_balance"] = False
+    return payload
 
 
 def _manifest_path(version: str) -> Path:
@@ -192,18 +214,31 @@ def verify_taskset(
     dom_root: Path | None = None,
 ) -> dict[str, Any]:
     """Verify hashes, counts, condition fingerprint, uniqueness, and balance."""
+    from banglatau.paths import repo_root
+
     mpath = manifest_file or _manifest_path(version)
     if not mpath.exists():
         return {"ok": False, "version": version, "errors": [f"missing manifest: {mpath}"]}
 
     manifest = load_manifest(version, manifest_file=mpath)
-    root = dom_root or domains_dir()
+    rroot = repo_root()
+    if dom_root is not None:
+        root = dom_root
+    elif manifest.get("domains_root"):
+        root = rroot / str(manifest["domains_root"])
+    else:
+        root = domains_dir()
     errors: list[str] = []
 
     expected_files: dict[str, str] = manifest.get("files", {})
+    rel_prefix = str(manifest.get("domains_root") or "domains").rstrip("/") + "/"
     for rel, expected_hash in sorted(expected_files.items()):
-        sub = rel.removeprefix("domains/")
-        fpath = root / sub
+        if dom_root is not None and rel.startswith(rel_prefix):
+            fpath = dom_root / rel.removeprefix(rel_prefix)
+        elif rel.startswith("domains/") and dom_root is not None:
+            fpath = dom_root / rel.removeprefix("domains/")
+        else:
+            fpath = rroot / rel
         if not fpath.exists():
             errors.append(f"missing file: {rel}")
             continue
@@ -213,21 +248,29 @@ def verify_taskset(
 
     expected_fp = manifest.get("condition_fingerprint_sha256")
     actual_fp = condition_fingerprint_sha256()
-    if actual_fp != expected_fp:
+    if expected_fp and actual_fp != expected_fp:
         errors.append(
             f"condition_fingerprint_sha256 mismatch: expected {expected_fp}, got {actual_fp}"
         )
 
+    enforce_balance = bool(manifest.get("enforce_split_balance", True))
+    expected_domains = set(manifest.get("per_domain_counts") or {})
     tasks_by_domain: dict[str, list[Task]] = {}
     actual_domain_counts: dict[str, int] = {}
     actual_splits: dict[str, dict[str, dict[str, int]]] = {}
-    for name in list_domains(root=root):
+    candidate_domains = list_domains(root=root)
+    if expected_domains and dom_root is None:
+        candidate_domains = [d for d in candidate_domains if d in expected_domains]
+    for name in candidate_domains:
+        if not (root / name / "tasks.jsonl").exists():
+            continue
         tasks = load_tasks(name, root=root)
         tasks_by_domain[name] = tasks
         actual_domain_counts[name] = len(tasks)
         splits = _domain_splits(tasks)
         actual_splits[name] = splits
-        errors.extend(_check_balance(name, splits))
+        if enforce_balance:
+            errors.extend(_check_balance(name, splits))
 
     if actual_domain_counts != manifest.get("per_domain_counts"):
         errors.append(
@@ -240,6 +283,16 @@ def verify_taskset(
 
     for d in find_duplicates(tasks_by_domain):
         errors.append(f"duplicate {d.reason} in {d.domain}: {list(d.task_ids)}")
+
+    # Optional replay check if manifest sets oracle_verified = true
+    if manifest.get("oracle_verified"):
+        from banglatau.oracle import run_oracle
+
+        for name in tasks_by_domain:
+            ores = run_oracle(name, root=root)
+            for r in ores:
+                if not r.ok:
+                    errors.append(f"oracle failed for {r.task_id}: {r.error}")
 
     return {
         "ok": not errors,

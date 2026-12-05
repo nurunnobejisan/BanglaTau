@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SCAN_ROOTS = (
     ROOT / "domains",
+    ROOT / "eval",
     ROOT / "train" / "domains",
     ROOT / "train" / "tasks",
 )

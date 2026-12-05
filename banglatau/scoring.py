@@ -22,14 +22,44 @@ from banglatau.realism.lexicon import LEXICON
 from banglatau.schema import Task
 
 __all__ = [
+    "MODEL_FAILURE_LABELS",
+    "QUARANTINE_FAULT_LABELS",
     "Episode",
     "ScoreResult",
     "ToolCall",
     "canonicalize_banglish_tokens",
     "failure_taxonomy",
+    "is_quarantined_trial",
     "match_required_outputs",
     "score_episode",
 ]
+
+QUARANTINE_FAULT_LABELS: frozenset[str] = frozenset(
+    {
+        "infra_error",
+        "infra_timeout",
+        "rate_limit",
+        "malformed_provider_json",
+        "simulator_stall",
+        "simulator_noncompliant",
+        "budget_abort",
+    }
+)
+
+MODEL_FAILURE_LABELS: frozenset[str] = frozenset(
+    {
+        "wrong_tool",
+        "wrong_args",
+        "policy_violation",
+        "hallucinated_number",
+        "missing_output",
+        "premature_end",
+        "language_mismatch",
+        "wrong_language",
+        "address_violation",
+        "step_limit",
+    }
+)
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
@@ -121,7 +151,9 @@ class Episode:
     hit_step_limit: bool = False
     budget_aborted: bool = False
     simulator_noncompliant: bool = False
+    simulator_stall: bool = False
     infra_error: bool = False
+    infra_fault_kind: str | None = None  # "infra_timeout" | "rate_limit" | "malformed_provider_json"
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")
@@ -247,14 +279,41 @@ def _script_matches(expected: str, reply: str) -> bool:
     return actual == expected
 
 
-def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
-    """Label *why* an episode failed (best-effort, rule-based).
+_HALLUCINATED_NUM_RE = re.compile(r"\b\d{3,}\b")
 
-    The labels are deliberately coarse; the paper spot-checks them against
-    human labels.  A passing episode gets no labels.
-    """
+
+def is_quarantined_trial(failure_labels: list[str] | set[str]) -> bool:
+    """Return True when an episode failed due to non-model infrastructure/simulator fault."""
+    return bool(set(failure_labels) & QUARANTINE_FAULT_LABELS)
+
+
+def _has_hallucinated_number(episode: Episode) -> bool:
+    """Detect numbers (>=3 digits) in agent reply absent from tool results, user text, or required outputs."""
+    norm_agent = _normalise(episode.agent_text())
+    spoken_nums = set(_HALLUCINATED_NUM_RE.findall(norm_agent))
+    if not spoken_nums:
+        return False
+    allowed_blob = " ".join(
+        [
+            _normalise(episode.user_text()),
+            *(_normalise(str(c.result or "")) for c in episode.tool_calls),
+            *(_normalise(str(c.args or "")) for c in episode.tool_calls),
+            *(_normalise(o) for o in episode.task.required_outputs),
+        ]
+    )
+    allowed_nums = set(_HALLUCINATED_NUM_RE.findall(allowed_blob))
+    return bool(spoken_nums - allowed_nums)
+
+
+def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
+    """Label *why* an episode failed, strictly separating quarantined faults from model errors."""
+    if episode.infra_fault_kind in {"infra_timeout", "malformed_provider_json"}:
+        return sorted({"infra_error", episode.infra_fault_kind})
     if episode.infra_error:
         return ["infra_error"]
+    if episode.simulator_stall:
+        return ["simulator_stall"]
+
     labels: list[str] = []
     agent_text = episode.agent_text()
     if agent_text and address_form_of(agent_text) == "tui":
@@ -265,6 +324,7 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
         and not _script_matches(episode.expected_script, agent_text)
     ):
         labels.append("wrong_language")
+        labels.append("language_mismatch")
     if episode.hit_step_limit:
         labels.append("step_limit")
     if episode.budget_aborted:
@@ -288,6 +348,8 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
             labels.append("premature_end")
     if not score.outputs_ok:
         labels.append("missing_output")
+        if _has_hallucinated_number(episode):
+            labels.append("hallucinated_number")
     if not episode.transcript:
         labels.append("premature_end")
     return sorted(set(labels))
@@ -324,5 +386,7 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
             ],
         },
     )
+    if episode.infra_fault_kind:
+        score.detail["infra_fault_kind"] = episode.infra_fault_kind
     score.failure_labels = failure_taxonomy(episode, score)
     return score
