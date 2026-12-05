@@ -10,17 +10,17 @@ smallest reference implementation.
    - Tools must be deterministic: no network, clock or randomness.
    - Provide both `description` and `description_bn` — C3 ablates schema language.
 3. **Write `policy.en.md` and `policy.bn.md`.** The agent must be able to solve tasks from these policies alone. Keep them consistent; contradictions make tasks unsolvable.
-4. **Write `tasks.jsonl`.** At least 50 tasks is the project target. Follow [the task authoring guide](task-authoring.md) and compute each `final_db_hash` by replaying golden actions.
+4. **Write `tasks.jsonl`.** Follow [the task authoring guide](task-authoring.md) and compute each `final_db_hash` by replaying golden actions.
 5. **Register the domain** in `banglatau.domains.DOMAINS` and add a row to the README domain table.
 6. **Add tests** under `tests/` covering every tool's happy path, policy boundary and error path.
 7. **Verify:**
 
 ```bash
-banglatau oracle --domain <name>
-banglatau oracle --all
-pytest -q
-ruff check .
-mypy banglatau
+uv run banglatau oracle --domain <name>
+uv run banglatau oracle --all
+uv run pytest -q
+uv run ruff check .
+uv run mypy banglatau
 ```
 
 ## Data statement

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "banglatau_version": "2.1.0",
+  "generated_from": "results/*.json (dry_run=false only)",
+  "entries": [],
+  "by_version": {},
+  "rejected": []
+}

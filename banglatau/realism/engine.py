@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import random
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from banglatau.realism.lexicon import LEXICON, variant_count, variants_for
@@ -45,10 +46,59 @@ _BANGLA_TO_ASCII = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _ASCII_TO_BANGLA = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
 # Address-form markers (Bangla script + romanized) ---------------------------
+# Markers are matched as *whole words* (see ``_ADDRESS_RES``), never as bare
+# substrings: ``tui`` must not fire inside "tuition"/"gratuity", ``tor`` inside
+# "operator"/"monitor", ``toke`` inside "token", nor ``তোর`` inside "তোরণ".
 ADDRESS_MARKERS: dict[str, tuple[str, ...]] = {
-    "tui": ("তুই", "তোর", "তোকে", "তুই ", "tui", "tor ", "toke"),
-    "tumi": ("তুমি", "তোমার", "তোমাকে", "tumi", "tomar", "tomake"),
-    "apni": ("আপনি", "আপনার", "আপনাকে", "apni", "apnar", "apnake"),
+    "tui": ("তুই", "তোর", "তোকে", "তোরা", "তোদের", "tui", "tuy", "tor", "toke"),
+    "tumi": (
+        "তুমি",
+        "তোমার",
+        "তোমাকে",
+        "তোমরা",
+        "তোমাদের",
+        "tumi",
+        "tumii",
+        "tmi",
+        "tomar",
+        "tmr",
+        "tomake",
+    ),
+    "apni": (
+        "আপনি",
+        "আপনার",
+        "আপনাকে",
+        "আপনারা",
+        "আপনাদের",
+        "apni",
+        "aphni",
+        "apnar",
+        "apnr",
+        "apnake",
+    ),
+}
+
+_BANGLA_LETTERS = "\u0980-\u09ff"
+# Bangla emphatic clitics that may attach to a pronoun (তুমিও, আপনিই).
+_BANGLA_CLITIC = "(?:ও|ই)?"
+
+
+def _marker_regex(markers: tuple[str, ...]) -> re.Pattern[str]:
+    alts = []
+    for marker in sorted(markers, key=len, reverse=True):
+        body = re.escape(marker)
+        if _BANGLA_RE.search(marker):
+            alts.append(
+                rf"(?<![{_BANGLA_LETTERS}A-Za-z0-9]){body}{_BANGLA_CLITIC}"
+                rf"(?![{_BANGLA_LETTERS}A-Za-z0-9])"
+            )
+        else:
+            alts.append(rf"(?<![{_BANGLA_LETTERS}A-Za-z0-9]){body}(?![{_BANGLA_LETTERS}A-Za-z0-9])")
+    return re.compile("|".join(alts), re.IGNORECASE)
+
+
+_ADDRESS_RES: dict[str, re.Pattern[str]] = {
+    form: _marker_regex(markers) for form, markers in ADDRESS_MARKERS.items()
 }
 
 
@@ -88,63 +138,84 @@ def detect_script(text: str) -> str:
     return "banglish" if _has_banglish_marker(text) else "english"
 
 
+# Romanised Bangla markers.  Matched as whole words so English look-alikes
+# ("Korea" vs ``kore``, "chain"/"chair" vs ``chai``, "aches" vs ``ache``,
+# "valor" vs ``valo``, "Kenosha" vs ``keno``) never make an English reply look
+# Banglish.  Words that take attested Banglish inflections list them explicitly;
+# stems that have no English collision keep prefix matching.
+_BANGLISH_WORDS = (
+    "ami",
+    "tumi",
+    "apni",
+    "tui",
+    "tk",
+    "apu",
+    "na",
+    "ki",
+    "din",
+    "bhai",
+    "vai",
+    "hobe",
+    "lagbe",
+    "hoye",
+    "geche",
+    "keno",
+    "kothay",
+    "kmn",
+    "kmon",
+    "bolchi",
+    "bolbo",
+    "taka",
+    "takay",
+    "takar",
+    "kore",
+    "korbo",
+    "korbe",
+    "korchi",
+    "korchen",
+    "korben",
+    "korlam",
+    "koren",
+    "chai",
+    "chaina",
+    "chaibo",
+    "ache",
+    "achen",
+    "achhe",
+    "achhen",
+    "valo",
+    "valobasha",
+)
+_BANGLISH_STEMS = ("kemon", "acha", "accha", "thik", "bhalo")
+_BANGLISH_MARKER_RE = re.compile(
+    r"(?<![a-z0-9])(?:"
+    + "|".join(re.escape(w) for w in sorted(_BANGLISH_WORDS, key=len, reverse=True))
+    + r")(?![a-z0-9])"
+    + "|"
+    + r"(?<![a-z0-9])(?:"
+    + "|".join(re.escape(s) for s in _BANGLISH_STEMS)
+    + r")"
+)
+
+
 def _has_banglish_marker(text: str) -> bool:
-    lowered = text.lower()
-    markers = (
-        " ami ",
-        " tumi ",
-        " apni ",
-        " tui ",
-        " kemon",
-        " kmn",
-        " taka",
-        " tk ",
-        " kore",
-        " korbo",
-        " lagbe",
-        " hobe",
-        " chai",
-        " bhai",
-        " apu ",
-        " na ",
-        " ki ",
-        " keno",
-        " kothay",
-        " acha",
-        " accha",
-        " thik",
-        " bhalo",
-        " valo",
-        " hoye",
-        " geche",
-        " ache",
-        " din ",
-        " bolchi",
-        " bolbo",
-    )
-    padded = f" {lowered} "
-    return any(m in padded for m in markers)
+    return _BANGLISH_MARKER_RE.search(text.lower()) is not None
 
 
 def address_form_of(text: str) -> str | None:
     """Return the address form used in ``text`` (strongest marker wins).
 
     ``তুই`` beats ``তুমি`` beats ``আপনি`` when several appear (an agent that
-    says তুই to a customer is the failure we care about most).
+    says তুই to a customer is the failure we care about most).  Markers are
+    matched as whole words (NFC-normalised, case-insensitive) so unrelated
+    words that merely contain a marker ("tuition", "operator", "token") do not
+    count.
     """
-    lowered = f" {text.lower()} "
-    found = []
+    normalised = unicodedata.normalize("NFC", text)
     for form in ("tui", "tumi", "apni"):
-        for marker in ADDRESS_MARKERS[form]:
-            if marker in lowered or marker in text:
-                found.append(form)
-                break
-    if not found:
-        return None
-    for form in ("tui", "tumi", "apni"):
-        if form in found:
+        if _ADDRESS_RES[form].search(normalised):
             return form
-    return None  # pragma: no cover - unreachable
+    return None
 
 
 def bangla_digits(text: str) -> str:

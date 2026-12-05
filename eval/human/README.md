@@ -1,4 +1,7 @@
 # Human validation kit
 
-Rating sheet (CSV) for native speakers to rate simulated dialogue naturalness (1-5) and Banglish authenticity.
-See docs/evaluation.md.
+Stratified blind rating sheets (CSV/JSONL) for native Bangla speakers to rate
+task success, Code-Mixing Index (CMI), `তুই`/`তুমি`/`আপনি` register fidelity,
+and first critical error attribution.
+
+See [docs/index.md](../../docs/index.md).

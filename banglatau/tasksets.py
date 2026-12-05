@@ -166,7 +166,16 @@ def build_manifest(
 
 
 def _manifest_path(version: str) -> Path:
-    return Path(__file__).resolve().parent / "tasksets" / version / "manifest.json"
+    from banglatau.paths import repo_root
+
+    ver = version.removeprefix("eval/")
+    pkg_path = Path(__file__).resolve().parent / "tasksets" / ver / "manifest.json"
+    if pkg_path.exists():
+        return pkg_path
+    eval_path = repo_root() / "eval" / ver / "manifest.json"
+    if eval_path.exists():
+        return eval_path
+    return pkg_path
 
 
 def load_manifest(version: str = "v1.0", *, manifest_file: Path | None = None) -> dict[str, Any]:

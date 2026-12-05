@@ -18,13 +18,13 @@ We provide the only executable, policy-bound benchmark for Bangla/LLM agents —
 **Quickstart:**
 ```bash
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
-uv venv --python 3.12 .venv && uv pip install -e ".[dev]"
+uv sync --python 3.12 --extra dev
 uv run banglatau oracle --all
 ```
 
 **Demo:** a leaderboard screenshot will be added here once the first validated run lands.
 
-**Example result:** oracle replay passes **192/192** tasks locally (one unique scenario per task across C0–C3). Model scores: **not measured yet**.
+**Example result:** oracle replay passes **192/192** tasks locally (taskset `v1.0`, one unique scenario per task across C0–C3 = `768` episodes per trial). Model scores: **not measured yet**.
 
 ## Why BanglaTau?
 
@@ -39,28 +39,32 @@ uv run banglatau oracle --all
 Build it yourself:
 
 ```bash
-banglatau leaderboard build          # -> leaderboard/site/index.html
+uv run banglatau leaderboard build   # -> results/leaderboard.json, results/LEADERBOARD.md, leaderboard/site/index.html
 ```
 
-Live site (once published): `https://nurunnobejisan.github.io/BanglaTau/`
+Only real runs count: result files with `dry_run: true` (including every `mock/*` agent or user) and files with missing or mismatched provenance are excluded.
+
+Live site (once GitHub Pages is enabled and the first real results land): `https://nurunnobejisan.github.io/BanglaTau/`
 
 ## Quickstart — run one task in 3 commands
 
 ```bash
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
-uv venv --python 3.12 .venv && uv pip install -e ".[dev]"
+uv sync --python 3.12 --extra dev
 uv run banglatau oracle --all        # verify every task is solvable
 ```
+
+The LiteLLM extra (needed for hosted-model runs) is `uv sync --python 3.12 --extra dev --extra litellm`.
 
 Run a full episode offline (no API keys, deterministic mocks):
 
 ```bash
 uv run banglatau run --domain mfs --agent mock/perfect --user mock/user \
-  --condition banglish-user --trials 4 --dry-run --out results/mock-mfs.json
-uv run banglatau score results/mock-mfs.json
+  --condition banglish-user --trials 4 --dry-run --out /tmp/mock-mfs.json
+uv run banglatau score /tmp/mock-mfs.json
 ```
 
-Run against real models (LiteLLM ids; costs are metered against `BANGLATAU_BUDGET_USD`):
+Run against real models (LiteLLM ids; costs are metered against `BANGLATAU_BUDGET_USD`; see [docs/models.md](docs/models.md)):
 
 ```bash
 uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model> \
@@ -77,7 +81,7 @@ BANGLATAU_OLLAMA_NUM_CTX=16384 uv run banglatau run --domain mfs \
 
 ### Docker
 
-Build the image and verify the frozen v1.0 taskset (no API keys baked in):
+Build the image and verify the frozen `v1.0` taskset (no API keys baked in):
 
 ```bash
 docker build -t banglatau:v1.0 .
@@ -99,6 +103,18 @@ docker run --rm \
 All brands, people, accounts and transactions are **synthetic and fictional**.
 Phone numbers use the reserved fake pattern **`01000000xxx`** — see
 [Data statement](#ethics--data-statement).
+
+Task counts below are computed directly from the frozen `domains/*/tasks.jsonl` (taskset **v1.0**, verified by `uv run banglatau verify-taskset v1.0`):
+
+| Domain | Fictional brand | Tasks | `easy` | `hard` | `refusal` | `bangla` / `mixed` |
+|---|---|---:|---:|---:|---:|---:|
+| `mfs` | **Shapla Pay** (mobile wallet) | 60 | 37 | 15 | 8 | 30 / 30 |
+| `fcommerce` | **KenaBazaar** (Facebook-page shop) | 54 | 34 | 11 | 9 | 27 / 27 |
+| `bank` | **Kodom Bank PLC** | 43 | 28 | 11 | 4 | 22 / 21 |
+| `telecom` | **Megh Telecom** | 35 | 22 | 9 | 4 | 18 / 17 |
+| **Total** | | **192** | **121** | **46** | **25** | **97 / 95** |
+
+Each task is run under all four conditions C0–C3, so one full pass over the taskset is 192 × 4 = **768 episodes per trial** (`pass^k` over *k* trials multiplies this by *k*).
 
 | Domain | Fictional brand | Example tasks | Key policy traps |
 |---|---|---|---|
@@ -131,15 +147,15 @@ flowchart LR
 
 ## Dataset Schema (`tasks.jsonl`)
 
-Each task in `domains/<domain>/tasks.jsonl` is validated by Pydantic (`banglatau/schema.py`) and verified by `banglatau oracle --all`:
+Each task in `domains/<domain>/tasks.jsonl` is validated by Pydantic (`banglatau/schema.py`) and verified by `uv run banglatau oracle --all`:
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | `str` | Unique identifier matching `^[a-z]+-\d{4,}$` (e.g. `mfs-0042`) |
+| `id` | `str` | Unique identifier matching `^[a-z_]+-\d{4,}$` (e.g. `mfs-0042`) |
 | `domain` | `str` | Domain name (`mfs`, `fcommerce`, `bank`, `telecom`) |
 | `user` | `TaskUser` | `persona`, `address_form` (`tui`/`tumi`/`apni`), `script` (`bangla`/`mixed`), `noise` (`low`/`med`/`high`), `instructions`, `known_info` |
 | `expected_actions` | `list[ExpectedAction]` | Golden tool calls (`{"tool": ..., "args": {...}}`) replayed by the oracle |
-| `required_outputs` | `list[str]` | Required facts/phrases that must be communicated to the user |
+| `required_outputs` | `list[str]` | Required facts/phrases that must be communicated to the user (`a\|\|b` lists alternatives). Matching is case-, Unicode- (NFKC), whitespace-, digit-, grouping-, currency-, and Banglish-lexicon-variant insensitive, while preserving strict numeric boundaries (`500` ≠ `1500`) |
 | `forbidden_actions` | `list[str]` | Policy-violating tool names that trigger hard failure |
 | `final_db_hash` | `str` | Expected `sha256:<64-hex>` canonical hash of the final DB state |
 | `difficulty` | `str` | `easy`, `hard`, or `refusal` |
@@ -150,12 +166,13 @@ Each task in `domains/<domain>/tasks.jsonl` is validated by Pydantic (`banglatau
 BanglaTau/
 ├── banglatau/              # Core benchmark package (runner, realism engine, CMI, scorer, CLI)
 ├── domains/                # 4 synthetic domains: bank, fcommerce, mfs, telecom (db.json, tools.py, policies, tasks.jsonl)
-├── eval/                   # Frozen v1.0 taskset manifest and verification helpers
+├── eval/v1.0/              # Frozen v1.0 taskset manifest and SHA256SUMS.txt
+├── leaderboard/            # Static leaderboard data + HTML site generated from real runs
 ├── train/                  # BanglaTau-Train (v2.1.0): 2,560 decontaminated tasks across 4 in-domain + 3 OOD domains
-├── docs/                   # Conditions, task authoring, adding a domain, model guide
+├── docs/                   # Conditions, task authoring, adding a domain, model guide, release notes
 ├── scripts/                # Task generators, check_blocklist.py, and scripts/train/ SFT/DPO/GRPO utilities
-├── results/                # Evaluation outputs (gitignored except .gitkeep)
-├── tests/                  # Pytest suite (350+ CPU tests, >=85% coverage gate)
+├── results/                # Evaluation outputs (results/*.json gitignored; LEADERBOARD.md tracked)
+├── tests/                  # Pytest suite (CPU tests, >=85% coverage gate)
 ├── .env.example            # Safe template for LiteLLM keys, Ollama num_ctx, and budget guards
 └── pyproject.toml          # Hatchling build, Ruff, Mypy, and Pytest config
 ```
@@ -164,15 +181,15 @@ BanglaTau/
 
 - **Task reward (primary):** `1` iff (a) the final database hashes to the task's `final_db_hash`, (b) every `required_outputs` phrase was actually communicated to the user, and (c) no `forbidden_actions` were triggered.
 - **pass^k:** probability that all *k* independent trials succeed (τ-bench), reported for k = 1…4.
-- **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer), and **numeral/currency consistency** (১২৩ vs 123, ৳/Tk/taka). LLM judge only as fallback, calibrated against human labels.
-- **Failure taxonomy:** wrong tool · wrong args · policy violation · hallucinated fee/number · premature end · language mismatch.
+- **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer; markers are matched as whole words, so "tuition" or "operator" never read as `tui`), and **numeral consistency** (no single token mixes Bangla and ASCII digits).
+- **Failure taxonomy:** `wrong_tool` · `wrong_args` · `policy_violation` · `missing_output` · `premature_end` · `wrong_language` · `address_violation` · `step_limit` · `budget_abort` · `simulator_noncompliant` · `infra_error`.
 
 ## How to contribute
 
 Contributions are warmly welcomed! Check out our **[open `good first issue` list](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue)** (including #33 *Leaderboard: first model runs*, #18 *Maintain fictional brand web-check log and blocklist*, #16 *Translate a docs page*, #15 *Write 5 tasks for a domain*, and #14 *Add 10 spelling variants*).
 
 - **Add a model** → put its LiteLLM id in [`docs/models.md`](docs/models.md), run it under each condition, and open a [model results issue](.github/ISSUE_TEMPLATE/model-results.md) with your `results/*.json`.
-- **Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `banglatau oracle --all` — CI enforces it.
+- **Add tasks** → read the [task authoring guide](docs/task-authoring.md), then either hand-write JSONL lines or copy a template in [`scripts/`](scripts/). Every task must pass `uv run banglatau oracle --all` — CI enforces it. The shipped taskset **v1.0 is frozen**: changing it fails `uv run banglatau verify-taskset v1.0`.
 - **Add a domain** → copy `domains/mfs/`, swap in `db.json` + `tools.py` + `policy.{en,bn}.md`, generate ≥ 50 tasks. Full checklist in [domain checklist](docs/adding-a-domain.md).
 - **Add spelling variants** → append to the lexicon in [`banglatau/realism/lexicon.py`](banglatau/realism/lexicon.py).
 
@@ -211,13 +228,13 @@ Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan)
 - **TauIndianBankBench** (Adhikary & Devadiga, 2026; [arXiv:2610.30161](https://arxiv.org/abs/2610.30161)) — procedure-aware Indian retail banking; checks required steps, not just end state.
 - **HANDBOOK.md** (Panavas et al., 2026; [arXiv:2607.25398](https://arxiv.org/abs/2607.25398)) — 65 tasks governed by 20–124-page SOPs, fully deterministic rubrics.
 - **BanglaTOD** (Lamia et al., 2026; [arXiv:2610.18060](https://arxiv.org/abs/2610.18060)) — 209 tri-lingual task-oriented dialogues with intent/slot labels: a dialogue-understanding corpus, **not** an executable agent benchmark.
-- **Jontro 2.0** ([github](https://github.com/abubakarsiddik31/jontro) · [HF](https://huggingface.co/abubakar-siddik/Jontro)) — 2,000 multi-turn Bangla/Banglish conversations over 16 domains with tui/tumi/apni registers, scored against gold trajectories. It has **no policy documents the agent must obey, no final-DB-state reward, no pass^k, no language-condition ablation, no language-fidelity metrics** — and its own authors note its Banglish is far more orthographically regular than real Banglish. Training/eval corpus, not a policy-bound executable benchmark.
+- **Jontro 2.0** ([github](https://github.com/abubakarsiddik31/jontro) · [HF](https://huggingface.co/abubakar-siddik/Jontro)) — 2,000 multi-turn Bangla/Banglish conversations over 16 domains with tui/tumi/apni registers, scored against gold trajectories.
 
 Full discussion: [paper/](paper/) and [documentation index](docs/index.md).
 
 ## Ethics & data statement
 
-- **Everything is synthetic.** No real company, brand, client, employer code, customer conversation, bank/telco/MFS policy, or real person appears in this repository. All four brands are fictional; all names are generated; all phone numbers use the reserved fake range `01000000xxx`; all balances, transactions and NID fragments are invented.
+- **Everything is synthetic.** No real company, brand, client, employer code, customer conversation, bank/telco/MFS policy, or real person appears in this repository. All brands are fictional; all names are generated; all phone numbers use the reserved fake range `01000000xxx`; all balances, transactions and NID fragments are invented.
 - **No personal data.** The NID “last 4 digits” fields are fabricated four-digit strings, not data about anyone.
 - **Intended use:** research on multilingual agent evaluation and safety. **Not intended for** training customer-service systems on the fictional policies, or for claiming real-world Bangladeshi company behavior.
 - **Honest reporting:** figures are generated from `results/` by scripts; placeholder outputs are explicitly marked *“no results yet”*. The repository contains no fabricated benchmark numbers.

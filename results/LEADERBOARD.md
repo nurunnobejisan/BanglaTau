@@ -6,5 +6,5 @@ dry runs and mock agents are excluded. See [docs/leaderboard.md](../docs/leaderb
 for the submission process.
 
 > **No verified results yet.** The leaderboard is populated by real run
-> files in `results/`; nothing here is hand-typed. Run `banglatau run`
-> with a model you have access to, then `banglatau leaderboard build`.
+> files in `results/`; nothing here is hand-typed. Run `uv run banglatau run`
+> with a model you have access to, then `uv run banglatau leaderboard build`.
