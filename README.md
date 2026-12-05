@@ -167,6 +167,17 @@ BanglaTau/
 - **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer), and **numeral/currency consistency** (১২৩ vs 123, ৳/Tk/taka). LLM judge only as fallback, calibrated against human labels.
 - **Failure taxonomy:** wrong tool · wrong args · policy violation · hallucinated fee/number · premature end · language mismatch.
 
+## Human validation & versioned held-out set (v5.1.0)
+
+BanglaTau's automatic metrics are grounded in human judgment before any domain expansion or training work:
+
+- **[`docs/ANNOTATION_GUIDE.md`](docs/ANNOTATION_GUIDE.md)** — reproducible scoring rubrics with concrete Bangla/Banglish anchor examples across four dimensions: `language_quality` (1–5), `register_appropriateness` (1–5), `policy_compliance` (Pass/Fail + reason), and `task_success` (Pass/Fail + reason).
+- **[`docs/HUMAN_VALIDATION_REPORT.md`](docs/HUMAN_VALIDATION_REPORT.md)** — inter-annotator agreement (Cohen's kappa, Krippendorff's alpha) and human-vs-automated alignment (confusion matrices, precision/recall, false-positive/false-negative rates by domain and C0–C3), plus a trajectory-backed error taxonomy.
+- **[`results/audits/cmi_gold_validation.json`](results/audits/cmi_gold_validation.json)** — CMI tagger precision/recall/F1 and confusion matrix evaluated against the frozen `tests/data/cmi_gold.jsonl` gold set.
+- **[`configs/heldout_v5.1.json`](configs/heldout_v5.1.json)** and **`data/heldout/v5.1.0/manifest.json`** — the versioned held-out evaluation set (`v5.1.0-heldout`), disjoint from the human-inspected dev-cal slice, with SHA-256 checksums of every task file and `tuned_on_baseline_models: false`.
+
+See the milestone: `feat/v5.1-human-validated-eval`.
+
 ## How to contribute
 
 Contributions are warmly welcomed! Check out our **[open `good first issue` list](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue)** (including #33 *Leaderboard: first model runs*, #18 *Maintain fictional brand web-check log and blocklist*, #16 *Translate a docs page*, #15 *Write 5 tasks for a domain*, and #14 *Add 10 spelling variants*).

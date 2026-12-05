@@ -1,0 +1,416 @@
+{
+  "version": "v5.1.0-heldout",
+  "created": "2026-12-04T18:45:29.128316+00:00",
+  "total_heldout_tasks": 96,
+  "per_domain_counts": {
+    "bank": 19,
+    "fcommerce": 30,
+    "mfs": 36,
+    "telecom": 11
+  },
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "tuned_on_baseline_models": false,
+  "dev_cal_overlap": 0,
+  "disjointness_proof": "dev_cal ∩ heldout = ∅",
+  "tasks": [
+    {
+      "id": "bank-0001",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0002",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0003",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0006",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0007",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0008",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0009",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0015",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0016",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0017",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0018",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0020",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0035",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0045",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0046",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0054",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0055",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0065",
+      "domain": "bank"
+    },
+    {
+      "id": "bank-0066",
+      "domain": "bank"
+    },
+    {
+      "id": "fcommerce-0003",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0004",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0005",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0006",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0008",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0009",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0013",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0015",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0017",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0019",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0024",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0026",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0027",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0030",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0032",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0034",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0040",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0041",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0043",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0045",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0046",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0047",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0048",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0049",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0059",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0062",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0066",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0067",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0079",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "fcommerce-0083",
+      "domain": "fcommerce"
+    },
+    {
+      "id": "mfs-0002",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0003",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0004",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0005",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0009",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0010",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0014",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0015",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0016",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0017",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0018",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0022",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0025",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0026",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0027",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0029",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0031",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0037",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0039",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0042",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0043",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0044",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0045",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0046",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0049",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0056",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0060",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0061",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0065",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0066",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0067",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0069",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0070",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0072",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0073",
+      "domain": "mfs"
+    },
+    {
+      "id": "mfs-0075",
+      "domain": "mfs"
+    },
+    {
+      "id": "telecom-0007",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0010",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0012",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0017",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0020",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0021",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0031",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0032",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0039",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0045",
+      "domain": "telecom"
+    },
+    {
+      "id": "telecom-0047",
+      "domain": "telecom"
+    }
+  ],
+  "file_checksums": {
+    "domains/bank/tasks.jsonl": "f1c10cea07d5dd40fc0f43d993a1951744079d1cc00d6f77d7dfcef969bc9ba0",
+    "domains/fcommerce/tasks.jsonl": "25d608ef20b7321cc5fc947a3723ed0f03c0d6f22e1b845df075f0cd4cd41cee",
+    "domains/mfs/tasks.jsonl": "1115d5419904c0f1982e3fd2974fb21430e6ccc6c2f676deb35b067eb09efc1c",
+    "domains/telecom/tasks.jsonl": "3107676632fe91a65ed3d85b9d26e4b0e7681885859debace431cf6df8c09bde"
+  },
+  "judges_py": {
+    "present": false,
+    "note": "source file not present in repository (only stale __pycache__); checksum unavailable"
+  }
+}

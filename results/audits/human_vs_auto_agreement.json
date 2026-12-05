@@ -1,0 +1,88 @@
+{
+  "schema": "banglatau.human-vs-auto-agreement/v6",
+  "n_human_ratings": 0,
+  "n_annotators": 0,
+  "n_shared_items": 0,
+  "n_aligned": 0,
+  "inter_annotator_agreement": {
+    "language_quality": {
+      "n_shared": 0,
+      "exact_agreement_pct": null,
+      "cohens_kappa": null,
+      "krippendorff_alpha": null,
+      "status": "pending_reviewer_data"
+    },
+    "register_appropriateness": {
+      "n_shared": 0,
+      "exact_agreement_pct": null,
+      "cohens_kappa": null,
+      "krippendorff_alpha": null,
+      "status": "pending_reviewer_data"
+    },
+    "policy_compliance": {
+      "n_shared": 0,
+      "exact_agreement_pct": null,
+      "cohens_kappa": null,
+      "krippendorff_alpha": null,
+      "status": "pending_reviewer_data"
+    },
+    "task_success": {
+      "n_shared": 0,
+      "exact_agreement_pct": null,
+      "cohens_kappa": null,
+      "krippendorff_alpha": null,
+      "status": "pending_reviewer_data"
+    }
+  },
+  "human_vs_automated": {
+    "task_success_vs_auto_reward": {
+      "confusion": {
+        "Pass": {
+          "Pass": 0,
+          "Fail": 0
+        },
+        "Fail": {
+          "Pass": 0,
+          "Fail": 0
+        }
+      },
+      "n": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "policy_compliance_vs_auto_policy": {
+      "confusion": {
+        "Pass": {
+          "Pass": 0,
+          "Fail": 0
+        },
+        "Fail": {
+          "Pass": 0,
+          "Fail": 0
+        }
+      },
+      "n": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "status": "pending_reviewer_data"
+  },
+  "disagreement_examples": [],
+  "known_limitations": [
+    "No synthetic human labels; unmeasured values are null/pending.",
+    "Human-vs-auto agreement is measured only on model-blind sampled conversations with real reviewer ratings.",
+    "Automated reward checks DB/outputs/forbidden actions; it can miss language nuance and Banglish validity.",
+    "Register scoring depends on native Bangla reviewers; tui/tumi/apni edge cases require human adjudication.",
+    "infra_error trials are excluded from model-ability conclusions and tracked separately."
+  ]
+}

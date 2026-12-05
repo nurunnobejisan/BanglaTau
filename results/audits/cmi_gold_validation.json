@@ -1,0 +1,85 @@
+{
+  "gold_file": "/Users/jisanjomadder/.gemini/antigravity/scratch/BanglaTau/tests/data/cmi_gold.jsonl",
+  "gold_sha256": "849572c135ed57c89898387ac57c817df8564fcd6037e453a7aee48197e4fdbb",
+  "tagger_version": "banglatau.cmi.tag_tokens",
+  "n_tokens": 503,
+  "token_accuracy": 0.9682,
+  "macro_precision": 0.9642,
+  "macro_recall": 0.9756,
+  "macro_f1": 0.9699,
+  "per_tag": {
+    "bn": {
+      "precision": 0.9731,
+      "recall": 0.9559,
+      "f1": 0.9644,
+      "support": 227
+    },
+    "en": {
+      "precision": 0.9552,
+      "recall": 0.9953,
+      "f1": 0.9748,
+      "support": 214
+    },
+    "ne": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "support": 19
+    },
+    "univ": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "support": 35
+    },
+    "unk": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "support": 8
+    }
+  },
+  "confusion_matrix": {
+    "bn": {
+      "bn": 217,
+      "en": 10,
+      "ne": 0,
+      "univ": 0,
+      "unk": 0
+    },
+    "en": {
+      "bn": 1,
+      "en": 213,
+      "ne": 0,
+      "univ": 0,
+      "unk": 0
+    },
+    "ne": {
+      "bn": 0,
+      "en": 0,
+      "ne": 19,
+      "univ": 0,
+      "unk": 0
+    },
+    "univ": {
+      "bn": 0,
+      "en": 0,
+      "ne": 0,
+      "univ": 35,
+      "unk": 0
+    },
+    "unk": {
+      "bn": 5,
+      "en": 0,
+      "ne": 0,
+      "univ": 0,
+      "unk": 3
+    }
+  },
+  "n_total_rows": 60,
+  "n_reviewed_rows": 0,
+  "unreviewed_count": 60,
+  "human_review_status": "provisional_unreviewed",
+  "metrics_are_provisional": true,
+  "synthetic_human_labels": false
+}
