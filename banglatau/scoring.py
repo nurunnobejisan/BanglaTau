@@ -76,6 +76,7 @@ class Episode:
     final_db: dict[str, Any] = field(default_factory=dict)
     user_tool_calls: list[ToolCall] = field(default_factory=list)
     final_user_state: dict[str, Any] | None = None
+    vision_skipped: bool = False
     expected_script: str | None = None
     hit_step_limit: bool = False
     budget_aborted: bool = False
@@ -317,6 +318,10 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
     if is_dual:
         detail["dual_control"] = True
         detail["user_tool_calls"] = [c.name for c in episode.user_tool_calls]
+    if task.attachments:
+        detail["attachments"] = [a.path for a in task.attachments]
+    if episode.vision_skipped:
+        detail["vision_skipped"] = True
     if episode.infra_error and episode.infra_reason:
         detail["quarantine_reason"] = episode.infra_reason
     score = ScoreResult(

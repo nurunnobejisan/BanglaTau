@@ -50,6 +50,8 @@ class Condition:
             "C4": "C4 · Bangla tool schemas only",
             "C5": "C5 · Code-switch-heavy user",
             "C6": "C6 · ASR-noisy Bangla user",
+            "C7": "C7 · Multimodal vision receipt/label",
+            "C8": "C8 · Spoken Bangla voice audio",
         }[self.id]
 
     @property
@@ -62,6 +64,8 @@ class Condition:
             "C4": "C4 · শুধু বাংলা টুল স্কিমা",
             "C5": "C5 · অতি-মিশ্র কোড-সুইচ",
             "C6": "C6 · ভয়েস-টু-টেক্সট (ASR) নয়েজ",
+            "C7": "C7 · মাল্টিমোডাল ছবি/রসিদ",
+            "C8": "C8 · কথ্য বাংলা অডিও",
         }[self.id]
 
 
@@ -130,6 +134,23 @@ EXTENDED_CONDITIONS: dict[str, Condition] = {
         tool_desc_lang="en",
         bn_user_noise="asr",
     ),
+    "C7": Condition(
+        id="C7",
+        key="vision-multimodal",
+        user_dialogue="bangla",
+        user_scripts=("bangla", "mixed"),
+        policy_lang="en",
+        tool_desc_lang="en",
+    ),
+    "C8": Condition(
+        id="C8",
+        key="voice-spoken-bangla",
+        user_dialogue="bangla",
+        user_scripts=("bangla", "mixed"),
+        policy_lang="en",
+        tool_desc_lang="en",
+        bn_user_noise="asr",
+    ),
 }
 
 _ALL_CONDITIONS: dict[str, Condition] = {**CONDITIONS, **EXTENDED_CONDITIONS}
@@ -149,6 +170,8 @@ _ALIASES["english"] = "C0"
 _ALIASES["bn-tools"] = "C4"
 _ALIASES["code-switch"] = "C5"
 _ALIASES["asr"] = "C6"
+_ALIASES["vision"] = "C7"
+_ALIASES["voice"] = "C8"
 
 
 def get_condition(name: str) -> Condition:

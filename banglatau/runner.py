@@ -374,6 +374,17 @@ def run_episode(
         simulator.user_tools = domain.user_tools
     simulator.reset(task, profile)
 
+    vision_skipped = False
+    if task.attachments:
+        model_id = str(getattr(getattr(agent, "model", None), "model_id", "")).lower()
+        supports_vision = bool(
+            getattr(agent, "supports_vision", False)
+            or isinstance(agent, MockAgent)
+            or any(tag in model_id for tag in ("vl", "vision", "llava", "4o", "gemini", "claude-3"))
+        )
+        if not supports_vision:
+            vision_skipped = True
+
     agent_cost_seen = float(
         getattr(
             getattr(getattr(agent, "model", None), "inner", getattr(agent, "model", None)),
@@ -531,6 +542,7 @@ def run_episode(
         final_db=db,
         user_tool_calls=user_tool_log,
         final_user_state=user_state,
+        vision_skipped=vision_skipped,
         expected_script=profile.script,
         hit_step_limit=hit_step_limit,
     )

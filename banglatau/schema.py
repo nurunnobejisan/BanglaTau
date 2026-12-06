@@ -19,6 +19,7 @@ from banglatau.paths import domains_dir
 
 __all__ = [
     "AddressForm",
+    "Attachment",
     "Difficulty",
     "ExpectedAction",
     "Script",
@@ -64,6 +65,16 @@ class ExpectedAction(BaseModel):
     model_config = {"extra": "forbid"}
 
 
+class Attachment(BaseModel):
+    """Deterministic multimodal artifact attached to a user turn (v4.0)."""
+
+    path: str
+    mime_type: str = "image/png"
+    sha256: str = ""
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    model_config = {"extra": "forbid"}
+
+
 class Task(BaseModel):
     """A single benchmark task (one user goal + ground truth)."""
 
@@ -81,6 +92,7 @@ class Task(BaseModel):
     user_device_state: dict[str, Any] | None = None
     safety_category: str | None = None
     is_benign_lookalike: bool = False
+    attachments: list[Attachment] = Field(default_factory=list)
     model_config = {"extra": "forbid"}
 
     @field_validator("id")

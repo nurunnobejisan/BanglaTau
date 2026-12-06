@@ -42,6 +42,18 @@ dependencies = [
 
 [project.optional-dependencies]
 litellm = ["litellm>=1.40"]
+vision = ["pillow>=10.0"]
+voice = ["numpy>=1.26", "soundfile>=0.12"]
+mcp = ["mcp>=1.0"]
+rl = ["gymnasium>=0.29"]
+all = [
+  "litellm>=1.40",
+  "pillow>=10.0",
+  "numpy>=1.26",
+  "soundfile>=0.12",
+  "mcp>=1.0",
+  "gymnasium>=0.29",
+]
 # Heavy training stack. NEVER part of the default/dev install, so CI and
 # `uv pip install -e ".[dev]"` stay CPU-only and GPU-free.
 train = [

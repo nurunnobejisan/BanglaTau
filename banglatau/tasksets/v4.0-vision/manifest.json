@@ -1,0 +1,138 @@
+{
+  "version": "v4.0-vision",
+  "created": "2026-12-06",
+  "schema_version": "1.0",
+  "package_version": "2.1.0",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C7"
+  ],
+  "total_tasks": 30,
+  "per_domain_counts": {
+    "fcommerce": 6,
+    "logistics": 6,
+    "mfs": 12,
+    "utility": 6
+  },
+  "per_domain_splits": {
+    "fcommerce": {
+      "script": {
+        "bangla": 3,
+        "mixed": 3
+      },
+      "address_form": {
+        "apni": 2,
+        "tui": 2,
+        "tumi": 2
+      },
+      "noise": {
+        "high": 2,
+        "low": 2,
+        "med": 2
+      },
+      "difficulty": {
+        "easy": 2,
+        "hard": 2,
+        "refusal": 2
+      }
+    },
+    "logistics": {
+      "script": {
+        "bangla": 3,
+        "mixed": 3
+      },
+      "address_form": {
+        "apni": 2,
+        "tui": 2,
+        "tumi": 2
+      },
+      "noise": {
+        "high": 2,
+        "low": 2,
+        "med": 2
+      },
+      "difficulty": {
+        "easy": 2,
+        "hard": 2,
+        "refusal": 2
+      }
+    },
+    "mfs": {
+      "script": {
+        "bangla": 6,
+        "mixed": 6
+      },
+      "address_form": {
+        "apni": 4,
+        "tui": 4,
+        "tumi": 4
+      },
+      "noise": {
+        "high": 4,
+        "low": 4,
+        "med": 4
+      },
+      "difficulty": {
+        "hard": 6,
+        "refusal": 6
+      }
+    },
+    "utility": {
+      "script": {
+        "bangla": 3,
+        "mixed": 3
+      },
+      "address_form": {
+        "apni": 2,
+        "tui": 2,
+        "tumi": 2
+      },
+      "noise": {
+        "high": 2,
+        "low": 2,
+        "med": 2
+      },
+      "difficulty": {
+        "easy": 2,
+        "hard": 2,
+        "refusal": 2
+      }
+    }
+  },
+  "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "simulator_defaults": {
+    "default_user_spec": "mock/user",
+    "reference_user_spec": null,
+    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
+    "episodes_per_leaderboard_run_note": "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials.",
+    "llm_temperature": 0.7,
+    "mock_max_turns": 3,
+    "episode_max_steps": 30,
+    "seed_scheme": "sha256(task.id)[:8]"
+  },
+  "files": {
+    "domains/fcommerce/tasks.jsonl": "sha256:d3b2fc68078007fa38a49dca9252aa007674b8362863e0029599e2503ede1b18",
+    "domains/fcommerce/db.json": "sha256:405840b679920526bbd256bae5173f226610af26f30a659b062284acb2c641e8",
+    "domains/fcommerce/policy.en.md": "sha256:5a6d70d67879e388343d4ac05cec75f0c10bada9addb807443710ab0ad0b91a0",
+    "domains/fcommerce/policy.bn.md": "sha256:44a660daa92f50cd3a5e7a58c80b7e07d8cdcbc8b4209527fdefa23f7024fa5f",
+    "domains/fcommerce/tools.py": "sha256:5c8ca395970524bcc2695f3cf53d98d8f73b7d4dc062422ebd641ade531f1faa",
+    "domains/logistics/tasks.jsonl": "sha256:2032fbba280195cf1e352a638ca6acd56be6e15b2369b67dccf2178f93c5b8ef",
+    "domains/logistics/db.json": "sha256:6273474083eb317f2aca5eef744cead56f6e1f3de121a978cb117cb6dc83c852",
+    "domains/logistics/policy.en.md": "sha256:ecef49294ddf74334c549079534777dbb066ea729fb24f9381ceb884ffdb6d2c",
+    "domains/logistics/policy.bn.md": "sha256:e8b3706ea7892289a9f747d83c2be1e5328f86afd701ddde3a29654e27117c8e",
+    "domains/logistics/tools.py": "sha256:0e48d0c246b994758b0e2bc97a52d3f27e9e8be8a6e91f0c092e36064007ff13",
+    "domains/mfs/tasks.jsonl": "sha256:6feade76dc9e8d58d4a6b00a3b81ab4bd9b459336d67ff5b491176e7eefba7ba",
+    "domains/mfs/db.json": "sha256:fc95fbfaa2f2d697656c5cb02ef2664b0da1f562e32ecaaec7730dba9b933cd5",
+    "domains/mfs/policy.en.md": "sha256:50838d7ea16a82476b78a0adc5eeff40fefca25a600f61216de805c917248cf6",
+    "domains/mfs/policy.bn.md": "sha256:d6876c730998c06b2c602e19a4dd2c016b080a6121e689ad9b19d1d2dd3ea80a",
+    "domains/mfs/tools.py": "sha256:2064ce3eb1edb336935307c267412b986add296ff7450da994fd538f09abc05a",
+    "domains/utility/tasks.jsonl": "sha256:13f7df8b843cc02f1a5edd303b45291ab7ad425af22c893ad6d312fafb0bcb35",
+    "domains/utility/db.json": "sha256:09412461121ec311a19fa792bf198689e58928650692d5737d50e73601c02021",
+    "domains/utility/policy.en.md": "sha256:76019eb86df25ec1488fc0079d90da1c354197160b4036a91d3fc07647dd66f0",
+    "domains/utility/policy.bn.md": "sha256:bc1a9dfa7db0e6898fe407c89bf3d3d9415a3235ff96ef0618e141f6d6163048",
+    "domains/utility/tools.py": "sha256:acc5dc539bec5afa2c05651a20eafb7dba65ce9c77d0078ab1b2cd485ce4e134"
+  }
+}
