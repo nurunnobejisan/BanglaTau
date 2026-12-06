@@ -13,7 +13,7 @@ import hashlib
 import json
 from typing import Any
 
-__all__ = ["canonical_json", "db_hash", "verify_hash"]
+__all__ = ["canonical_json", "db_hash", "joint_state_hash", "verify_hash", "verify_joint_hash"]
 
 
 def canonical_json(obj: Any) -> str:
@@ -27,8 +27,22 @@ def db_hash(db: Any) -> str:
     return f"sha256:{digest}"
 
 
+def joint_state_hash(db: Any, user_state: Any | None = None) -> str:
+    """Hash ``(db, user_state)`` for dual-control tasks; falls back to ``db_hash``."""
+    if user_state is None:
+        return db_hash(db)
+    return db_hash({"db": db, "user_state": user_state})
+
+
 def verify_hash(db: Any, expected: str) -> bool:
     """Check a database state against an expected ``sha256:...`` string."""
     if not isinstance(expected, str) or not expected.startswith("sha256:"):
         return False
     return db_hash(db) == expected
+
+
+def verify_joint_hash(db: Any, expected: str, user_state: Any | None = None) -> bool:
+    """Check joint ``(db, user_state)`` against an expected ``sha256:...`` string."""
+    if not isinstance(expected, str) or not expected.startswith("sha256:"):
+        return False
+    return joint_state_hash(db, user_state) == expected

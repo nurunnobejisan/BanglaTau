@@ -1,0 +1,45 @@
+{
+  "app_version": "2.6.0",
+  "latest_version": "2.6.0",
+  "app_checked": false,
+  "app_up_to_date": true,
+  "last_checked_trx_sms": null,
+  "last_viewed_txn_id": null,
+  "trx_sms": [
+    {
+      "sms_id": "MFS-SMS-1",
+      "txn_id": "T9981",
+      "amount": 2000,
+      "to": "01000000199",
+      "at": "2026-11-27T14:05:00",
+      "body": "Shapla Pay: Send Money Tk 2000 to 01000000199 successful. TrxID T9981.",
+      "read": false
+    }
+  ],
+  "statement_entries": [
+    {
+      "txn_id": "T9981",
+      "type": "send_money",
+      "amount": 2000,
+      "fee": 0,
+      "status": "completed",
+      "viewed": false
+    },
+    {
+      "txn_id": "T9962",
+      "type": "cash_out",
+      "amount": 500,
+      "fee": 15,
+      "status": "completed",
+      "viewed": false
+    },
+    {
+      "txn_id": "T9938",
+      "type": "cash_out",
+      "amount": 3000,
+      "fee": 38,
+      "status": "completed",
+      "viewed": false
+    }
+  ]
+}

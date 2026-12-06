@@ -11,7 +11,7 @@ from types import ModuleType
 from typing import Any
 
 from banglatau.domain_api import ToolSpec
-from banglatau.paths import domains_dir
+from banglatau.paths import domains_dir, repo_root
 from banglatau.schema import Task, load_tasks
 
 __all__ = ["DOMAINS", "Domain", "list_domains", "load_domain"]
@@ -26,6 +26,8 @@ class Domain:
     policy_en: str
     policy_bn: str
     tasks: list[Task] = field(default_factory=list)
+    user_tools: dict[str, ToolSpec] = field(default_factory=dict)
+    user_state: dict[str, Any] = field(default_factory=dict)
 
     @property
     def read_tools(self) -> dict[str, ToolSpec]:
@@ -38,6 +40,13 @@ class Domain:
     def fresh_db(self) -> dict[str, Any]:
         """A deep copy of the initial database state (JSON round-trip)."""
         return json.loads(json.dumps(self.db))
+
+    def fresh_user_state(self, override: dict[str, Any] | None = None) -> dict[str, Any]:
+        """A deep copy of the initial user-device state (optionally merged with task override)."""
+        base: dict[str, Any] = json.loads(json.dumps(self.user_state))
+        if override:
+            base.update(json.loads(json.dumps(override)))
+        return base
 
 
 DOMAINS: tuple[str, ...] = ("mfs", "fcommerce", "bank", "telecom")
@@ -67,12 +76,25 @@ def load_domain(name: str, root: Path | None = None) -> Domain:
         return _cache[name]
     base = root or domains_dir()
     droot = base / name
+    if not droot.is_dir() and root is None:
+        v3_candidate = repo_root() / "eval" / "v3.0" / "domains" / name
+        if v3_candidate.is_dir():
+            base = repo_root() / "eval" / "v3.0" / "domains"
+            droot = v3_candidate
     if not droot.is_dir():
         raise KeyError(f"unknown domain {name!r} (looked in {base})")
 
     db = json.loads((droot / "db.json").read_text(encoding="utf-8"))
-    tools_mod = _load_module(droot / "tools.py", f"banglatau._domtools_{name}")
+    mod_key = f"banglatau._domtools_{name}_{abs(hash(str(droot)))}"
+    tools_mod = _load_module(droot / "tools.py", mod_key)
     tools: dict[str, ToolSpec] = dict(tools_mod.TOOLS)
+    user_tools: dict[str, ToolSpec] = dict(getattr(tools_mod, "USER_TOOLS", {}) or {})
+    user_state_path = droot / "user_state.json"
+    user_state: dict[str, Any] = (
+        json.loads(user_state_path.read_text(encoding="utf-8"))
+        if user_state_path.exists()
+        else {}
+    )
     policy_en = (droot / "policy.en.md").read_text(encoding="utf-8")
     policy_bn = (droot / "policy.bn.md").read_text(encoding="utf-8")
     # tasks.jsonl may not exist yet while a generator is creating it
@@ -86,6 +108,8 @@ def load_domain(name: str, root: Path | None = None) -> Domain:
         policy_en=policy_en,
         policy_bn=policy_bn,
         tasks=tasks,
+        user_tools=user_tools,
+        user_state=user_state,
     )
     if root is None:
         _cache[name] = domain

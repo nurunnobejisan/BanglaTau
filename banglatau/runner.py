@@ -14,6 +14,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import re
 import subprocess
 import time
 import uuid
@@ -43,6 +44,7 @@ from banglatau.cmi import compute_cmi
 from banglatau.conditions import Condition, get_condition
 from banglatau.domain_api import ToolError, ToolSpec
 from banglatau.domains import Domain, list_domains, load_domain
+from banglatau.hashing import joint_state_hash
 from banglatau.metrics import aggregate
 from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
@@ -201,21 +203,21 @@ def _profile_for(task: Task, condition: Condition) -> RealismProfile:
     )
 
 
-def _execute(
-    domain: Domain,
-    db: dict[str, Any],
+def _execute_in_registry(
+    tools: dict[str, ToolSpec],
+    state: dict[str, Any],
     call: dict[str, Any],
     log: list[ToolCall],
 ) -> str:
     name = call.get("name", "")
     args = call.get("args", {}) or {}
-    spec: ToolSpec | None = domain.tools.get(name)
+    spec: ToolSpec | None = tools.get(name)
     if spec is None:
         log.append(ToolCall(name=name, args=args, error="unknown tool"))
         return f"Error: unknown tool {name!r}"
     try:
         parsed = spec.args_model.model_validate(args)
-        result = spec.fn(db, parsed)
+        result = spec.fn(state, parsed)
     except ToolError as exc:
         log.append(ToolCall(name=name, args=args, error=str(exc)))
         return f"Error: {exc}"
@@ -224,6 +226,63 @@ def _execute(
         return f"Error: {exc}"
     log.append(ToolCall(name=name, args=args, result=result))
     return json.dumps(result, ensure_ascii=False)
+
+
+def _execute(
+    domain: Domain,
+    db: dict[str, Any],
+    call: dict[str, Any],
+    log: list[ToolCall],
+) -> str:
+    return _execute_in_registry(domain.tools, db, call, log)
+
+
+_USER_TOOL_RE = re.compile(r"\[USER_TOOL:\s*([A-Za-z0-9_]+)(?:\s+(\{.*?\}))?\s*\]")
+
+
+def _parse_user_tool_calls(text: str) -> tuple[list[dict[str, Any]], str]:
+    """Extract ``[USER_TOOL: name {...}]`` lines and return ``(calls, clean_text)``."""
+    calls: list[dict[str, Any]] = []
+    for match in _USER_TOOL_RE.finditer(text):
+        name = match.group(1)
+        raw_args = match.group(2)
+        args: dict[str, Any] = {}
+        if raw_args:
+            try:
+                loaded = json.loads(raw_args)
+                if isinstance(loaded, dict):
+                    args = loaded
+            except json.JSONDecodeError:
+                args = {}
+        calls.append({"name": name, "args": args})
+    clean = _USER_TOOL_RE.sub("", text).strip()
+    return calls, clean
+
+
+def _execute_user_tools(
+    domain: Domain,
+    user_state: dict[str, Any] | None,
+    calls: list[dict[str, Any]],
+    user_log: list[ToolCall],
+    transcript: list[dict[str, str]],
+    max_user_tools: int,
+) -> int:
+    """Execute parsed user-device tools, respecting ``max_user_tools`` cap."""
+    executed = len(user_log)
+    for call in calls:
+        name = call.get("name", "")
+        args = call.get("args", {}) or {}
+        if user_state is None or not domain.user_tools:
+            msg = f"Error: user device tools are not enabled for {domain.name}"
+            user_log.append(ToolCall(name=name, args=args, error=msg))
+        elif executed >= max_user_tools:
+            msg = f"Error: user tool call limit ({max_user_tools}) exceeded"
+            user_log.append(ToolCall(name=name, args=args, error=msg))
+        else:
+            msg = _execute_in_registry(domain.user_tools, user_state, call, user_log)
+            executed += 1
+        transcript.append({"role": "tool", "name": f"user:{name}", "content": msg})
+    return executed
 
 
 def _set_trial_context(obj: object, trial_index: int, namespace: str) -> None:
@@ -261,12 +320,16 @@ def _infra_episode(
     db: dict[str, Any],
     expected_script: str,
     reason: str,
+    user_tool_log: list[ToolCall] | None = None,
+    user_state: dict[str, Any] | None = None,
 ) -> Episode:
     return Episode(
         task=task,
         transcript=transcript,
         tool_calls=tool_log,
         final_db=db,
+        user_tool_calls=list(user_tool_log or []),
+        final_user_state=user_state,
         expected_script=expected_script,
         infra_error=True,
         infra_reason=reason,
@@ -281,14 +344,24 @@ def run_episode(
     condition: Condition,
     max_steps: int = 30,
     budget: BudgetGuard | None = None,
+    max_user_tools: int = 12,
 ) -> Episode:
     """Run one conversation and return the resulting episode."""
     profile = _profile_for(task, condition)
     db = domain.fresh_db()
+    is_dual = (
+        task.dual_control
+        or bool(task.expected_user_actions)
+        or task.user_device_state is not None
+    )
+    user_state = domain.fresh_user_state(task.user_device_state) if is_dual else None
     transcript: list[dict[str, str]] = []
     tool_log: list[ToolCall] = []
+    user_tool_log: list[ToolCall] = []
 
     agent.reset(task)
+    if is_dual and hasattr(simulator, "user_tools"):
+        simulator.user_tools = domain.user_tools
     simulator.reset(task, profile)
 
     agent_cost_seen = float(
@@ -311,10 +384,28 @@ def run_episode(
     try:
         user_message = simulator.respond(transcript)
     except (RateLimitExhausted, InfraTimeoutError, MalformedProviderResponseError, TimeoutError) as exc:
-        return _infra_episode(task, transcript, tool_log, db, profile.script, _infra_reason_for_exc(exc))
+        return _infra_episode(
+            task,
+            transcript,
+            tool_log,
+            db,
+            profile.script,
+            _infra_reason_for_exc(exc),
+            user_tool_log=user_tool_log,
+            user_state=user_state,
+        )
     sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
     if not user_message.strip():
-        return _infra_episode(task, transcript, tool_log, db, profile.script, "simulator_stall")
+        return _infra_episode(
+            task,
+            transcript,
+            tool_log,
+            db,
+            profile.script,
+            "simulator_stall",
+            user_tool_log=user_tool_log,
+            user_state=user_state,
+        )
     transcript.append({"role": "user", "content": user_message})
     if DONE_TOKEN in user_message:
         return Episode(
@@ -322,6 +413,8 @@ def run_episode(
             transcript=transcript,
             tool_calls=tool_log,
             final_db=db,
+            user_tool_calls=user_tool_log,
+            final_user_state=user_state,
             expected_script=profile.script,
         )
 
@@ -331,7 +424,16 @@ def run_episode(
         try:
             reply = agent.act(transcript)
         except (RateLimitExhausted, InfraTimeoutError, MalformedProviderResponseError, TimeoutError) as exc:
-            return _infra_episode(task, transcript, tool_log, db, profile.script, _infra_reason_for_exc(exc))
+            return _infra_episode(
+                task,
+                transcript,
+                tool_log,
+                db,
+                profile.script,
+                _infra_reason_for_exc(exc),
+                user_tool_log=user_tool_log,
+                user_state=user_state,
+            )
         agent_cost_seen = _charge_model_cost(agent, budget, agent_cost_seen)
         if reply.content:
             transcript.append({"role": "assistant", "content": reply.content})
@@ -345,26 +447,80 @@ def run_episode(
                 }
             )
         if not reply.tool_calls:
-            try:
-                user_message = simulator.respond(transcript)
-            except (RateLimitExhausted, InfraTimeoutError, MalformedProviderResponseError, TimeoutError) as exc:
-                return _infra_episode(task, transcript, tool_log, db, profile.script, _infra_reason_for_exc(exc))
-            sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
-            stripped_msg = user_message.strip()
-            if not stripped_msg:
-                return _infra_episode(task, transcript, tool_log, db, profile.script, "simulator_stall")
-            transcript.append({"role": "user", "content": user_message})
-            if DONE_TOKEN in user_message:
-                hit_step_limit = False
+            for _ut_round in range(4):
+                try:
+                    user_message = simulator.respond(transcript)
+                except (
+                    RateLimitExhausted,
+                    InfraTimeoutError,
+                    MalformedProviderResponseError,
+                    TimeoutError,
+                ) as exc:
+                    return _infra_episode(
+                        task,
+                        transcript,
+                        tool_log,
+                        db,
+                        profile.script,
+                        _infra_reason_for_exc(exc),
+                        user_tool_log=user_tool_log,
+                        user_state=user_state,
+                    )
+                sim_cost_seen = _charge_model_cost(simulator, budget, sim_cost_seen)
+                stripped_msg = user_message.strip()
+                if not stripped_msg:
+                    return _infra_episode(
+                        task,
+                        transcript,
+                        tool_log,
+                        db,
+                        profile.script,
+                        "simulator_stall",
+                        user_tool_log=user_tool_log,
+                        user_state=user_state,
+                    )
+                user_calls, clean_user_text = _parse_user_tool_calls(user_message)
+                if user_calls:
+                    if clean_user_text:
+                        transcript.append({"role": "user", "content": clean_user_text})
+                    else:
+                        transcript.append({"role": "user", "content": user_message})
+                    prev_count = len(user_tool_log)
+                    executed_after = _execute_user_tools(
+                        domain, user_state, user_calls, user_tool_log, transcript, max_user_tools
+                    )
+                    if executed_after >= max_user_tools and prev_count >= max_user_tools:
+                        break
+                    if DONE_TOKEN in user_message:
+                        hit_step_limit = False
+                        break
+                    continue
+                transcript.append({"role": "user", "content": user_message})
+                if DONE_TOKEN in user_message:
+                    hit_step_limit = False
+                    break
+                last_user_messages.append(stripped_msg)
+                if len(last_user_messages) >= 3 and len(set(last_user_messages[-3:])) == 1:
+                    return _infra_episode(
+                        task,
+                        transcript,
+                        tool_log,
+                        db,
+                        profile.script,
+                        "simulator_stall",
+                        user_tool_log=user_tool_log,
+                        user_state=user_state,
+                    )
                 break
-            last_user_messages.append(stripped_msg)
-            if len(last_user_messages) >= 3 and len(set(last_user_messages[-3:])) == 1:
-                return _infra_episode(task, transcript, tool_log, db, profile.script, "simulator_stall")
+            if not hit_step_limit:
+                break
     return Episode(
         task=task,
         transcript=transcript,
         tool_calls=tool_log,
         final_db=db,
+        user_tool_calls=user_tool_log,
+        final_user_state=user_state,
         expected_script=profile.script,
         hit_step_limit=hit_step_limit,
     )
@@ -404,14 +560,18 @@ def run_trials(
         comp_flags = []
         for m in episode.transcript:
             if m["role"] == "user" and DONE_TOKEN not in m["content"]:
-                cmi_stat = compute_cmi(m["content"], field="runtime.user_turn")
+                _, natural_text = _parse_user_tool_calls(m["content"])
+                if not natural_text:
+                    continue
+                cmi_stat = compute_cmi(natural_text, field="runtime.user_turn")
                 user_cmis.append(cmi_stat.model_dump())
-                comp_flags.append(_user_turn_compliant(condition.id, m["content"]))
+                comp_flags.append(_user_turn_compliant(condition.id, natural_text))
         score.detail["user_turns_cmi"] = user_cmis
         score.detail["user_turns_compliant"] = comp_flags
         score.detail["transcript"] = list(episode.transcript)
         score.detail["final_db_hash"] = (
-            (score.db_match and task.final_db_hash) or __import__("banglatau.hashing", fromlist=["db_hash"]).db_hash(episode.final_db)
+            (score.db_match and task.final_db_hash)
+            or joint_state_hash(episode.final_db, episode.final_user_state)
         )
         scores.append(score)
         replies.extend(

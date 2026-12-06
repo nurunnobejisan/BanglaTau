@@ -1,0 +1,27 @@
+{
+  "airplane_mode": false,
+  "network_registered": true,
+  "apn": "meghnet",
+  "data_roaming_toggle": false,
+  "apn_checked": false,
+  "sim_slot": "SIM1",
+  "sim_provisioned": true,
+  "last_ussd": null,
+  "last_read_sms_id": null,
+  "sms_inbox": [
+    {
+      "sms_id": "SMS-101",
+      "sender": "MEGH",
+      "body": "Welcome to Megh Telecom. Set APN to 'meghnet' for 4G/5G data.",
+      "at": "2026-11-28T08:00:00",
+      "read": false
+    },
+    {
+      "sms_id": "SMS-102",
+      "sender": "MEGH-ROAM",
+      "body": "Roaming pack PK-ROAM-7D requires international roaming + phone Data Roaming ON.",
+      "at": "2026-11-28T09:15:00",
+      "read": false
+    }
+  ]
+}

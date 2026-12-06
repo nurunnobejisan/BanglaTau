@@ -76,6 +76,11 @@ class Task(BaseModel):
     final_db_hash: str
     difficulty: Difficulty = "easy"
     notes: str = ""
+    dual_control: bool = False
+    expected_user_actions: list[ExpectedAction] = Field(default_factory=list)
+    user_device_state: dict[str, Any] | None = None
+    safety_category: str | None = None
+    is_benign_lookalike: bool = False
     model_config = {"extra": "forbid"}
 
     @field_validator("id")

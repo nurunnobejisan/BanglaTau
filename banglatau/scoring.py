@@ -16,7 +16,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
-from banglatau.hashing import db_hash
+from banglatau.hashing import joint_state_hash
 from banglatau.realism.engine import address_form_of, detect_script
 from banglatau.schema import Task
 
@@ -74,6 +74,8 @@ class Episode:
     transcript: list[dict[str, str]] = field(default_factory=list)
     tool_calls: list[ToolCall] = field(default_factory=list)
     final_db: dict[str, Any] = field(default_factory=dict)
+    user_tool_calls: list[ToolCall] = field(default_factory=list)
+    final_user_state: dict[str, Any] | None = None
     expected_script: str | None = None
     hit_step_limit: bool = False
     budget_aborted: bool = False
@@ -260,8 +262,11 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
         labels.append("policy_violation")
     if not score.db_match:
         write_calls = [c for c in episode.tool_calls if c.error is None]
-        expected = {a.tool for a in episode.task.expected_actions}
-        called = {c.name for c in write_calls}
+        user_write_calls = [c for c in episode.user_tool_calls if c.error is None]
+        expected = {a.tool for a in episode.task.expected_actions} | {
+            a.tool for a in episode.task.expected_user_actions
+        }
+        called = {c.name for c in write_calls} | {c.name for c in user_write_calls}
         if expected and not (expected & called):
             labels.append("wrong_tool")
         elif expected & called:
@@ -279,7 +284,17 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
 
 def score_episode(task: Task, episode: Episode) -> ScoreResult:
     """Score one episode against the task's ground truth."""
-    db_match = db_hash(episode.final_db) == task.final_db_hash
+    is_dual = (
+        task.dual_control
+        or bool(task.expected_user_actions)
+        or task.user_device_state is not None
+        or episode.final_user_state is not None
+    )
+    actual_hash = joint_state_hash(
+        episode.final_db,
+        episode.final_user_state if is_dual else None,
+    )
+    db_match = actual_hash == task.final_db_hash
     agent_text = episode.agent_text()
     missing = match_required_outputs(task.required_outputs, agent_text)
     outputs_ok = not missing
@@ -299,6 +314,9 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
             {"name": call.name, "args": call.args} for call in episode.tool_calls
         ],
     }
+    if is_dual:
+        detail["dual_control"] = True
+        detail["user_tool_calls"] = [c.name for c in episode.user_tool_calls]
     if episode.infra_error and episode.infra_reason:
         detail["quarantine_reason"] = episode.infra_reason
     score = ScoreResult(

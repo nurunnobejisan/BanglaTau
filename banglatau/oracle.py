@@ -14,13 +14,14 @@ from typing import Any
 
 from banglatau.domain_api import ToolError, ToolSpec
 from banglatau.domains import Domain, list_domains, load_domain
-from banglatau.hashing import db_hash, verify_hash
+from banglatau.hashing import joint_state_hash, verify_joint_hash
 from banglatau.schema import Task, validate_tasks
 
 __all__ = [
     "OracleFailure",
     "OracleResult",
     "execute_actions",
+    "execute_dual_actions",
     "replay",
     "run_oracle",
     "run_oracle_all",
@@ -91,21 +92,52 @@ def execute_actions(
     return db, outputs, None
 
 
+def execute_dual_actions(
+    task: Task, domain: Domain
+) -> tuple[dict[str, Any], dict[str, Any] | None, list[dict[str, Any]], str | None]:
+    """Run agent ``expected_actions`` and optional ``expected_user_actions``.
+
+    For v1/v2 single-control tasks, ``user_state`` is returned as ``None`` so
+    joint hashing collapses identically to ``db_hash(db)``.
+    """
+    db = domain.fresh_db()
+    is_dual = (
+        task.dual_control
+        or bool(task.expected_user_actions)
+        or task.user_device_state is not None
+    )
+    user_state = domain.fresh_user_state(task.user_device_state) if is_dual else None
+    outputs: list[dict[str, Any]] = []
+    try:
+        for action in task.expected_actions:
+            result = _call_tool(domain.tools, action.tool, action.args, db)
+            outputs.append({"tool": action.tool, "args": action.args, "result": result})
+        if is_dual and user_state is not None:
+            for uaction in task.expected_user_actions:
+                uresult = _call_tool(domain.user_tools, uaction.tool, uaction.args, user_state)
+                outputs.append(
+                    {"tool": f"user:{uaction.tool}", "args": uaction.args, "result": uresult}
+                )
+    except OracleFailure as exc:
+        return db, user_state, outputs, str(exc)
+    return db, user_state, outputs, None
+
+
 def replay(task: Task, domain: Domain) -> OracleResult:
-    """Replay ``task.expected_actions`` and compare against ``final_db_hash``."""
-    db, outputs, error = execute_actions(task, domain)
+    """Replay ``task.expected_actions`` (and user actions) and check state hash."""
+    db, user_state, outputs, error = execute_dual_actions(task, domain)
     expected_hash = task.final_db_hash
     if error is not None:
         return OracleResult(
             task_id=task.id,
             ok=False,
-            replayed_hash=db_hash(db),
+            replayed_hash=joint_state_hash(db, user_state),
             expected_hash=expected_hash,
             tool_outputs=outputs,
             error=error,
         )
-    actual = db_hash(db)
-    ok = verify_hash(db, expected_hash)
+    actual = joint_state_hash(db, user_state)
+    ok = verify_joint_hash(db, expected_hash, user_state)
     return OracleResult(
         task_id=task.id,
         ok=ok,
