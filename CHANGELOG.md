@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — v4.0 Multimodal Vision, Spoken Bangla Voice, Chrono, Org RBAC, Live Splits & Modular SDK
+
+> **Task sets:** preserves **v1.0** (`192`), **v2.0** (`24`), **v3.0** (`124`), **v3.0-safe** (`44`) and adds **v4.0-vision** (`30`), **v4.0-voice** (`24`), **v4.0-chrono** (`24`), **v4.0-org** (`24`) = **486** frozen eval scenarios + **v4.0-live/2026-Q4** (`12` metamorphic scenarios).
+
+### Added
+- **Phase 1 — `BanglaTau-Vision` (`C7`):** Deterministic PNG receipt/waybill/LCD renderer (`banglatau/vision/`), `Attachment` schema, 30 oracle-verified tasks (`12` forgery traps), and `vision_skipped` capability handling.
+- **Phase 2 — `BanglaTau-Voice` (`C8`):** 16kHz PCM WAV synthesis + CNG/market/GSM acoustic degradation (`banglatau/voice/noise.py`), pluggable `STTBackend` & `compute_wer`, and 24 oracle-verified audio tasks (`scripts/generate_voice_fixtures.py`).
+- **Phase 3 — `BanglaTau-Chrono`:** Simulated multi-day clock & async delayed events (`banglatau/chrono.py`) with cross-session context wipes and 24 oracle-verified tasks.
+- **Phase 4 — `BanglaTau-Org`:** `L1_support` / `L2_supervisor` / `fraud_audit` RBAC ACLs and structured `handoff_to_role` orchestrator (`banglatau/org/`) with 24 escalation tasks.
+- **Phase 5 — `BanglaTau-Live`:** Metamorphic seed-driven generator (`banglatau/live/`) and `generate-live` / `verify-live` CLI subcommands (`eval/v4.0-live/2026-Q4`).
+- **Phase 6 — Modular SDK & Pareto Leaderboard:** Optional extras (`[vision]`, `[voice]`, `[mcp]`, `[rl]`, `[all]`), PEP 561 `banglatau/py.typed`, `banglatau init-domain` starter scaffolding (`banglatau/scaffold.py`), and Pareto Frontier cost-vs-accuracy chart + v4 track tabs in `banglatau/leaderboard.py`.
+
 ## [Unreleased] — v3.0 Dual-Control, MCP Harness, Cross-Domain, Security & RL Gym
 
 > **Task sets:** frozen **v1.0** (`192`), **v2.0** (`24`), **v3.0** (`124`: dual-control `mfs` 12 + `telecom` 12, `logistics` 40, `utility` 40, `cross_domain` 20), and **v3.0-safe** (`44`: 32 adversarial across 4 attack categories + 12 benign look-alikes) = **384** verified evaluation scenarios.

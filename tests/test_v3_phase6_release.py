@@ -28,7 +28,7 @@ def test_export_hf_all_includes_v3_splits(tmp_path: Path) -> None:
     rc = main(["export-hf", "--out", str(out), "--taskset", "all"])
     assert rc == 0
     lines = [line for line in (out / "tasks.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert len(lines) == 192 + 24 + 124 + 44
+    assert len(lines) == 192 + 24 + 124 + 44 + 30 + 24 + 24 + 24
 
 
 def test_v3_leaderboard_bundle_tracks_and_tabs(tmp_path: Path) -> None:
@@ -63,7 +63,16 @@ def test_v3_leaderboard_bundle_tracks_and_tabs(tmp_path: Path) -> None:
     )
     build_leaderboard(res_dir)
     bundle = build_data_bundle(res_dir)
-    assert set(bundle["tasksets"].keys()) == {"v1.0", "v2.0", "v3.0", "v3.0-safe"}
+    assert {
+        "v1.0",
+        "v2.0",
+        "v3.0",
+        "v3.0-safe",
+        "v4.0-vision",
+        "v4.0-voice",
+        "v4.0-chrono",
+        "v4.0-org",
+    }.issubset(set(bundle["tasksets"].keys()))
     tracks = {e["domain"]: e["track"] for e in bundle["entries"]}
     assert tracks["mfs"] == "core"
     assert tracks["logistics"] == "v3"

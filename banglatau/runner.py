@@ -786,7 +786,15 @@ def run_experiment(
     wall_clock_s = round(max(0.0, time.monotonic() - t_start), 3)
 
     root_str = str(domain.root.resolve()) if hasattr(domain, "root") else ""
-    if "v3.0-safe" in root_str:
+    if "v4.0-vision" in root_str:
+        taskset_ver = "v4.0-vision"
+    elif "v4.0-voice" in root_str:
+        taskset_ver = "v4.0-voice"
+    elif "v4.0-chrono" in root_str:
+        taskset_ver = "v4.0-chrono"
+    elif "v4.0-org" in root_str:
+        taskset_ver = "v4.0-org"
+    elif "v3.0-safe" in root_str:
         taskset_ver = "v3.0-safe"
     elif "v3.0" in root_str:
         taskset_ver = "v3.0"

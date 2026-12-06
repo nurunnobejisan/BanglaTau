@@ -380,7 +380,16 @@ def cmd_export_hf(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     taskset_arg = getattr(args, "taskset", "v1.0")
     versions = (
-        ["v1.0", "v2.0", "v3.0", "v3.0-safe"]
+        [
+            "v1.0",
+            "v2.0",
+            "v3.0",
+            "v3.0-safe",
+            "v4.0-vision",
+            "v4.0-voice",
+            "v4.0-chrono",
+            "v4.0-org",
+        ]
         if taskset_arg == "all"
         else [taskset_arg]
     )
@@ -473,6 +482,14 @@ def cmd_verify_live(args: argparse.Namespace) -> int:
     return 0 if res["ok"] else 1
 
 
+def cmd_init_domain(args: argparse.Namespace) -> int:
+    from banglatau.scaffold import init_domain
+
+    res = init_domain(args.name, out_root=Path(args.out))
+    _print_json(res)
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # parser
 # ---------------------------------------------------------------------------
@@ -543,7 +560,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_hf.add_argument(
         "--taskset",
         default="v1.0",
-        choices=["v1.0", "v2.0", "v3.0", "v3.0-safe", "all"],
+        choices=[
+            "v1.0",
+            "v2.0",
+            "v3.0",
+            "v3.0-safe",
+            "v4.0-vision",
+            "v4.0-voice",
+            "v4.0-chrono",
+            "v4.0-org",
+            "all",
+        ],
     )
     p_hf.set_defaults(func=cmd_export_hf)
 
@@ -640,6 +667,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_vl = sub.add_parser("verify-live", help="verify oracle + manifest of a live split")
     p_vl.add_argument("--dir", required=True, help="live split directory, e.g. eval/v4.0-live/2026-Q4")
     p_vl.set_defaults(func=cmd_verify_live)
+
+    p_init = sub.add_parser("init-domain", help="scaffold a runnable custom BanglaTau domain")
+    p_init.add_argument("name", help="domain identifier (lowercase, e.g. ride_share)")
+    p_init.add_argument("--out", default="eval/custom", help="parent domains root (default: eval/custom)")
+    p_init.set_defaults(func=cmd_init_domain)
 
     return parser
 

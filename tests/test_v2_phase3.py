@@ -23,8 +23,10 @@ def test_extended_conditions_do_not_break_v1_list() -> None:
         "C4",
         "C5",
         "C6",
+        "C7",
+        "C8",
     ]
-    assert len(json.loads(conditions_as_json(include_extended=True))) == 7
+    assert len(json.loads(conditions_as_json(include_extended=True))) == 9
 
     c4 = get_condition("C4")
     assert c4.key == "bn-tools-only"

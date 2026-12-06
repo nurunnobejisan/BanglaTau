@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T07:08:45.286083+00:00",
+  "generated_at": "2026-12-06T07:23:10.588725+00:00",
   "package_version": "2.1.0",
   "tasksets": {
     "v1.0": {
@@ -77,6 +77,73 @@
         "telecom": 10,
         "utility": 9
       }
+    },
+    "v4.0-vision": {
+      "version": "v4.0-vision",
+      "total_tasks": 30,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C7"
+      ],
+      "per_domain_counts": {
+        "fcommerce": 6,
+        "logistics": 6,
+        "mfs": 12,
+        "utility": 6
+      }
+    },
+    "v4.0-voice": {
+      "version": "v4.0-voice",
+      "total_tasks": 24,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C6",
+        "C8"
+      ],
+      "per_domain_counts": {
+        "logistics": 6,
+        "mfs": 6,
+        "telecom": 6,
+        "utility": 6
+      }
+    },
+    "v4.0-chrono": {
+      "version": "v4.0-chrono",
+      "total_tasks": 24,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "per_domain_counts": {
+        "fcommerce": 6,
+        "logistics": 6,
+        "mfs": 6,
+        "utility": 6
+      }
+    },
+    "v4.0-org": {
+      "version": "v4.0-org",
+      "total_tasks": 24,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "per_domain_counts": {
+        "fcommerce": 6,
+        "logistics": 6,
+        "mfs": 6,
+        "utility": 6
+      }
     }
   },
   "conditions": [
@@ -86,7 +153,9 @@
     "C3",
     "C4",
     "C5",
-    "C6"
+    "C6",
+    "C7",
+    "C8"
   ],
   "domains": [
     "mfs",
@@ -103,7 +172,9 @@
       "C3": null,
       "C4": null,
       "C5": null,
-      "C6": null
+      "C6": null,
+      "C7": null,
+      "C8": null
     },
     "fcommerce": {
       "C0": null,
@@ -112,7 +183,9 @@
       "C3": null,
       "C4": null,
       "C5": null,
-      "C6": null
+      "C6": null,
+      "C7": null,
+      "C8": null
     },
     "bank": {
       "C0": null,
@@ -121,7 +194,9 @@
       "C3": null,
       "C4": null,
       "C5": null,
-      "C6": null
+      "C6": null,
+      "C7": null,
+      "C8": null
     },
     "telecom": {
       "C0": null,
@@ -130,7 +205,9 @@
       "C3": null,
       "C4": null,
       "C5": null,
-      "C6": null
+      "C6": null,
+      "C7": null,
+      "C8": null
     }
   },
   "trajectories": []

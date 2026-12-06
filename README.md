@@ -192,6 +192,14 @@ BanglaTau/
 - **Human Calibration & Decontamination:** Export blind samples with `uv run banglatau annotate export`, compute Cohen's κ / Krippendorff's α with `uv run banglatau annotate evaluate` (see [docs/annotation-guide.md](docs/annotation-guide.md)), and verify train/eval separation with `uv run python scripts/audit_leakage.py` ([docs/decontamination-report.md](docs/decontamination-report.md)).
 - **Paper Artifacts & Replay UI:** Build the interactive bilingual leaderboard + heatmap + trajectory replay UI via `uv run banglatau leaderboard build` (`leaderboard/data/banglatau-data.json`, `leaderboard/site/index.html`) and generate paper tables/SVGs via `uv run python scripts/build_paper_artifacts.py`.
 
+### What's New in v4.0 (Multimodal Vision `C7`, Spoken Voice `C8`, Longitudinal Chrono, Org RBAC & Live Splits)
+
+- **Vision (`eval/v4.0-vision`, 30 tasks, `C7`):** Deterministic PNG rendering (`banglatau.vision`) for synthetic `Shapla Pay` slips (including 12 receipt-forgery/tampered traps), `DeshCourier` shipping waybills, and `BidyutPay` meter LCDs.
+- **Voice (`eval/v4.0-voice`, 24 tasks, `C8`):** Synthetic 16kHz PCM Bangla WAV audio (`banglatau.voice`) with CNG/market/GSM acoustic noise + pluggable STT adapter & WER scoring.
+- **Chrono (`eval/v4.0-chrono`, 24 tasks):** Multi-session simulated days (`banglatau.chrono`) with persistent DBs, async delayed events, and ephemeral context resets across sessions.
+- **Org Hierarchy (`eval/v4.0-org`, 24 tasks):** Role-based ACLs (`L1_support`, `L2_supervisor`, `fraud_audit`) and structured `handoff_to_role` orchestration (`banglatau.org`).
+- **Live Splits & Modular SDK (`eval/v4.0-live`, `banglatau/py.typed`):** Anti-contamination metamorphic generator (`uv run banglatau generate-live --seed 2026-Q4`), `init-domain` scaffolding CLI, Pareto frontier leaderboard plot, and optional extras (`[vision]`, `[voice]`, `[mcp]`, `[rl]`).
+
 ### What's New in v3.0 (Dual-Control, MCP, Cross-Domain, Security & RL Gym)
 
 - **Dual-Control Simulation (`eval/v3.0`, 24 tasks):** Customer device tools (`USER_TOOLS` for `telecom` and `mfs`) paired with backend tools and deterministic joint state hashing (`joint_state_hash(db, user_state)`).

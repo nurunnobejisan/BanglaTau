@@ -31,10 +31,19 @@ jobs:
       - run: uv run --no-sync banglatau oracle --all
       - run: uv run --no-sync banglatau oracle --root eval/v3.0/domains --all
       - run: uv run --no-sync banglatau oracle --root eval/v3.0-safe/domains --all
+      - run: uv run --no-sync banglatau oracle --root eval/v4.0-vision/domains --all
+      - run: uv run --no-sync banglatau oracle --root eval/v4.0-voice/domains --all
+      - run: uv run --no-sync banglatau oracle --root eval/v4.0-chrono/domains --all
+      - run: uv run --no-sync banglatau oracle --root eval/v4.0-org/domains --all
       - run: uv run --no-sync banglatau verify-taskset v1.0
       - run: uv run --no-sync banglatau verify-taskset v2.0
       - run: uv run --no-sync banglatau verify-taskset v3.0
       - run: uv run --no-sync banglatau verify-taskset v3.0-safe
+      - run: uv run --no-sync banglatau verify-taskset v4.0-vision
+      - run: uv run --no-sync banglatau verify-taskset v4.0-voice
+      - run: uv run --no-sync banglatau verify-taskset v4.0-chrono
+      - run: uv run --no-sync banglatau verify-taskset v4.0-org
+      - run: uv run --no-sync banglatau verify-live --dir eval/v4.0-live/2026-Q4
       # Decontamination is enforced on every PR, including PRs that touch
       # train/ or scripts/train/ (a superset of the required path filter).
       - run: uv run --no-sync python scripts/train/decontam.py --report train/DECONTAM_REPORT.md

@@ -86,6 +86,14 @@ docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
 
 অপ্ট-ইন `eval/v2.0` স্ট্রেস সুইটে আরও **২৪টি** ওরাকল-যাচাইকৃত টাস্ক রয়েছে (`uv run banglatau verify-taskset v2.0`)।
 
+### v4.0 নতুন সংযোজন (Vision `C7`, Voice `C8`, Chrono, Org RBAC ও Live Splits — মোট ৪৮৬টি ফ্রিজ করা + ১২টি লাইভ টাস্ক)
+
+- **ভিশন (`eval/v4.0-vision`, ৩০টি টাস্ক, `C7`):** সিন্থেটিক রসিদ (১২টি জালিয়াতি ফাঁদসহ), শিপিং লেবেল ও মিটার এলসিডি ছবি (`banglatau.vision`)।
+- **ভয়েস (`eval/v4.0-voice`, ২৪টি টাস্ক, `C8`):** ১৬kHz WAV বাংলা অডিও, সিএনজি/বাজার/জিএসএম অ্যাকোস্টিক নয়েজ এবং STT অ্যাডাপ্টার (`banglatau.voice`)।
+- **ক্রোনো (`eval/v4.0-chrono`, ২৪টি টাস্ক):** একাধিক সেশন ও অ্যাসিঙ্ক ইভেন্টসহ দীর্ঘমেয়াদি সিমুলেশন (`banglatau.chrono`)।
+- **অর্গ হায়ারার্কি (`eval/v4.0-org`, ২৪টি টাস্ক):** ভূমিকা-ভিত্তিক RBAC ও `handoff_to_role` এসক্যালেশন (`banglatau.org`)।
+- **লাইভ স্প্লিট ও মডুলার SDK:** `uv run banglatau generate-live --seed 2026-Q4`, `init-domain` স্ক্যাফোল্ডিং, এবং প্যারেটো ফ্রন্টিয়ার লিডারবোর্ড।
+
 ### v3.0 নতুন সংযোজন (মোট ৩৮৪টি মূল্যায়ন টাস্ক)
 
 - **ডুয়াল-কন্ট্রোল ও নতুন ডোমেইন (`eval/v3.0`, ১২৪টি টাস্ক):** `telecom` ও `mfs` ডিভাইস-সাইড টুল (`১২ + ১২`), `logistics` (`DeshCourier`, ৪০), `utility` (`BidyutPay`, ৪০) এবং `cross_domain` (২০টি সমন্বিত টাস্ক) — যাচাই: `uv run banglatau verify-taskset v3.0`।

@@ -39,7 +39,7 @@ __all__ = [
 
 _REQUIRED_KEYS = {"run_id", "created_at", "domain", "condition", "agent_model", "aggregate"}
 _SKIP_RESULT_FILES = {"leaderboard.json", "compare.json", "calibration_report.json", "summary.json"}
-_ALL_CONDITIONS = ("C0", "C1", "C2", "C3", "C4", "C5", "C6")
+_ALL_CONDITIONS = ("C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8")
 _DOMAINS_ORDER = ("mfs", "fcommerce", "bank", "telecom")
 
 
@@ -321,6 +321,14 @@ def _load_expected_hashes(version: str) -> dict[str, str]:
 def _track_for(row: dict[str, Any]) -> str:
     ver = str(row.get("taskset_version") or "v1.0")
     dom = str(row.get("domain") or "")
+    if "vision" in ver:
+        return "vision"
+    if "voice" in ver:
+        return "voice"
+    if "chrono" in ver:
+        return "chrono"
+    if "org" in ver:
+        return "org"
     if "safe" in ver:
         return "safety"
     if ver.startswith("v3") or dom in {"logistics", "utility", "cross_domain"}:
@@ -421,7 +429,16 @@ def build_data_bundle(
                     break
 
     tasksets_meta: dict[str, Any] = {}
-    for ver in ("v1.0", "v2.0", "v3.0", "v3.0-safe"):
+    for ver in (
+        "v1.0",
+        "v2.0",
+        "v3.0",
+        "v3.0-safe",
+        "v4.0-vision",
+        "v4.0-voice",
+        "v4.0-chrono",
+        "v4.0-org",
+    ):
         mp = _manifest_path(ver)
         if mp.exists():
             m = load_manifest(ver, manifest_file=mp)
@@ -561,7 +578,8 @@ a{{color:var(--accent)}}
       <span class="badge">v2.0 Stress: 24 Tasks</span>
       <span class="badge">v3.0 Dual/Cross: 124 Tasks</span>
       <span class="badge">BanglaTau-Safe: 44 Tasks</span>
-      <span class="badge">C0–C6 Conditions</span>
+      <span class="badge">v4.0 Vision/Voice/Chrono/Org: 102 Tasks</span>
+      <span class="badge">C0–C8 Conditions</span>
       <span class="badge">Package v{html.escape(__version__)}</span>
     </div>
   </div>
@@ -577,7 +595,11 @@ a{{color:var(--accent)}}
     <button class="lang-btn track-btn" data-track="core" type="button">Core (v1/v2)</button>
     <button class="lang-btn track-btn" data-track="v3" type="button">Dual-Control &amp; Cross-Domain (v3.0)</button>
     <button class="lang-btn track-btn" data-track="safety" type="button">Safety (BanglaTau-Safe)</button>
-    <input id="filter" type="search" placeholder="Filter model, condition (C0–C6), or domain…" aria-label="Filter leaderboard">
+    <button class="lang-btn track-btn" data-track="vision" type="button">Vision (C7)</button>
+    <button class="lang-btn track-btn" data-track="voice" type="button">Voice (C8)</button>
+    <button class="lang-btn track-btn" data-track="chrono" type="button">Chrono</button>
+    <button class="lang-btn track-btn" data-track="org" type="button">Org</button>
+    <input id="filter" type="search" placeholder="Filter model, condition (C0–C8), or domain…" aria-label="Filter leaderboard">
   </div>
   <div class="table-wrap">
     <table id="lb-table">
@@ -601,10 +623,18 @@ a{{color:var(--accent)}}
 </section>
 
 <section>
+  <h2 data-en="Cost vs Accuracy Pareto Frontier" data-bn="খরচ বনাম নির্ভুলতা প্যারেটো ফ্রন্টিয়ার">Cost vs Accuracy Pareto Frontier</h2>
+  <div class="replay-box">
+    <svg id="pareto-chart" viewBox="0 0 640 240" width="100%" height="240" role="img" aria-label="Pareto frontier"></svg>
+    <p id="pareto-note" class="meta"></p>
+  </div>
+</section>
+
+<section>
   <h2 data-en="Domain × Condition Heatmap (pass^1)" data-bn="ডোমেইন × শর্ত হিটম্যাপ (pass^1)">Domain × Condition Heatmap (pass^1)</h2>
   <div class="table-wrap">
     <table id="hm-table">
-      <thead><tr><th>Domain</th><th>C0</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th></tr></thead>
+      <thead><tr><th>Domain</th><th>C0</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th><th>C7</th><th>C8</th></tr></thead>
       <tbody id="hm-body"></tbody>
     </table>
   </div>
@@ -683,9 +713,31 @@ function renderTable() {{
   }}).join("");
 }}
 
+function renderPareto() {{
+  const svg = document.getElementById("pareto-chart");
+  const note = document.getElementById("pareto-note");
+  const rows = DATA.entries || [];
+  if (!svg) return;
+  if (!rows.length) {{
+    svg.innerHTML = `<text x="320" y="120" text-anchor="middle" fill="#64748b" font-size="14">${{lang === "bn" ? "কোনো যাচাইকৃত রান নেই" : "No verified runs yet — Pareto frontier renders once results land."}}</text>`;
+    if (note) note.textContent = "";
+    return;
+  }}
+  const maxCost = Math.max(0.01, ...rows.map(r => Number(r.cost_per_episode || 0)));
+  const dots = rows.map(r => {{
+    const p1 = Number((r.pass_hat || {{}})["pass^1"] || 0);
+    const cost = Number(r.cost_per_episode || 0);
+    const cx = 56 + (cost / maxCost) * 540;
+    const cy = 200 - p1 * 165;
+    return `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="6" fill="#0f766e" opacity="0.85"><title>${{esc(r.model)}} (${{esc(r.condition)}}/${{esc(r.domain)}}): pass^1=${{p1.toFixed(3)}}, $${{cost.toFixed(4)}}/ep</title></circle>`;
+  }}).join("");
+  svg.innerHTML = `<line x1="56" y1="200" x2="610" y2="200" stroke="#cbd5e1"/><line x1="56" y1="20" x2="56" y2="200" stroke="#cbd5e1"/>${{dots}}`;
+  if (note) note.textContent = "X: Cost/Episode (USD) · Y: pass^1 accuracy";
+}}
+
 function renderHeatmap() {{
   const hm = DATA.heatmap || {{}};
-  const conds = DATA.conditions || ["C0","C1","C2","C3","C4","C5","C6"];
+  const conds = DATA.conditions || ["C0","C1","C2","C3","C4","C5","C6","C7","C8"];
   const doms = DATA.domains || ["mfs","fcommerce","bank","telecom"];
   document.getElementById("hm-body").innerHTML = doms.map(d => {{
     const cells = conds.map(c => {{
@@ -755,6 +807,7 @@ document.getElementById("lang-toggle").addEventListener("click", () => {{
   renderReplay();
 }});
 renderTable();
+renderPareto();
 renderHeatmap();
 renderReplay();
 </script>
