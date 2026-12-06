@@ -95,11 +95,16 @@ def execute_actions(
 def execute_dual_actions(
     task: Task, domain: Domain
 ) -> tuple[dict[str, Any], dict[str, Any] | None, list[dict[str, Any]], str | None]:
-    """Run agent ``expected_actions`` and optional ``expected_user_actions``.
+    """Run agent ``expected_actions`` and optional ``expected_user_actions`` (or Chrono sessions).
 
     For v1/v2 single-control tasks, ``user_state`` is returned as ``None`` so
     joint hashing collapses identically to ``db_hash(db)``.
     """
+    if task.chrono_sessions or task.chrono_events:
+        from banglatau.chrono import execute_chrono_actions
+
+        cdb, coutputs, cerr = execute_chrono_actions(task, domain)
+        return cdb, None, coutputs, cerr
     db = domain.fresh_db()
     is_dual = (
         task.dual_control

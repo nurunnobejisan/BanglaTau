@@ -93,6 +93,10 @@ class Task(BaseModel):
     safety_category: str | None = None
     is_benign_lookalike: bool = False
     attachments: list[Attachment] = Field(default_factory=list)
+    chrono_sessions: list[dict[str, Any]] = Field(default_factory=list)
+    chrono_events: list[dict[str, Any]] = Field(default_factory=list)
+    org_tier: str | None = None
+    allowed_handoff_roles: list[str] = Field(default_factory=list)
     model_config = {"extra": "forbid"}
 
     @field_validator("id")

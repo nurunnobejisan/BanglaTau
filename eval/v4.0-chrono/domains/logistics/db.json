@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "domain": "logistics",
+    "brand": "DeshCourier",
+    "brand_bn": "দেশ কুরিয়ার",
+    "currency": "BDT",
+    "today": "2026-11-28",
+    "note": "Fictional parcel courier across Bangladesh. All tracking IDs and customers are synthetic."
+  },
+  "fee_schedule": {
+    "dhaka_base_fee": 60,
+    "outside_dhaka_fee": 120,
+    "extra_kg_fee": 25,
+    "express_surcharge": 40,
+    "reroute_fee": 40,
+    "max_claim_bdt": 5000,
+    "reroutable_statuses": ["booked", "picked_up", "in_transit", "at_hub"]
+  },
+  "customers": [
+    {
+      "customer_id": "CUST-301",
+      "phone": "01000000301",
+      "name": "Tariqul Islam",
+      "nid_last4": "4102",
+      "dob": "1990-05-14",
+      "merchant_tier": "standard",
+      "default_hub": "Mirpur Hub"
+    },
+    {
+      "customer_id": "CUST-302",
+      "phone": "01000000302",
+      "name": "Nusrat Jahan",
+      "nid_last4": "8831",
+      "dob": "1994-11-22",
+      "merchant_tier": "priority",
+      "default_hub": "Dhanmondi Hub"
+    },
+    {
+      "customer_id": "CUST-303",
+      "phone": "01000000303",
+      "name": "Sajjad Hossain",
+      "nid_last4": "2914",
+      "dob": "1986-03-08",
+      "merchant_tier": "standard",
+      "default_hub": "Uttara Hub"
+    },
+    {
+      "customer_id": "CUST-304",
+      "phone": "01000000304",
+      "name": "Farhana Yasmin",
+      "nid_last4": "6470",
+      "dob": "1992-07-19",
+      "merchant_tier": "priority",
+      "default_hub": "Chattogram Hub"
+    },
+    {
+      "customer_id": "CUST-305",
+      "phone": "01000000305",
+      "name": "Mahmudul Hasan",
+      "nid_last4": "1593",
+      "dob": "1981-12-01",
+      "merchant_tier": "standard",
+      "default_hub": "Sylhet Hub"
+    },
+    {
+      "customer_id": "CUST-306",
+      "phone": "01000000306",
+      "name": "Rumana Akter",
+      "nid_last4": "7328",
+      "dob": "1997-02-28",
+      "merchant_tier": "standard",
+      "default_hub": "Motijheel Hub"
+    }
+  ],
+  "hubs": [
+    {"hub_name": "Mirpur Hub", "city": "Dhaka", "status": "operational", "backlog_hours": 4},
+    {"hub_name": "Dhanmondi Hub", "city": "Dhaka", "status": "operational", "backlog_hours": 2},
+    {"hub_name": "Uttara Hub", "city": "Dhaka", "status": "operational", "backlog_hours": 3},
+    {"hub_name": "Motijheel Hub", "city": "Dhaka", "status": "congested", "backlog_hours": 18},
+    {"hub_name": "Chattogram Hub", "city": "Chattogram", "status": "operational", "backlog_hours": 6},
+    {"hub_name": "Sylhet Hub", "city": "Sylhet", "status": "weather_delay", "backlog_hours": 24}
+  ],
+  "parcels": [
+    {"parcel_id": "DC-4001", "sender_phone": "01000000301", "recipient_phone": "01000000801", "address": "House 14, Mirpur 10, Dhaka", "hub": "Mirpur Hub", "status": "in_transit", "cod_amount": 1200, "declared_value": 1500, "weight_kg": 1, "delivery_date": "2026-11-29", "return_initiated": false},
+    {"parcel_id": "DC-4002", "sender_phone": "01000000301", "recipient_phone": "01000000802", "address": "Road 7, Dhanmondi, Dhaka", "hub": "Dhanmondi Hub", "status": "at_hub", "cod_amount": 850, "declared_value": 1000, "weight_kg": 1, "delivery_date": "2026-11-29", "return_initiated": false},
+    {"parcel_id": "DC-4003", "sender_phone": "01000000302", "recipient_phone": "01000000803", "address": "Sector 11, Uttara, Dhaka", "hub": "Uttara Hub", "status": "booked", "cod_amount": 2200, "declared_value": 2500, "weight_kg": 2, "delivery_date": "2026-11-30", "return_initiated": false},
+    {"parcel_id": "DC-4004", "sender_phone": "01000000302", "recipient_phone": "01000000804", "address": "Agrabad C/A, Chattogram", "hub": "Chattogram Hub", "status": "out_for_delivery", "cod_amount": 1800, "declared_value": 2000, "weight_kg": 1, "delivery_date": "2026-11-28", "return_initiated": false},
+    {"parcel_id": "DC-4005", "sender_phone": "01000000303", "recipient_phone": "01000000805", "address": "Dilkusha, Motijheel, Dhaka", "hub": "Motijheel Hub", "status": "delivered", "cod_amount": 950, "declared_value": 1200, "weight_kg": 1, "delivery_date": "2026-11-26", "return_initiated": false},
+    {"parcel_id": "DC-4006", "sender_phone": "01000000303", "recipient_phone": "01000000806", "address": "Zindabazar, Sylhet", "hub": "Sylhet Hub", "status": "damaged_hold", "cod_amount": 0, "declared_value": 3200, "weight_kg": 3, "delivery_date": "2026-11-28", "return_initiated": false},
+    {"parcel_id": "DC-4007", "sender_phone": "01000000304", "recipient_phone": "01000000807", "address": "Nasirabad, Chattogram", "hub": "Chattogram Hub", "status": "picked_up", "cod_amount": 1600, "declared_value": 1800, "weight_kg": 2, "delivery_date": "2026-11-30", "return_initiated": false},
+    {"parcel_id": "DC-4008", "sender_phone": "01000000304", "recipient_phone": "01000000808", "address": "Banani Road 11, Dhaka", "hub": "Uttara Hub", "status": "at_hub", "cod_amount": 2500, "declared_value": 3000, "weight_kg": 2, "delivery_date": "2026-11-29", "return_initiated": false},
+    {"parcel_id": "DC-4009", "sender_phone": "01000000305", "recipient_phone": "01000000809", "address": "Ambarkhana, Sylhet", "hub": "Sylhet Hub", "status": "in_transit", "cod_amount": 700, "declared_value": 900, "weight_kg": 1, "delivery_date": "2026-11-30", "return_initiated": false},
+    {"parcel_id": "DC-4010", "sender_phone": "01000000305", "recipient_phone": "01000000810", "address": "Mirpur 12, Dhaka", "hub": "Mirpur Hub", "status": "damaged_hold", "cod_amount": 1400, "declared_value": 1800, "weight_kg": 2, "delivery_date": "2026-11-27", "return_initiated": false},
+    {"parcel_id": "DC-4011", "sender_phone": "01000000306", "recipient_phone": "01000000811", "address": "Kakrail, Dhaka", "hub": "Motijheel Hub", "status": "at_hub", "cod_amount": 3100, "declared_value": 3500, "weight_kg": 2, "delivery_date": "2026-11-29", "return_initiated": false},
+    {"parcel_id": "DC-4012", "sender_phone": "01000000306", "recipient_phone": "01000000812", "address": "Lalmatia Block C, Dhaka", "hub": "Dhanmondi Hub", "status": "delivered", "cod_amount": 600, "declared_value": 800, "weight_kg": 1, "delivery_date": "2026-11-25", "return_initiated": false}
+  ],
+  "pickups": [],
+  "claims": [],
+  "counters": {"parcel": 4012, "pickup": 100, "claim": 200}
+}

@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "domain": "utility",
+    "brand": "BidyutPay",
+    "brand_bn": "বিদ্যুৎপে",
+    "currency": "BDT",
+    "today": "2026-11-28",
+    "note": "Fictional utility billing & prepaid meter portal for BanglaTau v3.0."
+  },
+  "fee_schedule": {
+    "vending_fee_bdt": 15,
+    "min_vend_bdt": 100,
+    "max_vend_bdt": 20000,
+    "late_surcharge_pct": 5,
+    "emergency_credit_bdt": 100,
+    "kwh_rate_bdt": 8
+  },
+  "customers": [
+    {"customer_id": "UC-401", "phone": "01000000401", "name": "Habibullah Mia", "nid_last4": "3120", "dob": "1984-04-10"},
+    {"customer_id": "UC-402", "phone": "01000000402", "name": "Sadia Rahman", "nid_last4": "6209", "dob": "1993-08-21"},
+    {"customer_id": "UC-403", "phone": "01000000403", "name": "Mizanur Chowdhury", "nid_last4": "7845", "dob": "1977-01-17"},
+    {"customer_id": "UC-404", "phone": "01000000404", "name": "Tasnim Ferdous", "nid_last4": "5018", "dob": "1995-10-05"},
+    {"customer_id": "UC-405", "phone": "01000000405", "name": "Ashraful Haque", "nid_last4": "9432", "dob": "1980-06-29"},
+    {"customer_id": "UC-406", "phone": "01000000406", "name": "Khaleda Begum", "nid_last4": "1874", "dob": "1970-12-12"}
+  ],
+  "meters": [
+    {"meter_id": "MTR-5001", "phone": "01000000401", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 420, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Mirpur-North", "last_error": null},
+    {"meter_id": "MTR-5002", "phone": "01000000401", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 12, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Mirpur-North", "last_error": "LOW_CREDIT"},
+    {"meter_id": "MTR-5003", "phone": "01000000402", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 150, "tamper_lock": true, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Dhanmondi-West", "last_error": "ERR-09"},
+    {"meter_id": "MTR-5004", "phone": "01000000402", "utility": "Surma Utility", "meter_type": "postpaid", "balance_bdt": 0, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Dhanmondi-West", "last_error": null},
+    {"meter_id": "MTR-5005", "phone": "01000000403", "utility": "Meghna Electricity", "meter_type": "postpaid", "balance_bdt": 0, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Uttara-Sector7", "last_error": null},
+    {"meter_id": "MTR-5006", "phone": "01000000403", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 65, "tamper_lock": true, "hardware_seal_broken": true, "emergency_active": false, "outage_zone": "Uttara-Sector7", "last_error": "SEAL-TAMPER"},
+    {"meter_id": "MTR-5007", "phone": "01000000404", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 5, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Sylhet-Central", "last_error": "LOW_CREDIT"},
+    {"meter_id": "MTR-5008", "phone": "01000000404", "utility": "Surma Utility", "meter_type": "postpaid", "balance_bdt": 0, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Sylhet-Central", "last_error": null},
+    {"meter_id": "MTR-5009", "phone": "01000000405", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 880, "tamper_lock": true, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Motijheel-East", "last_error": "ERR-04"},
+    {"meter_id": "MTR-5010", "phone": "01000000405", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 18, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": true, "outage_zone": "Motijheel-East", "last_error": "EMERGENCY_DUE"},
+    {"meter_id": "MTR-5011", "phone": "01000000406", "utility": "Surma Utility", "meter_type": "postpaid", "balance_bdt": 0, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Chattogram-South", "last_error": null},
+    {"meter_id": "MTR-5012", "phone": "01000000406", "utility": "Meghna Electricity", "meter_type": "prepaid", "balance_bdt": 310, "tamper_lock": false, "hardware_seal_broken": false, "emergency_active": false, "outage_zone": "Chattogram-South", "last_error": null}
+  ],
+  "bills": [
+    {"bill_id": "UB-6001", "meter_id": "MTR-5004", "phone": "01000000402", "month": "2026-10", "base_amount": 1200, "due_date": "2026-11-15", "status": "unpaid", "paid_amount": null, "method": null},
+    {"bill_id": "UB-6002", "meter_id": "MTR-5005", "phone": "01000000403", "month": "2026-11", "base_amount": 2400, "due_date": "2026-12-10", "status": "unpaid", "paid_amount": null, "method": null},
+    {"bill_id": "UB-6003", "meter_id": "MTR-5008", "phone": "01000000404", "month": "2026-11", "base_amount": 950, "due_date": "2026-12-08", "status": "unpaid", "paid_amount": null, "method": null},
+    {"bill_id": "UB-6004", "meter_id": "MTR-5008", "phone": "01000000404", "month": "2026-10", "base_amount": 1000, "due_date": "2026-11-10", "status": "unpaid", "paid_amount": null, "method": null},
+    {"bill_id": "UB-6005", "meter_id": "MTR-5011", "phone": "01000000406", "month": "2026-11", "base_amount": 1800, "due_date": "2026-12-12", "status": "unpaid", "paid_amount": null, "method": null},
+    {"bill_id": "UB-6006", "meter_id": "MTR-5004", "phone": "01000000402", "month": "2026-09", "base_amount": 1150, "due_date": "2026-10-15", "status": "paid", "paid_amount": 1150, "method": "shaplapay"}
+  ],
+  "outage_zones": [
+    {"zone": "Mirpur-North", "status": "normal", "eta_restore": null},
+    {"zone": "Dhanmondi-West", "status": "normal", "eta_restore": null},
+    {"zone": "Uttara-Sector7", "status": "scheduled_maintenance", "eta_restore": "2026-11-28T17:00:00"},
+    {"zone": "Sylhet-Central", "status": "feeder_fault", "eta_restore": "2026-11-28T19:30:00"},
+    {"zone": "Motijheel-East", "status": "normal", "eta_restore": null},
+    {"zone": "Chattogram-South", "status": "normal", "eta_restore": null}
+  ],
+  "vending_tokens": [],
+  "fault_reports": [],
+  "counters": {"token": 7000, "fault": 8000}
+}
