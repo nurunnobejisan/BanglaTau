@@ -373,42 +373,51 @@ def cmd_annotate(args: argparse.Namespace) -> int:
 
 
 def cmd_export_hf(args: argparse.Namespace) -> int:
+    from banglatau.tasksets import _default_dom_root
+
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    taskset_arg = getattr(args, "taskset", "v1.0")
+    versions = ["v1.0", "v2.0"] if taskset_arg == "all" else [taskset_arg]
     data_file = out / "tasks.jsonl"
     total = 0
     with data_file.open("w", encoding="utf-8") as fh:
-        for name in list_domains():
-            for task in load_tasks(name):
-                row = {
-                    "task_id": task.id,
-                    "domain": task.domain,
-                    "user_persona": task.user.persona,
-                    "user_address_form": task.user.address_form,
-                    "user_script": task.user.script,
-                    "user_noise": task.user.noise,
-                    "instructions": task.user.instructions,
-                    "known_info": json.dumps(task.user.known_info, ensure_ascii=False),
-                    "expected_actions": json.dumps(
-                        [a.model_dump() for a in task.expected_actions], ensure_ascii=False
-                    ),
-                    "required_outputs": json.dumps(task.required_outputs, ensure_ascii=False),
-                    "forbidden_actions": json.dumps(task.forbidden_actions, ensure_ascii=False),
-                    "final_db_hash": task.final_db_hash,
-                    "difficulty": task.difficulty,
-                }
-                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-                total += 1
+        for ver in versions:
+            dom_root = _default_dom_root(ver)
+            for name in list_domains(root=dom_root):
+                for task in load_tasks(name, root=dom_root):
+                    row = {
+                        "taskset_version": ver,
+                        "task_id": task.id,
+                        "domain": task.domain,
+                        "user_persona": task.user.persona,
+                        "user_address_form": task.user.address_form,
+                        "user_script": task.user.script,
+                        "user_noise": task.user.noise,
+                        "instructions": task.user.instructions,
+                        "known_info": json.dumps(task.user.known_info, ensure_ascii=False),
+                        "expected_actions": json.dumps(
+                            [a.model_dump() for a in task.expected_actions], ensure_ascii=False
+                        ),
+                        "required_outputs": json.dumps(task.required_outputs, ensure_ascii=False),
+                        "forbidden_actions": json.dumps(task.forbidden_actions, ensure_ascii=False),
+                        "final_db_hash": task.final_db_hash,
+                        "difficulty": task.difficulty,
+                    }
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    total += 1
     (out / "README.md").write_text(_hf_card(total), encoding="utf-8")
-    manifest = load_manifest("v1.0")
-    if total != manifest["total_tasks"]:
+    expected_total = sum(int(load_manifest(ver)["total_tasks"]) for ver in versions)
+    if total != expected_total:
         raise ValueError(
-            f"export-hf row count {total} does not match v1.0 manifest {manifest['total_tasks']}"
+            f"export-hf row count {total} does not match manifest total {expected_total}"
         )
-    (out / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    _print_json({"out": str(out), "rows": total, "taskset_version": manifest["version"]})
+    if len(versions) == 1:
+        manifest = load_manifest(versions[0])
+        (out / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    _print_json({"out": str(out), "rows": total, "taskset_version": taskset_arg})
     return 0
 
 
@@ -496,6 +505,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hf = sub.add_parser("export-hf", help="write a Hugging Face dataset export")
     p_hf.add_argument("--out", default="hf/data")
+    p_hf.add_argument("--taskset", default="v1.0", choices=["v1.0", "v2.0", "all"])
     p_hf.set_defaults(func=cmd_export_hf)
 
     p_inv = sub.add_parser("inventory", help="print task, tool and DB counts per domain")

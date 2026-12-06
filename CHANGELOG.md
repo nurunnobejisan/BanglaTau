@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased] — v2.0 Evidence, Calibration, Extended Conditions & Interactive Replay
+
+> **Task sets:** frozen **v1.0** (`192` scenarios, manifest/fingerprint hashes unchanged) + **v2.0** stress expansion (`24` oracle-verified scenarios across `bank`, `fcommerce`, `mfs`, `telecom`, `eval/v2.0/`).
+
+### Added
+- **Phase 1 — Failure Attribution, Provenance & Bootstrap CIs:**
+  - Quarantined non-model infra faults (`rate_limit`, `infra_timeout`, `malformed_provider_json`, `simulator_stall`) excluded from `pass^k` / `mean_reward` denominators while explicitly reporting `quarantine_rate` and `quarantine_reasons`.
+  - Added `hallucinated_number` failure-taxonomy detection (`banglatau/scoring.py`) and `bootstrap_pass_hat_ci()` (`banglatau/metrics.py`).
+  - Extended `results/*.json` provenance with `git_commit_sha`, `num_ctx`, `wall_clock_s`, `usage` token counts, and `quarantine_rate` (`banglatau/runner.py`, `banglatau/agent.py`).
+  - Added `--ollama-model`, `--dry-run` cost estimation, and checkpointed resume to `scripts/run_baseline_matrix.py`.
+- **Phase 2 — Human Calibration & Leakage Audit:**
+  - Added `banglatau annotate export` & `banglatau annotate evaluate` (`banglatau/annotate.py`, `banglatau/judges.py`) computing Cohen's κ, Krippendorff's α, and confusion matrices alongside bilingual [docs/annotation-guide.md](docs/annotation-guide.md).
+  - Added `scripts/audit_leakage.py` scanning `train/` vs `domains/` + `eval/` for exact prompts, 8-gram Jaccard, normalized similarity, and parameterized tool-arg signatures, writing [docs/decontamination-report.md](docs/decontamination-report.md).
+- **Phase 3 — Extended Conditions (`C4`–`C6`) & `eval/v2.0` Stress Suite:**
+  - Added opt-in `C4` (`bn-tools-only`), `C5` (`code-switch-heavy`), and `C6` (`asr-noisy-bangla`), regional Dhaka/Chattogram/Sylhet lexical realism (`REGIONAL_LEXICON`), and ASR noise simulation (`banglatau/realism/engine.py`) without mutating frozen `v1.0` fingerprints.
+  - Added `scripts/build_v2_eval.py`, `eval/v2.0/domains/`, and `banglatau/tasksets/v2.0/manifest.json` (`24` multi-clause, regional, and social-engineering stress tasks).
+- **Phase 4 — Interactive Bilingual Leaderboard & Trajectory Replay UI:**
+  - Added `leaderboard/data/banglatau-data.json` data contract and upgraded `leaderboard/site/index.html` with English/বাংলা toggle, sortable metrics table, Domain × Condition (`C0`–`C6`) heatmap, and Trajectory Replay Viewer (`banglatau/leaderboard.py`).
+- **Phase 5 — Reproducible Paper Artifacts & HF Sync:**
+  - Added `scripts/build_paper_artifacts.py` generating Markdown/LaTeX tables and SVG charts into `paper/generated/` (or honest empty-state manifest when `results/` is empty).
+  - Added `--taskset v1.0|v2.0|all` to `banglatau export-hf` and synced counts in `hf/README.md`.
+
 ## [Unreleased] — v1.0 Taskset & Release Stabilization
 
 > **Task set:** frozen **v1.0** (`192` scenarios: `bank` 43, `fcommerce` 54, `mfs` 60, `telecom` 35; `easy` 121, `hard` 46, `refusal` 25; `768` episodes/trial across `C0`–`C3`; oracle replay **192/192**).

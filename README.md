@@ -131,8 +131,14 @@ Each task is run under all four conditions C0–C3, so one full pass over the ta
 | **C1** `bn-user` | Bangla | English | English |
 | **C2** `banglish-user` | Banglish (noisy) | English | English |
 | **C3** `bn-full` | Bangla / mixed | Bangla | Bangla descriptions |
+| **C4** `bn-tools-only` *(v2.0)* | English | English | Bangla descriptions |
+| **C5** `code-switch-heavy` *(v2.0)* | High-CMI Bangla+English+Banglish | English | English |
+| **C6** `asr-noisy-bangla` *(v2.0)* | Voice-to-text ASR noisy Bangla | English | English |
 
-C0–C2 isolate the *user-side* language load; C3 localizes the whole stack. Every metric is reported per condition (see [docs/conditions.md](docs/conditions.md)).
+C0–C2 isolate the *user-side* language load; C3 localizes the whole stack; opt-in `C4`–`C6` (`uv run banglatau conditions --extended`) stress-test tool-schema localization, code-switching, and ASR noise (see [docs/conditions.md](docs/conditions.md)).
+
+### v2.0 Stress Expansion (`eval/v2.0`)
+Alongside frozen **v1.0** (`192` tasks), `eval/v2.0` adds **24** oracle-verified stress tasks (`6` per domain) covering multi-clause policy conflicts, Dhaka/Chattogram/Sylhet regional lexical variants, and social-engineering traps, verified via `uv run banglatau verify-taskset v2.0`.
 
 ## Architecture & Data Flow
 
@@ -182,7 +188,9 @@ BanglaTau/
 - **Task reward (primary):** `1` iff (a) the final database hashes to the task's `final_db_hash`, (b) every `required_outputs` phrase was actually communicated to the user, and (c) no `forbidden_actions` were triggered.
 - **pass^k:** probability that all *k* independent trials succeed (τ-bench), reported for k = 1…4.
 - **Language fidelity (novel):** rule-based detectors for **script match** (does the agent reply in the user's script), **address-form match** (mirrors আপনি/তুমি appropriately, never তুই to a customer; markers are matched as whole words, so "tuition" or "operator" never read as `tui`), and **numeral consistency** (no single token mixes Bangla and ASCII digits, e.g. `১2৩`). Required-output *matching* is separately digit-, grouping- and currency-insensitive (see the schema table). LLM judge only as fallback, calibrated against human labels.
-- **Failure taxonomy** (`failure_taxonomy()` labels): `wrong_tool` · `wrong_args` · `policy_violation` · `missing_output` · `premature_end` · `wrong_language` · `address_violation` · `step_limit` · `budget_abort` · `simulator_noncompliant` · `infra_error`.
+- **Failure taxonomy & Quarantine** (`failure_taxonomy()`): `wrong_tool` · `wrong_args` · `policy_violation` · `missing_output` · `hallucinated_number` · `premature_end` · `wrong_language` · `address_violation` · `step_limit` · `budget_abort` · `simulator_noncompliant` · `infra_error`. Non-model faults (`rate_limit`, `infra_timeout`, `malformed_provider_json`, `simulator_stall`) are quarantined from `pass^k` / `mean_reward` denominators while explicitly reporting `quarantine_rate`.
+- **Human Calibration & Decontamination:** Export blind samples with `uv run banglatau annotate export`, compute Cohen's κ / Krippendorff's α with `uv run banglatau annotate evaluate` (see [docs/annotation-guide.md](docs/annotation-guide.md)), and verify train/eval separation with `uv run python scripts/audit_leakage.py` ([docs/decontamination-report.md](docs/decontamination-report.md)).
+- **Paper Artifacts & Replay UI:** Build the interactive bilingual leaderboard + heatmap + trajectory replay UI via `uv run banglatau leaderboard build` (`leaderboard/data/banglatau-data.json`, `leaderboard/site/index.html`) and generate paper tables/SVGs via `uv run python scripts/build_paper_artifacts.py`.
 
 ## How to contribute
 

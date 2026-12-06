@@ -80,14 +80,21 @@ docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
 | **C1** `bn-user` | বাংলা | ইংরেজি | ইংরেজি |
 | **C2** `banglish-user` | বাংলিশ (নয়েজ সহ) | ইংরেজি | ইংরেজি |
 | **C3** `bn-full` | বাংলা / মিশ্র | বাংলা | বাংলা বিবরণ |
+| **C4** `bn-tools-only` *(v2.0)* | ইংরেজি | ইংরেজি | বাংলা বিবরণ |
+| **C5** `code-switch-heavy` *(v2.0)* | উচ্চ-CMI মিশ্র | ইংরেজি | ইংরেজি |
+| **C6** `asr-noisy-bangla` *(v2.0)* | ASR-নয়েজি বাংলা | ইংরেজি | ইংরেজি |
 
-## লিডারবোর্ড
+অপ্ট-ইন `eval/v2.0` স্ট্রেস সুইটে আরও **২৪টি** ওরাকল-যাচাইকৃত টাস্ক রয়েছে (`uv run banglatau verify-taskset v2.0`)।
 
-> ⚠️ **এখনও কোনো ফলাফল নেই।** প্রথম যাচাইকৃত রান `results/`-এ আসার আগ পর্যন্ত লিডারবোর্ড সৎভাবে ফাঁকা অবস্থা দেখায়।
+## লিডারবোর্ড ও ট্র্যাজেক্টরি রিপ্লে
+
+> ⚠️ **এখনও কোনো ফলাফল নেই।** প্রথম যাচাইকৃত রান `results/`-এ আসার আগ পর্যন্ত ইন্টারেক্টিভ দ্বিভাষিক লিডারবোর্ড ও ট্র্যাজেক্টরি রিপ্লে ভিউয়ার সৎভাবে ফাঁকা অবস্থা দেখায়।
 
 ```bash
 uv run banglatau leaderboard build
 ```
+
+এটি `results/leaderboard.json`, `results/LEADERBOARD.md`, `leaderboard/data/banglatau-data.json`, ও `leaderboard/site/index.html` তৈরি করে। মানবিক ক্যালিব্রেশন গাইডের জন্য দেখুন [docs/annotation-guide.md](docs/annotation-guide.md) এবং লিকেজ অডিটের জন্য `uv run python scripts/audit_leakage.py`।
 
 শুধু আসল রান গণ্য হয়: `dry_run: true` (সব `mock/*` সহ) এবং প্রভেন্যান্স মিলছে না এমন ফাইল বাদ যায়।
 
