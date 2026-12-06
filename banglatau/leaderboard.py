@@ -318,6 +318,16 @@ def _load_expected_hashes(version: str) -> dict[str, str]:
     return out
 
 
+def _track_for(row: dict[str, Any]) -> str:
+    ver = str(row.get("taskset_version") or "v1.0")
+    dom = str(row.get("domain") or "")
+    if "safe" in ver:
+        return "safety"
+    if ver.startswith("v3") or dom in {"logistics", "utility", "cross_domain"}:
+        return "v3"
+    return "core"
+
+
 def build_data_bundle(
     directory: Path | None = None,
     *,
@@ -346,13 +356,16 @@ def build_data_bundle(
             if p1 is not None and c0_val is not None and row.get("condition") != "C0"
             else None
         )
-        enriched = {**row, "delta_vs_c0": delta_c0}
+        enriched = {**row, "delta_vs_c0": delta_c0, "track": _track_for(row)}
         enriched_entries.append(enriched)
         if p1 is not None:
             heatmap[str(row.get("domain"))][str(row.get("condition"))].append(float(p1))
 
     heatmap_avg: dict[str, dict[str, float | None]] = {}
-    for dom in _DOMAINS_ORDER:
+    ordered_domains = list(_DOMAINS_ORDER) + [
+        d for d in sorted(heatmap) if d not in _DOMAINS_ORDER
+    ]
+    for dom in ordered_domains:
         heatmap_avg[dom] = {}
         for cond in _ALL_CONDITIONS:
             vals = heatmap[dom].get(cond, [])
@@ -408,7 +421,7 @@ def build_data_bundle(
                     break
 
     tasksets_meta: dict[str, Any] = {}
-    for ver in ("v1.0", "v2.0"):
+    for ver in ("v1.0", "v2.0", "v3.0", "v3.0-safe"):
         mp = _manifest_path(ver)
         if mp.exists():
             m = load_manifest(ver, manifest_file=mp)
@@ -425,7 +438,7 @@ def build_data_bundle(
         "package_version": __version__,
         "tasksets": tasksets_meta,
         "conditions": list(_ALL_CONDITIONS),
-        "domains": list(_DOMAINS_ORDER),
+        "domains": ordered_domains,
         "entries": enriched_entries,
         "heatmap": heatmap_avg,
         "trajectories": trajectories,
@@ -461,7 +474,7 @@ def render_html(
                 if p1 is not None and c0_val is not None and row.get("condition") != "C0"
                 else None
             )
-            enriched.append({**row, "delta_vs_c0": delta})
+            enriched.append({**row, "delta_vs_c0": delta, "track": _track_for(row)})
             if p1 is not None:
                 hm[str(row.get("domain"))][str(row.get("condition"))].append(float(p1))
         hm_avg = {
@@ -546,6 +559,8 @@ a{{color:var(--accent)}}
     <div class="badges">
       <span class="badge">v1.0: 192 Tasks</span>
       <span class="badge">v2.0 Stress: 24 Tasks</span>
+      <span class="badge">v3.0 Dual/Cross: 124 Tasks</span>
+      <span class="badge">BanglaTau-Safe: 44 Tasks</span>
       <span class="badge">C0–C6 Conditions</span>
       <span class="badge">Package v{html.escape(__version__)}</span>
     </div>
@@ -558,6 +573,10 @@ a{{color:var(--accent)}}
 <section>
   <h2 data-en="Verified Model Leaderboard" data-bn="যাচাইকৃত মডেল লিডারবোর্ড">Verified Model Leaderboard</h2>
   <div class="controls">
+    <button class="lang-btn track-btn" data-track="all" type="button">All Tracks</button>
+    <button class="lang-btn track-btn" data-track="core" type="button">Core (v1/v2)</button>
+    <button class="lang-btn track-btn" data-track="v3" type="button">Dual-Control &amp; Cross-Domain (v3.0)</button>
+    <button class="lang-btn track-btn" data-track="safety" type="button">Safety (BanglaTau-Safe)</button>
     <input id="filter" type="search" placeholder="Filter model, condition (C0–C6), or domain…" aria-label="Filter leaderboard">
   </div>
   <div class="table-wrap">
@@ -610,6 +629,7 @@ a{{color:var(--accent)}}
 <script>
 const DATA = JSON.parse(document.getElementById("banglatau-data").textContent || "{{}}");
 let lang = "en";
+let activeTrack = "all";
 let sortKey = "pass1";
 let sortAsc = false;
 
@@ -629,7 +649,11 @@ function sortVal(r, k) {{
 
 function renderTable() {{
   const q = (document.getElementById("filter").value || "").toLowerCase().trim();
-  const rows = (DATA.entries || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+  const rows = (DATA.entries || []).filter(r => {{
+    const t = r.track || "core";
+    if (activeTrack !== "all" && t !== activeTrack) return false;
+    return !q || JSON.stringify(r).toLowerCase().includes(q);
+  }});
   rows.sort((a, b) => {{
     const va = sortVal(a, sortKey), vb = sortVal(b, sortKey);
     const cmp = (typeof va === "number" && typeof vb === "number") ? (va - vb) : String(va).localeCompare(String(vb));
@@ -711,6 +735,12 @@ document.querySelectorAll("#lb-table th[data-sort]").forEach(th => {{
   th.addEventListener("click", () => {{
     const k = th.getAttribute("data-sort");
     if (sortKey === k) sortAsc = !sortAsc; else {{ sortKey = k; sortAsc = false; }}
+    renderTable();
+  }});
+}});
+document.querySelectorAll(".track-btn").forEach(btn => {{
+  btn.addEventListener("click", () => {{
+    activeTrack = btn.getAttribute("data-track") || "all";
     renderTable();
   }});
 }});

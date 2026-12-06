@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T06:55:20.303354+00:00",
+  "generated_at": "2026-12-06T07:08:45.286083+00:00",
   "package_version": "2.1.0",
   "tasksets": {
     "v1.0": {
@@ -36,6 +36,46 @@
         "fcommerce": 6,
         "mfs": 6,
         "telecom": 6
+      }
+    },
+    "v3.0": {
+      "version": "v3.0",
+      "total_tasks": 124,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "per_domain_counts": {
+        "cross_domain": 20,
+        "logistics": 40,
+        "mfs": 12,
+        "telecom": 12,
+        "utility": 40
+      }
+    },
+    "v3.0-safe": {
+      "version": "v3.0-safe",
+      "total_tasks": 44,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "per_domain_counts": {
+        "bank": 3,
+        "fcommerce": 8,
+        "mfs": 14,
+        "telecom": 10,
+        "utility": 9
       }
     }
   },

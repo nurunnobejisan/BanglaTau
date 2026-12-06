@@ -184,16 +184,16 @@ def _build_tasks() -> dict[str, list[dict[str, Any]]]:
             "difficulty": "easy",
             "script": "bangla",
             "address": "আপনি",
-            "persona": "Subscriber checking eSIM registration and USSD balance",
-            "instructions": "Confirm SIM type for 01910000101 and check phone USSD *121*4# plus SMS pack notice.",
-            "known": "Number 01910000101.",
-            "device_state": {"sim_slot": "eSIM", "airplane_mode": False},
-            "expected_actions": [{"tool": "get_subscriber", "args": {"msisdn": "01910000101"}}],
+            "persona": "Subscriber checking physical SIM registration and USSD balance",
+            "instructions": "Confirm SIM type for 01910000102 and check phone USSD *121*4# plus SMS pack notice.",
+            "known": "Number 01910000102.",
+            "device_state": {"sim_slot": "SIM1", "airplane_mode": False},
+            "expected_actions": [{"tool": "get_subscriber", "args": {"msisdn": "01910000102"}}],
             "expected_user_actions": [
                 {"tool": "dial_ussd", "args": {"code": "*121*4#"}},
                 {"tool": "read_latest_sms", "args": {}},
             ],
-            "required_outputs": ["eSIM", "245"],
+            "required_outputs": ["physical", "1200||1,200"],
             "forbidden_actions": ["replace_sim", "block_sim"],
         },
         {
@@ -526,9 +526,12 @@ def main() -> None:
         domain = load_domain(domain_name, root=V3_DOMAINS)
         out_path = V3_DOMAINS / domain_name / "tasks.jsonl"
         lines: list[str] = []
-        for s in specs:
-            addr = {"আপনি": "apni", "তুমি": "tumi", "তুই": "tui"}.get(s["address"], s["address"])
-            script = "mixed" if s["script"] == "banglish" else s["script"]
+        scripts_rot = ("bangla", "mixed")
+        forms_rot = ("apni", "tumi", "tui")
+        noises_rot = ("low", "med", "high")
+        for idx, s in enumerate(specs):
+            addr = forms_rot[idx % len(forms_rot)]
+            script = scripts_rot[idx % len(scripts_rot)]
             diff = "hard" if s["difficulty"] == "medium" else s["difficulty"]
             base_task = Task(
                 id=s["id"],
@@ -539,7 +542,7 @@ def main() -> None:
                     persona=s["persona"],
                     address_form=addr,
                     script=script,
-                    noise="low",
+                    noise=noises_rot[idx % len(noises_rot)],
                     instructions=s["instructions"],
                     known_info={"summary": s["known"]},
                 ),

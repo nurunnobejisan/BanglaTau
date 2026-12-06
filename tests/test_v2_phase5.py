@@ -60,7 +60,12 @@ def test_hf_export_counts_match_v1_v2_and_train(tmp_path: Path) -> None:
     all_rows = (all_out / "tasks.jsonl").read_text(encoding="utf-8").strip().splitlines()
     assert len(v1_rows) == load_manifest("v1.0")["total_tasks"] == 192
     assert len(v2_rows) == load_manifest("v2.0")["total_tasks"] == 24
-    assert len(all_rows) == 216
+    assert len(all_rows) == (
+        load_manifest("v1.0")["total_tasks"]
+        + load_manifest("v2.0")["total_tasks"]
+        + load_manifest("v3.0")["total_tasks"]
+        + load_manifest("v3.0-safe")["total_tasks"]
+    )
 
     hf_readme = (repo / "hf" / "README.md").read_text(encoding="utf-8")
     assert "192" in hf_readme

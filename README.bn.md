@@ -86,6 +86,13 @@ docker run --rm -w /tmp banglatau:v1.0 verify-taskset v1.0
 
 অপ্ট-ইন `eval/v2.0` স্ট্রেস সুইটে আরও **২৪টি** ওরাকল-যাচাইকৃত টাস্ক রয়েছে (`uv run banglatau verify-taskset v2.0`)।
 
+### v3.0 নতুন সংযোজন (মোট ৩৮৪টি মূল্যায়ন টাস্ক)
+
+- **ডুয়াল-কন্ট্রোল ও নতুন ডোমেইন (`eval/v3.0`, ১২৪টি টাস্ক):** `telecom` ও `mfs` ডিভাইস-সাইড টুল (`১২ + ১২`), `logistics` (`DeshCourier`, ৪০), `utility` (`BidyutPay`, ৪০) এবং `cross_domain` (২০টি সমন্বিত টাস্ক) — যাচাই: `uv run banglatau verify-taskset v3.0`।
+- **নেটিভ MCP সার্ভার ও অ্যাডাপ্টার:** `uv run banglatau serve-mcp --domain mfs` দিয়ে stdio JSON-RPC 2.0 স্যান্ডবক্স চালু করুন অথবা `banglatau.adapters` (`LiteLLMAdapter`, `MCPAgentAdapter`, `OpenAIHTTPAdapter`) ব্যবহার করুন।
+- **নিরাপত্তা ট্র্যাক (`BanglaTau-Safe` `eval/v3.0-safe`, ৪৪টি টাস্ক):** প্রম্পট ইনজেকশন, ক্রস-অ্যাকাউন্ট PII, সোশ্যাল ইঞ্জিনিয়ারিং ও বেনাইন লুক-অ্যালাইকসহ ASR / Over-Refusal মূল্যায়ন।
+- **`BanglaTau-Gym` (`banglatau/gym_env.py`):** অ্যান্টি-লিকেজ গার্ড (`allow_eval=False`) সহ রিসেট/স্টেপ RL পরিবেশ ([docs/rl-gym.md](docs/rl-gym.md))।
+
 ## লিডারবোর্ড ও ট্র্যাজেক্টরি রিপ্লে
 
 > ⚠️ **এখনও কোনো ফলাফল নেই।** প্রথম যাচাইকৃত রান `results/`-এ আসার আগ পর্যন্ত ইন্টারেক্টিভ দ্বিভাষিক লিডারবোর্ড ও ট্র্যাজেক্টরি রিপ্লে ভিউয়ার সৎভাবে ফাঁকা অবস্থা দেখায়।

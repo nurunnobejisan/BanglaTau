@@ -773,13 +773,22 @@ def run_experiment(
     }
     wall_clock_s = round(max(0.0, time.monotonic() - t_start), 3)
 
-    mpath = _manifest_path("v1.0")
+    root_str = str(domain.root.resolve()) if hasattr(domain, "root") else ""
+    if "v3.0-safe" in root_str:
+        taskset_ver = "v3.0-safe"
+    elif "v3.0" in root_str:
+        taskset_ver = "v3.0"
+    elif "v2.0" in root_str:
+        taskset_ver = "v2.0"
+    else:
+        taskset_ver = "v1.0"
+    mpath = _manifest_path(taskset_ver)
     manifest_sha = sha256_file(mpath) if mpath.exists() else None
     result = {
         "run_id": f"run-{uuid.uuid4().hex[:12]}",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "git_commit_sha": _git_commit_sha(),
-        "taskset_version": "v1.0",
+        "taskset_version": taskset_ver,
         "manifest_sha256": manifest_sha,
         "condition_fingerprint_sha256": condition_fingerprint_sha256(),
         "banglatau_version": __version__,

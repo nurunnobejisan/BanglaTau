@@ -44,11 +44,11 @@ def test_execute_actions_signature_preserved_for_v1() -> None:
 
 def test_v3_dual_control_oracle_passes_all_24_tasks() -> None:
     report = run_oracle_all(root=V3_DOMAINS)
-    assert set(report.keys()) == {"mfs", "telecom"}
+    assert {"mfs", "telecom"}.issubset(report.keys())
     assert len(report["telecom"]) == 12
     assert len(report["mfs"]) == 12
-    for domain_results in report.values():
-        for res in domain_results:
+    for dname in ("mfs", "telecom"):
+        for res in report[dname]:
             assert res.ok, f"{res.task_id} failed: {res.error}"
 
 

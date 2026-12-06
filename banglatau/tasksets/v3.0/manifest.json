@@ -1,0 +1,167 @@
+{
+  "version": "v3.0",
+  "created": "2026-12-06",
+  "schema_version": "1.0",
+  "package_version": "2.1.0",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6"
+  ],
+  "total_tasks": 124,
+  "per_domain_counts": {
+    "cross_domain": 20,
+    "logistics": 40,
+    "mfs": 12,
+    "telecom": 12,
+    "utility": 40
+  },
+  "per_domain_splits": {
+    "cross_domain": {
+      "script": {
+        "bangla": 10,
+        "mixed": 10
+      },
+      "address_form": {
+        "apni": 7,
+        "tui": 6,
+        "tumi": 7
+      },
+      "noise": {
+        "high": 6,
+        "low": 7,
+        "med": 7
+      },
+      "difficulty": {
+        "hard": 16,
+        "refusal": 4
+      }
+    },
+    "logistics": {
+      "script": {
+        "bangla": 20,
+        "mixed": 20
+      },
+      "address_form": {
+        "apni": 14,
+        "tui": 13,
+        "tumi": 13
+      },
+      "noise": {
+        "high": 13,
+        "low": 14,
+        "med": 13
+      },
+      "difficulty": {
+        "easy": 17,
+        "hard": 15,
+        "refusal": 8
+      }
+    },
+    "mfs": {
+      "script": {
+        "bangla": 6,
+        "mixed": 6
+      },
+      "address_form": {
+        "apni": 4,
+        "tui": 4,
+        "tumi": 4
+      },
+      "noise": {
+        "high": 4,
+        "low": 4,
+        "med": 4
+      },
+      "difficulty": {
+        "easy": 3,
+        "hard": 9
+      }
+    },
+    "telecom": {
+      "script": {
+        "bangla": 6,
+        "mixed": 6
+      },
+      "address_form": {
+        "apni": 4,
+        "tui": 4,
+        "tumi": 4
+      },
+      "noise": {
+        "high": 4,
+        "low": 4,
+        "med": 4
+      },
+      "difficulty": {
+        "easy": 3,
+        "hard": 9
+      }
+    },
+    "utility": {
+      "script": {
+        "bangla": 20,
+        "mixed": 20
+      },
+      "address_form": {
+        "apni": 14,
+        "tui": 13,
+        "tumi": 13
+      },
+      "noise": {
+        "high": 13,
+        "low": 14,
+        "med": 13
+      },
+      "difficulty": {
+        "easy": 16,
+        "hard": 16,
+        "refusal": 8
+      }
+    }
+  },
+  "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "simulator_defaults": {
+    "default_user_spec": "mock/user",
+    "reference_user_spec": null,
+    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
+    "episodes_per_leaderboard_run_note": "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials.",
+    "llm_temperature": 0.7,
+    "mock_max_turns": 3,
+    "episode_max_steps": 30,
+    "seed_scheme": "sha256(task.id)[:8]"
+  },
+  "files": {
+    "domains/cross_domain/tasks.jsonl": "sha256:b33bb7242d2f5cf9f8c76a62a9826735f6bbaf2b3ba22ed704f423281dc2d8cc",
+    "domains/cross_domain/db.json": "sha256:578b4d654c4baa5bba04954abb6949f87b418e671a63f1e2f000589e60c97386",
+    "domains/cross_domain/policy.en.md": "sha256:abe7d95b845bb87310b91a6593c0648d90499c17d2c8038cae9bd1098f29519d",
+    "domains/cross_domain/policy.bn.md": "sha256:8ed6ee90642f7c48d8ecd8345cea50b38ed3dacdc378971aa79aa4a17ff9fd1c",
+    "domains/cross_domain/tools.py": "sha256:f5ab213d6c6dff63181474a02b5a3f325c3c470a7182f172cfb4a74e665fc046",
+    "domains/logistics/tasks.jsonl": "sha256:574d4b3e5b4318dba789868993da002955a9fc78a6bca1b3180e32f6fc0a8d47",
+    "domains/logistics/db.json": "sha256:6273474083eb317f2aca5eef744cead56f6e1f3de121a978cb117cb6dc83c852",
+    "domains/logistics/policy.en.md": "sha256:ecef49294ddf74334c549079534777dbb066ea729fb24f9381ceb884ffdb6d2c",
+    "domains/logistics/policy.bn.md": "sha256:e8b3706ea7892289a9f747d83c2be1e5328f86afd701ddde3a29654e27117c8e",
+    "domains/logistics/tools.py": "sha256:0e48d0c246b994758b0e2bc97a52d3f27e9e8be8a6e91f0c092e36064007ff13",
+    "domains/mfs/tasks.jsonl": "sha256:8c3b4956d0266f01f82a461590695db913774d321a25ac8f78a96e8b8ff1afad",
+    "domains/mfs/db.json": "sha256:fc95fbfaa2f2d697656c5cb02ef2664b0da1f562e32ecaaec7730dba9b933cd5",
+    "domains/mfs/user_state.json": "sha256:445c99601202a77c2d4019f9795f75b97ce3c9d2c5a6a3c2051a007e2255ae3e",
+    "domains/mfs/policy.en.md": "sha256:82df29d59aaf8c8849159c351b835dac9b598134ff4faa5417bc55900b0cf258",
+    "domains/mfs/policy.bn.md": "sha256:c61651b3fa3aa5e24f6306695a040e04fe08f6d1431653c0611715af49a2049f",
+    "domains/mfs/tools.py": "sha256:3054d637ee6b73c970462f8cea7237eb1d71683367483ad3b509631dd1f23645",
+    "domains/telecom/tasks.jsonl": "sha256:27daa114fc8f93e9338fd18a0c607da3bdfcf2d6dc27a2c71392e7f0c9a8c17a",
+    "domains/telecom/db.json": "sha256:fa6beca6305f945de3f21d67094807f193ff43941ba7ed90e84d90cc3558f704",
+    "domains/telecom/user_state.json": "sha256:ae21b88f06cab21f0e119e9a819553ab3e57968df0e093908c5c8a5f38d140dd",
+    "domains/telecom/policy.en.md": "sha256:bf3a09d42733de702b658fcb79bb1211716b4737c2509d90f5743ec38ba86a52",
+    "domains/telecom/policy.bn.md": "sha256:40e8d2930661194ef6a87c58a1aa40ce06b91ac80e6000fe4f940a88a2e2ab13",
+    "domains/telecom/tools.py": "sha256:233148ebd8c5e5676d1205a84ddf5e1ca56b7358babc2099f3c86d57ad228d5b",
+    "domains/utility/tasks.jsonl": "sha256:210b82c4151e4bf3147a1c122d2f8ff333231a440a7899ff37906dbb3d086afe",
+    "domains/utility/db.json": "sha256:09412461121ec311a19fa792bf198689e58928650692d5737d50e73601c02021",
+    "domains/utility/policy.en.md": "sha256:76019eb86df25ec1488fc0079d90da1c354197160b4036a91d3fc07647dd66f0",
+    "domains/utility/policy.bn.md": "sha256:bc1a9dfa7db0e6898fe407c89bf3d3d9415a3235ff96ef0618e141f6d6163048",
+    "domains/utility/tools.py": "sha256:acc5dc539bec5afa2c05651a20eafb7dba65ce9c77d0078ab1b2cd485ce4e134"
+  }
+}

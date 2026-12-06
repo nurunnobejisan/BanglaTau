@@ -111,7 +111,14 @@ def _benchmark_files(dom_root: Path) -> list[tuple[str, Path]]:
     entries: list[tuple[str, Path]] = []
     for name in list_domains(root=dom_root):
         d_dir = dom_root / name
-        for fname in ("tasks.jsonl", "db.json", "policy.en.md", "policy.bn.md", "tools.py"):
+        for fname in (
+            "tasks.jsonl",
+            "db.json",
+            "user_state.json",
+            "policy.en.md",
+            "policy.bn.md",
+            "tools.py",
+        ):
             fpath = d_dir / fname
             if fpath.exists():
                 entries.append((f"domains/{name}/{fname}", fpath))

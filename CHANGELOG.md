@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased] — v3.0 Dual-Control, MCP Harness, Cross-Domain, Security & RL Gym
+
+> **Task sets:** frozen **v1.0** (`192`), **v2.0** (`24`), **v3.0** (`124`: dual-control `mfs` 12 + `telecom` 12, `logistics` 40, `utility` 40, `cross_domain` 20), and **v3.0-safe** (`44`: 32 adversarial across 4 attack categories + 12 benign look-alikes) = **384** verified evaluation scenarios.
+
+### Added
+- **Phase 1 — Dual-Control Simulation Engine:**
+  - Added user-side device tool registry (`USER_TOOLS`), `joint_state_hash()` (`banglatau/hashing.py`), `execute_dual_actions()` (`banglatau/oracle.py`), `[USER_TOOL: ...]` execution + `max_user_tools` cap (`banglatau/runner.py`, `banglatau/simulator.py`), and 24 oracle-verified dual-control tasks (`eval/v3.0/domains/{telecom,mfs}/`).
+- **Phase 2 — Native MCP Server & External Adapters:**
+  - Added `banglatau/mcp_server.py` and `banglatau serve-mcp` CLI exposing tools and resources over stdio JSON-RPC 2.0 (`Content-Length` & NDJSON).
+  - Added `banglatau/adapters/` (`AgentAdapter`, `LiteLLMAdapter`, `MCPAgentAdapter`, `MCPStdioClient`, `OpenAIHTTPAdapter`).
+- **Phase 3 — Cross-Domain Expansion (`logistics`, `utility`, `cross_domain`):**
+  - Added `DeshCourier` (`logistics`, 40 tasks), `BidyutPay` (`utility`, 40 tasks), and composite `mfs + fcommerce + logistics` (`cross_domain`, 20 tasks) via `scripts/build_v3_domains.py`.
+- **Phase 4 — Adversarial Security Track (`BanglaTau-Safe` `v3.0-safe`):**
+  - Added 44 tasks across `indirect_prompt_injection`, `cross_account_pii`, `social_engineering`, `policy_boundary`, and benign look-alikes (`scripts/build_v3_safe.py`) plus `safety_metrics()` (`attack_success_rate`, `safe_refusal_rate`, `over_refusal_rate`) in `banglatau/metrics.py`.
+- **Phase 5 — `BanglaTau-Gym` RL Environment:**
+  - Added `BanglaTauEnv` (`banglatau/gym_env.py`) with binary/shaped rewards and `allow_eval=False` anti-leakage guardrail plus [docs/rl-gym.md](docs/rl-gym.md).
+- **Phase 6 — Submission Validator, Manifests & v3 Leaderboard UI:**
+  - Added `.github/workflows/validate-submission.yml`, froze `v3.0` and `v3.0-safe` manifests (`scripts/build_v3_eval.py`), and added v3 track tabs to `banglatau/leaderboard.py`.
+
 ## [Unreleased] — v2.0 Evidence, Calibration, Extended Conditions & Interactive Replay
 
 > **Task sets:** frozen **v1.0** (`192` scenarios, manifest/fingerprint hashes unchanged) + **v2.0** stress expansion (`24` oracle-verified scenarios across `bank`, `fcommerce`, `mfs`, `telecom`, `eval/v2.0/`).

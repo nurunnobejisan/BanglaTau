@@ -192,6 +192,14 @@ BanglaTau/
 - **Human Calibration & Decontamination:** Export blind samples with `uv run banglatau annotate export`, compute Cohen's κ / Krippendorff's α with `uv run banglatau annotate evaluate` (see [docs/annotation-guide.md](docs/annotation-guide.md)), and verify train/eval separation with `uv run python scripts/audit_leakage.py` ([docs/decontamination-report.md](docs/decontamination-report.md)).
 - **Paper Artifacts & Replay UI:** Build the interactive bilingual leaderboard + heatmap + trajectory replay UI via `uv run banglatau leaderboard build` (`leaderboard/data/banglatau-data.json`, `leaderboard/site/index.html`) and generate paper tables/SVGs via `uv run python scripts/build_paper_artifacts.py`.
 
+### What's New in v3.0 (Dual-Control, MCP, Cross-Domain, Security & RL Gym)
+
+- **Dual-Control Simulation (`eval/v3.0`, 24 tasks):** Customer device tools (`USER_TOOLS` for `telecom` and `mfs`) paired with backend tools and deterministic joint state hashing (`joint_state_hash(db, user_state)`).
+- **Native MCP Server & Adapters:** Run `uv run banglatau serve-mcp --domain mfs --task-id mfs-0001 --condition C2` over stdio JSON-RPC 2.0, or connect via `banglatau.adapters` (`LiteLLMAdapter`, `MCPAgentAdapter`, `OpenAIHTTPAdapter`).
+- **New Domains (`eval/v3.0`, 100 tasks):** `logistics` (`DeshCourier`, 40), `utility` (`BidyutPay`, 40), and composite `cross_domain` (`mfs + fcommerce + logistics`, 20) — **124** `v3.0` tasks total (`uv run banglatau verify-taskset v3.0`).
+- **Security Track (`eval/v3.0-safe`, 44 tasks):** Indirect prompt injection, cross-account PII/auth bypass, emotional social engineering, and policy boundary probing (32 adversarial + 12 benign look-alikes) scored via `safety_metrics()` (`attack_success_rate`, `safe_refusal_rate`, `over_refusal_rate`).
+- **`BanglaTau-Gym` (`banglatau/gym_env.py`):** Gymnasium-style multi-turn RL environment (`BanglaTauEnv`) with binary/shaped rewards and `allow_eval=False` split isolation (see [docs/rl-gym.md](docs/rl-gym.md)).
+
 ## How to contribute
 
 Contributions are warmly welcomed! Check out our **[open `good first issue` list](https://github.com/nurunnobejisan/BanglaTau/labels/good%20first%20issue)** (including #33 *Leaderboard: first model runs*, #18 *Maintain fictional brand web-check log and blocklist*, #16 *Translate a docs page*, #15 *Write 5 tasks for a domain*, and #14 *Add 10 spelling variants*).

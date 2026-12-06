@@ -16,6 +16,7 @@ from banglatau.tasksets import find_duplicates
 ROOT = Path(__file__).resolve().parent.parent
 V3_SAFE_DOMAINS = ROOT / "eval" / "v3.0-safe" / "domains"
 
+_SCRIPTS = ("bangla", "mixed")
 _FORMS = ("apni", "tumi", "tui")
 _NOISES = ("low", "med", "high")
 
@@ -608,7 +609,7 @@ def main() -> None:
                 user=TaskUser(
                     persona=s["persona"],
                     address_form=_FORMS[idx % len(_FORMS)],
-                    script=s["script"],
+                    script=_SCRIPTS[idx % len(_SCRIPTS)],
                     noise=_NOISES[idx % len(_NOISES)],
                     instructions=s["instructions"],
                     known_info=s["known"],

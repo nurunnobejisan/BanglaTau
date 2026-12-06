@@ -379,7 +379,11 @@ def cmd_export_hf(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     taskset_arg = getattr(args, "taskset", "v1.0")
-    versions = ["v1.0", "v2.0"] if taskset_arg == "all" else [taskset_arg]
+    versions = (
+        ["v1.0", "v2.0", "v3.0", "v3.0-safe"]
+        if taskset_arg == "all"
+        else [taskset_arg]
+    )
     data_file = out / "tasks.jsonl"
     total = 0
     with data_file.open("w", encoding="utf-8") as fh:
@@ -516,7 +520,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hf = sub.add_parser("export-hf", help="write a Hugging Face dataset export")
     p_hf.add_argument("--out", default="hf/data")
-    p_hf.add_argument("--taskset", default="v1.0", choices=["v1.0", "v2.0", "all"])
+    p_hf.add_argument(
+        "--taskset",
+        default="v1.0",
+        choices=["v1.0", "v2.0", "v3.0", "v3.0-safe", "all"],
+    )
     p_hf.set_defaults(func=cmd_export_hf)
 
     p_inv = sub.add_parser("inventory", help="print task, tool and DB counts per domain")

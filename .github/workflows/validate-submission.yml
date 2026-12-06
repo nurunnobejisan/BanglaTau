@@ -1,0 +1,45 @@
+name: validate-submission
+
+on:
+  pull_request:
+    paths:
+      - "results/*.json"
+  push:
+    branches: [main]
+    paths:
+      - "results/*.json"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.12
+      - run: uv sync --locked --extra dev --python 3.12
+      - run: uv run --no-sync banglatau verify-taskset v1.0
+      - run: uv run --no-sync banglatau verify-taskset v2.0
+      - run: uv run --no-sync banglatau verify-taskset v3.0
+      - run: uv run --no-sync banglatau verify-taskset v3.0-safe
+      - name: Validate result provenance & rebuild leaderboard
+        run: |
+          uv run --no-sync python -c '
+          from pathlib import Path
+          import json
+          from banglatau.leaderboard import build_leaderboard, _validate_provenance, _SKIP_RESULT_FILES
+          res = Path("results")
+          errors = []
+          for p in sorted(res.glob("*.json")):
+              if p.name in _SKIP_RESULT_FILES:
+                  continue
+              data = json.loads(p.read_text(encoding="utf-8"))
+              if data.get("dry_run"):
+                  errors.append(f"{p.name}: dry_run=true cannot be submitted")
+              reason = _validate_provenance(data)
+              if reason is not None:
+                  errors.append(f"{p.name}: provenance rejected ({reason})")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          entries = build_leaderboard(res)
+          print(f"Validated {len(entries)} leaderboard entries cleanly.")
+          '

@@ -29,7 +29,12 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --locked --extra dev --python 3.12
       - run: uv run --no-sync banglatau oracle --all
+      - run: uv run --no-sync banglatau oracle --root eval/v3.0/domains --all
+      - run: uv run --no-sync banglatau oracle --root eval/v3.0-safe/domains --all
       - run: uv run --no-sync banglatau verify-taskset v1.0
+      - run: uv run --no-sync banglatau verify-taskset v2.0
+      - run: uv run --no-sync banglatau verify-taskset v3.0
+      - run: uv run --no-sync banglatau verify-taskset v3.0-safe
       # Decontamination is enforced on every PR, including PRs that touch
       # train/ or scripts/train/ (a superset of the required path filter).
       - run: uv run --no-sync python scripts/train/decontam.py --report train/DECONTAM_REPORT.md
