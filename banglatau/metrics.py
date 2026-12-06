@@ -13,6 +13,7 @@ and keep numerals/currency consistent?
 from __future__ import annotations
 
 import math
+import random
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ __all__ = [
     "address_form_match",
     "address_violation_breakdown",
     "aggregate",
+    "bootstrap_pass_hat_ci",
     "normalise_action_sequence",
     "numeral_consistency",
     "pass_hat_k",
@@ -114,37 +116,88 @@ class FidelityResult:
         }
 
 
+def bootstrap_pass_hat_ci(
+    rewards_by_task: Mapping[str, Sequence[int]],
+    k: int,
+    *,
+    n_resamples: int = 2000,
+    seed: int = 0,
+) -> dict[str, float]:
+    """Non-parametric task-level bootstrap 95% CI for ``pass^k``."""
+    per_task = [
+        pass_hat_k(sum(rs), len(rs), k) for rs in rewards_by_task.values() if len(rs) >= k
+    ]
+    n = len(per_task)
+    if n == 0:
+        return {"estimate": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+    est = sum(per_task) / n
+    if n == 1:
+        val = round(est, 4)
+        return {"estimate": val, "ci_low": val, "ci_high": val}
+    rng = random.Random(seed)
+    means: list[float] = []
+    for _ in range(n_resamples):
+        means.append(sum(per_task[rng.randrange(n)] for _ in range(n)) / n)
+    means.sort()
+    lo_idx = int(0.025 * (n_resamples - 1))
+    hi_idx = int(0.975 * (n_resamples - 1))
+    return {
+        "estimate": round(est, 4),
+        "ci_low": round(means[lo_idx], 4),
+        "ci_high": round(means[hi_idx], 4),
+    }
+
+
 @dataclass
 class Aggregate:
     condition: str
     domain: str
     n_tasks: int
-    rewards: dict[str, list[int]] = field(default_factory=dict)  # task_id -> rewards
+    rewards: dict[str, list[int]] = field(default_factory=dict)  # task_id -> non-quarantined rewards
     failures: Counter[str] = field(default_factory=Counter)
     fidelity: FidelityResult = field(default_factory=FidelityResult)
+    total_episodes: int = 0
+    quarantined_episodes: int = 0
+    quarantine_reasons: Counter[str] = field(default_factory=Counter)
+
+    @property
+    def quarantine_rate(self) -> float:
+        return round(self.quarantined_episodes / self.total_episodes, 4) if self.total_episodes else 0.0
 
     def pass_at(self, k: int) -> float:
-        if not self.rewards:
+        valid = [rs for rs in self.rewards.values() if len(rs) >= k]
+        if not valid:
             return 0.0
-        values = [pass_hat_k(sum(rs), len(rs), k) for rs in self.rewards.values() if len(rs) >= k]
+        values = [pass_hat_k(sum(rs), len(rs), k) for rs in valid]
         return sum(values) / len(values) if values else 0.0
 
     def as_dict(self) -> dict[str, Any]:
-        n_trials = min((len(v) for v in self.rewards.values()), default=0)
+        non_empty = [len(v) for v in self.rewards.values() if v]
+        n_trials = min(non_empty, default=0)
         ks = [k for k in (1, 2, 3, 4) if k <= n_trials]
+        total_valid_trials = sum(len(v) for v in self.rewards.values())
         return {
             "condition": self.condition,
             "domain": self.domain,
             "n_tasks": self.n_tasks,
+            "n_evaluated_tasks": len(non_empty),
             "n_trials": n_trials,
             "pass_hat": {f"pass^{k}": round(self.pass_at(k), 4) for k in ks},
+            "pass_hat_ci": {
+                f"pass^{k}": bootstrap_pass_hat_ci(self.rewards, k) for k in ks
+            },
             "mean_reward": round(
-                sum(sum(v) for v in self.rewards.values())
-                / max(1, sum(len(v) for v in self.rewards.values())),
+                sum(sum(v) for v in self.rewards.values()) / max(1, total_valid_trials),
                 4,
-            ),
+            )
+            if total_valid_trials
+            else 0.0,
             "failures": dict(self.failures),
             "fidelity": self.fidelity.as_dict(),
+            "total_episodes": self.total_episodes,
+            "quarantined_episodes": self.quarantined_episodes,
+            "quarantine_rate": self.quarantine_rate,
+            "quarantine_reasons": dict(self.quarantine_reasons),
         }
 
 
@@ -156,14 +209,24 @@ def aggregate(
 ) -> Aggregate:
     """Aggregate per-task score lists (one list per trial) plus fidelity labels.
 
-    ``replies`` is a sequence of ``(expected_script, expected_address_form,
-    reply_text)`` triples collected from agent turns.
+    Quarantined infra-error trials are excluded from accuracy (``pass^k`` and
+    ``mean_reward``) denominators while explicitly counted in
+    ``quarantined_episodes`` and ``quarantine_rate``.
     """
     agg = Aggregate(condition=condition, domain=domain, n_tasks=len(scores_by_task))
     for task_id, results in scores_by_task.items():
-        agg.rewards[task_id] = [r.reward for r in results]
+        valid_rewards: list[int] = []
         for result in results:
+            agg.total_episodes += 1
             agg.failures.update(result.failure_labels)
+            if result.is_quarantined:
+                agg.quarantined_episodes += 1
+                reason = result.quarantine_reason or "infra_error"
+                agg.quarantine_reasons[reason] += 1
+            else:
+                valid_rewards.append(result.reward)
+        if valid_rewards:
+            agg.rewards[task_id] = valid_rewards
     for expected_script, expected_form, reply in replies:
         agg.fidelity.total += 1
         agg.fidelity.script_ok += int(script_match(expected_script, reply))

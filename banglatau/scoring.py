@@ -10,6 +10,7 @@ reports and the leaderboard shows as a breakdown.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from banglatau.realism.engine import address_form_of, detect_script
 from banglatau.schema import Task
 
 __all__ = [
+    "QUARANTINE_REASONS",
     "Episode",
     "ScoreResult",
     "ToolCall",
@@ -27,6 +29,10 @@ __all__ = [
     "match_required_outputs",
     "score_episode",
 ]
+
+QUARANTINE_REASONS = frozenset(
+    {"rate_limit", "infra_timeout", "malformed_provider_json", "simulator_stall"}
+)
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
@@ -73,6 +79,7 @@ class Episode:
     budget_aborted: bool = False
     simulator_noncompliant: bool = False
     infra_error: bool = False
+    infra_reason: str | None = None
 
     def agent_text(self) -> str:
         return "\n".join(m["content"] for m in self.transcript if m.get("role") == "assistant")
@@ -91,9 +98,18 @@ class ScoreResult:
     missing_outputs: list[str]
     failure_labels: list[str]
     detail: dict[str, Any] = field(default_factory=dict)
+    quarantine_reason: str | None = None
+
+    @property
+    def is_quarantined(self) -> bool:
+        return (
+            self.quarantine_reason is not None
+            or "infra_error" in self.failure_labels
+            or any(lbl in QUARANTINE_REASONS for lbl in self.failure_labels)
+        )
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "task_id": self.task_id,
             "reward": self.reward,
             "db_match": self.db_match,
@@ -103,6 +119,9 @@ class ScoreResult:
             "failure_labels": self.failure_labels,
             "detail": self.detail,
         }
+        if self.quarantine_reason is not None:
+            payload["quarantine_reason"] = self.quarantine_reason
+        return payload
 
 
 def _fold_decimal(match: re.Match[str]) -> str:
@@ -184,6 +203,32 @@ def _script_matches(expected: str, reply: str) -> bool:
     return actual == expected
 
 
+_NUM_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
+
+
+def _extract_grounded_numbers(episode: Episode) -> set[str]:
+    grounded_sources = [episode.user_text()]
+    grounded_sources.append(json.dumps(episode.task.user.known_info, ensure_ascii=False))
+    for call in episode.tool_calls:
+        if call.result is not None:
+            grounded_sources.append(json.dumps(call.result, ensure_ascii=False))
+    grounded_norm = _normalise(" ".join(grounded_sources))
+    return set(_NUM_TOKEN_RE.findall(grounded_norm))
+
+
+def _has_hallucinated_number(episode: Episode, score: ScoreResult) -> bool:
+    if score.outputs_ok or not score.missing_outputs:
+        return False
+    missing_has_num = any(bool(_NUM_TOKEN_RE.search(_normalise(m))) for m in score.missing_outputs)
+    if not missing_has_num:
+        return False
+    agent_nums = set(_NUM_TOKEN_RE.findall(_normalise(episode.agent_text())))
+    if not agent_nums:
+        return False
+    grounded = _extract_grounded_numbers(episode)
+    return bool(agent_nums - grounded)
+
+
 def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
     """Label *why* an episode failed (best-effort, rule-based).
 
@@ -225,6 +270,8 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
             labels.append("premature_end")
     if not score.outputs_ok:
         labels.append("missing_output")
+        if _has_hallucinated_number(episode, score):
+            labels.append("hallucinated_number")
     if not episode.transcript:
         labels.append("premature_end")
     return sorted(set(labels))
@@ -242,6 +289,18 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
     forbidden_called = sorted({name for name in called if name in forbidden})
 
     reward = int(db_match and outputs_ok and not forbidden_called)
+    detail: dict[str, Any] = {
+        "tool_calls": called,
+        "n_turns": len(episode.transcript),
+        # Additive inside the existing free-form `detail` dict: the public
+        # result-JSON top-level schema is unchanged. This lets the Phase 8
+        # action-consistency metric compare names *and* normalised args.
+        "tool_call_specs": [
+            {"name": call.name, "args": call.args} for call in episode.tool_calls
+        ],
+    }
+    if episode.infra_error and episode.infra_reason:
+        detail["quarantine_reason"] = episode.infra_reason
     score = ScoreResult(
         task_id=task.id,
         reward=reward,
@@ -250,16 +309,8 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
         forbidden_called=forbidden_called,
         missing_outputs=missing,
         failure_labels=[],
-        detail={
-            "tool_calls": called,
-            "n_turns": len(episode.transcript),
-            # Additive inside the existing free-form `detail` dict: the public
-            # result-JSON top-level schema is unchanged. This lets the Phase 8
-            # action-consistency metric compare names *and* normalised args.
-            "tool_call_specs": [
-                {"name": call.name, "args": call.args} for call in episode.tool_calls
-            ],
-        },
+        detail=detail,
+        quarantine_reason=episode.infra_reason if episode.infra_error else None,
     )
     score.failure_labels = failure_taxonomy(episode, score)
     return score
