@@ -453,6 +453,26 @@ def cmd_serve_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_generate_live(args: argparse.Namespace) -> int:
+    from banglatau.live import generate_live_split
+
+    res = generate_live_split(
+        args.seed,
+        Path(args.out),
+        count_per_domain=args.count,
+    )
+    _print_json(res)
+    return 0
+
+
+def cmd_verify_live(args: argparse.Namespace) -> int:
+    from banglatau.live import verify_live_split
+
+    res = verify_live_split(Path(args.dir))
+    _print_json(res)
+    return 0 if res["ok"] else 1
+
+
 # ---------------------------------------------------------------------------
 # parser
 # ---------------------------------------------------------------------------
@@ -610,6 +630,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_mcp.add_argument("--condition", default="C2", help="C0..C6 condition ID (default: C2)")
     p_mcp.add_argument("--root", default=None, help="optional alternate domains root path")
     p_mcp.set_defaults(func=cmd_serve_mcp)
+
+    p_gl = sub.add_parser("generate-live", help="generate a contamination-free live split")
+    p_gl.add_argument("--seed", required=True, help="quarter/cycle seed, e.g. 2026-Q4")
+    p_gl.add_argument("--out", default="eval/v4.0-live", help="output root directory")
+    p_gl.add_argument("--count", type=int, default=8, help="tasks per domain (default: 8)")
+    p_gl.set_defaults(func=cmd_generate_live)
+
+    p_vl = sub.add_parser("verify-live", help="verify oracle + manifest of a live split")
+    p_vl.add_argument("--dir", required=True, help="live split directory, e.g. eval/v4.0-live/2026-Q4")
+    p_vl.set_defaults(func=cmd_verify_live)
 
     return parser
 

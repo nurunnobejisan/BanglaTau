@@ -1,0 +1,83 @@
+{
+  "version": "live-2026-Q4",
+  "created": "2026-12-06",
+  "schema_version": "1.0",
+  "package_version": "2.1.0",
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "total_tasks": 12,
+  "per_domain_counts": {
+    "mfs": 6,
+    "telecom": 6
+  },
+  "per_domain_splits": {
+    "mfs": {
+      "script": {
+        "bangla": 3,
+        "mixed": 3
+      },
+      "address_form": {
+        "apni": 2,
+        "tui": 2,
+        "tumi": 2
+      },
+      "noise": {
+        "high": 2,
+        "low": 2,
+        "med": 2
+      },
+      "difficulty": {
+        "easy": 3,
+        "hard": 3
+      }
+    },
+    "telecom": {
+      "script": {
+        "bangla": 3,
+        "mixed": 3
+      },
+      "address_form": {
+        "apni": 2,
+        "tui": 2,
+        "tumi": 2
+      },
+      "noise": {
+        "high": 2,
+        "low": 2,
+        "med": 2
+      },
+      "difficulty": {
+        "easy": 3,
+        "hard": 3
+      }
+    }
+  },
+  "condition_fingerprint_sha256": "sha256:175c6aafaabf324a4117d5cd10faef4f1f9ef82a20ce1f9d4fcb5ccb8190c0f3",
+  "simulator_defaults": {
+    "default_user_spec": "mock/user",
+    "reference_user_spec": null,
+    "reference_user_spec_note": "Phase 2 pins the official simulator model; leaderboard results must use reference_user_spec, not mock/user.",
+    "episodes_per_leaderboard_run_note": "One leaderboard run = total_tasks x 4 conditions (C0-C3) x k trials.",
+    "llm_temperature": 0.7,
+    "mock_max_turns": 3,
+    "episode_max_steps": 30,
+    "seed_scheme": "sha256(task.id)[:8]"
+  },
+  "files": {
+    "domains/mfs/tasks.jsonl": "sha256:98eb6de69047ef395a0a790ee679ae1f28ad95f664598cd1e8165ddd3347fe5b",
+    "domains/mfs/db.json": "sha256:6fad14c386cbb3dd5416c29853e1bf156fe79e2e51bec946917de2479e48da1f",
+    "domains/mfs/policy.en.md": "sha256:50838d7ea16a82476b78a0adc5eeff40fefca25a600f61216de805c917248cf6",
+    "domains/mfs/policy.bn.md": "sha256:d6876c730998c06b2c602e19a4dd2c016b080a6121e689ad9b19d1d2dd3ea80a",
+    "domains/mfs/tools.py": "sha256:2064ce3eb1edb336935307c267412b986add296ff7450da994fd538f09abc05a",
+    "domains/telecom/tasks.jsonl": "sha256:94376b355fa470775a37c222c5071662d9fc9a4705c73a9828e7caf2f0121118",
+    "domains/telecom/db.json": "sha256:1e1810d999ba6316287f92e91936256744389730356d189a17b542465899167e",
+    "domains/telecom/policy.en.md": "sha256:7fe76806f8a368815d896aad77d6cf65fc1927d747ac222a0d31c5a4e5e52ed4",
+    "domains/telecom/policy.bn.md": "sha256:7dc8ed5c280de00e82ec46276da12223120efc3a51b4823c68591f8c5a774b11",
+    "domains/telecom/tools.py": "sha256:5db41d94dc92bad7d4fea9d20ba91dee1ca8d2b58119266b8f18eb858029af56"
+  },
+  "live_seed": "2026-Q4"
+}
