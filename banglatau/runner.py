@@ -155,6 +155,16 @@ def make_agent(
         return MockAgent(mode="lazy", language=condition.user_dialogue)
     if is_mock_agent(spec):
         return MockAgent(mode="perfect", language=condition.user_dialogue)
+    if spec.startswith("openai-http:"):
+        from banglatau.adapters import OpenAIHTTPAdapter, OpenAIHTTPChatModel
+
+        rest = spec[len("openai-http:") :]
+        model_id, _, base_url = rest.partition("@")
+        chat = OpenAIHTTPChatModel(
+            model_id=model_id,
+            base_url=base_url or "http://127.0.0.1:11434/v1",
+        )
+        return OpenAIHTTPAdapter(model=chat, domain=domain, condition=condition)
     strategy = "native"
     if spec.startswith("react:"):
         strategy = "react"

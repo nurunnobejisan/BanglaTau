@@ -36,6 +36,7 @@ from banglatau.compare import (
 from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard, write_site
+from banglatau.mcp_server import serve_mcp
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
 from banglatau.paths import repo_root, results_dir
 from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
@@ -438,6 +439,16 @@ def _hf_card(total: int) -> str:
     )
 
 
+def cmd_serve_mcp(args: argparse.Namespace) -> int:
+    serve_mcp(
+        args.domain,
+        task_id=args.task_id,
+        condition=args.condition,
+        root=Path(args.root) if args.root else None,
+    )
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # parser
 # ---------------------------------------------------------------------------
@@ -582,6 +593,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_ann_eval.add_argument("--out", default=None, help="output JSON path (default: results/calibration_report.json)")
     p_ann_eval.add_argument("--md", default=None, help="optional Markdown calibration summary path")
     p_ann_eval.set_defaults(func=cmd_annotate)
+
+    p_mcp = sub.add_parser(
+        "serve-mcp", help="expose a BanglaTau domain/task sandbox as an MCP stdio server"
+    )
+    p_mcp.add_argument("--domain", required=True, help="domain name (e.g. mfs, telecom, logistics)")
+    p_mcp.add_argument("--task-id", default=None, help="optional task ID (defaults to first task)")
+    p_mcp.add_argument("--condition", default="C2", help="C0..C6 condition ID (default: C2)")
+    p_mcp.add_argument("--root", default=None, help="optional alternate domains root path")
+    p_mcp.set_defaults(func=cmd_serve_mcp)
 
     return parser
 
