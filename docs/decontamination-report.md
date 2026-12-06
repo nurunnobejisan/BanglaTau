@@ -1,7 +1,7 @@
 # BanglaTau Decontamination & Leakage Audit Report
 
 - Status: **CLEAN (PASS)**
-- Eval tasks scanned: **340**
+- Eval tasks scanned: **384**
 - Train tasks scanned: **2560**
 - Exact normalized prompt matches: **0**
 - 8-gram Jaccard overlaps (>= 0.5): **0**
