@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from banglatau import __version__
+from banglatau.annotate import evaluate_annotations, export_blind_sample
 from banglatau.cmi import CMIStats, compute_cmi, load_cmi_config
 from banglatau.compare import (
     compare_results,
@@ -334,6 +335,29 @@ def cmd_export_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_annotate(args: argparse.Namespace) -> int:
+    if args.annotate_action == "export":
+        paths = [Path(p) for p in args.paths] if args.paths else [results_dir()]
+        out_csv = Path(args.out)
+        out_jsonl = Path(args.jsonl) if args.jsonl else out_csv.with_suffix(".jsonl")
+        summary = export_blind_sample(
+            paths,
+            out_csv=out_csv,
+            out_jsonl=out_jsonl,
+            n=args.n,
+            seed=args.seed,
+        )
+        _print_json(summary)
+        return 0
+    report = evaluate_annotations(
+        Path(args.csv_path),
+        out_json=Path(args.out) if args.out else None,
+        out_md=Path(args.md) if args.md else None,
+    )
+    _print_json(report)
+    return 0
+
+
 def cmd_export_hf(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -517,6 +541,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_es.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
     p_es.add_argument("--out", default=None)
     p_es.set_defaults(func=cmd_export_summary)
+
+    p_ann = sub.add_parser("annotate", help="blind human annotation export & judge calibration")
+    ann_sub = p_ann.add_subparsers(dest="annotate_action", required=True)
+    p_ann_exp = ann_sub.add_parser("export", help="export stratified blind annotation CSV/JSONL")
+    p_ann_exp.add_argument("paths", nargs="*", help="result files or directories (default: results/)")
+    p_ann_exp.add_argument("--out", default="eval/human/blind_sample.csv")
+    p_ann_exp.add_argument("--jsonl", default=None)
+    p_ann_exp.add_argument("--n", type=int, default=40)
+    p_ann_exp.add_argument("--seed", type=int, default=0)
+    p_ann_exp.set_defaults(func=cmd_annotate)
+
+    p_ann_eval = ann_sub.add_parser("evaluate", help="evaluate human annotations vs rule/judge")
+    p_ann_eval.add_argument("csv_path", help="annotated CSV file path")
+    p_ann_eval.add_argument("--out", default=None, help="output JSON path (default: results/calibration_report.json)")
+    p_ann_eval.add_argument("--md", default=None, help="optional Markdown calibration summary path")
+    p_ann_eval.set_defaults(func=cmd_annotate)
 
     return parser
 
