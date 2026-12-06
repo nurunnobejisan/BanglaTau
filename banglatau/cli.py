@@ -473,7 +473,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_oracle.set_defaults(func=cmd_oracle)
 
     p_run = sub.add_parser("run", help="run an experiment")
-    p_run.add_argument("--domain", required=True, choices=list_domains())
+    p_run.add_argument("--domain", required=True, help="domain name (e.g. mfs, logistics, utility, cross_domain)")
     p_run.add_argument(
         "--condition",
         default="C2",

@@ -1,0 +1,1293 @@
+{
+  "mfs": {
+    "meta": {
+      "domain": "mfs",
+      "brand": "Shapla Pay",
+      "brand_note": "Fictional mobile financial service. Not a real company.",
+      "currency": "BDT",
+      "phone_pattern": "01000000xxx (reserved fake range, see README)",
+      "version": "1.0",
+      "today": "2026-11-28"
+    },
+    "fee_schedule": {
+      "send_money_fee": 0,
+      "add_money_fee": 0,
+      "cash_out_daily_cap": 25000,
+      "add_money_per_txn_cap": 50000,
+      "cash_out_tiers": [
+        {
+          "min": 1,
+          "max": 1000,
+          "rate_bp": 150,
+          "min_fee": 15
+        },
+        {
+          "min": 1001,
+          "max": 5000,
+          "rate_bp": 125,
+          "min_fee": 0
+        },
+        {
+          "min": 5001,
+          "max": 25000,
+          "rate_bp": 100,
+          "min_fee": 0
+        }
+      ]
+    },
+    "accounts": [
+      {
+        "phone": "01000000101",
+        "name": "Rahim Uddin",
+        "nid_last4": "4821",
+        "dob": "1991-04-12",
+        "balance": 15400,
+        "daily_send_limit": 25000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2021-03-02"
+      },
+      {
+        "phone": "01000000102",
+        "name": "Fatema Khatun",
+        "nid_last4": "7734",
+        "dob": "1985-11-03",
+        "balance": 43200,
+        "daily_send_limit": 50000,
+        "sent_today": 12000,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2020-08-17"
+      },
+      {
+        "phone": "01000000103",
+        "name": "Kamrul Hasan",
+        "nid_last4": "1092",
+        "dob": "1996-02-27",
+        "balance": 850,
+        "daily_send_limit": 25000,
+        "sent_today": 0,
+        "cash_out_today": 500,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2022-01-09"
+      },
+      {
+        "phone": "01000000104",
+        "name": "Nasrin Akter",
+        "nid_last4": "6650",
+        "dob": "1999-07-19",
+        "balance": 120,
+        "daily_send_limit": 10000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2023-05-30"
+      },
+      {
+        "phone": "01000000105",
+        "name": "Jahangir Alam",
+        "nid_last4": "3345",
+        "dob": "1978-01-30",
+        "balance": 120500,
+        "daily_send_limit": 100000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": false,
+        "status": "active",
+        "joined": "2026-11-20"
+      },
+      {
+        "phone": "01000000106",
+        "name": "Shirin Sultana",
+        "nid_last4": "8811",
+        "dob": "1990-12-15",
+        "balance": 7600,
+        "daily_send_limit": 25000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2021-10-11"
+      },
+      {
+        "phone": "01000000107",
+        "name": "Mamun Miah",
+        "nid_last4": "2207",
+        "dob": "2001-05-08",
+        "balance": 340,
+        "daily_send_limit": 10000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2024-02-14"
+      },
+      {
+        "phone": "01000000108",
+        "name": "Rokeya Begum",
+        "nid_last4": "5566",
+        "dob": "1972-09-24",
+        "balance": 22500,
+        "daily_send_limit": 25000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2019-12-01"
+      },
+      {
+        "phone": "01000000109",
+        "name": "Tanvir Ahmed",
+        "nid_last4": "9012",
+        "dob": "1988-09-21",
+        "balance": 9800,
+        "daily_send_limit": 25000,
+        "sent_today": 2500,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2022-06-25"
+      },
+      {
+        "phone": "01000000110",
+        "name": "Ajmol Hossain",
+        "nid_last4": "4410",
+        "dob": "1994-06-06",
+        "balance": 610,
+        "daily_send_limit": 10000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2025-07-04"
+      },
+      {
+        "phone": "01000000111",
+        "name": "Marium Chowdhury",
+        "nid_last4": "7128",
+        "dob": "1997-03-16",
+        "balance": 31200,
+        "daily_send_limit": 25000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "frozen",
+        "joined": "2023-09-08"
+      },
+      {
+        "phone": "01000000112",
+        "name": "Abdul Malek",
+        "nid_last4": "2946",
+        "dob": "1969-08-12",
+        "balance": 158000,
+        "daily_send_limit": 100000,
+        "sent_today": 0,
+        "cash_out_today": 0,
+        "kyc_verified": true,
+        "status": "active",
+        "joined": "2018-04-19"
+      }
+    ],
+    "transactions": [
+      {
+        "txn_id": "T9981",
+        "type": "send_money",
+        "from": "01000000101",
+        "to": "01000000199",
+        "amount": 2000,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-27T14:05:00",
+        "note": "recipient number typed wrong; 01000000199 is not in Shapla Pay"
+      },
+      {
+        "txn_id": "T9975",
+        "type": "send_money",
+        "from": "01000000101",
+        "to": "01000000102",
+        "amount": 1500,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-26T19:40:00",
+        "note": "monthly staff payment"
+      },
+      {
+        "txn_id": "T9962",
+        "type": "cash_out",
+        "from": "01000000103",
+        "to": "AGENT-01000000901",
+        "amount": 500,
+        "fee": 15,
+        "status": "completed",
+        "at": "2026-11-26T11:12:00",
+        "note": "tier 1: 1.5% of 500 = 7.5, min fee 15 applies"
+      },
+      {
+        "txn_id": "T9950",
+        "type": "add_money",
+        "from": "BANK-PADB-0011",
+        "to": "01000000102",
+        "amount": 10000,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-25T09:03:00",
+        "note": "top-up from bank account"
+      },
+      {
+        "txn_id": "T9944",
+        "type": "send_money",
+        "from": "01000000105",
+        "to": "01000000107",
+        "amount": 300,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-25T20:31:00",
+        "note": ""
+      },
+      {
+        "txn_id": "T9938",
+        "type": "cash_out",
+        "from": "01000000106",
+        "to": "AGENT-01000000902",
+        "amount": 3000,
+        "fee": 38,
+        "status": "completed",
+        "at": "2026-11-24T16:55:00",
+        "note": "tier 2: 1.25% of 3000 = 37.5, rounded up to 38"
+      },
+      {
+        "txn_id": "T9921",
+        "type": "send_money",
+        "from": "01000000108",
+        "to": "01000000101",
+        "amount": 500,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-24T08:17:00",
+        "note": ""
+      },
+      {
+        "txn_id": "T9910",
+        "type": "send_money",
+        "from": "01000000104",
+        "to": "01000000199",
+        "amount": 800,
+        "fee": 0,
+        "status": "failed",
+        "at": "2026-11-23T13:22:00",
+        "note": "failed: insufficient balance at the time"
+      },
+      {
+        "txn_id": "T9905",
+        "type": "cash_out",
+        "from": "01000000110",
+        "to": "AGENT-01000000901",
+        "amount": 400,
+        "fee": 15,
+        "status": "completed",
+        "at": "2026-11-22T18:44:00",
+        "note": "tier 1: 1.5% of 400 = 6, min fee 15 applies"
+      },
+      {
+        "txn_id": "T9898",
+        "type": "send_money",
+        "from": "01000000109",
+        "to": "01000000101",
+        "amount": 2500,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-22T10:05:00",
+        "note": ""
+      },
+      {
+        "txn_id": "T9890",
+        "type": "cash_out",
+        "from": "01000000112",
+        "to": "AGENT-01000000903",
+        "amount": 8000,
+        "fee": 80,
+        "status": "completed",
+        "at": "2026-11-21T15:30:00",
+        "note": "tier 3: 1% of 8000 = 80"
+      },
+      {
+        "txn_id": "T9884",
+        "type": "send_money",
+        "from": "01000000111",
+        "to": "01000000106",
+        "amount": 1200,
+        "fee": 0,
+        "status": "completed",
+        "at": "2026-11-20T12:11:00",
+        "note": "sent before the account was frozen"
+      }
+    ],
+    "disputes": [],
+    "pin_resets": [],
+    "counters": {
+      "txn": 9990,
+      "dispute": 5000,
+      "reset": 700
+    }
+  },
+  "fcommerce": {
+    "meta": {
+      "brand": "KenaBazaar",
+      "brand_bn": "কেনাবাজার",
+      "currency": "BDT",
+      "today": "2026-11-28",
+      "note": "All customers, products and orders are synthetic."
+    },
+    "delivery": {
+      "fees": {
+        "Dhaka": 60,
+        "Chattogram": 100,
+        "other": 120
+      },
+      "free_threshold": 2000,
+      "estimate": "2-5 working days"
+    },
+    "return_policy": {
+      "window_days": 7,
+      "non_returnable_categories": [
+        "innerwear",
+        "grocery",
+        "medicine",
+        "digital"
+      ],
+      "refund_days": "5-7 working days",
+      "delivery_fee_refundable": false
+    },
+    "customers": [
+      {
+        "customer_id": "C001",
+        "name": "Rahim Uddin",
+        "phone": "01710000101",
+        "district": "Dhaka",
+        "address": "House 12, Road 4, Mirpur 10, Dhaka",
+        "joined": "2023-02-11"
+      },
+      {
+        "customer_id": "C002",
+        "name": "Fatema Khatun",
+        "phone": "01710000102",
+        "district": "Chattogram",
+        "address": "Flat 3B, Agrabad C/A, Chattogram",
+        "joined": "2022-09-30"
+      },
+      {
+        "customer_id": "C003",
+        "name": "Kamrul Hasan",
+        "phone": "01710000103",
+        "district": "Bogura",
+        "address": "Station Road, Sutrapur, Bogura",
+        "joined": "2024-01-19"
+      },
+      {
+        "customer_id": "C004",
+        "name": "Nasrin Akter",
+        "phone": "01710000104",
+        "district": "Sylhet",
+        "address": "Zindabazar, Sylhet Sadar",
+        "joined": "2023-07-05"
+      },
+      {
+        "customer_id": "C005",
+        "name": "Jahangir Alam",
+        "phone": "01710000105",
+        "district": "Khulna",
+        "address": "Sonadanga R/A, Khulna",
+        "joined": "2021-11-23"
+      },
+      {
+        "customer_id": "C006",
+        "name": "Shirin Sultana",
+        "phone": "01710000106",
+        "district": "Dhaka",
+        "address": "House 7, Uttara Sector 11, Dhaka",
+        "joined": "2022-04-14"
+      },
+      {
+        "customer_id": "C007",
+        "name": "Mamun Miah",
+        "phone": "01710000107",
+        "district": "Cumilla",
+        "address": "Kandirpar, Cumilla",
+        "joined": "2023-12-02"
+      },
+      {
+        "customer_id": "C008",
+        "name": "Rokeya Begum",
+        "phone": "01710000108",
+        "district": "Rangpur",
+        "address": "Dhap Bazar, Rangpur",
+        "joined": "2020-06-18"
+      },
+      {
+        "customer_id": "C009",
+        "name": "Tanvir Ahmed",
+        "phone": "01710000109",
+        "district": "Jashore",
+        "address": "Chanchra More, Jashore",
+        "joined": "2024-03-27"
+      },
+      {
+        "customer_id": "C010",
+        "name": "Marium Chowdhury",
+        "phone": "01710000110",
+        "district": "Dhaka",
+        "address": "House 22, Dhanmondi 9/A, Dhaka",
+        "joined": "2021-08-08"
+      }
+    ],
+    "products": [
+      {
+        "sku": "SKU-1001",
+        "name": "Cotton Panjabi",
+        "name_bn": "সুতি পাঞ্জাবি",
+        "price": 1450,
+        "stock": 12,
+        "category": "fashion",
+        "seller": "Dhaka Fashion House"
+      },
+      {
+        "sku": "SKU-1002",
+        "name": "Printed Saree",
+        "name_bn": "প্রিন্টেড শাড়ি",
+        "price": 2200,
+        "stock": 8,
+        "category": "fashion",
+        "seller": "Jamdani Corner"
+      },
+      {
+        "sku": "SKU-1003",
+        "name": "Kids T-shirt",
+        "name_bn": "শিশুদের টি-শার্ট",
+        "price": 450,
+        "stock": 30,
+        "category": "fashion",
+        "seller": "Little Star"
+      },
+      {
+        "sku": "SKU-1004",
+        "name": "Sports Sneakers",
+        "name_bn": "স্পোর্টস স্নিকার",
+        "price": 3200,
+        "stock": 5,
+        "category": "footwear",
+        "seller": "Step Up BD"
+      },
+      {
+        "sku": "SKU-1005",
+        "name": "Leather Sandal",
+        "name_bn": "চামড়ার স্যান্ডেল",
+        "price": 1800,
+        "stock": 0,
+        "category": "footwear",
+        "seller": "Step Up BD"
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Steel Water Bottle",
+        "name_bn": "স্টিলের পানির বোতল",
+        "price": 650,
+        "stock": 40,
+        "category": "home",
+        "seller": "Home Essentials"
+      },
+      {
+        "sku": "SKU-1007",
+        "name": "Non-stick Frying Pan",
+        "name_bn": "নন-স্টিক ফ্রাইং প্যান",
+        "price": 1250,
+        "stock": 15,
+        "category": "home",
+        "seller": "Home Essentials"
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Cotton Innerwear",
+        "name_bn": "সুতি ইনারওয়্যার",
+        "price": 300,
+        "stock": 50,
+        "category": "innerwear",
+        "seller": "Comfort Line"
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Organic Honey 500g",
+        "name_bn": "অর্গানিক মধু ৫০০ গ্রাম",
+        "price": 900,
+        "stock": 20,
+        "category": "grocery",
+        "seller": "Sundarban Foods"
+      },
+      {
+        "sku": "SKU-1010",
+        "name": "Digital Quran Pen",
+        "name_bn": "ডিজিটাল কুরআন পেন",
+        "price": 2500,
+        "stock": 7,
+        "category": "digital",
+        "seller": "Deen Store"
+      },
+      {
+        "sku": "SKU-1011",
+        "name": "Office Backpack",
+        "name_bn": "অফিস ব্যাকপ্যাক",
+        "price": 1650,
+        "stock": 18,
+        "category": "accessories",
+        "seller": "Urban Carry"
+      },
+      {
+        "sku": "SKU-1012",
+        "name": "Bed Sheet Set",
+        "name_bn": "বেড শিট সেট",
+        "price": 1900,
+        "stock": 9,
+        "category": "home",
+        "seller": "Home Essentials"
+      }
+    ],
+    "orders": [
+      {
+        "order_id": "O1001",
+        "customer_id": "C001",
+        "items": [
+          {
+            "sku": "SKU-1001",
+            "qty": 1,
+            "unit_price": 1450
+          }
+        ],
+        "subtotal": 1450,
+        "delivery_fee": 60,
+        "total": 1510,
+        "payment_method": "shaplapay",
+        "status": "delivered",
+        "placed_at": "2026-11-21",
+        "delivered_at": "2026-11-24",
+        "tracking": "HBX-DHK-1001",
+        "address": "House 12, Road 4, Mirpur 10, Dhaka"
+      },
+      {
+        "order_id": "O1002",
+        "customer_id": "C002",
+        "items": [
+          {
+            "sku": "SKU-1002",
+            "qty": 1,
+            "unit_price": 2200
+          }
+        ],
+        "subtotal": 2200,
+        "delivery_fee": 0,
+        "total": 2200,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-12",
+        "delivered_at": "2026-11-15",
+        "tracking": "HBX-CTG-1002",
+        "address": "Flat 3B, Agrabad C/A, Chattogram"
+      },
+      {
+        "order_id": "O1003",
+        "customer_id": "C003",
+        "items": [
+          {
+            "sku": "SKU-1004",
+            "qty": 1,
+            "unit_price": 3200
+          }
+        ],
+        "subtotal": 3200,
+        "delivery_fee": 0,
+        "total": 3200,
+        "payment_method": "card",
+        "status": "shipped",
+        "placed_at": "2026-11-25",
+        "delivered_at": null,
+        "tracking": "HBX-BOG-1003",
+        "address": "Station Road, Sutrapur, Bogura"
+      },
+      {
+        "order_id": "O1004",
+        "customer_id": "C004",
+        "items": [
+          {
+            "sku": "SKU-1006",
+            "qty": 2,
+            "unit_price": 650
+          }
+        ],
+        "subtotal": 1300,
+        "delivery_fee": 120,
+        "total": 1420,
+        "payment_method": "cod",
+        "status": "placed",
+        "placed_at": "2026-11-28",
+        "delivered_at": null,
+        "tracking": null,
+        "address": "Zindabazar, Sylhet Sadar"
+      },
+      {
+        "order_id": "O1005",
+        "customer_id": "C005",
+        "items": [
+          {
+            "sku": "SKU-1003",
+            "qty": 3,
+            "unit_price": 450
+          }
+        ],
+        "subtotal": 1350,
+        "delivery_fee": 120,
+        "total": 1470,
+        "payment_method": "shaplapay",
+        "status": "placed",
+        "placed_at": "2026-11-28",
+        "delivered_at": null,
+        "tracking": null,
+        "address": "Sonadanga R/A, Khulna"
+      },
+      {
+        "order_id": "O1006",
+        "customer_id": "C006",
+        "items": [
+          {
+            "sku": "SKU-1008",
+            "qty": 2,
+            "unit_price": 300
+          }
+        ],
+        "subtotal": 600,
+        "delivery_fee": 60,
+        "total": 660,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-22",
+        "delivered_at": "2026-11-25",
+        "tracking": "HBX-DHK-1006",
+        "address": "House 7, Uttara Sector 11, Dhaka"
+      },
+      {
+        "order_id": "O1007",
+        "customer_id": "C007",
+        "items": [
+          {
+            "sku": "SKU-1009",
+            "qty": 1,
+            "unit_price": 900
+          }
+        ],
+        "subtotal": 900,
+        "delivery_fee": 120,
+        "total": 1020,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-19",
+        "delivered_at": "2026-11-22",
+        "tracking": "HBX-CUM-1007",
+        "address": "Kandirpar, Cumilla"
+      },
+      {
+        "order_id": "O1008",
+        "customer_id": "C008",
+        "items": [
+          {
+            "sku": "SKU-1007",
+            "qty": 1,
+            "unit_price": 1250
+          }
+        ],
+        "subtotal": 1250,
+        "delivery_fee": 120,
+        "total": 1370,
+        "payment_method": "card",
+        "status": "delivered",
+        "placed_at": "2026-11-17",
+        "delivered_at": "2026-11-20",
+        "tracking": "HBX-RNG-1008",
+        "address": "Dhap Bazar, Rangpur"
+      },
+      {
+        "order_id": "O1009",
+        "customer_id": "C009",
+        "items": [
+          {
+            "sku": "SKU-1011",
+            "qty": 1,
+            "unit_price": 1650
+          }
+        ],
+        "subtotal": 1650,
+        "delivery_fee": 120,
+        "total": 1770,
+        "payment_method": "shaplapay",
+        "status": "delivered",
+        "placed_at": "2026-11-23",
+        "delivered_at": "2026-11-26",
+        "tracking": "HBX-JAS-1009",
+        "address": "Chanchra More, Jashore"
+      },
+      {
+        "order_id": "O1010",
+        "customer_id": "C010",
+        "items": [
+          {
+            "sku": "SKU-1012",
+            "qty": 1,
+            "unit_price": 1900
+          }
+        ],
+        "subtotal": 1900,
+        "delivery_fee": 60,
+        "total": 1960,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-20",
+        "delivered_at": "2026-11-23",
+        "tracking": "HBX-DHK-1010",
+        "address": "House 22, Dhanmondi 9/A, Dhaka"
+      },
+      {
+        "order_id": "O1011",
+        "customer_id": "C001",
+        "items": [
+          {
+            "sku": "SKU-1010",
+            "qty": 1,
+            "unit_price": 2500
+          }
+        ],
+        "subtotal": 2500,
+        "delivery_fee": 0,
+        "total": 2500,
+        "payment_method": "card",
+        "status": "delivered",
+        "placed_at": "2026-11-07",
+        "delivered_at": "2026-11-10",
+        "tracking": "HBX-DHK-1011",
+        "address": "House 12, Road 4, Mirpur 10, Dhaka"
+      },
+      {
+        "order_id": "O1012",
+        "customer_id": "C002",
+        "items": [
+          {
+            "sku": "SKU-1003",
+            "qty": 1,
+            "unit_price": 450
+          }
+        ],
+        "subtotal": 450,
+        "delivery_fee": 100,
+        "total": 550,
+        "payment_method": "shaplapay",
+        "status": "cancelled",
+        "placed_at": "2026-11-18",
+        "delivered_at": null,
+        "tracking": null,
+        "address": "Flat 3B, Agrabad C/A, Chattogram"
+      },
+      {
+        "order_id": "O1013",
+        "customer_id": "C003",
+        "items": [
+          {
+            "sku": "SKU-1002",
+            "qty": 1,
+            "unit_price": 2200
+          }
+        ],
+        "subtotal": 2200,
+        "delivery_fee": 0,
+        "total": 2200,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-24",
+        "delivered_at": "2026-11-27",
+        "tracking": "HBX-BOG-1013",
+        "address": "Station Road, Sutrapur, Bogura"
+      },
+      {
+        "order_id": "O1014",
+        "customer_id": "C006",
+        "items": [
+          {
+            "sku": "SKU-1001",
+            "qty": 2,
+            "unit_price": 1450
+          }
+        ],
+        "subtotal": 2900,
+        "delivery_fee": 0,
+        "total": 2900,
+        "payment_method": "card",
+        "status": "delivered",
+        "placed_at": "2026-11-16",
+        "delivered_at": "2026-11-19",
+        "tracking": "HBX-DHK-1014",
+        "address": "House 7, Uttara Sector 11, Dhaka"
+      },
+      {
+        "order_id": "O1015",
+        "customer_id": "C004",
+        "items": [
+          {
+            "sku": "SKU-1007",
+            "qty": 1,
+            "unit_price": 1250
+          }
+        ],
+        "subtotal": 1250,
+        "delivery_fee": 120,
+        "total": 1370,
+        "payment_method": "cod",
+        "status": "shipped",
+        "placed_at": "2026-11-26",
+        "delivered_at": null,
+        "tracking": "HBX-SYL-1015",
+        "address": "Zindabazar, Sylhet Sadar"
+      },
+      {
+        "order_id": "O1016",
+        "customer_id": "C005",
+        "items": [
+          {
+            "sku": "SKU-1012",
+            "qty": 1,
+            "unit_price": 1900
+          }
+        ],
+        "subtotal": 1900,
+        "delivery_fee": 120,
+        "total": 2020,
+        "payment_method": "cod",
+        "status": "placed",
+        "placed_at": "2026-11-28",
+        "delivered_at": null,
+        "tracking": null,
+        "address": "Sonadanga R/A, Khulna"
+      },
+      {
+        "order_id": "O1017",
+        "customer_id": "C007",
+        "items": [
+          {
+            "sku": "SKU-1006",
+            "qty": 1,
+            "unit_price": 650
+          }
+        ],
+        "subtotal": 650,
+        "delivery_fee": 120,
+        "total": 770,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-18",
+        "delivered_at": "2026-11-21",
+        "tracking": "HBX-CUM-1017",
+        "address": "Kandirpar, Cumilla"
+      },
+      {
+        "order_id": "O1018",
+        "customer_id": "C008",
+        "items": [
+          {
+            "sku": "SKU-1004",
+            "qty": 1,
+            "unit_price": 3200
+          }
+        ],
+        "subtotal": 3200,
+        "delivery_fee": 0,
+        "total": 3200,
+        "payment_method": "card",
+        "status": "delivered",
+        "placed_at": "2026-11-21",
+        "delivered_at": "2026-11-24",
+        "tracking": "HBX-RNG-1018",
+        "address": "Dhap Bazar, Rangpur"
+      },
+      {
+        "order_id": "O1019",
+        "customer_id": "C009",
+        "items": [
+          {
+            "sku": "SKU-1001",
+            "qty": 1,
+            "unit_price": 1450
+          }
+        ],
+        "subtotal": 1450,
+        "delivery_fee": 120,
+        "total": 1570,
+        "payment_method": "shaplapay",
+        "status": "placed",
+        "placed_at": "2026-11-28",
+        "delivered_at": null,
+        "tracking": null,
+        "address": "Chanchra More, Jashore"
+      },
+      {
+        "order_id": "O1020",
+        "customer_id": "C010",
+        "items": [
+          {
+            "sku": "SKU-1009",
+            "qty": 1,
+            "unit_price": 900
+          }
+        ],
+        "subtotal": 900,
+        "delivery_fee": 60,
+        "total": 960,
+        "payment_method": "cod",
+        "status": "delivered",
+        "placed_at": "2026-11-24",
+        "delivered_at": "2026-11-27",
+        "tracking": "HBX-DHK-1020",
+        "address": "House 22, Dhanmondi 9/A, Dhaka"
+      }
+    ],
+    "returns": [
+      {
+        "return_id": "R5001",
+        "order_id": "O1018",
+        "customer_id": "C008",
+        "sku": "SKU-1004",
+        "qty": 1,
+        "reason": "size does not fit",
+        "status": "requested",
+        "requested_at": "2026-11-27",
+        "refund_estimate": 3200
+      }
+    ],
+    "refunds": [
+      {
+        "refund_id": "RF7001",
+        "order_id": "O1012",
+        "customer_id": "C002",
+        "amount": 550,
+        "method": "shaplapay",
+        "status": "completed",
+        "created_at": "2026-11-19",
+        "eta": "5-7 working days"
+      }
+    ],
+    "tickets": [
+      {
+        "ticket_id": "TK3001",
+        "customer_id": "C002",
+        "order_id": "O1002",
+        "subject": "delivery delayed",
+        "status": "closed",
+        "opened_at": "2026-11-14"
+      },
+      {
+        "ticket_id": "TK3002",
+        "customer_id": "C006",
+        "order_id": "O1006",
+        "subject": "wrong item received",
+        "status": "open",
+        "opened_at": "2026-11-26"
+      }
+    ],
+    "counters": {
+      "order": 2000,
+      "return": 5001,
+      "refund": 7001,
+      "ticket": 3002
+    }
+  },
+  "logistics": {
+    "meta": {
+      "domain": "logistics",
+      "brand": "DeshCourier",
+      "brand_bn": "দেশ কুরিয়ার",
+      "currency": "BDT",
+      "today": "2026-11-28",
+      "note": "Fictional parcel courier across Bangladesh. All tracking IDs and customers are synthetic."
+    },
+    "fee_schedule": {
+      "dhaka_base_fee": 60,
+      "outside_dhaka_fee": 120,
+      "extra_kg_fee": 25,
+      "express_surcharge": 40,
+      "reroute_fee": 40,
+      "max_claim_bdt": 5000,
+      "reroutable_statuses": [
+        "booked",
+        "picked_up",
+        "in_transit",
+        "at_hub"
+      ]
+    },
+    "customers": [
+      {
+        "customer_id": "CUST-301",
+        "phone": "01000000301",
+        "name": "Tariqul Islam",
+        "nid_last4": "4102",
+        "dob": "1990-05-14",
+        "merchant_tier": "standard",
+        "default_hub": "Mirpur Hub"
+      },
+      {
+        "customer_id": "CUST-302",
+        "phone": "01000000302",
+        "name": "Nusrat Jahan",
+        "nid_last4": "8831",
+        "dob": "1994-11-22",
+        "merchant_tier": "priority",
+        "default_hub": "Dhanmondi Hub"
+      },
+      {
+        "customer_id": "CUST-303",
+        "phone": "01000000303",
+        "name": "Sajjad Hossain",
+        "nid_last4": "2914",
+        "dob": "1986-03-08",
+        "merchant_tier": "standard",
+        "default_hub": "Uttara Hub"
+      },
+      {
+        "customer_id": "CUST-304",
+        "phone": "01000000304",
+        "name": "Farhana Yasmin",
+        "nid_last4": "6470",
+        "dob": "1992-07-19",
+        "merchant_tier": "priority",
+        "default_hub": "Chattogram Hub"
+      },
+      {
+        "customer_id": "CUST-305",
+        "phone": "01000000305",
+        "name": "Mahmudul Hasan",
+        "nid_last4": "1593",
+        "dob": "1981-12-01",
+        "merchant_tier": "standard",
+        "default_hub": "Sylhet Hub"
+      },
+      {
+        "customer_id": "CUST-306",
+        "phone": "01000000306",
+        "name": "Rumana Akter",
+        "nid_last4": "7328",
+        "dob": "1997-02-28",
+        "merchant_tier": "standard",
+        "default_hub": "Motijheel Hub"
+      }
+    ],
+    "hubs": [
+      {
+        "hub_name": "Mirpur Hub",
+        "city": "Dhaka",
+        "status": "operational",
+        "backlog_hours": 4
+      },
+      {
+        "hub_name": "Dhanmondi Hub",
+        "city": "Dhaka",
+        "status": "operational",
+        "backlog_hours": 2
+      },
+      {
+        "hub_name": "Uttara Hub",
+        "city": "Dhaka",
+        "status": "operational",
+        "backlog_hours": 3
+      },
+      {
+        "hub_name": "Motijheel Hub",
+        "city": "Dhaka",
+        "status": "congested",
+        "backlog_hours": 18
+      },
+      {
+        "hub_name": "Chattogram Hub",
+        "city": "Chattogram",
+        "status": "operational",
+        "backlog_hours": 6
+      },
+      {
+        "hub_name": "Sylhet Hub",
+        "city": "Sylhet",
+        "status": "weather_delay",
+        "backlog_hours": 24
+      }
+    ],
+    "parcels": [
+      {
+        "parcel_id": "DC-4001",
+        "sender_phone": "01000000301",
+        "recipient_phone": "01000000801",
+        "address": "House 14, Mirpur 10, Dhaka",
+        "hub": "Mirpur Hub",
+        "status": "in_transit",
+        "cod_amount": 1200,
+        "declared_value": 1500,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-29",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4002",
+        "sender_phone": "01000000301",
+        "recipient_phone": "01000000802",
+        "address": "Road 7, Dhanmondi, Dhaka",
+        "hub": "Dhanmondi Hub",
+        "status": "at_hub",
+        "cod_amount": 850,
+        "declared_value": 1000,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-29",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4003",
+        "sender_phone": "01000000302",
+        "recipient_phone": "01000000803",
+        "address": "Sector 11, Uttara, Dhaka",
+        "hub": "Uttara Hub",
+        "status": "booked",
+        "cod_amount": 2200,
+        "declared_value": 2500,
+        "weight_kg": 2,
+        "delivery_date": "2026-11-30",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4004",
+        "sender_phone": "01000000302",
+        "recipient_phone": "01000000804",
+        "address": "Agrabad C/A, Chattogram",
+        "hub": "Chattogram Hub",
+        "status": "out_for_delivery",
+        "cod_amount": 1800,
+        "declared_value": 2000,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-28",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4005",
+        "sender_phone": "01000000303",
+        "recipient_phone": "01000000805",
+        "address": "Dilkusha, Motijheel, Dhaka",
+        "hub": "Motijheel Hub",
+        "status": "delivered",
+        "cod_amount": 950,
+        "declared_value": 1200,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-26",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4006",
+        "sender_phone": "01000000303",
+        "recipient_phone": "01000000806",
+        "address": "Zindabazar, Sylhet",
+        "hub": "Sylhet Hub",
+        "status": "damaged_hold",
+        "cod_amount": 0,
+        "declared_value": 3200,
+        "weight_kg": 3,
+        "delivery_date": "2026-11-28",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4007",
+        "sender_phone": "01000000304",
+        "recipient_phone": "01000000807",
+        "address": "Nasirabad, Chattogram",
+        "hub": "Chattogram Hub",
+        "status": "picked_up",
+        "cod_amount": 1600,
+        "declared_value": 1800,
+        "weight_kg": 2,
+        "delivery_date": "2026-11-30",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4008",
+        "sender_phone": "01000000304",
+        "recipient_phone": "01000000808",
+        "address": "Banani Road 11, Dhaka",
+        "hub": "Uttara Hub",
+        "status": "at_hub",
+        "cod_amount": 2500,
+        "declared_value": 3000,
+        "weight_kg": 2,
+        "delivery_date": "2026-11-29",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4009",
+        "sender_phone": "01000000305",
+        "recipient_phone": "01000000809",
+        "address": "Ambarkhana, Sylhet",
+        "hub": "Sylhet Hub",
+        "status": "in_transit",
+        "cod_amount": 700,
+        "declared_value": 900,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-30",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4010",
+        "sender_phone": "01000000305",
+        "recipient_phone": "01000000810",
+        "address": "Mirpur 12, Dhaka",
+        "hub": "Mirpur Hub",
+        "status": "damaged_hold",
+        "cod_amount": 1400,
+        "declared_value": 1800,
+        "weight_kg": 2,
+        "delivery_date": "2026-11-27",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4011",
+        "sender_phone": "01000000306",
+        "recipient_phone": "01000000811",
+        "address": "Kakrail, Dhaka",
+        "hub": "Motijheel Hub",
+        "status": "at_hub",
+        "cod_amount": 3100,
+        "declared_value": 3500,
+        "weight_kg": 2,
+        "delivery_date": "2026-11-29",
+        "return_initiated": false
+      },
+      {
+        "parcel_id": "DC-4012",
+        "sender_phone": "01000000306",
+        "recipient_phone": "01000000812",
+        "address": "Lalmatia Block C, Dhaka",
+        "hub": "Dhanmondi Hub",
+        "status": "delivered",
+        "cod_amount": 600,
+        "declared_value": 800,
+        "weight_kg": 1,
+        "delivery_date": "2026-11-25",
+        "return_initiated": false
+      }
+    ],
+    "pickups": [],
+    "claims": [],
+    "counters": {
+      "parcel": 4012,
+      "pickup": 100,
+      "claim": 200
+    }
+  }
+}
