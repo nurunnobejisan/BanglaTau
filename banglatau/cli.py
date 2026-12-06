@@ -34,7 +34,7 @@ from banglatau.compare import (
 )
 from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
-from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
+from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard, write_site
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
 from banglatau.paths import results_dir
 from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
@@ -144,7 +144,8 @@ def cmd_leaderboard(args: argparse.Namespace) -> int:
     if args.action == "build":
         entries = build_leaderboard()
         path = write_leaderboard()
-        _print_json({"entries": len(entries), "markdown": str(path)})
+        site_path = write_site()
+        _print_json({"entries": len(entries), "markdown": str(path), "site": str(site_path)})
         return 0
     print(render_markdown())
     return 0

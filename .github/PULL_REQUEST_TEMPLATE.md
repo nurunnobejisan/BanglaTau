@@ -12,9 +12,11 @@
 
 ## Checklist
 
-- [ ] `pytest -q` passes
-- [ ] `ruff check .` and `mypy banglatau` pass
-- [ ] `banglatau oracle --all` passes (required for task/domain changes)
+- [ ] `uv run pytest -q` passes
+- [ ] `uv run ruff check .` and `uv run mypy banglatau` pass
+- [ ] `uv run banglatau oracle --all` passes (required for task/domain changes)
+- [ ] `uv run banglatau verify-taskset v1.0` passes
+- [ ] `uv run python scripts/check_blocklist.py` passes
 - [ ] All names, brands and phone numbers are synthetic (`01000000xxx`)
 - [ ] No measured model numbers are claimed without a checked-in `results/*.json`
 

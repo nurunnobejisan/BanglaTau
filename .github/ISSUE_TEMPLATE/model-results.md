@@ -20,6 +20,7 @@ assignees: ''
 <!-- Link to results/*.json in your fork or paste the summary JSON. -->
 
 **Verification**
-- [ ] `banglatau oracle --all` passed locally
+- [ ] `uv run banglatau oracle --all` passed locally
+- [ ] `uv run banglatau verify-taskset v1.0` passed locally
 - [ ] Results contain task fingerprints and final DB hashes
 - [ ] No API keys or secrets included

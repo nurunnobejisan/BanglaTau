@@ -5,10 +5,10 @@ command line. There is no `config/models.json` file to edit: the id you pass is
 the model the runner calls.
 
 ```bash
-uv pip install -e ".[litellm,dev]"
+uv sync --python 3.12 --extra dev --extra litellm
 export OPENAI_API_KEY=...         # or the key for your chosen provider
 
-banglatau run --domain mfs --agent openai/<model> --user anthropic/<model> \
+uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model> \
   --condition banglish-user --trials 4
 ```
 
@@ -22,19 +22,24 @@ Local Ollama models (`ollama/<model>` or `ollama_chat/<model>`) enforce
 `ollama list` in result JSON provenance:
 
 ```bash
-BANGLATAU_OLLAMA_NUM_CTX=16384 banglatau run --domain mfs \
+BANGLATAU_OLLAMA_NUM_CTX=16384 uv run banglatau run --domain mfs \
   --agent ollama/qwen2.5:7b --user ollama/qwen2.5:7b \
   --condition banglish-user --trials 1
 ```
+
+## Budget-guarded baseline matrix
+
+See [baselines.md](baselines.md) for the `scripts/run_baseline_matrix.py` runner
+across `C0`–`C3` with `BANGLATAU_BUDGET_USD` enforcement and `--dry-run` planning.
 
 ## Mock mode
 
 Offline, deterministic runs need no keys:
 
 ```bash
-banglatau run --domain mfs --agent mock/perfect --user mock/user \
+uv run banglatau run --domain mfs --agent mock/perfect --user mock/user \
   --condition banglish-user --trials 4 --dry-run --out results/mock-mfs.json
-banglatau score results/mock-mfs.json
+uv run banglatau score results/mock-mfs.json
 ```
 
 ## Submitting results

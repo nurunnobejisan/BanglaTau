@@ -16,11 +16,11 @@ smallest reference implementation.
 7. **Verify:**
 
 ```bash
-banglatau oracle --domain <name>
-banglatau oracle --all
-pytest -q
-ruff check .
-mypy banglatau
+uv run banglatau oracle --domain <name>
+uv run banglatau oracle --all
+uv run pytest -q
+uv run ruff check .
+uv run mypy banglatau
 ```
 
 ## Data statement

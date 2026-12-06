@@ -3,7 +3,7 @@
 A BanglaTau task is one JSON object per line in `domains/<domain>/tasks.jsonl`.
 Every task must be **executable**: the oracle replays its golden actions against
 a fresh copy of the domain database and the resulting state must hash to
-`final_db_hash`. CI runs `banglatau oracle --all`, so an unsolvable task cannot
+`final_db_hash`. CI runs `uv run banglatau oracle --all`, so an unsolvable task cannot
 land on `main`.
 
 ## Schema
@@ -54,8 +54,8 @@ print(db_hash(db))
 Copy the printed value into `final_db_hash`, then verify the whole file:
 
 ```bash
-banglatau oracle --all
-banglatau tasks --domain mfs
+uv run banglatau oracle --all
+uv run banglatau tasks --domain mfs
 ```
 
 ## Rules of thumb

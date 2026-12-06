@@ -13,13 +13,16 @@ by anyone who has it.
 
 from __future__ import annotations
 
+import html
 import json
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from banglatau.paths import results_dir
+from banglatau import __version__
+from banglatau.paths import repo_root, results_dir
 from banglatau.tasksets import _manifest_path, load_manifest, sha256_file
 
 __all__ = [
@@ -27,8 +30,10 @@ __all__ = [
     "build_leaderboard",
     "collect_results",
     "load_leaderboard",
+    "render_html",
     "render_markdown",
     "write_leaderboard",
+    "write_site",
 ]
 
 _REQUIRED_KEYS = {"run_id", "created_at", "domain", "condition", "agent_model", "aggregate"}
@@ -276,5 +281,152 @@ def write_leaderboard(directory: Path | None = None) -> Path:
     base = directory or results_dir()
     path = base / "LEADERBOARD.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_markdown(), encoding="utf-8")
+    path.write_text(render_markdown(load_leaderboard(base)), encoding="utf-8")
     return path
+
+
+def render_html(
+    entries: list[dict[str, Any]] | None = None,
+    *,
+    generated_at: str | None = None,
+) -> str:
+    """Render the self-contained static HTML leaderboard for GitHub Pages."""
+    rows = entries if entries is not None else load_leaderboard()
+    stamp = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    c0_by_key: dict[tuple[str, str, str], float] = {}
+    for row in rows:
+        if row.get("condition") == "C0":
+            c0_by_key[
+                (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+            ] = float((row.get("pass_hat") or {}).get("pass^1", 0.0))
+
+    table_rows_html: list[str] = []
+    for row in rows:
+        ph = row.get("pass_hat") or {}
+        fid = row.get("fidelity") or {}
+        p1_val = ph.get("pass^1")
+        c0_val = c0_by_key.get(
+            (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+        )
+        delta_str = (
+            f"{float(p1_val) - c0_val:+.3f}"
+            if p1_val is not None and c0_val is not None and row.get("condition") != "C0"
+            else "—"
+        )
+        cost_str = f"${float(row.get('cost_usd', 0.0)):.2f}"
+        table_rows_html.append(
+            "<tr>"
+            f"<td><code>{html.escape(str(row.get('model', '?')))}</code></td>"
+            f"<td><code>{html.escape(str(row.get('user_model', '?')))}</code></td>"
+            f"<td>{html.escape(str(row.get('condition', '?')))}</td>"
+            f"<td>{html.escape(str(row.get('domain', '?')))}</td>"
+            f"<td>{html.escape(_fmt(p1_val))}</td>"
+            f"<td>{html.escape(delta_str)}</td>"
+            f"<td>{html.escape(_fmt(ph.get('pass^2')))}</td>"
+            f"<td>{html.escape(_fmt(ph.get('pass^3')))}</td>"
+            f"<td>{html.escape(_fmt(fid.get('script_match')))}</td>"
+            f"<td>{html.escape(str(row.get('n_tasks', '?')))}</td>"
+            f"<td>{html.escape(cost_str)}</td>"
+            f"<td>{html.escape(str(row.get('created_at', ''))[:10])}</td>"
+            "</tr>"
+        )
+
+    if table_rows_html:
+        body_section = (
+            "<div class='controls'>"
+            "<input id='filter' type='search' placeholder='Filter model, condition (C0–C3), or domain…' aria-label='Filter leaderboard rows'>"
+            "</div>"
+            "<div class='table-wrap'><table id='lb-table'>"
+            "<thead><tr>"
+            "<th>Model</th><th>User Sim</th><th>Cond</th><th>Domain</th>"
+            "<th>pass^1</th><th>Δ vs C0</th><th>pass^2</th><th>pass^3</th>"
+            "<th>Script Match</th><th>Tasks</th><th>Cost</th><th>Date</th>"
+            "</tr></thead>"
+            f"<tbody>{''.join(table_rows_html)}</tbody>"
+            "</table></div>"
+            "<script>"
+            "const f=document.getElementById('filter');"
+            "f&&f.addEventListener('input',()=>{"
+            "const q=f.value.toLowerCase().trim();"
+            "for(const r of document.querySelectorAll('#lb-table tbody tr')){"
+            "r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';"
+            "}});"
+            "</script>"
+        )
+    else:
+        body_section = (
+            "<section class='empty-state'>"
+            "<h2>No verified results yet / এখনও কোনো যাচাইকৃত ফলাফল নেই</h2>"
+            "<p>Every leaderboard row is generated strictly from verified, non-dry-run files in "
+            "<code>results/*.json</code>. Mock runs and files with mismatched taskset hashes are excluded.</p>"
+            "<pre><code>uv run python scripts/run_baseline_matrix.py --agent ollama/qwen2.5:7b --dry-run\n"
+            "uv run banglatau leaderboard build</code></pre>"
+            "</section>"
+        )
+
+    return (
+        "<!doctype html>\n"
+        "<html lang='en'>\n<head>\n"
+        "<meta charset='utf-8'>\n"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>\n"
+        "<title>BanglaTau Leaderboard</title>\n"
+        "<style>"
+        "body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1120px;margin:0 auto;padding:2rem 1.25rem;color:#0f172a;background:#f8fafc;line-height:1.5}"
+        "header{margin-bottom:1.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:1rem}"
+        "h1{margin:0 0 .35rem;font-size:1.75rem}"
+        ".meta{color:#475569;font-size:.92rem}"
+        ".badges{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}"
+        ".badge{background:#e2e8f0;color:#1e293b;padding:.2rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600}"
+        ".empty-state{background:#fff;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:.5rem;padding:1.25rem 1.5rem}"
+        ".controls{margin:1rem 0}"
+        "input[type=search]{width:100%;max-width:420px;padding:.55rem .75rem;border:1px solid #cbd5e1;border-radius:.4rem;font-size:.95rem}"
+        ".table-wrap{overflow-x:auto;background:#fff;border:1px solid #e2e8f0;border-radius:.5rem}"
+        "table{width:100%;border-collapse:collapse;font-size:.9rem}"
+        "th,td{text-align:left;padding:.65rem .75rem;border-bottom:1px solid #e2e8f0;white-space:nowrap}"
+        "th{background:#f1f5f9;font-weight:600}"
+        "pre{background:#0f172a;color:#e2e8f0;padding:.85rem 1rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}"
+        "footer{margin-top:2rem;color:#64748b;font-size:.85rem}"
+        "a{color:#0f766e}"
+        "</style>\n</head>\n<body>\n"
+        "<header>"
+        "<h1>BanglaTau Leaderboard</h1>"
+        "<div class='meta'>Executable Tool-Agent-User benchmark for Bangla &amp; Banglish customer-service agents (taskset <code>v1.0</code>, 192 scenarios × C0–C3).</div>"
+        "<div class='badges'>"
+        "<span class='badge'>192 Tasks</span>"
+        "<span class='badge'>4 Domains (MFS, F-Commerce, Bank, Telecom)</span>"
+        "<span class='badge'>Conditions C0–C3</span>"
+        f"<span class='badge'>Package v{html.escape(__version__)}</span>"
+        "</div>"
+        "</header>\n"
+        f"{body_section}\n"
+        "<footer>"
+        f"Generated from <code>results/*.json</code> on {html.escape(stamp)} · "
+        "<a href='./leaderboard.json'>Raw JSON</a> · "
+        "<a href='https://github.com/nurunnobejisan/BanglaTau'>GitHub Repository</a>"
+        "</footer>\n"
+        "</body>\n</html>\n"
+    )
+
+
+def write_site(
+    directory: Path | None = None,
+    site_dir: Path | None = None,
+) -> Path:
+    """Build static leaderboard site under ``leaderboard/site/``."""
+    base = directory or results_dir()
+    out_dir = site_dir or (repo_root() / "leaderboard" / "site")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entries = load_leaderboard(base)
+    lb_json = base / "leaderboard.json"
+    if lb_json.exists():
+        (out_dir / "leaderboard.json").write_text(
+            lb_json.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+    else:
+        (out_dir / "leaderboard.json").write_text(
+            json.dumps({"schema_version": 1, "entries": entries}, indent=2), encoding="utf-8"
+        )
+    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+    index_path = out_dir / "index.html"
+    index_path.write_text(render_html(entries), encoding="utf-8")
+    return index_path

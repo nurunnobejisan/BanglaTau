@@ -1,3 +1,3 @@
 # Hugging Face export
 
-Run `banglatau export-hf --out hf/data` to generate `tasks.jsonl` and a dataset card.
+Run `uv run banglatau export-hf --out hf/data` to generate `tasks.jsonl` and a dataset card.

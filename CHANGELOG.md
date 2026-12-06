@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased] — v1.0 Taskset & Release Stabilization
+
+> **Task set:** frozen **v1.0** (`192` scenarios: `bank` 43, `fcommerce` 54, `mfs` 60, `telecom` 35; `easy` 121, `hard` 46, `refusal` 25; `768` episodes/trial across `C0`–`C3`; oracle replay **192/192**).
+
+### Fixed
+- **CLI `--help` crash** (`banglatau/cli.py`): escaped `%` in `compare` subcommand help string (`95%% CI`), fixing Python 3.12+ `argparse` `ValueError`.
+- **Scorer & language-fidelity hardening** (`banglatau/scoring.py`, `banglatau/realism/engine.py`):
+  - NFKC normalization, zero-width character stripping, South-Asian/Western digit grouping (`1,000` / `১,০০০` / `1,00,000`), decimal folding (`8.0` → `8`), currency equivalence (`৳`, `Tk`, `BDT`, `taka`, `টাকা`), and whole-number boundary matching (`500` no longer matches inside `1500` or `5000`).
+  - Whole-word boundary matching for `address_form_of()` and Banglish script markers so English words like `"tuition"`, `"operator"`, `"token"`, `"Korea"`, and `"chair"` no longer trigger false `tui` / `address_violation` or `banglish` flags.
+- **Documentation & link sync**: updated `README.md`, `README.bn.md` (corrected stale `231` count to verified `192` with per-domain & difficulty breakdown), `CONTRIBUTING.md`, `CONTRIBUTING.bn.md`, `docs/*.md`, `hf/README.md`, `eval/human/README.md`, and `.github/` templates to use `uv run banglatau ...`.
+- **Leaderboard static site & GitHub Pages** (`banglatau/leaderboard.py`, `.github/workflows/pages.yml`): `uv run banglatau leaderboard build` now generates `leaderboard/site/index.html` (with honest empty state) alongside `results/leaderboard.json` and `results/LEADERBOARD.md`, and `write_leaderboard(directory)` now reads from the target directory.
+- **Budget-guarded baseline runner** (`scripts/run_baseline_matrix.py`, `docs/baselines.md`): added dry-run-first `C0`–`C3` matrix runner supporting local Ollama (`num_ctx >= 16384`) and LiteLLM models with `BANGLATAU_BUDGET_USD` caps for issue #33.
+- **Citation metadata** (`CITATION.cff`): aligned version (`2.1.0`) and release date.
+
 ## 2.1.0 (2026-11-29)
 
 > **Task set:** unchanged — still taskset **v1.0** (192 frozen scenarios, identical manifest/fingerprint hashes).

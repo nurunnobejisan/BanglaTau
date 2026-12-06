@@ -9,7 +9,6 @@ to mislabel English replies as the intimate ``tui`` form / as Banglish.
 from __future__ import annotations
 
 import pytest
-
 from banglatau.domains import load_domain
 from banglatau.realism.engine import address_form_of, detect_script
 from banglatau.schema import load_tasks
