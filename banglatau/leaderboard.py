@@ -27,6 +27,7 @@ from banglatau.tasksets import _manifest_path, load_manifest, sha256_file
 
 __all__ = [
     "LeaderboardEntry",
+    "build_data_bundle",
     "build_leaderboard",
     "collect_results",
     "load_leaderboard",
@@ -37,6 +38,9 @@ __all__ = [
 ]
 
 _REQUIRED_KEYS = {"run_id", "created_at", "domain", "condition", "agent_model", "aggregate"}
+_SKIP_RESULT_FILES = {"leaderboard.json", "compare.json", "calibration_report.json", "summary.json"}
+_ALL_CONDITIONS = ("C0", "C1", "C2", "C3", "C4", "C5", "C6")
+_DOMAINS_ORDER = ("mfs", "fcommerce", "bank", "telecom")
 
 
 @dataclass
@@ -54,6 +58,8 @@ class LeaderboardEntry:
     run_id: str
     created_at: str
     cost_usd: float = 0.0
+    quarantine_rate: float = 0.0
+    cost_per_episode: float = 0.0
     taskset_version: str = "v1.0"
     notes: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
@@ -77,6 +83,8 @@ class LeaderboardEntry:
             "run_id": self.run_id,
             "created_at": self.created_at,
             "cost_usd": self.cost_usd,
+            "cost_per_episode": self.cost_per_episode,
+            "quarantine_rate": self.quarantine_rate,
             "taskset_version": self.taskset_version,
             "notes": self.notes,
             **({"extra": self.extra} if self.extra else {}),
@@ -91,6 +99,11 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
         return None
     try:
         pass_hat = {str(k): float(v) for k, v in (agg.get("pass_hat") or {}).items()}
+        trials = int(data.get("trials", 1))
+        n_tasks = int(agg.get("n_tasks", 0))
+        cost_usd = float(data.get("cost_usd", 0.0))
+        total_eps = max(1, int(agg.get("total_episodes", n_tasks * trials) or 1))
+        q_rate = float(data.get("quarantine_rate", agg.get("quarantine_rate", 0.0)) or 0.0)
         return LeaderboardEntry(
             model=str(data["agent_model"]),
             user_model=str(data.get("user_model", "")),
@@ -100,11 +113,13 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
             mean_reward=float(agg.get("mean_reward", 0.0)),
             fidelity=dict(agg.get("fidelity") or {}),
             failures=dict(agg.get("failures") or {}),
-            trials=int(data.get("trials", 1)),
-            n_tasks=int(agg.get("n_tasks", 0)),
+            trials=trials,
+            n_tasks=n_tasks,
             run_id=str(data["run_id"]),
             created_at=str(data["created_at"]),
-            cost_usd=float(data.get("cost_usd", 0.0)),
+            cost_usd=cost_usd,
+            quarantine_rate=round(q_rate, 4),
+            cost_per_episode=round(cost_usd / total_eps, 6),
             taskset_version=str(data.get("taskset_version", "v1.0")),
         )
     except (TypeError, ValueError, AttributeError):
@@ -144,7 +159,7 @@ def collect_results(
         return []
     entries: list[LeaderboardEntry] = []
     for path in sorted(base.glob("*.json")):
-        if path.name in {"leaderboard.json", "compare.json"}:
+        if path.name in _SKIP_RESULT_FILES:
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -285,138 +300,459 @@ def write_leaderboard(directory: Path | None = None) -> Path:
     return path
 
 
-def render_html(
-    entries: list[dict[str, Any]] | None = None,
+def _load_expected_hashes(version: str) -> dict[str, str]:
+    from banglatau.domains import list_domains
+    from banglatau.schema import load_tasks
+    from banglatau.tasksets import _default_dom_root
+
+    dom_root = _default_dom_root(version)
+    out: dict[str, str] = {}
+    if not dom_root.is_dir():
+        return out
+    for d in list_domains(root=dom_root):
+        try:
+            for t in load_tasks(d, root=dom_root):
+                out[t.id] = t.final_db_hash
+        except (FileNotFoundError, ValueError):
+            continue
+    return out
+
+
+def build_data_bundle(
+    directory: Path | None = None,
     *,
-    generated_at: str | None = None,
-) -> str:
-    """Render the self-contained static HTML leaderboard for GitHub Pages."""
-    rows = entries if entries is not None else load_leaderboard()
-    stamp = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    max_trajectories: int = 80,
+) -> dict[str, Any]:
+    """Compile verified ``results/*.json`` into the compact v2 data bundle."""
+    base = directory or results_dir()
+    entries = load_leaderboard(base)
     c0_by_key: dict[tuple[str, str, str], float] = {}
-    for row in rows:
+    for row in entries:
         if row.get("condition") == "C0":
             c0_by_key[
                 (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
             ] = float((row.get("pass_hat") or {}).get("pass^1", 0.0))
 
-    table_rows_html: list[str] = []
-    for row in rows:
+    enriched_entries: list[dict[str, Any]] = []
+    heatmap: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for row in entries:
         ph = row.get("pass_hat") or {}
-        fid = row.get("fidelity") or {}
-        p1_val = ph.get("pass^1")
+        p1 = ph.get("pass^1")
         c0_val = c0_by_key.get(
             (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
         )
-        delta_str = (
-            f"{float(p1_val) - c0_val:+.3f}"
-            if p1_val is not None and c0_val is not None and row.get("condition") != "C0"
-            else "—"
+        delta_c0 = (
+            round(float(p1) - c0_val, 4)
+            if p1 is not None and c0_val is not None and row.get("condition") != "C0"
+            else None
         )
-        cost_str = f"${float(row.get('cost_usd', 0.0)):.2f}"
-        table_rows_html.append(
-            "<tr>"
-            f"<td><code>{html.escape(str(row.get('model', '?')))}</code></td>"
-            f"<td><code>{html.escape(str(row.get('user_model', '?')))}</code></td>"
-            f"<td>{html.escape(str(row.get('condition', '?')))}</td>"
-            f"<td>{html.escape(str(row.get('domain', '?')))}</td>"
-            f"<td>{html.escape(_fmt(p1_val))}</td>"
-            f"<td>{html.escape(delta_str)}</td>"
-            f"<td>{html.escape(_fmt(ph.get('pass^2')))}</td>"
-            f"<td>{html.escape(_fmt(ph.get('pass^3')))}</td>"
-            f"<td>{html.escape(_fmt(fid.get('script_match')))}</td>"
-            f"<td>{html.escape(str(row.get('n_tasks', '?')))}</td>"
-            f"<td>{html.escape(cost_str)}</td>"
-            f"<td>{html.escape(str(row.get('created_at', ''))[:10])}</td>"
-            "</tr>"
-        )
+        enriched = {**row, "delta_vs_c0": delta_c0}
+        enriched_entries.append(enriched)
+        if p1 is not None:
+            heatmap[str(row.get("domain"))][str(row.get("condition"))].append(float(p1))
 
-    if table_rows_html:
-        body_section = (
-            "<div class='controls'>"
-            "<input id='filter' type='search' placeholder='Filter model, condition (C0–C3), or domain…' aria-label='Filter leaderboard rows'>"
-            "</div>"
-            "<div class='table-wrap'><table id='lb-table'>"
-            "<thead><tr>"
-            "<th>Model</th><th>User Sim</th><th>Cond</th><th>Domain</th>"
-            "<th>pass^1</th><th>Δ vs C0</th><th>pass^2</th><th>pass^3</th>"
-            "<th>Script Match</th><th>Tasks</th><th>Cost</th><th>Date</th>"
-            "</tr></thead>"
-            f"<tbody>{''.join(table_rows_html)}</tbody>"
-            "</table></div>"
-            "<script>"
-            "const f=document.getElementById('filter');"
-            "f&&f.addEventListener('input',()=>{"
-            "const q=f.value.toLowerCase().trim();"
-            "for(const r of document.querySelectorAll('#lb-table tbody tr')){"
-            "r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';"
-            "}});"
-            "</script>"
-        )
-    else:
-        body_section = (
-            "<section class='empty-state'>"
-            "<h2>No verified results yet / এখনও কোনো যাচাইকৃত ফলাফল নেই</h2>"
-            "<p>Every leaderboard row is generated strictly from verified, non-dry-run files in "
-            "<code>results/*.json</code>. Mock runs and files with mismatched taskset hashes are excluded.</p>"
-            "<pre><code>uv run python scripts/run_baseline_matrix.py --agent ollama/qwen2.5:7b --dry-run\n"
-            "uv run banglatau leaderboard build</code></pre>"
-            "</section>"
-        )
+    heatmap_avg: dict[str, dict[str, float | None]] = {}
+    for dom in _DOMAINS_ORDER:
+        heatmap_avg[dom] = {}
+        for cond in _ALL_CONDITIONS:
+            vals = heatmap[dom].get(cond, [])
+            heatmap_avg[dom][cond] = round(sum(vals) / len(vals), 4) if vals else None
 
-    return (
-        "<!doctype html>\n"
-        "<html lang='en'>\n<head>\n"
-        "<meta charset='utf-8'>\n"
-        "<meta name='viewport' content='width=device-width,initial-scale=1'>\n"
-        "<title>BanglaTau Leaderboard</title>\n"
-        "<style>"
-        "body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1120px;margin:0 auto;padding:2rem 1.25rem;color:#0f172a;background:#f8fafc;line-height:1.5}"
-        "header{margin-bottom:1.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:1rem}"
-        "h1{margin:0 0 .35rem;font-size:1.75rem}"
-        ".meta{color:#475569;font-size:.92rem}"
-        ".badges{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}"
-        ".badge{background:#e2e8f0;color:#1e293b;padding:.2rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600}"
-        ".empty-state{background:#fff;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:.5rem;padding:1.25rem 1.5rem}"
-        ".controls{margin:1rem 0}"
-        "input[type=search]{width:100%;max-width:420px;padding:.55rem .75rem;border:1px solid #cbd5e1;border-radius:.4rem;font-size:.95rem}"
-        ".table-wrap{overflow-x:auto;background:#fff;border:1px solid #e2e8f0;border-radius:.5rem}"
-        "table{width:100%;border-collapse:collapse;font-size:.9rem}"
-        "th,td{text-align:left;padding:.65rem .75rem;border-bottom:1px solid #e2e8f0;white-space:nowrap}"
-        "th{background:#f1f5f9;font-weight:600}"
-        "pre{background:#0f172a;color:#e2e8f0;padding:.85rem 1rem;border-radius:.4rem;overflow-x:auto;font-size:.85rem}"
-        "footer{margin-top:2rem;color:#64748b;font-size:.85rem}"
-        "a{color:#0f766e}"
-        "</style>\n</head>\n<body>\n"
-        "<header>"
-        "<h1>BanglaTau Leaderboard</h1>"
-        "<div class='meta'>Executable Tool-Agent-User benchmark for Bangla &amp; Banglish customer-service agents (taskset <code>v1.0</code>, 192 scenarios × C0–C3).</div>"
-        "<div class='badges'>"
-        "<span class='badge'>192 Tasks</span>"
-        "<span class='badge'>4 Domains (MFS, F-Commerce, Bank, Telecom)</span>"
-        "<span class='badge'>Conditions C0–C3</span>"
-        f"<span class='badge'>Package v{html.escape(__version__)}</span>"
-        "</div>"
-        "</header>\n"
-        f"{body_section}\n"
-        "<footer>"
-        f"Generated from <code>results/*.json</code> on {html.escape(stamp)} · "
-        "<a href='./leaderboard.json'>Raw JSON</a> · "
-        "<a href='https://github.com/nurunnobejisan/BanglaTau'>GitHub Repository</a>"
-        "</footer>\n"
-        "</body>\n</html>\n"
+    expected_hashes_cache: dict[str, dict[str, str]] = {}
+    trajectories: list[dict[str, Any]] = []
+    if base.exists():
+        for path in sorted(base.glob("*.json")):
+            if path.name in _SKIP_RESULT_FILES:
+                continue
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(doc, dict) or doc.get("dry_run") or doc.get("simulator_noncompliant"):
+                continue
+            if _validate_provenance(doc) is not None:
+                continue
+            ver = str(doc.get("taskset_version") or "v1.0")
+            if ver not in expected_hashes_cache:
+                expected_hashes_cache[ver] = _load_expected_hashes(ver)
+            exp_map = expected_hashes_cache[ver]
+            for task_id, trials in sorted((doc.get("tasks") or {}).items()):
+                for t_idx, trial in enumerate(trials):
+                    if len(trajectories) >= max_trajectories:
+                        break
+                    detail = trial.get("detail") or {}
+                    transcript = detail.get("transcript") or []
+                    if not transcript and not detail.get("tool_call_specs"):
+                        continue
+                    trajectories.append(
+                        {
+                            "model": str(doc.get("agent_model", "?")),
+                            "user_model": str(doc.get("user_model", "?")),
+                            "domain": str(doc.get("domain", "?")),
+                            "condition": str(doc.get("condition_id") or doc.get("condition", "?")),
+                            "task_id": task_id,
+                            "trial_index": t_idx,
+                            "reward": int(trial.get("reward", 0)),
+                            "db_match": bool(trial.get("db_match", False)),
+                            "outputs_ok": bool(trial.get("outputs_ok", False)),
+                            "forbidden_called": list(trial.get("forbidden_called") or []),
+                            "missing_outputs": list(trial.get("missing_outputs") or []),
+                            "failure_labels": list(trial.get("failure_labels") or []),
+                            "expected_db_hash": exp_map.get(task_id),
+                            "actual_db_hash": detail.get("final_db_hash"),
+                            "tool_calls": list(detail.get("tool_call_specs") or [])[:16],
+                            "transcript": list(transcript)[:24],
+                        }
+                    )
+                if len(trajectories) >= max_trajectories:
+                    break
+
+    tasksets_meta: dict[str, Any] = {}
+    for ver in ("v1.0", "v2.0"):
+        mp = _manifest_path(ver)
+        if mp.exists():
+            m = load_manifest(ver, manifest_file=mp)
+            tasksets_meta[ver] = {
+                "version": ver,
+                "total_tasks": m.get("total_tasks", 0),
+                "conditions": m.get("conditions", []),
+                "per_domain_counts": m.get("per_domain_counts", {}),
+            }
+
+    return {
+        "schema_version": 2,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "package_version": __version__,
+        "tasksets": tasksets_meta,
+        "conditions": list(_ALL_CONDITIONS),
+        "domains": list(_DOMAINS_ORDER),
+        "entries": enriched_entries,
+        "heatmap": heatmap_avg,
+        "trajectories": trajectories,
+    }
+
+
+def render_html(
+    entries: list[dict[str, Any]] | None = None,
+    *,
+    generated_at: str | None = None,
+    bundle: dict[str, Any] | None = None,
+) -> str:
+    """Render the interactive, bilingual static HTML leaderboard & replay UI."""
+    rows = entries if entries is not None else load_leaderboard()
+    stamp = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if bundle is None:
+        c0_by_key: dict[tuple[str, str, str], float] = {}
+        for row in rows:
+            if row.get("condition") == "C0":
+                c0_by_key[
+                    (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+                ] = float((row.get("pass_hat") or {}).get("pass^1", 0.0))
+        enriched: list[dict[str, Any]] = []
+        hm: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+        for row in rows:
+            ph = row.get("pass_hat") or {}
+            p1 = ph.get("pass^1")
+            c0_val = c0_by_key.get(
+                (str(row.get("model")), str(row.get("user_model")), str(row.get("domain")))
+            )
+            delta = (
+                round(float(p1) - c0_val, 4)
+                if p1 is not None and c0_val is not None and row.get("condition") != "C0"
+                else None
+            )
+            enriched.append({**row, "delta_vs_c0": delta})
+            if p1 is not None:
+                hm[str(row.get("domain"))][str(row.get("condition"))].append(float(p1))
+        hm_avg = {
+            d: {
+                c: (round(sum(hm[d][c]) / len(hm[d][c]), 4) if hm[d][c] else None)
+                for c in _ALL_CONDITIONS
+            }
+            for d in _DOMAINS_ORDER
+        }
+        bundle = {
+            "schema_version": 2,
+            "generated_at": stamp,
+            "package_version": __version__,
+            "conditions": list(_ALL_CONDITIONS),
+            "domains": list(_DOMAINS_ORDER),
+            "entries": enriched,
+            "heatmap": hm_avg,
+            "trajectories": [],
+        }
+
+    bundle_json = json.dumps(bundle, ensure_ascii=False).replace("</", "<\\/")
+    empty_banner = (
+        "<section class='empty-state' id='empty-state'>"
+        "<h2 data-en='No verified results yet' data-bn='এখনও কোনো যাচাইকৃত ফলাফল নেই'>No verified results yet</h2>"
+        "<p data-en='Every leaderboard row and trajectory is generated strictly from verified, non-dry-run files in results/*.json. Mock runs and files with mismatched taskset hashes are excluded.' "
+        "data-bn='লিডারবোর্ডের প্রতিটি সারি ও ট্র্যাজেক্টরি কেবল যাচাইকৃত, আসল (non-dry-run) results/*.json ফাইল থেকে তৈরি। মক রান ও হ্যাশ না মেলা ফাইল স্বয়ংক্রিয়ভাবে বাদ দেওয়া হয়।'>"
+        "Every leaderboard row and trajectory is generated strictly from verified, non-dry-run files in "
+        "<code>results/*.json</code>. Mock runs and files with mismatched taskset hashes are excluded.</p>"
+        "<pre><code>uv run python scripts/run_baseline_matrix.py --ollama-model qwen2.5:7b --dry-run\n"
+        "uv run banglatau leaderboard build</code></pre>"
+        "</section>"
+        if not bundle.get("entries")
+        else ""
     )
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BanglaTau Leaderboard &amp; Trajectory Replay</title>
+<style>
+:root{{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#0f766e;--accent-soft:#ccfbf1;--danger:#b91c1c;--danger-soft:#fee2e2;--ok:#15803d;--ok-soft:#dcfce7}}
+*{{box-sizing:border-box}}
+body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1200px;margin:0 auto;padding:1.75rem 1.25rem;color:var(--ink);background:var(--bg);line-height:1.5}}
+header{{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}
+h1{{margin:0 0 .35rem;font-size:1.7rem}}
+h2{{margin:1.75rem 0 .75rem;font-size:1.2rem}}
+.meta{{color:var(--muted);font-size:.92rem}}
+.badges{{display:flex;gap:.45rem;flex-wrap:wrap;margin:.65rem 0 0}}
+.badge{{background:#e2e8f0;color:#1e293b;padding:.18rem .6rem;border-radius:999px;font-size:.78rem;font-weight:600}}
+.lang-btn{{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:.45rem .9rem;border-radius:.45rem;font-weight:600;cursor:pointer}}
+.lang-btn:hover{{background:var(--accent-soft)}}
+.empty-state{{background:var(--card);border:1px solid #cbd5e1;border-left:4px solid var(--accent);border-radius:.5rem;padding:1.2rem 1.4rem;margin-bottom:1.5rem}}
+.controls{{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}}
+input,select{{padding:.5rem .7rem;border:1px solid #cbd5e1;border-radius:.4rem;font-size:.9rem;background:#fff}}
+input[type=search]{{min-width:260px;flex:1;max-width:420px}}
+.table-wrap{{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:.5rem}}
+table{{width:100%;border-collapse:collapse;font-size:.88rem}}
+th,td{{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--border);white-space:nowrap}}
+th{{background:#f1f5f9;font-weight:600;cursor:pointer;user-select:none}}
+th:hover{{background:#e2e8f0}}
+.heat-cell{{text-align:center;font-weight:600;cursor:pointer}}
+.replay-box{{background:var(--card);border:1px solid var(--border);border-radius:.5rem;padding:1rem 1.25rem;margin-top:.75rem}}
+.turn{{padding:.55rem .75rem;border-radius:.4rem;margin:.45rem 0;border-left:3px solid #94a3b8;background:#f8fafc}}
+.turn.user{{border-left-color:#2563eb;background:#eff6ff}}
+.turn.assistant{{border-left-color:#0f766e;background:#f0fdfa}}
+.turn.tool{{border-left-color:#9333ea;background:#faf5ff;font-family:ui-monospace,monospace;font-size:.82rem}}
+.pill{{display:inline-block;padding:.12rem .5rem;border-radius:999px;font-size:.75rem;font-weight:600;margin-right:.35rem}}
+.pill.ok{{background:var(--ok-soft);color:var(--ok)}}
+.pill.bad{{background:var(--danger-soft);color:var(--danger)}}
+pre{{background:#0f172a;color:#e2e8f0;padding:.85rem 1rem;border-radius:.4rem;overflow-x:auto;font-size:.82rem}}
+footer{{margin-top:2rem;color:#64748b;font-size:.85rem}}
+a{{color:var(--accent)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-en="BanglaTau Leaderboard &amp; Trajectory Replay" data-bn="BanglaTau লিডারবোর্ড ও ট্র্যাজেক্টরি রিপ্লে">BanglaTau Leaderboard &amp; Trajectory Replay</h1>
+    <div class="meta" data-en="Executable Tool-Agent-User benchmark for Bangla &amp; Banglish customer-service agents (v1.0: 192 tasks, v2.0 stress: 24 tasks across C0–C6)." data-bn="বাংলা ও বাংলিশ কাস্টমার-সার্ভিস এজেন্টদের জন্য চালনযোগ্য বেঞ্চমার্ক (v1.0: ১৯২ টাস্ক, v2.0: ২৪ টাস্ক, C0–C6)।">Executable Tool-Agent-User benchmark for Bangla &amp; Banglish customer-service agents (v1.0: 192 tasks, v2.0 stress: 24 tasks across C0–C6).</div>
+    <div class="badges">
+      <span class="badge">v1.0: 192 Tasks</span>
+      <span class="badge">v2.0 Stress: 24 Tasks</span>
+      <span class="badge">C0–C6 Conditions</span>
+      <span class="badge">Package v{html.escape(__version__)}</span>
+    </div>
+  </div>
+  <button id="lang-toggle" class="lang-btn" type="button">বাংলা / EN</button>
+</header>
+
+{empty_banner}
+
+<section>
+  <h2 data-en="Verified Model Leaderboard" data-bn="যাচাইকৃত মডেল লিডারবোর্ড">Verified Model Leaderboard</h2>
+  <div class="controls">
+    <input id="filter" type="search" placeholder="Filter model, condition (C0–C6), or domain…" aria-label="Filter leaderboard">
+  </div>
+  <div class="table-wrap">
+    <table id="lb-table">
+      <thead>
+        <tr>
+          <th data-sort="model" data-en="Model" data-bn="মডেল">Model</th>
+          <th data-sort="user_model" data-en="User Sim" data-bn="ইউজার সিম">User Sim</th>
+          <th data-sort="condition" data-en="Cond" data-bn="শর্ত">Cond</th>
+          <th data-sort="domain" data-en="Domain" data-bn="ডোমেইন">Domain</th>
+          <th data-sort="pass1" data-en="pass^1" data-bn="pass^1">pass^1</th>
+          <th data-sort="pass4" data-en="pass^4" data-bn="pass^4">pass^4</th>
+          <th data-sort="delta" data-en="Δ vs C0" data-bn="C0-এর সাথে পার্থক্য">Δ vs C0</th>
+          <th data-sort="fidelity" data-en="Lang Fidelity" data-bn="ভাষা-বিশ্বস্ততা">Lang Fidelity</th>
+          <th data-sort="cost" data-en="Cost/Ep" data-bn="খরচ/এপিসোড">Cost/Ep</th>
+          <th data-sort="quarantine" data-en="Quarantine" data-bn="কোয়ারেন্টাইন">Quarantine</th>
+        </tr>
+      </thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 data-en="Domain × Condition Heatmap (pass^1)" data-bn="ডোমেইন × শর্ত হিটম্যাপ (pass^1)">Domain × Condition Heatmap (pass^1)</h2>
+  <div class="table-wrap">
+    <table id="hm-table">
+      <thead><tr><th>Domain</th><th>C0</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th></tr></thead>
+      <tbody id="hm-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 data-en="Trajectory Replay Viewer" data-bn="ট্র্যাজেক্টরি রিপ্লে ভিউয়ার">Trajectory Replay Viewer</h2>
+  <div class="controls">
+    <select id="replay-select" aria-label="Select trajectory"></select>
+  </div>
+  <div class="replay-box" id="replay-box"></div>
+</section>
+
+<footer>
+  Generated from <code>results/*.json</code> on {html.escape(stamp)} ·
+  <a href="./data/banglatau-data.json">v2 Data Bundle (JSON)</a> ·
+  <a href="./leaderboard.json">Leaderboard JSON</a> ·
+  <a href="https://github.com/nurunnobejisan/BanglaTau">GitHub Repository</a>
+</footer>
+
+<script id="banglatau-data" type="application/json">{bundle_json}</script>
+<script>
+const DATA = JSON.parse(document.getElementById("banglatau-data").textContent || "{{}}");
+let lang = "en";
+let sortKey = "pass1";
+let sortAsc = false;
+
+function fmt(v, d=3) {{ return (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toFixed(d); }}
+function esc(s) {{ return String(s ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c])); }}
+
+function sortVal(r, k) {{
+  const ph = r.pass_hat || {{}};
+  if (k === "pass1") return Number(ph["pass^1"] ?? -1);
+  if (k === "pass4") return Number(ph["pass^4"] ?? -1);
+  if (k === "delta") return r.delta_vs_c0 === null || r.delta_vs_c0 === undefined ? -999 : Number(r.delta_vs_c0);
+  if (k === "fidelity") return Number((r.fidelity || {{}}).script_match ?? -1);
+  if (k === "cost") return Number(r.cost_per_episode ?? 0);
+  if (k === "quarantine") return Number(r.quarantine_rate ?? 0);
+  return String(r[k] ?? "");
+}}
+
+function renderTable() {{
+  const q = (document.getElementById("filter").value || "").toLowerCase().trim();
+  const rows = (DATA.entries || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+  rows.sort((a, b) => {{
+    const va = sortVal(a, sortKey), vb = sortVal(b, sortKey);
+    const cmp = (typeof va === "number" && typeof vb === "number") ? (va - vb) : String(va).localeCompare(String(vb));
+    return sortAsc ? cmp : -cmp;
+  }});
+  const body = document.getElementById("lb-body");
+  if (!rows.length) {{
+    body.innerHTML = `<tr><td colspan="10" style="color:#64748b">${{lang === "bn" ? "কোনো যাচাইকৃত সারি নেই।" : "No matching verified rows."}}</td></tr>`;
+    return;
+  }}
+  body.innerHTML = rows.map(r => {{
+    const ph = r.pass_hat || {{}};
+    const fid = r.fidelity || {{}};
+    const dlt = (r.delta_vs_c0 !== null && r.delta_vs_c0 !== undefined) ? (Number(r.delta_vs_c0) >= 0 ? "+" : "") + Number(r.delta_vs_c0).toFixed(3) : "—";
+    return `<tr>
+      <td><code>${{esc(r.model)}}</code></td>
+      <td><code>${{esc(r.user_model)}}</code></td>
+      <td>${{esc(r.condition)}}</td>
+      <td>${{esc(r.domain)}}</td>
+      <td>${{fmt(ph["pass^1"])}}</td>
+      <td>${{fmt(ph["pass^4"])}}</td>
+      <td>${{esc(dlt)}}</td>
+      <td>${{fmt(fid.script_match)}}</td>
+      <td>$${{fmt(r.cost_per_episode, 4)}}</td>
+      <td>${{fmt(Number(r.quarantine_rate ?? 0) * 100, 1)}}%</td>
+    </tr>`;
+  }}).join("");
+}}
+
+function renderHeatmap() {{
+  const hm = DATA.heatmap || {{}};
+  const conds = DATA.conditions || ["C0","C1","C2","C3","C4","C5","C6"];
+  const doms = DATA.domains || ["mfs","fcommerce","bank","telecom"];
+  document.getElementById("hm-body").innerHTML = doms.map(d => {{
+    const cells = conds.map(c => {{
+      const v = (hm[d] || {{}})[c];
+      if (v === null || v === undefined) return `<td class="heat-cell" style="color:#94a3b8">—</td>`;
+      const alpha = Math.max(0.12, Math.min(0.85, Number(v)));
+      return `<td class="heat-cell" style="background:rgba(15,118,110,${{alpha.toFixed(2)}});color:${{alpha > 0.5 ? '#fff' : '#0f172a'}}" onclick="document.getElementById('filter').value='${{d}} ${{c}}';renderTable();">${{Number(v).toFixed(2)}}</td>`;
+    }}).join("");
+    return `<tr><td><strong>${{esc(d)}}</strong></td>${{cells}}</tr>`;
+  }}).join("");
+}}
+
+function renderReplay() {{
+  const trajs = DATA.trajectories || [];
+  const sel = document.getElementById("replay-select");
+  const box = document.getElementById("replay-box");
+  if (!trajs.length) {{
+    sel.innerHTML = `<option value="">${{lang === "bn" ? "কোনো ট্র্যাজেক্টরি নেই" : "No verified trajectories yet"}}</option>`;
+    box.innerHTML = `<p style="color:#64748b;margin:0">${{lang === "bn" ? "যাচাইকৃত রান ফাইল যোগ করলে এখানে কথোপকথন ও টুল-কল রিপ্লে দেখা যাবে।" : "Once verified non-dry-run result files land in results/, turn-by-turn transcripts, tool arguments, and DB state hashes appear here."}}</p>`;
+    return;
+  }}
+  const idx = Math.min(Number(sel.value || 0), trajs.length - 1);
+  if (sel.options.length !== trajs.length) {{
+    sel.innerHTML = trajs.map((t, i) => `<option value="${{i}}">${{esc(t.model)}} · ${{esc(t.domain)}}/${{esc(t.condition)}} · ${{esc(t.task_id)}} (trial ${{t.trial_index + 1}}, reward=${{t.reward}})</option>`).join("");
+  }}
+  const t = trajs[idx];
+  const badges = [
+    `<span class="pill ${{t.reward ? 'ok' : 'bad'}}">reward=${{t.reward}}</span>`,
+    `<span class="pill ${{t.db_match ? 'ok' : 'bad'}}">db_match=${{t.db_match}}</span>`,
+    ...(t.forbidden_called || []).map(f => `<span class="pill bad">forbidden:${{esc(f)}}</span>`),
+    ...(t.failure_labels || []).map(l => `<span class="pill bad">${{esc(l)}}</span>`),
+  ].join("");
+  const turns = (t.transcript || []).map(m => {{
+    const role = esc(m.role || "msg");
+    const cls = m.role === "user" ? "user" : (m.role === "assistant" ? "assistant" : "tool");
+    const head = m.name ? `${{role}} (${{esc(m.name)}})` : role;
+    return `<div class="turn ${{cls}}"><strong>${{head}}:</strong> ${{esc(m.content)}}</div>`;
+  }}).join("");
+  const calls = (t.tool_calls || []).map(c => `<li><code>${{esc(c.name)}}(${{esc(JSON.stringify(c.args || {{}}))}})</code></li>`).join("");
+  box.innerHTML = `<div>${{badges}}</div>
+    <p class="meta" style="margin:.5rem 0">Expected DB: <code>${{esc(t.expected_db_hash || "—")}}</code> · Actual DB: <code>${{esc(t.actual_db_hash || "—")}}</code></p>
+    ${{calls ? `<div><strong>Tool calls:</strong><ul>${{calls}}</ul></div>` : ""}}
+    ${{turns || "<p class='meta'>No transcript turns recorded.</p>"}}`;
+}}
+
+document.querySelectorAll("#lb-table th[data-sort]").forEach(th => {{
+  th.addEventListener("click", () => {{
+    const k = th.getAttribute("data-sort");
+    if (sortKey === k) sortAsc = !sortAsc; else {{ sortKey = k; sortAsc = false; }}
+    renderTable();
+  }});
+}});
+document.getElementById("filter").addEventListener("input", renderTable);
+document.getElementById("replay-select").addEventListener("change", renderReplay);
+document.getElementById("lang-toggle").addEventListener("click", () => {{
+  lang = lang === "en" ? "bn" : "en";
+  document.querySelectorAll("[data-en]").forEach(el => {{
+    el.textContent = el.getAttribute(lang === "bn" ? "data-bn" : "data-en");
+  }});
+  renderTable();
+  renderReplay();
+}});
+renderTable();
+renderHeatmap();
+renderReplay();
+</script>
+</body>
+</html>
+"""
 
 
 def write_site(
     directory: Path | None = None,
     site_dir: Path | None = None,
+    *,
+    data_out: Path | None = None,
 ) -> Path:
-    """Build static leaderboard site under ``leaderboard/site/``."""
+    """Build static leaderboard site and versioned data bundle."""
     base = directory or results_dir()
     out_dir = site_dir or (repo_root() / "leaderboard" / "site")
+    data_path = data_out or (repo_root() / "leaderboard" / "data" / "banglatau-data.json")
     out_dir.mkdir(parents=True, exist_ok=True)
+    data_path.parent.mkdir(parents=True, exist_ok=True)
+
     entries = load_leaderboard(base)
+    bundle = build_data_bundle(base)
+    bundle_text = json.dumps(bundle, ensure_ascii=False, indent=2)
+    data_path.write_text(bundle_text, encoding="utf-8")
+    (out_dir / "data").mkdir(parents=True, exist_ok=True)
+    (out_dir / "data" / "banglatau-data.json").write_text(bundle_text, encoding="utf-8")
+
     lb_json = base / "leaderboard.json"
     if lb_json.exists():
         (out_dir / "leaderboard.json").write_text(
@@ -428,5 +764,5 @@ def write_site(
         )
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     index_path = out_dir / "index.html"
-    index_path.write_text(render_html(entries), encoding="utf-8")
+    index_path.write_text(render_html(entries, bundle=bundle), encoding="utf-8")
     return index_path

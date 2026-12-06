@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-06T06:41:36.636359+00:00",
+  "package_version": "2.1.0",
+  "tasksets": {
+    "v1.0": {
+      "version": "v1.0",
+      "total_tasks": 192,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "per_domain_counts": {
+        "bank": 43,
+        "fcommerce": 54,
+        "mfs": 60,
+        "telecom": 35
+      }
+    },
+    "v2.0": {
+      "version": "v2.0",
+      "total_tasks": 24,
+      "conditions": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "per_domain_counts": {
+        "bank": 6,
+        "fcommerce": 6,
+        "mfs": 6,
+        "telecom": 6
+      }
+    }
+  },
+  "conditions": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6"
+  ],
+  "domains": [
+    "mfs",
+    "fcommerce",
+    "bank",
+    "telecom"
+  ],
+  "entries": [],
+  "heatmap": {
+    "mfs": {
+      "C0": null,
+      "C1": null,
+      "C2": null,
+      "C3": null,
+      "C4": null,
+      "C5": null,
+      "C6": null
+    },
+    "fcommerce": {
+      "C0": null,
+      "C1": null,
+      "C2": null,
+      "C3": null,
+      "C4": null,
+      "C5": null,
+      "C6": null
+    },
+    "bank": {
+      "C0": null,
+      "C1": null,
+      "C2": null,
+      "C3": null,
+      "C4": null,
+      "C5": null,
+      "C6": null
+    },
+    "telecom": {
+      "C0": null,
+      "C1": null,
+      "C2": null,
+      "C3": null,
+      "C4": null,
+      "C5": null,
+      "C6": null
+    }
+  },
+  "trajectories": []
+}

@@ -222,40 +222,39 @@ def test_render_html_empty_and_populated(tmp_path):
     res_dir = tmp_path / "results"
     site_dir = tmp_path / "site"
     res_dir.mkdir()
-    index = write_site(res_dir, site_dir)
+    index = write_site(res_dir, site_dir, data_out=tmp_path / "banglatau-data.json")
     assert index.exists()
     assert (site_dir / ".nojekyll").exists()
     assert (site_dir / "leaderboard.json").exists()
 
-    pop_html = render_html(
-        [
-            {
-                "model": "ollama/qwen2.5:7b",
-                "user_model": "ollama/qwen2.5:7b",
-                "condition": "C0",
-                "domain": "mfs",
-                "pass_hat": {"pass^1": 0.75, "pass^2": 0.6, "pass^3": 0.5},
-                "fidelity": {"script_match": 0.95},
-                "n_tasks": 60,
-                "cost_usd": 0.0,
-                "created_at": "2026-12-06T00:00:00Z",
-            },
-            {
-                "model": "ollama/qwen2.5:7b",
-                "user_model": "ollama/qwen2.5:7b",
-                "condition": "C2",
-                "domain": "mfs",
-                "pass_hat": {"pass^1": 0.55, "pass^2": 0.4, "pass^3": 0.3},
-                "fidelity": {"script_match": 0.90},
-                "n_tasks": 60,
-                "cost_usd": 0.0,
-                "created_at": "2026-12-06T00:00:00Z",
-            },
-        ],
-        generated_at="2026-12-06 00:00 UTC",
-    )
+    pop_rows = [
+        {
+            "model": "ollama/qwen2.5:7b",
+            "user_model": "ollama/qwen2.5:7b",
+            "condition": "C0",
+            "domain": "mfs",
+            "pass_hat": {"pass^1": 0.75, "pass^2": 0.6, "pass^3": 0.5},
+            "fidelity": {"script_match": 0.95},
+            "n_tasks": 60,
+            "cost_usd": 0.0,
+            "created_at": "2026-12-06T00:00:00Z",
+        },
+        {
+            "model": "ollama/qwen2.5:7b",
+            "user_model": "ollama/qwen2.5:7b",
+            "condition": "C2",
+            "domain": "mfs",
+            "pass_hat": {"pass^1": 0.55, "pass^2": 0.4, "pass^3": 0.3},
+            "fidelity": {"script_match": 0.90},
+            "n_tasks": 60,
+            "cost_usd": 0.0,
+            "created_at": "2026-12-06T00:00:00Z",
+        },
+    ]
+    pop_html = render_html(pop_rows, generated_at="2026-12-06 00:00 UTC")
     assert "ollama/qwen2.5:7b" in pop_html
-    assert "-0.200" in pop_html
+    assert '"delta_vs_c0": -0.2' in pop_html
+    assert "-0.200" in render_markdown(pop_rows)
 
 
 def test_baseline_matrix_dry_run_plan(capsys):
