@@ -22,7 +22,14 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from banglatau.realism.lexicon import LEXICON, variant_count, variants_for
+from banglatau.realism.lexicon import (
+    ASR_HOMOPHONES,
+    LEXICON,
+    REGIONAL_LEXICON,
+    SPOKEN_NUMBER_WORDS,
+    variant_count,
+    variants_for,
+)
 
 __all__ = [
     "ADDRESS_MARKERS",
@@ -210,11 +217,11 @@ class RealismProfile:
             raise ValueError(f"unknown script {self.script!r}")
         if self.address_form not in {"tui", "tumi", "apni"}:
             raise ValueError(f"unknown address form {self.address_form!r}")
-        if self.noise not in {"low", "med", "high"}:
+        if self.noise not in {"low", "med", "high", "asr"}:
             raise ValueError(f"unknown noise level {self.noise!r}")
 
 
-_NOISE_RATES = {"low": 0.02, "med": 0.06, "high": 0.14}
+_NOISE_RATES = {"low": 0.02, "med": 0.06, "high": 0.14, "asr": 0.10}
 
 
 class BanglaRealismEngine:
@@ -241,6 +248,8 @@ class BanglaRealismEngine:
     # -- noise --------------------------------------------------------------
     def add_noise(self, text: str, level: str, seed: str = "") -> str:
         """Apply deterministic typos: dropped vowels, doubled letters, punctuation."""
+        if level == "asr":
+            return self.add_asr_noise(text, seed=seed)
         if level == "low" and not seed:
             return text
         rng = _seeded_rng(seed or text)
@@ -257,6 +266,39 @@ class BanglaRealismEngine:
         if rng.random() < rate:
             noisy = noisy.replace(".", "", 1)
         return noisy
+
+    def add_asr_noise(self, text: str, seed: str = "") -> str:
+        """Simulate Bangladeshi ASR transcription: homophones, spoken numbers, dropped punctuation."""
+        rng = _seeded_rng(seed or text)
+        out = text
+        for src, dst in ASR_HOMOPHONES:
+            if src in out and rng.random() < 0.7:
+                out = out.replace(src, dst, 1)
+        for digits, spoken in SPOKEN_NUMBER_WORDS.items():
+            if re.search(rf"(?<!\d){re.escape(digits)}(?!\d)", out):
+                out = re.sub(rf"(?<!\d){re.escape(digits)}(?!\d)", spoken, out, count=1)
+        # Drop sentence punctuation and optionally prepend a spoken false start
+        for punct in ("।", "?", ",", "."):
+            out = out.replace(punct, "")
+        out = re.sub(r"\s+", " ", out).strip()
+        if rng.random() < 0.5:
+            out = f"হ্যালো মানে {out}"
+        return out
+
+    def add_code_switch_noise(self, text: str, seed: str = "") -> str:
+        """Inject deterministic regional/colloquial Banglish variants for C5."""
+        rng = _seeded_rng(seed or text)
+        words = text.split(" ")
+        out: list[str] = []
+        for word in words:
+            stripped = re.sub(r"[^\w'-]", "", word).lower()
+            variants = REGIONAL_LEXICON.get(stripped) or self.lexicon.get(stripped)
+            if variants and rng.random() < 0.45:
+                choice = rng.choice(variants)
+                out.append(word.replace(word.strip(".,!?"), choice))
+            else:
+                out.append(word)
+        return " ".join(out)
 
     # -- phrase bank --------------------------------------------------------
     def opening(self, intent: str, profile: RealismProfile) -> str:
@@ -295,6 +337,10 @@ class BanglaRealismEngine:
             "low": "Clean spelling; at most a stray typo.",
             "med": "Casual spelling with some vowel drops and missing punctuation.",
             "high": "Messy spelling: dropped vowels, inconsistent Banglish spellings, no punctuation.",
+            "asr": (
+                "Simulate Bangladeshi voice-to-text ASR errors: no punctuation, phonetic Bangla "
+                "homophones, false starts (হ্যালো মানে...), and spoken numbers (দুই হাজার পাঁচশো)."
+            ),
         }[profile.noise]
         examples = ", ".join(
             f"{base}/{v}" for base, vs in list(self.lexicon.items())[:6] for v in vs[:2]

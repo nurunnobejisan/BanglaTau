@@ -20,18 +20,25 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-__all__ = ["CONDITIONS", "Condition", "get_condition", "list_conditions"]
+__all__ = [
+    "CONDITIONS",
+    "EXTENDED_CONDITIONS",
+    "Condition",
+    "conditions_as_json",
+    "get_condition",
+    "list_conditions",
+]
 
 
 @dataclass(frozen=True)
 class Condition:
     id: str
     key: str
-    user_dialogue: str  # "english" | "bangla" | "banglish"
+    user_dialogue: str  # "english" | "bangla" | "banglish" | "mixed"
     user_scripts: tuple[str, ...]  # scripts allowed for the simulated user
     policy_lang: str  # "en" | "bn"
     tool_desc_lang: str  # "en" | "bn"
-    bn_user_noise: str | None = None  # noise default for the banglish condition
+    bn_user_noise: str | None = None  # noise default for the condition
 
     @property
     def label_en(self) -> str:
@@ -40,6 +47,9 @@ class Condition:
             "C1": "C1 · Bangla user",
             "C2": "C2 · Banglish user (noisy)",
             "C3": "C3 · Full Bangla stack",
+            "C4": "C4 · Bangla tool schemas only",
+            "C5": "C5 · Code-switch-heavy user",
+            "C6": "C6 · ASR-noisy Bangla user",
         }[self.id]
 
     @property
@@ -49,6 +59,9 @@ class Condition:
             "C1": "C1 · বাংলা ব্যবহারকারী",
             "C2": "C2 · বাংলিশ ব্যবহারকারী (হাই নয়েজ)",
             "C3": "C3 · পুরো বাংলা স্ট্যাক",
+            "C4": "C4 · শুধু বাংলা টুল স্কিমা",
+            "C5": "C5 · অতি-মিশ্র কোড-সুইচ",
+            "C6": "C6 · ভয়েস-টু-টেক্সট (ASR) নয়েজ",
         }[self.id]
 
 
@@ -88,9 +101,42 @@ CONDITIONS: dict[str, Condition] = {
     ),
 }
 
+# v2.0 opt-in stress conditions; kept separate from ``CONDITIONS`` so the
+# frozen v1.0 behavioural fingerprint remains unchanged.
+EXTENDED_CONDITIONS: dict[str, Condition] = {
+    "C4": Condition(
+        id="C4",
+        key="bn-tools-only",
+        user_dialogue="english",
+        user_scripts=("english",),
+        policy_lang="en",
+        tool_desc_lang="bn",
+    ),
+    "C5": Condition(
+        id="C5",
+        key="code-switch-heavy",
+        user_dialogue="mixed",
+        user_scripts=("mixed",),
+        policy_lang="en",
+        tool_desc_lang="en",
+        bn_user_noise="high",
+    ),
+    "C6": Condition(
+        id="C6",
+        key="asr-noisy-bangla",
+        user_dialogue="bangla",
+        user_scripts=("bangla", "mixed"),
+        policy_lang="en",
+        tool_desc_lang="en",
+        bn_user_noise="asr",
+    ),
+}
+
+_ALL_CONDITIONS: dict[str, Condition] = {**CONDITIONS, **EXTENDED_CONDITIONS}
+
 # CLI-friendly aliases: condition key ("en", "bn-user", ...) and id ("C0"...)
 _ALIASES: dict[str, str] = {}
-for _cond in CONDITIONS.values():
+for _cond in _ALL_CONDITIONS.values():
     _ALIASES[_cond.id.lower()] = _cond.id
     _ALIASES[_cond.key] = _cond.id
     _ALIASES[_cond.key.replace("-", "_")] = _cond.id
@@ -100,25 +146,30 @@ _ALIASES["bn"] = "C1"
 _ALIASES["banglish"] = "C2"
 _ALIASES["full"] = "C3"
 _ALIASES["english"] = "C0"
+_ALIASES["bn-tools"] = "C4"
+_ALIASES["code-switch"] = "C5"
+_ALIASES["asr"] = "C6"
 
 
 def get_condition(name: str) -> Condition:
-    """Resolve a condition by id (``C0``), key (``banglish-user``) or alias."""
+    """Resolve a condition by id (``C0``..``C6``), key (``banglish-user``) or alias."""
     key = _ALIASES.get(name) or _ALIASES.get(name.lower())
     if key is None:
         raise KeyError(
             f"unknown condition {name!r}; expected one of "
-            + ", ".join(sorted(set(list(CONDITIONS) + list(_ALIASES))))
+            + ", ".join(sorted(set(list(_ALL_CONDITIONS) + list(_ALIASES))))
         )
-    return CONDITIONS[key]
+    return _ALL_CONDITIONS[key]
 
 
-def list_conditions() -> list[Condition]:
-    return list(CONDITIONS.values())
+def list_conditions(*, include_extended: bool = False) -> list[Condition]:
+    pool = _ALL_CONDITIONS if include_extended else CONDITIONS
+    return list(pool.values())
 
 
-def conditions_as_json() -> str:
+def conditions_as_json(*, include_extended: bool = False) -> str:
     """Serialize the condition matrix (used by ``banglatau conditions``)."""
+    pool = _ALL_CONDITIONS if include_extended else CONDITIONS
     payload: list[dict[str, Any]] = [
         {
             "id": c.id,
@@ -127,6 +178,6 @@ def conditions_as_json() -> str:
             "policy_lang": c.policy_lang,
             "tool_desc_lang": c.tool_desc_lang,
         }
-        for c in CONDITIONS.values()
+        for c in pool.values()
     ]
     return json.dumps(payload, ensure_ascii=False, indent=2)

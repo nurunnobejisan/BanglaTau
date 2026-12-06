@@ -184,11 +184,13 @@ def make_simulator(
 
 def _profile_for(task: Task, condition: Condition) -> RealismProfile:
     script: str = task.user.script
-    if condition.id == "C0":
+    if condition.id in {"C0", "C4"}:
         script = "english"
     elif condition.id == "C2":
         script = "banglish"
-    elif condition.id in {"C1", "C3"} and script == "banglish":
+    elif condition.id == "C5":
+        script = "mixed"
+    elif condition.id in {"C1", "C3", "C6"} and script == "banglish":
         script = "bangla"
     noise = condition.bn_user_noise or task.user.noise
     return RealismProfile(
@@ -370,10 +372,12 @@ def run_episode(
 
 def _user_turn_compliant(condition_id: str, text: str) -> bool:
     actual = detect_script(text)
-    if condition_id == "C0":
+    if condition_id in {"C0", "C4"}:
         return actual == "english"
     if condition_id == "C2":
         return actual == "banglish"
+    if condition_id == "C5":
+        return actual in {"mixed", "banglish", "bangla"}
     return actual in {"bangla", "mixed"}
 
 

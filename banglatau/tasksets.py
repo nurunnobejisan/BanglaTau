@@ -14,7 +14,7 @@ from typing import Any
 
 from banglatau import __version__
 from banglatau.domains import list_domains
-from banglatau.paths import domains_dir
+from banglatau.paths import domains_dir, repo_root
 from banglatau.realism.fingerprint import condition_fingerprint_sha256
 from banglatau.schema import Task, load_tasks
 
@@ -176,6 +176,14 @@ def load_manifest(version: str = "v1.0", *, manifest_file: Path | None = None) -
     return data
 
 
+def _default_dom_root(version: str) -> Path:
+    if version != "v1.0":
+        candidate = repo_root() / "eval" / version / "domains"
+        if candidate.is_dir():
+            return candidate
+    return domains_dir()
+
+
 def verify_taskset(
     version: str = "v1.0",
     *,
@@ -188,7 +196,7 @@ def verify_taskset(
         return {"ok": False, "version": version, "errors": [f"missing manifest: {mpath}"]}
 
     manifest = load_manifest(version, manifest_file=mpath)
-    root = dom_root or domains_dir()
+    root = dom_root or _default_dom_root(version)
     errors: list[str] = []
 
     expected_files: dict[str, str] = manifest.get("files", {})

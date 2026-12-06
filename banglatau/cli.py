@@ -37,7 +37,7 @@ from banglatau.conditions import conditions_as_json
 from banglatau.domains import list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard, write_site
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
-from banglatau.paths import results_dir
+from banglatau.paths import repo_root, results_dir
 from banglatau.runner import RunConfig, run_experiment, run_suite, summarize_result
 from banglatau.schema import load_tasks
 from banglatau.tasksets import load_manifest, verify_taskset
@@ -74,6 +74,20 @@ def cmd_oracle(args: argparse.Namespace) -> int:
     if args.all or not args.domain:
         report = run_oracle_all(root=root)
         summary = summarize(report)
+        if root is None:
+            eval_dir = repo_root() / "eval"
+            if eval_dir.is_dir():
+                eval_packs: dict[str, Any] = {}
+                for pack_dir in sorted(eval_dir.iterdir()):
+                    dom_dir = pack_dir / "domains"
+                    if pack_dir.is_dir() and dom_dir.is_dir():
+                        pack_rep = run_oracle_all(root=dom_dir)
+                        pack_sum = summarize(pack_rep)
+                        eval_packs[pack_dir.name] = pack_sum
+                        if not pack_sum["ok"]:
+                            summary["ok"] = False
+                if eval_packs:
+                    summary["eval_packs"] = eval_packs
         _print_json(summary)
         return 0 if summary["ok"] else 1
     try:
@@ -152,8 +166,8 @@ def cmd_leaderboard(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_conditions(_: argparse.Namespace) -> int:
-    print(conditions_as_json())
+def cmd_conditions(args: argparse.Namespace) -> int:
+    print(conditions_as_json(include_extended=getattr(args, "extended", False)))
     return 0
 
 
@@ -472,6 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lb.set_defaults(func=cmd_leaderboard)
 
     p_cond = sub.add_parser("conditions", help="print the condition matrix")
+    p_cond.add_argument("--extended", action="store_true", help="include v2.0 C4-C6 stress conditions")
     p_cond.set_defaults(func=cmd_conditions)
 
     p_tasks = sub.add_parser("tasks", help="count tasks per domain")

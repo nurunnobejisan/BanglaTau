@@ -13,7 +13,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-__all__ = ["LEXICON", "entries", "variant_count", "variants_for"]
+__all__ = [
+    "ASR_HOMOPHONES",
+    "LEXICON",
+    "REGIONAL_LEXICON",
+    "SPOKEN_NUMBER_WORDS",
+    "entries",
+    "variant_count",
+    "variants_for",
+]
 
 
 # base form -> additional attested-style variants (the base itself is always
@@ -374,3 +382,42 @@ def entries() -> Iterable[tuple[str, list[str]]]:
 def variant_count() -> int:
     """Total number of accepted spellings (base forms + variants)."""
     return sum(1 + len(v) for v in LEXICON.values())
+
+
+# v2.0 regional & ASR extensions (kept separate from ``LEXICON`` so frozen
+# v1.0 behavioural fingerprints remain unchanged).
+REGIONAL_LEXICON: dict[str, list[str]] = {
+    "ekhon": ["ekhn", "eikhon", "akhon"],  # Dhaka / general
+    "parbo": ["parmu", "parum", "parbo"],  # Dhaka / Chittagong
+    "korbo": ["kormu", "korum", "kormo"],  # Dhaka / Chittagong
+    "asbo": ["ashmu", "aibo", "ashbo"],  # Dhaka / Sylhet
+    "kothay": ["koi", "kothe", "kun jagat"],  # Dhaka / Sylhet / Chittagong
+    "bolchi": ["koitesi", "boltesi", "matitesi"],  # Dhaka / Chittagong
+    "dorkar": ["lagbo", "lagbe", "dorkar"],  # Dhaka / regional
+    "dekhun": ["dehon", "dekhen", "dekhon"],  # Sylhet / regional
+    "ki": ["kisu", "kita", "ki"],  # Sylhet / regional ("kita khobor")
+    "taka": ["tk", "poisa", "teka"],  # colloquial / Chittagong
+}
+
+ASR_HOMOPHONES: tuple[tuple[str, str], ...] = (
+    ("ব্যালেন্স", "ব্যালান্স"),
+    ("অ্যাকাউন্ট", "একাউন্ট"),
+    ("ট্রানজেকশন", "ট্রানজ্যাকশন"),
+    ("রিচার্জ", "রিচাজ"),
+    ("অর্ডার", "অডার"),
+    ("ডেলিভারি", "ডেলিভেরি"),
+    ("পিন", "পীন"),
+    ("কত", "কতো"),
+    ("পাঠাতে", "পাঠাইতে"),
+    ("পারব", "পারবো"),
+)
+
+SPOKEN_NUMBER_WORDS: dict[str, str] = {
+    "500": "পাঁচশো",
+    "1000": "এক হাজার",
+    "1500": "দেড় হাজার",
+    "2000": "দুই হাজার",
+    "2500": "দুই হাজার পাঁচশো",
+    "5000": "পাঁচ হাজার",
+    "10000": "দশ হাজার",
+}
