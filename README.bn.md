@@ -30,6 +30,8 @@ BanglaTau একটি সম্পূর্ণ স্থানীয়কৃ�
 
 ## দ্রুত শুরু
 
+বাংলা ভাষায় নির্দেশনার জন্য [দ্রুত শুরু (বাংলা)](docs/quickstart.bn.md) দেখুন।
+
 ```bash
 git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
 uv sync --python 3.12 --extra dev

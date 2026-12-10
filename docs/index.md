@@ -1,6 +1,7 @@
 # BanglaTau documentation
 
 - [Quickstart](quickstart.md)
+- [দ্রুত শুরু (বাংলা)](quickstart.bn.md)
 - [Condition matrix](conditions.md)
 - [Leaderboard](leaderboard.md)
 - [Data statement](data-statement.md)
