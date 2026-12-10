@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from banglatau.cli import main as cli_main
 from banglatau.conditions import get_condition
 from banglatau.domains import load_domain
