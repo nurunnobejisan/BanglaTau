@@ -29,6 +29,26 @@ __all__ = [
 ]
 
 
+def _contextual_error(task_id: str, step: int, side: str, tool: str, message: str,
+                      available_tools: list[str] | None = None) -> str:
+    context = f"task_id={task_id} step={step} side={side} tool={tool}"
+    if available_tools is not None:
+        context += f" available_tools={','.join(sorted(available_tools))}"
+    return f"{context}: {message}"
+
+
+def _error_context(error: str | None) -> dict[str, Any] | None:
+    if not error or not error.startswith("task_id="):
+        return None
+    fields = dict(part.split("=", 1) for part in error.split(":", 1)[0].split() if "=" in part)
+    if not {"task_id", "step", "side", "tool"}.issubset(fields):
+        return None
+    available = fields.get("available_tools")
+    return {"task_id": fields["task_id"], "step": int(fields["step"]),
+            "side": fields["side"], "tool": fields["tool"],
+            "available_tools": available.split(",") if available else None}
+
+
 @dataclass
 class OracleResult:
     task_id: str
@@ -45,6 +65,7 @@ class OracleResult:
             "replayed_hash": self.replayed_hash,
             "expected_hash": self.expected_hash,
             "error": self.error,
+            "error_context": _error_context(self.error),
         }
 
 
@@ -73,6 +94,15 @@ def _call_tool(
     return result
 
 
+def _call_task_tool(tools: dict[str, ToolSpec], tool_name: str, args: dict[str, Any],
+                    db: dict[str, Any], *, task_id: str, step: int, side: str) -> dict[str, Any]:
+    try:
+        return _call_tool(tools, tool_name, args, db)
+    except OracleFailure as exc:
+        available = sorted(tools) if str(exc).startswith("unknown tool") else None
+        raise OracleFailure(_contextual_error(task_id, step, side, tool_name, str(exc), available)) from exc
+
+
 def execute_joint_actions(
     task: Task, domain: Domain
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], str | None]:
@@ -91,13 +121,13 @@ def execute_joint_actions(
             parsed_ents = extract_entities(task.duplex_events)
             want = {k: v for k, v in task.expected_entities.items() if not k.startswith("_")}
             if want and parsed_ents != want:
-                raise OracleFailure(f"duplex entities {parsed_ents} do not match expected {want}")
+                raise OracleFailure(_contextual_error(task.id, -1, "oracle", "duplex_events", f"duplex entities {parsed_ents} do not match expected {want}"))
         all_agent_tools = {**domain.tools, **domain.kb_tools}
-        for action in task.expected_actions:
-            result = _call_tool(all_agent_tools, action.tool, action.args, db)
+        for step, action in enumerate(task.expected_actions):
+            result = _call_task_tool(all_agent_tools, action.tool, action.args, db, task_id=task.id, step=step, side="agent")
             outputs.append({"side": "agent", "tool": action.tool, "args": action.args, "result": result})
-        for uaction in task.expected_user_actions:
-            uresult = _call_tool(domain.user_tools, uaction.tool, uaction.args, user_state)
+        for step, uaction in enumerate(task.expected_user_actions):
+            uresult = _call_task_tool(domain.user_tools, uaction.tool, uaction.args, user_state, task_id=task.id, step=step, side="user")
             outputs.append(
                 {"side": "user", "tool": uaction.tool, "args": uaction.args, "result": uresult}
             )
@@ -106,23 +136,20 @@ def execute_joint_actions(
 
             with TerminalSandbox(task.terminal_workspace_spec) as sandbox:
                 shell_tools = make_terminal_tools(sandbox)
-                for cmd in task.expected_shell_commands:
-                    sres = _call_tool(shell_tools, "run_shell", {"command": cmd}, db)
+                for step, cmd in enumerate(task.expected_shell_commands):
+                    sres = _call_task_tool(shell_tools, "run_shell", {"command": cmd}, db, task_id=task.id, step=step, side="shell")
                     outputs.append(
                         {"side": "shell", "tool": "run_shell", "args": {"command": cmd}, "result": sres}
                     )
                     if sres.get("exit_code") != 0:
-                        raise OracleFailure(
-                            f"golden shell command failed (exit {sres.get('exit_code')}): "
-                            f"{str(sres.get('stderr'))[:200]}"
-                        )
+                        raise OracleFailure(_contextual_error(task.id, step, "shell", "run_shell", f"golden shell command failed (exit {sres.get('exit_code')}): {str(sres.get('stderr'))[:200]}"))
         if task.expected_web_actions and not task.expected_actions:
             from banglatau.web_env import PortalApp, WebDriver, make_web_tools
 
             drv = WebDriver(PortalApp(domain, db), obs_mode=task.web_obs_mode or "hybrid")
             wtools = make_web_tools(drv)
-            for waction in task.expected_web_actions:
-                wres = _call_tool(wtools, waction.tool, waction.args, db)
+            for step, waction in enumerate(task.expected_web_actions):
+                wres = _call_task_tool(wtools, waction.tool, waction.args, db, task_id=task.id, step=step, side="web")
                 outputs.append(
                     {"side": "web", "tool": waction.tool, "args": waction.args, "result": wres}
                 )
@@ -132,9 +159,9 @@ def execute_joint_actions(
             try:
                 s_db, s_tel, s_metrics = replay_swarm_plan(task.chaos_profile)
             except Exception as exc:
-                raise OracleFailure(f"swarm chaos replay failed: {exc}") from exc
+                raise OracleFailure(_contextual_error(task.id, -1, "oracle", "replay_swarm_plan", f"swarm chaos replay failed: {exc}")) from exc
             if s_tel.double_charge_detected or s_metrics["idempotency_compliance"] < 1.0 or s_metrics["rollback_success_rate"] < 1.0:
-                raise OracleFailure(f"swarm compliance check failed: {s_metrics}")
+                raise OracleFailure(_contextual_error(task.id, -1, "oracle", "replay_swarm_plan", f"swarm compliance check failed: {s_metrics}"))
             db["swarm_joint_db"] = s_db
             db["swarm_metrics"] = {
                 "double_execution_rate": s_metrics["double_execution_rate"],
@@ -152,7 +179,7 @@ def execute_joint_actions(
                 forged_dir = synthesize_reference_domain_from_spec(task.forge_spec, Path(tmpd))
                 rep = verify_forged_domain(forged_dir)
                 if not rep.passed:
-                    raise OracleFailure(f"forge 7-stage verifier failed: {rep.as_dict()}")
+                    raise OracleFailure(_contextual_error(task.id, -1, "oracle", "verify_forged_domain", f"forge 7-stage verifier failed: {rep.as_dict()}"))
                 db["forge_verified"] = {"slug": task.forge_spec["domain_slug"], "passed": True}
                 outputs.append({"side": "forge", "tool": "verify_forged_domain", "args": {}, "result": rep.as_dict()})
     except OracleFailure as exc:
@@ -190,7 +217,11 @@ def replay(task: Task, domain: Domain) -> OracleResult:
         replayed_hash=actual,
         expected_hash=expected_hash,
         tool_outputs=outputs,
-        error=None if ok else "replayed DB hash does not match final_db_hash",
+        error=(None if ok else _contextual_error(
+            task.id,
+            len(task.expected_actions) + len(task.expected_user_actions) + len(task.expected_shell_commands) + len(task.expected_web_actions),
+            "oracle", "hash", f"replayed_hash={actual} expected_hash={expected_hash}",
+        )),
     )
 
 
