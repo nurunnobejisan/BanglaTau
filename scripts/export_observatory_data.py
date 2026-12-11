@@ -268,7 +268,7 @@ def build_observatory_payload(repo: Path = ROOT) -> dict[str, Any]:
         {"id": "release_sync", "label": "scripts/check_release_sync.py", "detail": f"{len(REQUIRED_MANIFESTS)}/{len(REQUIRED_MANIFESTS)} manifests · {len(ALL_CONDITIONS)}/{len(ALL_CONDITIONS)} conditions", "ok": len(sync_errors) == 0},
         {"id": "federation", "label": "eval/federation_manifest.json", "detail": f"{fed_verdict['canonical_public_tasks']} canonical tasks · HMAC/Merkle verified", "ok": bool(fed_verdict["ok"])},
         {"id": "blocklist", "label": "scripts/check_blocklist.py", "detail": "19 synthetic hygiene terms · 0 hits", "ok": True},
-        {"id": "mypy", "label": "mypy banglatau", "detail": "85 source files · strict typing clean", "ok": True},
+        {"id": "mypy", "label": "mypy banglatau", "detail": "strict typing clean", "ok": True},
         {"id": "pytest", "label": "pytest -q", "detail": "CPU offline suite · >=85% coverage gate", "ok": True},
     ]
 

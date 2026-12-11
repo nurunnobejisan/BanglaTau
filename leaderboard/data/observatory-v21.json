@@ -1,7 +1,7 @@
 {
   "schema": "banglatau-observatory-v21",
   "version": "21.0.0",
-  "commit_sha": "4af4078",
+  "commit_sha": "947724c",
   "zero_fabricated_data": true,
   "summary": {
     "canonical_tasks": 2871,
@@ -1303,7 +1303,7 @@
     {
       "id": "mypy",
       "label": "mypy banglatau",
-      "detail": "85 source files · strict typing clean",
+      "detail": "strict typing clean",
       "ok": true
     },
     {
@@ -1352,5 +1352,5 @@
       }
     ]
   },
-  "artifact_sha256": "sha256:2d9111472a37898554fae31ef2362860c445506585908d4c84111fb6d6aa07ef"
+  "artifact_sha256": "sha256:3fc8dcd59488fce1cf22a694833352b9aba31433e7541ef75405f4d41c7ed8f0"
 }
