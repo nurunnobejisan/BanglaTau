@@ -20,17 +20,17 @@ const HERO_COPY = {
   en: {
     greeting: "স্বাগতম · Built in Dhaka, Bangladesh 🇧🇩",
     eyebrow: "Sovereign AI Evaluation Observatory · v21.0.0",
-    sub: "2,871 oracle-verified, policy-bound tasks across 9 synthetic Bangladeshi domains (including KrishiLoan AgriFin) and 25 conditions (C0–C24) — uniting MCP, A2A zero-trust, formal trajectory invariants, 10-locale South Asian parity, and Merkle attestations at $0 local API cost.",
+    sub: "2,871 oracle-verified, policy-bound tasks across 9 synthetic Bangladeshi domains (including KrishiLoan AgriFin) and 25 conditions (C0–C24) — uniting MCP, A2A zero-trust, formal trajectory invariants, 10-locale South Asian parity, and Merkle attestations at $0 local API cost. Launch scope is the frozen 192-task v1.0 core over C0–C3; C4–C24 are experimental.",
   },
   bn: {
     greeting: "স্বাগতম · ঢাকা থেকে বিশ্বমঞ্চে 🇧🇩",
     eyebrow: "সার্বভৌম এআই মূল্যায়ন অবজারভেটরি · v21.0.0",
-    sub: "৯টি সিন্থেটিক বাংলাদেশি ডোমেইন (KrishiLoan কৃষি ঋণসহ) ও ২৫টি শর্তে (C0–C24) ২,৮৭১টি ওরাকল-যাচাইকৃত টাস্ক — MCP, A2A জিরো-ট্রাস্ট, ফরমাল ইনভ্যারিয়েন্ট, দক্ষিণ এশীয় বহু-লিপি সমতা এবং মার্কেল প্রুফ সম্পূর্ণ $0 লোকাল খরচে।",
+    sub: "৯টি সিন্থেটিক বাংলাদেশি ডোমেইন (KrishiLoan কৃষি ঋণসহ) ও ২৫টি শর্তে (C0–C24) ২,৮৭১টি ওরাকল-যাচাইকৃত টাস্ক — MCP, A2A জিরো-ট্রাস্ট, ফরমাল ইনভ্যারিয়েন্ট, দক্ষিণ এশীয় বহু-লিপি সমতা এবং মার্কেল প্রুফ সম্পূর্ণ $0 লোকাল খরচে। লঞ্চ স্কোপ হলো C0–C3-তে ফ্রিজ করা ১৯২-টাস্ক v1.0 কোর; C4–C24 experimental।",
   },
   banglish: {
     greeting: "Shagotom · Dhaka theke Bishwomonche 🇧🇩",
     eyebrow: "Sovereign AI Evaluation Observatory · v21.0.0",
-    sub: "9-ti synthetic Bangladeshi domain (KrishiLoan AgriFin shoho) ar 25-ti condition (C0–C24) jure 2,871 oracle-verified tasks — MCP, A2A zero-trust, formal trajectory invariants, South Asian MSPI ar Merkle proof shompurno $0 local cost-e.",
+    sub: "9-ti synthetic Bangladeshi domain (KrishiLoan AgriFin shoho) ar 25-ti condition (C0–C24) jure 2,871 oracle-verified tasks — MCP, A2A zero-trust, formal trajectory invariants, South Asian MSPI ar Merkle proof shompurno $0 local cost-e. Launch scope holo C0–C3-te frozen 192-task v1.0 core; C4–C24 experimental.",
   },
 } as const;
 

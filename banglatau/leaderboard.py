@@ -164,6 +164,11 @@ def _entry_from_result(data: dict[str, Any]) -> LeaderboardEntry | None:
 
 
 def _validate_provenance(data: dict[str, Any]) -> str | None:
+    # Missing field = pre-provenance legacy result (grandfathered historical
+    # tracks only); a present True is always rejected. The runner always
+    # writes this field, so new results cannot omit it honestly.
+    if data.get("host_execution_opt_in"):
+        return "host execution opt-in is development-only"
     if data.get("simulator_noncompliant"):
         return "simulator_noncompliant"
     if int(data.get("infra_errors", data.get("infra_error_count", 0)) or 0) > 0:
@@ -241,6 +246,12 @@ def collect_results(
         except (json.JSONDecodeError, OSError):
             continue
         if not isinstance(data, dict) or data.get("dry_run"):
+            continue
+        if data.get("host_execution_opt_in"):
+            if rejected is not None:
+                rejected.append(
+                    {"file": path.name, "reason": "host execution opt-in is development-only"}
+                )
             continue
         if data.get("simulator_noncompliant"):
             if rejected is not None:

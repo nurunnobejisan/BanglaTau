@@ -14,6 +14,21 @@ uv run banglatau run --domain mfs --agent openai/<model> --user anthropic/<model
 
 Provider keys are read from the environment by LiteLLM; never commit them.
 
+## Launch defaults
+
+- **Scope:** launch results use the frozen `v1.0` core, conditions `C0`–`C3`.
+  Other conditions are experimental.
+- **Budget:** the default guard is `$50`. An explicit `--budget` wins, then
+  `BANGLATAU_BUDGET_USD`, then the `$50` default. A `$5` cap truncates the
+  3,072-episode core matrix.
+- **Simulator:** real runs without `--user` use the pinned reference simulator
+  `openai/gpt-4.1-mini`. Every result records `user_model`,
+  `user_model_source`, and `user_model_pinned`.
+- **Trials:** use `--trials 4` for `pass^4`; a single trial is a smoke test.
+- **Execution:** `C11`/`C15`/`C18` refuse to run on the host unless the process
+  is inside the offline container or `BANGLATAU_ALLOW_HOST_EXECUTION=1` is set.
+  The latter is for development only and is not launch-eligible.
+
 ## Local Ollama models (`v2.1+`)
 
 Local Ollama models (`ollama/<model>` or `ollama_chat/<model>`) enforce
@@ -29,13 +44,17 @@ BANGLATAU_OLLAMA_NUM_CTX=16384 uv run banglatau run --domain mfs \
 
 ## Mock mode
 
-Offline, deterministic runs need no keys:
+Offline, deterministic runs need no keys. Mock/dry runs are excluded from the
+leaderboard:
 
 ```bash
 uv run banglatau run --domain mfs --agent mock/perfect --user mock/user \
   --condition banglish-user --trials 4 --dry-run --out /tmp/mock-mfs.json
 uv run banglatau score /tmp/mock-mfs.json
 ```
+
+If `--user` is omitted for a real agent, the runner uses the pinned reference
+simulator rather than silently falling back to `mock/user`.
 
 ## Submitting results
 

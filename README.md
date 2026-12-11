@@ -1,6 +1,6 @@
 # BanglaTau 🇧🇩 (`v21.0.0` · `BanglaTau-AgriFin`)
 
-**The 2,871-task executable, policy-bound, multi-paradigm benchmark for Bangla, Banglish & South Asian AI agents — scored on final database state, formal trajectory invariants, and Merkle attestations.**
+**A 2,871-task executable, policy-bound research suite for Bangla, Banglish & South Asian AI agents. The launch benchmark is the frozen 192-task `v1.0` core, evaluated on `C0`–`C3`; every other condition and manifest is experimental.**
 
 [![CI](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml)
 [![Federated Registry](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml)
@@ -13,7 +13,7 @@
 
 **🇧🇩 বাংলায় পড়ুন → [README.bn.md](README.bn.md)**
 
-We provide an executable, policy-bound, zero-cost local-first benchmark for Bangla, Banglish, and South Asian LLM agents — every task oracle-solvable, every historical manifest SHA-256 immutable, and every result cryptographically auditable. Star ⭐ if this helps your research or product.
+We provide an executable, policy-bound, local-first benchmark for Bangla, Banglish, and South Asian LLM agents. Every task is oracle-solvable, every historical manifest is SHA-256 immutable, and every published result is attestable. The project is **not** claiming a validated model ranking yet: see the evidence table below.
 
 **Quickstart:**
 ```bash
@@ -22,7 +22,36 @@ uv sync --python 3.12 --extra dev
 uv run banglatau oracle --all
 ```
 
-**Verified benchmark status (`21.0.0`):** offline oracle replay passes **444/444** root domain tasks (`v1.0` core passes **192/192**; flagship canonical `eval/v10.0-1000` passes **1071/1071**). `BanglaTau-AgriFin` reaches **2,871** verified canonical tasks across the 12 canonical manifests (`eval/v10.0-1000` + `eval/v11.0-os` … `eval/v21.0-agrifin`), with **28** frozen SHA-256 manifests overall, **292** bilingual policy circulars, **2,560** disjoint training tasks in `train/`, and **25** evaluation conditions `C0`–`C24`. `eval/v10.0-lite` passes **100/100**. Model scores: a genuine **3-task local Ollama smoke baseline** on `v10.0-lite` (`ollama/qwen3.5:9b`, `C1`) scored **pass^1 = 0.0 (0/3)** and is recorded in [`results/`](results/); every other suite is explicitly **unmeasured**.
+### Launch scope
+
+| | Launch scope | Status |
+|---|---|---|
+| Conditions | `C0`–`C3` | fixed |
+| Domains | `mfs`, `fcommerce`, `bank`, `telecom` | frozen `v1.0` |
+| Tasks | **192** | immutable |
+| Trials | `k=4` | required |
+| Models | 8–12 for credible launch; 3–5 for preview | **not yet run** |
+| Human validation | 2–3 native speakers, all 192 tasks + ~200 calibration labels | **not yet collected** |
+
+`C4`–`C24`, the 2,871-task canonical suite, and all multimodal / OS / A2A / meta conditions are **experimental**. They are available for research, but they are not part of the launch claim. See [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md), [`PLAN.md`](PLAN.md), and the [`v1.1` freeze procedure](docs/versioning.md).
+
+**Verified benchmark status (`21.0.0`):** offline oracle replay passes **444/444** root domain tasks (`v1.0` core passes **192/192**; flagship canonical `eval/v10.0-1000` passes **1071/1071**). `BanglaTau-AgriFin` reaches **2,871** verified canonical tasks across the 12 canonical manifests (`eval/v10.0-1000` + `eval/v11.0-os` … `eval/v21.0-agrifin`), with **28** frozen SHA-256 manifests overall, **292** bilingual policy circulars, **2,560** disjoint training tasks in `train/`, and **25** evaluation conditions `C0`–`C24`. `eval/v10.0-lite` passes **100/100**.
+
+### Evidence status
+
+| Evidence | Status |
+|---|---|
+| Oracle replay | **verified** (444/444 root, 192/192 core) |
+| Frozen manifests | **verified** (28 SHA-256 manifests) |
+| Synthetic-data / leakage checks | **verified in CI** |
+| Real model matrix | **not run** — only a 3-task smoke baseline |
+| Human naturalness/register labels | **not collected** — kit in [`eval/human/`](eval/human/) |
+| Judge calibration | **not collected** — schema in [`eval/judge_calibration/`](eval/judge_calibration/) |
+| Canary / hidden split | **added** — canary scan + 48-task sealed holdout commitment ([`eval/hidden/commitment.json`](eval/hidden/commitment.json)) |
+| Paper | **draft** — results section is intentionally incomplete |
+| Pilot harness | **in progress** — 16-task stratified sample in [`eval/pilot/`](eval/pilot/); first 10 of 16 cells complete, pipeline evidence only |
+
+The only populated model row is a genuine **3-task local Ollama smoke baseline** on `v10.0-lite` (`ollama/qwen3.5:9b`, `C1`): **pass^1 = 0.0 (0/3)**, recorded in [`results/`](results/). It is a pipeline check, not evidence of Bangla agent capability. A separate 16-task pilot (`eval/pilot/`, `ollama/qwen3.5:9b`, `C0`–`C3`, 1 trial each; 10 of 16 cells complete at draft time, pass^1 0.0 in completed cells) is exercising the pipeline and is also pipeline evidence only. Every other suite is explicitly **unmeasured**.
 
 ---
 
@@ -45,14 +74,15 @@ uv run python scripts/export_observatory_data.py && cd dashboard && npm install 
 ## Why BanglaTau?
 
 - **Beyond prose QA — executable DB & OS state.** Following τ-bench and τ²-bench, agents converse with a user simulator speaking messy Bangla / Banglish / code-mixed South Asian scripts (`তুই` / `তুমি` / `আপনি`), retrieve temporal policy circulars, invoke vertical MCP tools, delegate to horizontal A2A peer agents, reconcile sandboxed OS files, and are graded deterministically on **final database + workspace state** AND **formal step-level pre-condition invariants**.
-- **25 evaluation conditions (`C0`–`C24`).** Spans language ablations (`C0`–`C3`), surface/ASR ablations (`C4`–`C6`), multimodal vision (`C7`) & telephony/full-duplex voice (`C8`, `C12`), Policy-RAG (`C9`), local browser portals (`C10`), terminal & OS file reconciliation (`C11`, `C15`), multi-MCP chaos swarms & Forge (`C13`, `C14`), multi-party B2B escrow negotiation (`C16`), 30-day continual learning & policy drift (`C17`), meta-agent tool synthesis & red-teaming (`C18`), horizontal A2A + MCP zero-trust interop (`C19`), causal trajectory invariants (`C20`), 10-locale South Asian multi-script parity (`C21`), PII-scrubbed field shadow replay (`C22`), full-stack federated autonomous ops (`C23`), and **seasonal agricultural credit with `KrishiLoan` (`C24`)**.
-- **Zero fabricated numbers & $0 local execution.** Every sandbox, portal, SQLite/BM25 retriever, chaos proxy, A2A runtime, and invariant verifier runs locally on CPU with zero paid cloud APIs. Mock/dry runs are strictly excluded from the leaderboard.
+- **25 evaluation conditions (`C0`–`C24`), four in launch scope.** Launch uses language/full-stack ablations `C0`–`C3`; the other 21 conditions are experimental research tracks. They span surface/ASR ablations, multimodal vision and voice, Policy-RAG, browser/terminal/OS, multi-MCP swarms, B2B escrow, continual drift, meta-agent synthesis, A2A zero-trust interop, causal invariants, 10-locale parity, field replay, federated ops, and seasonal agricultural credit.
+- **Measured-only reporting & $0 local execution.** Every sandbox, portal, SQLite/BM25 retriever, chaos proxy, A2A runtime, and invariant verifier runs locally on CPU with zero paid cloud APIs. Mock/dry runs are excluded from the leaderboard; unmeasured cells are labelled `unmeasured`, never filled with placeholders.
+- **Fail-closed execution.** Shell, OS, and meta-agent conditions require the offline container or an explicit local-development opt-in. Real runs record the agent model, pinned simulator model, manifest hash, condition fingerprint, tokens, and cost.
 
 ---
 
 ## Leaderboard & Observatory (`v21.0`)
 
-> ⚠️ **Honest partial state.** The static `v21.0` AgriFin Observatory renders only results produced by real, non-dry-run executions. A local Ollama smoke baseline is present; all other suites remain **unmeasured** until cryptographically attested runs (`dry_run: false`) land in [`results/`](results/). Nothing in this repository is fabricated.
+> ⚠️ **Honest partial state.** The static `v21.0` AgriFin Observatory renders only results produced by real, non-dry-run executions. A local Ollama smoke baseline is present; all other suites remain **unmeasured** until cryptographically attested runs (`dry_run: false`) land in [`results/`](results/). Nothing in this repository is fabricated, and no experimental condition is presented as a launch result.
 
 ```bash
 uv run banglatau leaderboard build   # -> results/LEADERBOARD.md, leaderboard/data/banglatau-data.json, leaderboard/site/index.html
@@ -191,13 +221,28 @@ uv run banglatau serve-mcp --domain mfs --condition C2
 uv run banglatau attest export /tmp/mock-mfs.json --out /tmp/attest_bundle
 ```
 
-### Docker
+### Docker (offline by default)
 
 ```bash
 docker build -t banglatau:v21.0 .
-docker run --rm -w /tmp banglatau:v21.0 oracle --all
-docker run --rm -w /tmp banglatau:v21.0 verify-taskset v1.0
+docker run --rm --network none -w /tmp banglatau:v21.0 oracle --all
+docker run --rm --network none -w /tmp banglatau:v21.0 verify-taskset v1.0
+docker run --rm --network none -w /tmp banglatau:v21.0 \
+  run --domain bank --condition C2 --agent mock/perfect --user mock/user --dry-run
 ```
+
+`C11`/`C15`/`C18` need an explicit sandbox declaration. For an offline shell
+condition, add both flags:
+
+```bash
+docker run --rm --network none -e BANGLATAU_SANDBOX_MODE=container \
+  -w /tmp banglatau:v21.0 run --domain mfs --condition C11 \
+  --agent mock/perfect --user mock/user --dry-run
+```
+
+Without `BANGLATAU_SANDBOX_MODE=container`, those conditions fail closed. Local
+development is the only place to set `BANGLATAU_ALLOW_HOST_EXECUTION=1`; a run
+produced with that opt-in is not launch-eligible.
 
 ---
 
@@ -227,8 +272,11 @@ BanglaTau/
 ├── supabase/               # Optional PL/pgSQL observatory/arena migrations & verification SQL
 ├── notebooks/ & modelfiles/# Free Colab T4 Unsloth/GRPO notebooks & Ollama Modelfiles (9B, v2-4B/9B)
 ├── leaderboard/            # Static v21.0 Observatory + Blind Elo/Bradley-Terry Trajectory Arena
-├── paper/                  # Auto-generated LaTeX monograph (paper/main.tex)
-├── scripts/                # check_release_sync.py, check_blocklist.py, audit_leakage.py, SFT/GRPO
+├── paper/                  # Paper draft (paper/paper.md, paper/main.tex)
+├── eval/human/             # 192-task human-validation sheet and codebook
+├── eval/judge_calibration/ # ~200-label judge-calibration schema
+├── eval/hidden/            # Sealed holdout commitment (split stays private)
+├── scripts/                # release sync, blocklist, leakage, canary, human-sample, SFT/GRPO
 └── tests/                  # Fast offline CPU test suite (>=85% coverage gate)
 ```
 
@@ -274,7 +322,10 @@ Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan)
 
 ---
 
-**Author: Nurunnobe Jisan, SEO & GEO engineer and Flutter developer, Dhaka, Bangladesh.**
-**Built with ❤️ in Dhaka, Bangladesh 🇧🇩 · by [Nurunnobe Jisan](https://github.com/nurunnobejisan) · part of the _Bangla AI Stack_ series.**
+**Author:** Nurunnobe Jisan, Dhaka, Bangladesh.
+**Built in Dhaka, Bangladesh 🇧🇩 · part of the _Bangla AI Stack_ series.**
 
-Contact: [LinkedIn](https://www.linkedin.com/in/nurunnobe/) · [X](https://twitter.com/nurunnobejisan) · [Facebook](https://www.facebook.com/nurunnobejisan) · [Instagram](https://www.instagram.com/nurunnobejisan/) · [Fiverr](https://www.fiverr.com/nurunnobejisan)
+Research contact: open an issue at
+[github.com/nurunnobejisan/BanglaTau/issues](https://github.com/nurunnobejisan/BanglaTau/issues).
+Please use the issue tracker rather than social media for benchmark questions,
+reproduction reports, and collaboration requests.

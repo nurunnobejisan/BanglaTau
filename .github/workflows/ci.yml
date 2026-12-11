@@ -19,6 +19,7 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync mypy banglatau
       - run: uv run --no-sync python scripts/check_blocklist.py
+      - run: uv run --no-sync python scripts/check_canary.py results
       - run: uv run --no-sync pytest -m "not slow" --cov=banglatau --cov-report=term --cov-fail-under=85
 
   oracle:
@@ -40,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t banglatau:ci .
       - run: "docker image inspect -f 'Docker image size (bytes): ${{ '{{.Size}}' }}' banglatau:ci"
-      - run: docker run --rm -w /tmp --entrypoint /app/.venv/bin/python banglatau:ci -c "import litellm; print(litellm.__file__)"
-      - run: docker run --rm -w /tmp banglatau:ci oracle --all
-      - run: docker run --rm -w /tmp banglatau:ci verify-taskset v1.0
-      - run: docker run --rm -w /tmp banglatau:ci run --domain bank --condition C2 --agent mock/perfect --user mock/user --trials 1 --dry-run --out /tmp/mock-bank.json
+      - run: docker run --rm --network none -w /tmp --entrypoint /app/.venv/bin/python banglatau:ci -c "import litellm; print(litellm.__file__)"
+      - run: docker run --rm --network none -w /tmp banglatau:ci oracle --all
+      - run: docker run --rm --network none -w /tmp banglatau:ci verify-taskset v1.0
+      - run: docker run --rm --network none -e BANGLATAU_SANDBOX_MODE=container -w /tmp banglatau:ci run --domain bank --condition C2 --agent mock/perfect --user mock/user --trials 1 --dry-run --out /tmp/mock-bank.json

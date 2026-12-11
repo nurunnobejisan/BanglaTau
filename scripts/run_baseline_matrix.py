@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conditions", default="C0,C1,C2,C3,C4,C5,C6")
     parser.add_argument("--trials", type=int, default=4)
     parser.add_argument("--limit", type=int, default=None)
-    parser.add_argument("--budget-usd", type=float, default=5.0)
+    parser.add_argument("--budget-usd", type=float, default=50.0)
     parser.add_argument("--num-ctx", type=int, default=DEFAULT_OLLAMA_NUM_CTX)
     parser.add_argument("--out-dir", type=Path, default=ROOT / "results" / "matrix")
     parser.add_argument("--cache-dir", type=Path, default=ROOT / ".banglatau_cache")

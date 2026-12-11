@@ -28,6 +28,7 @@ secrets.*
 # Run artifacts
 results/*.json
 !results/.gitkeep
+eval/pilot/runs/
 .cache/
 .banglatau_cache/
 

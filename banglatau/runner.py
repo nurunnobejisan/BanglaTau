@@ -39,6 +39,7 @@ from banglatau.agent import (
 )
 from banglatau.cmi import compute_cmi
 from banglatau.conditions import Condition, get_condition
+from banglatau.defaults import DEFAULT_BUDGET_USD, DEFAULT_USER_MODEL
 from banglatau.domain_api import ToolError, ToolSpec
 from banglatau.domains import Domain, list_domains, load_domain
 from banglatau.kb import build_c9_rag_policy_prompt
@@ -46,19 +47,27 @@ from banglatau.metrics import aggregate
 from banglatau.realism import RealismProfile, detect_script
 from banglatau.realism.engine import BanglaRealismEngine
 from banglatau.realism.surface import apply_asr_noise_bn, apply_heavy_code_switch
+from banglatau.sandbox import host_execution_allowed, in_container, sandbox_mode
 from banglatau.schema import Task
 from banglatau.scoring import Episode, ScoreResult, ToolCall, is_quarantined_trial, score_episode
-from banglatau.simulator import DONE_TOKEN, LLMUserSimulator, MockUserSimulator
+from banglatau.simulator import (
+    DONE_TOKEN,
+    LLMUserSimulator,
+    MockUserSimulator,
+    simulator_fact_violations,
+)
 
 __all__ = [
     "BudgetExceeded",
     "BudgetGuard",
     "LLMAgentAdapter",
     "RunConfig",
+    "budget_limit_from_env",
     "is_mock_agent",
     "is_mock_simulator",
     "make_agent",
     "make_simulator",
+    "resolve_budget_limit",
     "run_episode",
     "run_experiment",
     "run_trials",
@@ -67,6 +76,22 @@ __all__ = [
 
 class BudgetExceeded(RuntimeError):
     """Raised when a run would exceed BANGLATAU_BUDGET_USD."""
+
+
+def budget_limit_from_env() -> float | None:
+    """Read ``BANGLATAU_BUDGET_USD``; return ``None`` when unset or blank."""
+    raw = os.environ.get("BANGLATAU_BUDGET_USD")
+    if raw is None or not raw.strip():
+        return None
+    return float(raw)
+
+
+def resolve_budget_limit(explicit: float | None) -> float:
+    """Resolve a budget guard limit: explicit flag, then env, then default."""
+    if explicit is not None:
+        return float(explicit)
+    env_limit = budget_limit_from_env()
+    return DEFAULT_BUDGET_USD if env_limit is None else env_limit
 
 
 @dataclass
@@ -82,9 +107,9 @@ class BudgetGuard:
             )
 
     @classmethod
-    def from_env(cls, default: float = 5.0) -> BudgetGuard:
-        raw = os.environ.get("BANGLATAU_BUDGET_USD")
-        return cls(limit_usd=float(raw) if raw else default)
+    def from_env(cls, default: float = DEFAULT_BUDGET_USD) -> BudgetGuard:
+        raw = budget_limit_from_env()
+        return cls(limit_usd=default if raw is None else raw)
 
 
 class AgentLike(Protocol):
@@ -108,6 +133,20 @@ def is_mock_agent(spec: str) -> bool:
 
 def is_mock_simulator(spec: str) -> bool:
     return spec in MOCK_SIMULATOR_SPECS
+
+
+def resolve_user_model(config: RunConfig) -> tuple[str, str]:
+    """Resolve the simulator model and record where the choice came from.
+
+    Explicit ``--user`` always wins. Mock/dry runs use the deterministic mock.
+    Real runs use the pinned reference simulator so the default is never an
+    accidental ``mock/user`` run that silently looks like a real one.
+    """
+    if config.user:
+        return config.user, "explicit"
+    if config.dry_run or is_mock_agent(config.agent):
+        return "mock/user", "mock_default"
+    return DEFAULT_USER_MODEL, "pinned_default"
 
 
 @dataclass
@@ -473,17 +512,29 @@ def run_trials(
     for trial_idx in range(trials):
         _set_trial_context(agent, trial_idx, task.id)
         _set_trial_context(simulator, trial_idx, task.id)
+        repair_start = len(getattr(simulator, "fact_repairs", []))
         episode = run_episode(task, domain, agent, simulator, condition, max_steps, budget)
+        repairs = list(getattr(simulator, "fact_repairs", [])[repair_start:])
         score = score_episode(task, episode)
         user_cmis = []
         comp_flags = []
+        fact_flags = []
+        fact_violations: list[list[str]] = []
         for m in episode.transcript:
             if m["role"] == "user" and DONE_TOKEN not in m["content"]:
                 cmi_stat = compute_cmi(m["content"], field="runtime.user_turn")
                 user_cmis.append(cmi_stat.model_dump())
                 comp_flags.append(_user_turn_compliant(condition.id, m["content"]))
+                violations = simulator_fact_violations(
+                    task.user.known_info, m["content"], instructions=task.user.instructions
+                )
+                fact_violations.append(violations)
+                fact_flags.append(not violations)
         score.detail["user_turns_cmi"] = user_cmis
         score.detail["user_turns_compliant"] = comp_flags
+        score.detail["user_turns_fact_violations"] = fact_violations
+        score.detail["user_turns_fact_compliant"] = fact_flags
+        score.detail["simulator_fact_repairs"] = repairs
         score.detail["expected_script"] = profile.script
         score.detail["expected_address_form"] = profile.address_form
         score.detail["expected_db_hash"] = task.final_db_hash
@@ -505,13 +556,14 @@ class RunConfig:
     domain: str
     condition: str = "C2"
     agent: str = "mock/perfect"
-    user: str = "mock/user"
+    user: str | None = None
     trials: int = 1
     seed: int = 0
     max_steps: int = 30
-    budget_usd: float = 5.0
+    budget_usd: float | None = None
     dry_run: bool = False
     limit: int | None = None
+    task_ids: list[str] | None = None
     cache_dir: Path | None = None
     max_total_wait_s: float | None = None
     taskset_version: str = "v1.0"
@@ -565,14 +617,30 @@ def run_experiment(
         cache=shared_cache,
         max_total_wait_s=config.max_total_wait_s,
     )
+    user_model, user_model_source = resolve_user_model(config)
     simulator = make_simulator(
-        config.user,
+        user_model,
         cache=shared_cache,
         max_total_wait_s=config.max_total_wait_s,
     )
-    guard = budget or BudgetGuard(limit_usd=config.budget_usd)
+    guard = budget if budget is not None else BudgetGuard(
+        limit_usd=resolve_budget_limit(config.budget_usd)
+    )
 
-    tasks = domain.tasks[: config.limit] if config.limit is not None else domain.tasks
+    tasks = list(domain.tasks)
+    if config.task_ids is not None:
+        if not config.task_ids:
+            raise ValueError("task_ids selection is empty; refusing a zero-task run")
+        wanted = set(config.task_ids)
+        missing = wanted - {task.id for task in tasks}
+        if missing:
+            raise ValueError(
+                f"task_ids not found in {config.taskset_version}/{domain.name}: "
+                f"{sorted(missing)[:10]}"
+            )
+        tasks = [task for task in tasks if task.id in wanted]
+    if config.limit is not None:
+        tasks = tasks[: config.limit]
     existing_tasks: dict[str, list[dict[str, Any]]] = {}
     if out is not None and out.exists():
         try:
@@ -585,6 +653,8 @@ def run_experiment(
     scores_by_task: dict[str, list[ScoreResult]] = {}
     replies: list[tuple[str, str, str]] = []
     all_compliance: list[bool] = []
+    all_fact_compliance: list[bool] = []
+    all_fact_repairs: list[str] = []
     all_turn_cmis: list[float] = []
     for task in tasks:
         prev_trials = existing_tasks.get(task.id)
@@ -607,6 +677,8 @@ def run_experiment(
             scores_by_task[task.id] = restored
             for s in restored:
                 all_compliance.extend(s.detail.get("user_turns_compliant", []))
+                all_fact_compliance.extend(s.detail.get("user_turns_fact_compliant", []))
+                all_fact_repairs.extend(s.detail.get("simulator_fact_repairs", []))
                 all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
             continue
 
@@ -624,15 +696,26 @@ def run_experiment(
         replies.extend(task_replies)
         for s in scores:
             all_compliance.extend(s.detail.get("user_turns_compliant", []))
+            all_fact_compliance.extend(s.detail.get("user_turns_fact_compliant", []))
+            all_fact_repairs.extend(s.detail.get("simulator_fact_repairs", []))
             all_turn_cmis.extend(c["cmi"] for c in s.detail.get("user_turns_cmi", []))
 
     agg = aggregate(condition.key, domain.name, scores_by_task, replies)
     compliance_rate = round(sum(all_compliance) / len(all_compliance), 4) if all_compliance else 1.0
     noncompliant = bool(all_compliance) and compliance_rate < 0.90
+    fact_compliance_rate = (
+        round(sum(all_fact_compliance) / len(all_fact_compliance), 4)
+        if all_fact_compliance
+        else 1.0
+    )
+    fact_error_turns = sum(1 for flag in all_fact_compliance if not flag)
     mean_cmi = round(sum(all_turn_cmis) / len(all_turn_cmis), 2) if all_turn_cmis else 0.0
     agg_dict = agg.as_dict()
     agg_dict["simulator_compliance"] = compliance_rate
     agg_dict["simulator_noncompliant"] = noncompliant
+    agg_dict["simulator_fact_compliance"] = fact_compliance_rate
+    agg_dict["simulator_fact_error_turns"] = fact_error_turns
+    agg_dict["simulator_fact_repairs"] = len(all_fact_repairs)
     agg_dict["mean_runtime_cmi"] = mean_cmi
 
     from banglatau.realism.fingerprint import condition_fingerprint_sha256
@@ -688,11 +771,17 @@ def run_experiment(
         "domain": domain.name,
         "condition": condition.key,
         "condition_id": condition.id,
+        "selection_task_ids": [task.id for task in tasks],
         "agent_model": config.agent,
         "agent_model_digest": agent_model_digest,
         "num_ctx": ollama_num_ctx,
         "thinking_mode": thinking_mode,
-        "user_model": config.user,
+        "user_model": user_model,
+        "user_model_source": user_model_source,
+        "user_model_pinned": user_model == DEFAULT_USER_MODEL,
+        "sandbox_mode": sandbox_mode(),
+        "in_sandbox_container": in_container(),
+        "host_execution_opt_in": bool(host_execution_allowed() and not in_container()),
         "agent_temperature": getattr(agent, "temperature", 0.0),
         "user_temperature": getattr(simulator, "temperature", 0.0),
         "max_steps": config.max_steps,
@@ -701,9 +790,12 @@ def run_experiment(
         # Mock specs are deterministic scaffolding; marking them here keeps
         # collect_results() from promoting a perfect mock score to the
         # verified leaderboard.
-        "dry_run": config.dry_run or is_mock_agent(config.agent) or is_mock_simulator(config.user),
+        "dry_run": config.dry_run or is_mock_agent(config.agent) or is_mock_simulator(user_model),
         "simulator_compliance": compliance_rate,
         "simulator_noncompliant": noncompliant,
+        "simulator_fact_compliance": fact_compliance_rate,
+        "simulator_fact_error_turns": fact_error_turns,
+        "simulator_fact_repairs": all_fact_repairs,
         "mean_runtime_cmi": mean_cmi,
         "quarantine_rate": quarantine_rate,
         "quarantined_trials": quarantined_count,
@@ -737,20 +829,22 @@ def run_suite(
     trials: int = 1,
     domains: list[str] | None = None,
     conditions: list[str] | None = None,
-    budget_usd: float = 5.0,
+    budget_usd: float | None = None,
     out_dir: Path,
     cache_dir: Path | None = None,
     max_steps: int = 30,
     seed: int = 0,
     dry_run: bool = False,
     limit: int | None = None,
+    task_ids_by_domain: dict[str, list[str]] | None = None,
     max_total_wait_s: float | None = None,
 ) -> dict[str, Any]:
     """Run ``domains × conditions`` sequentially with a shared BudgetGuard and resume support."""
     dom_list = domains or list_domains()
     cond_list = [get_condition(c).id for c in (conditions or ["C0", "C1", "C2", "C3"])]
     out_dir.mkdir(parents=True, exist_ok=True)
-    shared_budget = BudgetGuard(limit_usd=budget_usd)
+    effective_limit = resolve_budget_limit(budget_usd)
+    shared_budget = BudgetGuard(limit_usd=effective_limit)
     shared_cache = ResponseCache(cache_dir) if cache_dir is not None else None
 
     completed: list[str] = []
@@ -759,19 +853,53 @@ def run_suite(
     aborted_daily = False
 
     for dom_name in dom_list:
+        domain_obj = load_domain(dom_name)
+        all_ids = [task.id for task in domain_obj.tasks]
+        ids_for_domain = (task_ids_by_domain or {}).get(dom_name)
+        if ids_for_domain is not None:
+            if not ids_for_domain:
+                raise ValueError(
+                    f"task_ids selection for {dom_name} is empty; refusing a zero-task run"
+                )
+            wanted = set(ids_for_domain)
+            selected_ids = [task_id for task_id in all_ids if task_id in wanted]
+        else:
+            selected_ids = list(all_ids)
+        if limit is not None:
+            selected_ids = selected_ids[:limit]
+        expected_user, _source = resolve_user_model(
+            RunConfig(domain=dom_name, agent=agent, user=user, dry_run=dry_run)
+        )
         for cond_id in cond_list:
             cell_file = out_dir / f"{dom_name}_{cond_id}.json"
             if cell_file.exists():
+                prev: dict[str, Any] = {}
                 try:
-                    prev = json.loads(cell_file.read_text(encoding="utf-8"))
+                    loaded = json.loads(cell_file.read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        prev = loaded
                     prev_infra = int(
                         prev.get("infra_errors", prev.get("infra_error_count", 0)) or 0
                     )
                 except (OSError, json.JSONDecodeError, TypeError, ValueError):
                     prev_infra = 1
-                if prev_infra == 0:
+                matches = (
+                    prev.get("selection_task_ids") == selected_ids
+                    and prev.get("agent_model") == agent
+                    and prev.get("user_model") == expected_user
+                    and int(prev.get("trials", 0) or 0) == trials
+                    and prev.get("domain") == dom_name
+                    and prev.get("condition_id") == cond_id
+                )
+                if prev_infra == 0 and matches:
                     skipped.append(str(cell_file))
                     continue
+                if not matches:
+                    # Stale/mismatched cell: remove it so run_experiment does
+                    # not restore trials from the previous selection/agent.
+                    # Matching cells with infra errors keep the file so
+                    # run_experiment can resume completed tasks.
+                    cell_file.unlink(missing_ok=True)
             cfg = RunConfig(
                 domain=dom_name,
                 condition=cond_id,
@@ -780,9 +908,10 @@ def run_suite(
                 trials=trials,
                 seed=seed,
                 max_steps=max_steps,
-                budget_usd=budget_usd,
+                budget_usd=effective_limit,
                 dry_run=dry_run,
                 limit=limit,
+                task_ids=(task_ids_by_domain or {}).get(dom_name),
                 cache_dir=cache_dir,
                 max_total_wait_s=max_total_wait_s,
             )

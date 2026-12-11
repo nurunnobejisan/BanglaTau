@@ -1,5 +1,11 @@
-# BanglaTau — Repository Audit
+# BanglaTau — Repository Audit (historical)
 
+> **⚠️ Historical snapshot, not current status.** This audit describes the
+> `v0.1.0` tree from 2026-11-29. It is kept for provenance only. Current
+> counts, versions, and launch status are in
+> [`RELEASE_READINESS.md`](RELEASE_READINESS.md). Do not cite the task counts
+> or package tree below as current.
+>
 > **Generated:** 2026-11-29  
 > **Auditor:** automated repo scan (Section 2 of the v1.0 master prompt)  
 > **Repo state:** `main` branch, 230 objects, version `0.1.0`

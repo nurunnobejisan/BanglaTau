@@ -180,43 +180,22 @@ def build_paper_artifacts(
         (out_dir / "results_table.tex").write_text("\n".join(res_tex), encoding="utf-8")
         status = "populated"
 
-    # 4. Complete LaTeX Monograph (`paper/main.tex`)
-    monograph_tex = f"""% Auto-generated flagship monograph skeleton (`BanglaTau-AgriFin` v{__version__})
-\\documentclass[11pt]{{article}}
-\\usepackage[margin=1in]{{geometry}}
-\\usepackage{{amsmath,booktabs,hyperref}}
-\\title{{BanglaTau-AgriFin: A 2,871-Task Executable Multilingual Agent Benchmark across Tool, Policy-RAG, OS, A2A, Causal, and Seasonal Agricultural Credit Sandboxes}}
-\\author{{Nurunnobe Jisan}}
-\\date{{December 2026 (v{__version__})}}
-\\begin{{document}}
-\\maketitle
-
-\\begin{{abstract}}
-We introduce \\textbf{{BanglaTau-AgriFin}} (v{__version__}), a 2,871-task executable agent benchmark for Bangla, Banglish, and code-switched customer-service and operational workflows across 9 synthetic domains (\\texttt{{mfs}}, \\texttt{{fcommerce}}, \\texttt{{bank}}, \\texttt{{telecom}}, \\texttt{{logistics}}, \\texttt{{utility}}, \\texttt{{civic\\_gov}}, \\texttt{{health\\_ed}}, \\texttt{{agrifin}}), cross-domain suites, paired \\texttt{{bn-BD}} vs.\\ \\texttt{{bn-IN}} tasks, 292 bilingual policy circulars, and conditions \\texttt{{C0}}--\\texttt{{C24}}. Every task is deterministically verified by an offline state-hash oracle with zero fabricated scores.
-\\end{{abstract}}
-
-\\section{{Domains and Frozen Manifest Hierarchy}}
-\\input{{generated/dataset_table.tex}}
-
-\\bigskip
-\\input{{generated/manifest_matrix.tex}}
-
-\\section{{Conditions C0--C24 and the BTI-1000 Composite Index}}
-BanglaTau-AgriFin evaluates language ablations (\\texttt{{C0}}--\\texttt{{C6}}), multimodal vision receipts (\\texttt{{C7}}), 8\\,kHz telephony speech (\\texttt{{C8}}), temporal Policy-RAG over 292 bilingual circulars (\\texttt{{C9}}), local browser GUI portals with Set-of-Marks (\\texttt{{C10}}), sandboxed CLI/SQLite and OS reconciliation (\\texttt{{C11}}, \\texttt{{C15}}), 40\\,ms frame-clock barge-in voice with spoken-entity capture (\\texttt{{C12}}), multi-MCP chaos swarms plus 7-stage Forge domain verification (\\texttt{{C13}}--\\texttt{{C14}}), multi-party B2B escrow (\\texttt{{C16}}), 30-day continual drift (\\texttt{{C17}}), meta-agent synthesis (\\texttt{{C18}}), A2A zero-trust interop (\\texttt{{C19}}), causal trajectory invariants (\\texttt{{C20}}), 10-locale South Asian parity (\\texttt{{C21}}), PII-scrubbed field replay (\\texttt{{C22}}), federated autonomous operations (\\texttt{{C23}}), and seasonal agricultural credit with \\texttt{{KrishiLoan}} (\\texttt{{C24}}). The \\textbf{{BTI-1000}} index reports nine mandatory non-hidden sub-scores alongside overall performance.
-
-\\section{{Seasonal Agricultural Credit (C24, KrishiLoan)}}
-The \\texttt{{agrifin}} domain adds 30 bilingual circulars and 800 oracle-verified tasks covering Aman/Boro/Aus/Rabi repayment schedules, 4\\% harvest rebates, flood and cyclone moratoriums, cooperative joint-liability ledgers, and Shapla Pay subsidy vouchers. Identity verification is a mandatory pre-condition before every mutation.
-
-\\section{{Empirical Evaluation Results}}
-\\input{{generated/results_table.tex}}
-
-\\section{{Ethics, Privacy Hygiene, and Decontamination Statement}}
-All brands, citizen records, meter/parcel IDs, medical scheduling records, and reserved phone numbers (\\texttt{{01000000xxx}}) are 100\\% synthetic and verified by \\texttt{{scripts/check\\_blocklist.py}}. Health workflows in \\texttt{{health\\_ed}} are strictly non-clinical administrative tasks with mandatory clinical-advice refusals. Regional dialect packs in \\texttt{{C12}} are documented synthetic robustness approximations. Full train/eval decontamination is audited by \\texttt{{scripts/audit\\_leakage.py}}.
-
-\\bibliographystyle{{plain}}
-\\bibliography{{references}}
-\\end{{document}}
-"""
+    # 4. Paper draft from the maintained template (`paper/main.template.tex`).
+    #    The template is deliberately separate from this script so the paper can
+    #    be edited like a paper instead of a Python f-string.
+    template_path = ROOT / "paper" / "main.template.tex"
+    if template_path.is_file():
+        monograph_tex = template_path.read_text(encoding="utf-8").replace(
+            "__VERSION__", __version__
+        )
+    else:
+        monograph_tex = (
+            "% Fallback paper stub: paper/main.template.tex is missing.\n"
+            f"% Regenerate after restoring the template for v{__version__}.\n"
+            "\\documentclass{article}\n\\begin{document}\n"
+            "BanglaTau paper template missing. See paper/paper.md.\n"
+            "\\end{document}\n"
+        )
     monograph_path.parent.mkdir(parents=True, exist_ok=True)
     monograph_path.write_text(monograph_tex, encoding="utf-8")
     return {

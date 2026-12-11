@@ -35,6 +35,7 @@ from pydantic import BaseModel, Field
 
 from banglatau.domain_api import ToolError, ToolSpec, tool
 from banglatau.hashing import canonical_json
+from banglatau.sandbox import in_container, require_host_execution
 
 __all__ = [
     "LEGACY_BIJOY_CHARMAP",
@@ -229,10 +230,27 @@ class TerminalSandbox:
         self,
         workspace_spec: dict[str, Any],
         *,
-        backend: Literal["local", "docker"] = "local",
+        backend: Literal["local", "docker"] | None = None,
         docker_image: str = "python:3.12-slim",
     ) -> None:
         self.workspace_spec = workspace_spec
+        # Docker is the default outside the project container. Inside the
+        # container, local execution is already bounded by ``--network none``.
+        if backend is None:
+            configured = os.environ.get("BANGLATAU_TERMINAL_BACKEND", "").strip().lower()
+            if configured and configured not in {"local", "docker"}:
+                raise ValueError(
+                    f"invalid BANGLATAU_TERMINAL_BACKEND {configured!r}; "
+                    "expected 'local' or 'docker'"
+                )
+            if configured in {"local", "docker"}:
+                backend = configured  # type: ignore[assignment]
+            elif in_container():
+                backend = "local"
+            else:
+                backend = "docker"
+        if backend == "local":
+            require_host_execution("C11 terminal-ops")
         self.backend = backend
         self.docker_image = docker_image
         self._tmpdir = tempfile.TemporaryDirectory(prefix="banglatau_c11_")
@@ -272,6 +290,11 @@ class TerminalSandbox:
                 "--network=none",
                 "--cpus=1",
                 "--memory=512m",
+                "--pids-limit=128",
+                "--cap-drop=ALL",
+                "--security-opt=no-new-privileges",
+                "-e",
+                "PYTHONDONTWRITEBYTECODE=1",
                 "-v",
                 f"{self.workdir}:/workspace:rw",
                 "-w",
@@ -281,17 +304,21 @@ class TerminalSandbox:
                 "-c",
                 command,
             ]
-            proc = subprocess.run(
-                cmd_argv,
-                capture_output=True,
-                text=True,
-                timeout=timeout_sec,
-                check=False,
-            )
+            try:
+                proc = subprocess.run(
+                    cmd_argv,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_sec,
+                    check=False,
+                )
+            except OSError as exc:
+                raise ToolError(
+                    f"docker sandbox unavailable (is Docker installed and running?): {exc}"
+                ) from exc
         else:
             proc = subprocess.run(
-                command,
-                shell=True,
+                ["/bin/sh", "-c", command],
                 cwd=str(self.workdir),
                 env=env,
                 capture_output=True,

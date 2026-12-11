@@ -1,4 +1,4 @@
-# BanglaTau v2.0.0 — LinkedIn launch video
+# BanglaTau v2.0.0 — launch video
 
 <video src="https://raw.githubusercontent.com/nurunnobejisan/BanglaTau/main/docs/launch-video/banglatau-linkedin.mp4" controls preload="metadata" width="540"></video>
 

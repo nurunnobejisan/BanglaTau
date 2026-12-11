@@ -8,8 +8,10 @@ from banglatau.runner import (
     BudgetExceeded,
     BudgetGuard,
     RunConfig,
+    budget_limit_from_env,
     make_agent,
     make_simulator,
+    resolve_budget_limit,
     run_episode,
     run_experiment,
 )
@@ -34,6 +36,23 @@ def test_budget_from_env(monkeypatch):
     b2 = BudgetGuard.from_env(default=7.0)
     # env set, so uses env
     assert b2.limit_usd == 2.5
+
+
+def test_budget_limit_from_env(monkeypatch):
+    monkeypatch.delenv("BANGLATAU_BUDGET_USD", raising=False)
+    assert budget_limit_from_env() is None
+    monkeypatch.setenv("BANGLATAU_BUDGET_USD", "0")
+    assert budget_limit_from_env() == 0.0
+
+
+def test_resolve_budget_limit_precedence(monkeypatch):
+    monkeypatch.delenv("BANGLATAU_BUDGET_USD", raising=False)
+    assert resolve_budget_limit(None) == 50.0
+    monkeypatch.setenv("BANGLATAU_BUDGET_USD", "0")
+    assert resolve_budget_limit(None) == 0.0
+    # An explicit flag/config value wins over the environment.
+    assert resolve_budget_limit(10.0) == 10.0
+    assert RunConfig(domain="mfs").budget_usd is None
 
 
 def test_run_episode_mock():

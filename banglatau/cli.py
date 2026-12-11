@@ -10,8 +10,10 @@ Commands
 ``tasks``        count/list tasks per domain
 ``export-hf``    write a Hugging Face ``datasets``-compatible JSONL export
 
-Everything is offline by default: ``run`` uses ``mock/perfect`` and
-``mock/user``, so CI and demos never touch a paid API.
+Everything is offline by default: ``run`` uses ``mock/perfect`` and a mock
+simulator, so CI and demos never touch a paid API.  Real agent runs without an
+explicit ``--user`` use the pinned reference simulator from
+:mod:`banglatau.defaults`; the resolved model is recorded in every result.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ from banglatau.compare import (
     render_compare_markdown,
 )
 from banglatau.conditions import conditions_as_json
+from banglatau.defaults import DEFAULT_USER_MODEL
 from banglatau.domains import list_all_domains, list_domains, load_domain
 from banglatau.leaderboard import build_leaderboard, render_markdown, write_leaderboard
 from banglatau.oracle import run_oracle, run_oracle_all, summarize
@@ -93,6 +96,12 @@ def cmd_oracle(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.task_ids is not None:
+        parsed_ids = [t.strip() for t in args.task_ids.split(",") if t.strip()]
+        if not parsed_ids:
+            raise SystemExit("--task-ids was given but contains no task ids")
+    else:
+        parsed_ids = None
     out = Path(args.out) if args.out else _default_out_path(args)
     config = RunConfig(
         domain=args.domain,
@@ -105,6 +114,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         budget_usd=args.budget,
         dry_run=args.dry_run,
         limit=args.limit,
+        task_ids=parsed_ids,
         max_total_wait_s=args.max_wait,
     )
     result = run_experiment(config, out=out)
@@ -318,11 +328,56 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out_dir) if args.out_dir else (results_dir() / stamp)
     cache_dir = Path(args.cache_dir) if args.cache_dir else None
+    task_ids_by_domain: dict[str, list[str]] | None = None
+    if args.task_ids_file:
+        ids_path = Path(args.task_ids_file)
+        try:
+            raw = json.loads(ids_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"cannot read --task-ids-file {ids_path}: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise SystemExit("--task-ids-file must contain a JSON object {domain: [task_id]}")
+        task_ids_by_domain = {}
+        for domain, ids in raw.items():
+            if not isinstance(ids, list) or not all(isinstance(task_id, str) for task_id in ids):
+                raise SystemExit("--task-ids-file values must be lists of task id strings")
+            cleaned = [task_id.strip() for task_id in ids]
+            if not cleaned or any(not task_id for task_id in cleaned):
+                raise SystemExit(
+                    f"--task-ids-file entry for {domain!r} must contain at least one task id"
+                )
+            task_ids_by_domain[str(domain)] = cleaned
+        # The file is authoritative for this suite: it must cover every
+        # requested domain, contain no unknown domains, and reference only
+        # existing tasks. Validate before any cell runs.
+        unknown_domains = sorted(set(task_ids_by_domain) - set(dom_list))
+        if unknown_domains:
+            raise SystemExit(
+                f"--task-ids-file contains domains not in --domains: {unknown_domains}"
+            )
+        missing_domains = [d for d in dom_list if d not in task_ids_by_domain]
+        if missing_domains:
+            raise SystemExit(
+                f"--task-ids-file has no entry for requested domains: {missing_domains}"
+            )
+        for domain_name, ids in task_ids_by_domain.items():
+            known = {task.id for task in load_tasks(domain_name)}
+            unknown = sorted(set(ids) - known)
+            if unknown:
+                raise SystemExit(
+                    f"--task-ids-file has unknown task ids for {domain_name}: {unknown[:10]}"
+                )
 
-    total_tasks = sum(
-        min(len(load_tasks(d)), args.limit) if args.limit is not None else len(load_tasks(d))
-        for d in dom_list
-    )
+    def _task_count(domain_name: str) -> int:
+        tasks = load_tasks(domain_name)
+        if task_ids_by_domain and domain_name in task_ids_by_domain:
+            wanted = set(task_ids_by_domain[domain_name])
+            count = sum(1 for task in tasks if task.id in wanted)
+        else:
+            count = len(tasks)
+        return min(count, args.limit) if args.limit is not None else count
+
+    total_tasks = sum(_task_count(d) for d in dom_list)
     plan = {
         "cells": len(dom_list) * len(cond_list),
         "domains": dom_list,
@@ -346,6 +401,7 @@ def cmd_run_suite(args: argparse.Namespace) -> int:
         seed=args.seed,
         dry_run=args.dry_run,
         limit=args.limit,
+        task_ids_by_domain=task_ids_by_domain,
         max_total_wait_s=args.max_wait,
     )
     _print_json(summary)
@@ -636,13 +692,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="C0|C1|C2|C3 or alias (en, bn-user, banglish-user, bn-full)",
     )
     p_run.add_argument("--agent", default="mock/perfect", help="mock/perfect or a LiteLLM model id")
-    p_run.add_argument("--user", default="mock/user", help="mock/user or a LiteLLM model id")
+    p_run.add_argument(
+        "--user",
+        default=None,
+        help=(
+            "mock/user or a LiteLLM model id. Default: mock/user for mock/dry "
+            f"runs, otherwise the pinned {DEFAULT_USER_MODEL}"
+        ),
+    )
     p_run.add_argument("--trials", type=int, default=1)
     p_run.add_argument("--seed", type=int, default=0)
     p_run.add_argument("--max-steps", type=int, default=30)
-    p_run.add_argument("--budget", type=float, default=5.0, help="USD budget guard")
+    p_run.add_argument(
+        "--budget",
+        type=float,
+        default=None,
+        help="USD budget guard (default: BANGLATAU_BUDGET_USD or $50)",
+    )
     p_run.add_argument("--dry-run", action="store_true", help="mark results as a dry run")
     p_run.add_argument("--limit", type=int, default=None, help="limit to first N tasks")
+    p_run.add_argument(
+        "--task-ids",
+        default=None,
+        help="comma-separated task ids to run (must belong to --domain)",
+    )
     p_run.add_argument(
         "--max-wait",
         type=float,
@@ -716,16 +789,36 @@ def build_parser() -> argparse.ArgumentParser:
         "run-suite", help="run domain x condition suite with shared budget and resume"
     )
     p_rs.add_argument("--agent", default="mock/perfect")
-    p_rs.add_argument("--user", default="mock/user")
+    p_rs.add_argument(
+        "--user",
+        default=None,
+        help=(
+            "mock/user or a LiteLLM model id. Default: mock/user for mock/dry "
+            f"runs, otherwise the pinned {DEFAULT_USER_MODEL}"
+        ),
+    )
     p_rs.add_argument("--trials", type=int, default=1)
     p_rs.add_argument("--domains", default="all", help="comma-separated domains or 'all'")
     p_rs.add_argument("--conditions", default="C0,C1,C2,C3", help="comma-separated conditions")
-    p_rs.add_argument("--budget", type=float, default=5.0)
+    p_rs.add_argument(
+        "--budget",
+        type=float,
+        default=None,
+        help="USD budget guard (default: BANGLATAU_BUDGET_USD or $50)",
+    )
     p_rs.add_argument("--out-dir", default=None)
     p_rs.add_argument("--cache-dir", default=None)
     p_rs.add_argument("--max-steps", type=int, default=30)
     p_rs.add_argument("--seed", type=int, default=0)
     p_rs.add_argument("--limit", type=int, default=None)
+    p_rs.add_argument(
+        "--task-ids-file",
+        default=None,
+        help=(
+            "JSON map {domain: [task_id, ...]} to restrict each cell; "
+            "must contain every requested domain"
+        ),
+    )
     p_rs.add_argument(
         "--max-wait",
         type=float,

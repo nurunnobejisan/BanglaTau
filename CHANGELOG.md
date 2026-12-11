@@ -1,5 +1,57 @@
 # Changelog
 
+## Unreleased — launch-readiness remediation (2026-12-10)
+
+No frozen task or manifest hash changes. `v1.0` remains byte-identical; fixes
+will ship as `v1.1` after the pilot.
+
+- **Launch scope fixed:** credible launch is `C0`–`C3` × frozen 192-task
+  `v1.0` core (`mfs`, `fcommerce`, `bank`, `telecom`). `C4`–`C24` and the
+  2,871-task canonical suite are explicitly experimental.
+- **Security:** shell/OS/meta execution is fail-closed. `C11`, `C15`, and `C18`
+  require the offline container (`BANGLATAU_SANDBOX_MODE=container` with
+  `--network none`) or an explicit `BANGLATAU_ALLOW_HOST_EXECUTION=1`
+  development opt-in. Docker runs add `--pids-limit`, `--cap-drop=ALL`, and
+  `no-new-privileges`. Every result records `sandbox_mode`,
+  `in_sandbox_container`, and `host_execution_opt_in`; the leaderboard
+  rejects host-opt-in results.
+- **Budget:** default guard raised from `$5` to `$50`. Resolution order is an
+  explicit `--budget`/config value, then `BANGLATAU_BUDGET_USD`, then `$50`
+  (the offline compose profile sets the env var to `0`).
+- **Simulator provenance:** real runs without `--user` use the pinned
+  `openai/gpt-4.1-mini`; results record `user_model`, `user_model_source`, and
+  `user_model_pinned`.
+- **Simulator fidelity:** a near-miss phone/account/NID is repaired to the
+  exact known value before the agent sees it (ambiguous matches are left
+  alone), and every repair is logged as `simulator_fact_repairs`. The `v1.0`
+  simulator prompt stays byte-identical because it is part of the condition
+  fingerprint.
+- **Simulator fidelity (token-level):** near-miss detection and repair are
+  now token-based (including dashed dates and 7-digit accounts), so a dropped,
+  added, or wrong number is caught even when the correct value also appears
+  in the same turn. Numbers that are valid in context — recipient/carrier
+  numbers in known facts or task instructions — are never "repaired" into
+  another fact's number.
+- **Pilot harness:** added `scripts/build_pilot_sample.py`, a 16-task
+  stratified sample (`eval/pilot/`), and `--task-ids` / `--task-ids-file`
+  filters for `run` and `run-suite`. Empty selections are errors, the file
+  must cover every requested domain, and suite resume only reuses cells whose
+  recorded selection/agent/user/trials match the request.
+- **Human validation:** added the 192-task sheet, codebook, agreement script,
+  and protocol. No labels are included.
+- **Judge calibration:** added the label schema, template, and documentation.
+- **Contamination:** added the canary token/scanner and a 48-task sealed
+  holdout commitment. The split and salt stay private.
+- **Paper:** replaced the skeleton with a real draft that separates verified
+  infrastructure from unmeasured model quality.
+- **References:** removed the unverified BanglaBench entry; remaining arXiv
+  ids are checked by `scripts/verify_references.py`.
+- **Docs:** added `PLAN.md`, `docs/RELEASE_READINESS.md`, and
+  `docs/human-validation.md`; marked `docs/AUDIT.md` as historical; removed
+  Fiverr/social CTAs from the research README.
+- **PRs:** merged #44 (new-task issue form) and #45 (formatted BD phone
+  scrubbing); #39/#43 were already closed.
+
 ## 21.0.0 (2026-12-07)
 
 **`BanglaTau-AgriFin`** release (`v21.0`), scaling from `2,071` to **2,871** verified canonical tasks across `C0`–`C24` (`28` SHA-256 frozen manifests, `9` synthetic domains + cross-domain, `292` bilingual policy circulars) while preserving 100% byte-identical immutability of all 27 historical manifests (`v1.0` through `v20.0-2000`):

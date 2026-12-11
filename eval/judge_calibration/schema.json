@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BanglaTau judge-calibration label",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id",
+    "task_id",
+    "annotator_id",
+    "task_success",
+    "cmi_bucket",
+    "register_label",
+    "first_error_source"
+  ],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "pattern": "^[a-z_]+-[0-9]{4,}$"},
+    "annotator_id": {"type": "string", "pattern": "^A[0-9]+$"},
+    "task_success": {"type": "integer", "enum": [0, 1]},
+    "cmi_bucket": {"type": "string", "enum": ["low", "medium", "high"]},
+    "register_label": {
+      "type": "string",
+      "enum": ["tui", "tumi", "apni", "neutral"]
+    },
+    "first_error_source": {
+      "type": "string",
+      "enum": ["none", "agent", "simulator", "infra"]
+    },
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}

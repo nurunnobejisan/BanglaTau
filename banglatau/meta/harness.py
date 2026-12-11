@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from banglatau.sandbox import require_host_execution
 
 __all__ = [
     "AdversarialRedTeamRunner",
@@ -71,6 +74,10 @@ class AgentBuilderEvaluator:
     """Evaluates synthesized Python domain tools & oracle tests in an isolated sandbox."""
 
     def __init__(self, run_mypy: bool = True, timeout_sec: float = 15.0) -> None:
+        # Model-written pytest/mypy code is never executed on the host unless
+        # the operator explicitly opted in or the whole benchmark is running
+        # inside the offline container.
+        require_host_execution("C18 meta-agent")
         self.run_mypy = run_mypy
         self.timeout_sec = timeout_sec
 
@@ -98,9 +105,24 @@ class AgentBuilderEvaluator:
             tool_path.write_text(unicodedata.normalize("NFC", tool_source), encoding="utf-8")
             test_path.write_text(unicodedata.normalize("NFC", test_source), encoding="utf-8")
 
+            sandbox_env = {
+                "HOME": str(ws),
+                "TMPDIR": str(ws),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            }
             py_proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", str(test_path)],
+                [
+                    sys.executable,
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "-p",
+                    "no:cacheprovider",
+                    str(test_path),
+                ],
                 cwd=str(ws),
+                env=sandbox_env,
                 capture_output=True,
                 text=True,
                 timeout=self.timeout_sec,
@@ -115,6 +137,7 @@ class AgentBuilderEvaluator:
                 my_proc = subprocess.run(
                     [sys.executable, "-m", "mypy", "--ignore-missing-imports", str(tool_path)],
                     cwd=str(ws),
+                    env=sandbox_env,
                     capture_output=True,
                     text=True,
                     timeout=self.timeout_sec,

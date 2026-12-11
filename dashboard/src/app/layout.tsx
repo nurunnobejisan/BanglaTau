@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   metadataBase: METADATA_BASE,
   title: "BanglaTau-AgriFin · v21.0.0 Sovereign AI Evaluation Observatory",
   description:
-    "2,871 oracle-verified, policy-bound tasks across 9 synthetic domains + cross_domain and 25 conditions (C0–C24) with MCP+A2A zero-trust, formal trajectory invariants, 10-locale South Asian parity, and Merkle attestations at $0 local API cost.",
+    "2,871 oracle-verified, policy-bound tasks across 9 synthetic domains + cross_domain and 25 conditions (C0–C24) with MCP+A2A zero-trust, formal trajectory invariants, 10-locale South Asian parity, and Merkle attestations at $0 local API cost. The launch benchmark is the frozen 192-task v1.0 core over C0–C3; C4–C24 and the 2,871-task canonical suite are experimental.",
   keywords: [
     "BanglaTau",
     "BanglaTau-AgriFin",

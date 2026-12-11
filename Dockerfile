@@ -25,11 +25,18 @@ RUN groupadd -g 10001 banglatau && useradd -u 10001 -g banglatau -m banglatau
 # Copy .venv from builder
 COPY --from=builder /app/.venv /app/.venv
 
-# Set environment
+# Set environment. Shell/OS/meta conditions are fail-closed unless the
+# operator starts this image with ``--network none`` and explicitly sets
+# ``BANGLATAU_SANDBOX_MODE=container``. The offline compose profile does both.
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOME=/tmp
+
+LABEL org.opencontainers.image.title="BanglaTau" \
+      org.opencontainers.image.description="Executable Bangla/Banglish agent benchmark" \
+      org.opencontainers.image.version="21.0.0" \
+      org.opencontainers.image.licenses="MIT"
 
 # Create workspace dir for results
 RUN mkdir -p /workspace/results && chown 10001:10001 /workspace/results

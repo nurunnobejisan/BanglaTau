@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from banglatau.domain_api import ToolError, ToolSpec, tool
 from banglatau.hashing import canonical_file_hash, os_state_hash
+from banglatau.sandbox import require_host_execution
 
 __all__ = [
     "EnvironmentController",
@@ -203,6 +204,7 @@ class OSEnvironmentController(EnvironmentController):
         return {"path": path, "row_count": len(rows), "rows": rows, "sum": total}
 
     def run_shell(self, command: str, timeout_sec: float = 5.0) -> dict[str, Any]:
+        require_host_execution("C15 os-cli")
         ws = self._require_workspace()
         lowered = command.lower()
         for bad in _FORBIDDEN_SHELL_TOKENS:

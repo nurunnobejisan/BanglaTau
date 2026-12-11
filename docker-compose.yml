@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   offline:
     build:
@@ -8,6 +6,9 @@ services:
     profiles: ["offline"]
     network_mode: none
     read_only: true
+    environment:
+      - BANGLATAU_SANDBOX_MODE=container
+      - BANGLATAU_BUDGET_USD=0
     tmpfs:
       - /tmp:rw,noexec,nosuid
     security_opt:

@@ -1,5 +1,7 @@
 # BanglaTau documentation
 
+- [Release readiness and launch scope](RELEASE_READINESS.md)
+- [Launch plan](../PLAN.md)
 - [Quickstart](quickstart.md)
 - [Condition matrix](conditions.md)
 - [Leaderboard](leaderboard.md)
@@ -7,5 +9,8 @@
 - [Task authoring](task-authoring.md)
 - [Adding a domain](adding-a-domain.md)
 - [Running models](models.md)
+- [Human validation](human-validation.md)
+- [Blind annotation guide](annotation-guide.md)
+- [Versioning and the v1.1 freeze](versioning.md)
 - [Release notes v1.0.0](releases/v1.0.0.md)
 - [Launch video](launch-video/README.md)

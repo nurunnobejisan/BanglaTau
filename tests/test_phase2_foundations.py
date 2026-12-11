@@ -129,7 +129,12 @@ def test_result_provenance_and_leaderboard_rejection(tmp_path: Path) -> None:
 
     # Promote a copy with dry_run=False, plus two invalid copies
     valid_path = tmp_path / "real_ok.json"
-    real_ok = {**res, "dry_run": False, "simulator_noncompliant": False}
+    real_ok = {
+        **res,
+        "dry_run": False,
+        "simulator_noncompliant": False,
+        "host_execution_opt_in": False,
+    }
     valid_path.write_text(json.dumps(real_ok), encoding="utf-8")
 
     stale_path = tmp_path / "stale.json"
@@ -395,7 +400,13 @@ def test_leaderboard_rejects_infra_errors_and_suite_stops_on_daily_quota(
 
     # 1. leaderboard build rejects infra_errors > 0
     res = run_experiment(RunConfig(domain="bank", condition="C0", limit=1), out=tmp_path / "r.json")
-    bad = {**res, "dry_run": False, "infra_errors": 1, "infra_error_count": 1}
+    bad = {
+        **res,
+        "dry_run": False,
+        "infra_errors": 1,
+        "infra_error_count": 1,
+        "host_execution_opt_in": False,
+    }
     (tmp_path / "bad_infra.json").write_text(json.dumps(bad), encoding="utf-8")
     assert build_leaderboard(tmp_path) == []
     lb = json.loads((tmp_path / "leaderboard.json").read_text(encoding="utf-8"))

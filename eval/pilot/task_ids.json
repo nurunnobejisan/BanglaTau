@@ -1,0 +1,26 @@
+{
+  "mfs": [
+    "mfs-0003",
+    "mfs-0015",
+    "mfs-0019",
+    "mfs-0001"
+  ],
+  "fcommerce": [
+    "fcommerce-0003",
+    "fcommerce-0009",
+    "fcommerce-0015",
+    "fcommerce-0001"
+  ],
+  "bank": [
+    "bank-0003",
+    "bank-0015",
+    "bank-0019",
+    "bank-0001"
+  ],
+  "telecom": [
+    "telecom-0003",
+    "telecom-0015",
+    "telecom-0019",
+    "telecom-0001"
+  ]
+}

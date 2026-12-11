@@ -1,5 +1,9 @@
 # Conditions (`C0`–`C24` · `BanglaTau-AgriFin` `v21.0.0`)
 
+> **Launch scope:** only `C0`–`C3` on the frozen 192-task `v1.0` core are in
+> scope for a launch claim. `C4`–`C24` are experimental research tracks. See
+> [`RELEASE_READINESS.md`](RELEASE_READINESS.md).
+
 | ID | Slug | User Modality / Dialogue | Policy + Tool Environment |
 |---|---|---|---|
 | **C0** | `en` | English | English SOP + English tools |

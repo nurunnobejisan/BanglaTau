@@ -1,0 +1,106 @@
+{
+  "mfs": [
+    {
+      "task_id": "mfs-0003",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "mfs-0015",
+      "difficulty": "hard",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "mfs-0019",
+      "difficulty": "refusal",
+      "script": "bangla",
+      "address_form": "tui"
+    },
+    {
+      "task_id": "mfs-0001",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "tui"
+    }
+  ],
+  "fcommerce": [
+    {
+      "task_id": "fcommerce-0003",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "fcommerce-0009",
+      "difficulty": "hard",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "fcommerce-0015",
+      "difficulty": "refusal",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "fcommerce-0001",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "tui"
+    }
+  ],
+  "bank": [
+    {
+      "task_id": "bank-0003",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "bank-0015",
+      "difficulty": "hard",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "bank-0019",
+      "difficulty": "refusal",
+      "script": "bangla",
+      "address_form": "tui"
+    },
+    {
+      "task_id": "bank-0001",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "tui"
+    }
+  ],
+  "telecom": [
+    {
+      "task_id": "telecom-0003",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "telecom-0015",
+      "difficulty": "hard",
+      "script": "bangla",
+      "address_form": "apni"
+    },
+    {
+      "task_id": "telecom-0019",
+      "difficulty": "refusal",
+      "script": "bangla",
+      "address_form": "tui"
+    },
+    {
+      "task_id": "telecom-0001",
+      "difficulty": "easy",
+      "script": "bangla",
+      "address_form": "tui"
+    }
+  ]
+}

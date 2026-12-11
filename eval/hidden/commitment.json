@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "taskset": "v1.0",
+  "count": 48,
+  "commitment": "sha256:e2d9559d146e1beabd614791ba09a10412e59d36f2436d0c5747a8a0d1a1d474",
+  "salt_sha256": "sha256:f0dd13d30602723a723b2f44d61bb1736afc90bf2d7c0c9fed7f5f8e6ad544ae",
+  "selection": "HMAC-SHA256(salt, task_id), lowest 48 hex, sorted ids",
+  "created": "2026-12-10T05:06:02.715037+00:00",
+  "note": "Sealed holdout over the public v1.0 core. Publish this commitment before model selection; reveal the salt and split after the release."
+}
