@@ -40,17 +40,16 @@ the leaderboard or cited as a model ranking. Pilot results include
 `simulator_fact_repairs`, which records any near-miss identifier that the user
 simulator misquoted and that the runner repaired before the episode continued.
 
-## Pilot outcome (interim, 2026-12-11)
+## Pilot outcome (completed 2026-12-11)
 
-The local pilot uses `ollama/qwen3.5:9b` as both agent and simulator
+The local pilot used `ollama/qwen3.5:9b` as both agent and simulator
 (`mfs`, `fcommerce`, `bank`, `telecom` × `C0`–`C3`, 1 trial per cell,
 `max-steps 15`, 4 stratified tasks per domain = 16 cells / 64 episodes).
-The first 10 cells (`mfs` ×4, `fcommerce` ×4, `bank` C0–C1) have completed
-with **pass^1 = 0.0** in every cell (0/40 episodes); the remaining 6 cells
-(`bank` C2–C3, `telecom` ×4) are still running. Failures so far are step
-limits and missing outputs (plus wrong-tool/wrong-argument labels), not
-scrape errors; 4 simulator phone-number repairs were logged and repaired
-rather than crashing episodes, with 0 fact-error turns. This is pipeline
-evidence from a local 9B model. It is not a launch ranking and must not be
-merged into the leaderboard or cited as model coverage. The local runs stay
-gitignored; `scripts/summarize_pilot.py` reports their contents.
+All 16 cells completed with **pass^1 = 0.0** (0/64). Every episode hit the
+step limit with missing outputs; wrong-tool (9) and wrong-argument (7)
+labels also occurred. 4 simulator phone-number near-misses were repaired
+and logged (`simulator_fact_repairs`) with 0 fact-error turns. This is
+pipeline evidence from a local 9B model. It is not a launch ranking and
+must not be merged into the leaderboard or cited as model coverage. The
+local runs stay gitignored; `scripts/summarize_pilot.py` reports their
+contents.

@@ -49,9 +49,9 @@ uv run banglatau oracle --all
 | Judge calibration | **not collected** — schema in [`eval/judge_calibration/`](eval/judge_calibration/) |
 | Canary / hidden split | **added** — canary scan + 48-task sealed holdout commitment ([`eval/hidden/commitment.json`](eval/hidden/commitment.json)) |
 | Paper | **draft** — results section is intentionally incomplete |
-| Pilot harness | **in progress** — 16-task stratified sample in [`eval/pilot/`](eval/pilot/); first 10 of 16 cells complete, pipeline evidence only |
+| Pilot harness | **completed** — 16-task stratified sample in [`eval/pilot/`](eval/pilot/); 16/16 cells done (pass^1 0.0, 0/64), pipeline evidence only |
 
-The only populated model row is a genuine **3-task local Ollama smoke baseline** on `v10.0-lite` (`ollama/qwen3.5:9b`, `C1`): **pass^1 = 0.0 (0/3)**, recorded in [`results/`](results/). It is a pipeline check, not evidence of Bangla agent capability. A separate 16-task pilot (`eval/pilot/`, `ollama/qwen3.5:9b`, `C0`–`C3`, 1 trial each; 10 of 16 cells complete at draft time, pass^1 0.0 in completed cells) is exercising the pipeline and is also pipeline evidence only. Every other suite is explicitly **unmeasured**.
+The only populated model row is a genuine **3-task local Ollama smoke baseline** on `v10.0-lite` (`ollama/qwen3.5:9b`, `C1`): **pass^1 = 0.0 (0/3)**, recorded in [`results/`](results/). It is a pipeline check, not evidence of Bangla agent capability. A separate 16-task pilot (`eval/pilot/`, `ollama/qwen3.5:9b`, `C0`–`C3`, 1 trial each) completed all 16 cells at pass^1 0.0 (0/64) with 4 logged simulator phone-number repairs; it exercised the pipeline and is also pipeline evidence only. Every other suite is explicitly **unmeasured**.
 
 ---
 

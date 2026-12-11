@@ -36,7 +36,13 @@ will ship as `v1.1` after the pilot.
   stratified sample (`eval/pilot/`), and `--task-ids` / `--task-ids-file`
   filters for `run` and `run-suite`. Empty selections are errors, the file
   must cover every requested domain, and suite resume only reuses cells whose
-  recorded selection/agent/user/trials match the request.
+  recorded selection/agent/user/trials match the request. The local-model
+  pilot (`ollama/qwen3.5:9b`, 16 cells) completed at pass^1 0.0 (0/64) with
+  4 logged simulator repairs — pipeline evidence only, not a ranking.
+- **Design skills setup:** installed `impeccable`, `design-taste-frontend`,
+  and `web-design-guidelines` (recorded in `skills-lock.json`), added
+  `DESIGN.md`/`CLAUDE.md` frontend rules and Playwright MCP in
+  `opencode.json`.
 - **Human validation:** added the 192-task sheet, codebook, agreement script,
   and protocol. No labels are included.
 - **Judge calibration:** added the label schema, template, and documentation.

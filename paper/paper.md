@@ -18,9 +18,9 @@ frozen four-domain core of 192 tasks under conditions C0–C3, which isolate
 English, Bangla, noisy Banglish, and full-Bangla policy/tool presentation.
 Every root task is oracle-solvable (444/444), the core is 192/192, and every
 manifest is SHA-256 locked. We report one genuine three-task local Ollama smoke
-baseline (pass^1 = 0.0, 0/3) and an in-progress 16-task local pilot (first
-10 of 16 cells complete, pass^1 0.0 in completed cells) as pipeline checks,
-not as evidence of model capability. We describe a human-validation protocol for naturalness, register
+baseline (pass^1 = 0.0, 0/3) and a completed 16-task local pilot (16/16
+cells, pass^1 0.0, 0/64) as pipeline checks, not as evidence of model
+capability. We describe a human-validation protocol for naturalness, register
 fidelity, task validity, and judge calibration, and we release the validation
 kit and sealed-holdout commitment so that future claims can be audited. The
 paper's central claim is therefore methodological: Bangla agent evaluation
@@ -51,7 +51,7 @@ requirement.
 
 This paper describes the benchmark and its verification. It is intentionally
 not a leaderboard paper. At the time of writing, the real model runs are a
-three-task smoke test and an in-progress local pilot, and no human labels
+three-task smoke test and a completed local pilot, and no human labels
 have been collected. We report that
 state explicitly because the alternative — presenting a small smoke run or a
 mock run as model coverage — would be misleading.
@@ -273,13 +273,13 @@ pipeline smoke test on three tasks. It is not a model ranking and should not be
 cited as evidence that the model is generally incapable of Bangla tool use.
 
 A 16-task stratified pilot with the same local model as both agent and
-simulator (see `eval/pilot/`) is in progress:
-the first 10 of 16 cells (mfs and fcommerce complete, bank C0–C1) finished
-with pass^1 = 0.0 in every completed cell (0/40 episodes), dominated by step
-limits and missing outputs. Four simulator phone-number near-misses were
-repaired and logged (`simulator_fact_repairs`) with zero fact-error turns.
-The pilot is pipeline evidence from a single local 9B model with itself as
-simulator; it is not a model ranking or launch coverage.
+simulator (see `eval/pilot/`) completed all 16 cells with pass^1 = 0.0
+(0/64 episodes). Every episode hit the step limit with missing outputs;
+wrong-tool (9) and wrong-argument (7) labels also occurred. Four simulator
+phone-number near-misses were repaired and logged
+(`simulator_fact_repairs`) with zero fact-error turns. The pilot is
+pipeline evidence from a single local 9B model with itself as simulator;
+it is not a model ranking or launch coverage.
 
 ### 5.3 Human validation and judge calibration
 
@@ -305,7 +305,7 @@ make the language mix explicit and measurable.
 ## 7. Limitations
 
 - **No model coverage.** Real runs so far are a three-task smoke test and
-  an in-progress local pilot (10 of 16 cells); no launch matrix exists.
+  a completed local pilot (16/16 cells, pass^1 0.0); no launch matrix exists.
 - **No human labels.** Naturalness, register fidelity, task validity, and judge
   agreement are unmeasured.
 - **Public tasks.** The core tasks are public, so contamination cannot be ruled

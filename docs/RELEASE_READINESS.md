@@ -18,7 +18,7 @@ with it, this page wins until the next release sync.
 | Conditions registered | **verified** | 25 (`C0`–`C24`) |
 | Synthetic-data blocklist | **verified** | `scripts/check_blocklist.py` |
 | Decontamination (train vs eval) | **verified** | `scripts/train/decontam.py`, `audit_leakage.py` |
-| Real model coverage | **not verified for launch** | one 3-task Ollama smoke (pass^1 0.0, 0/3) and a 16-task local-model pilot (first 10 of 16 cells complete, pass^1 0.0 in completed cells); neither is launch evidence |
+| Real model coverage | **not verified for launch** | one 3-task Ollama smoke (pass^1 0.0, 0/3) and a completed 16-task local-model pilot (16/16 cells, pass^1 0.0, 0/64); neither is launch evidence |
 | Human naturalness/register labels | **not collected** | `eval/human/` kit only |
 | Judge calibration labels | **not collected** | `eval/judge_calibration/` kit only |
 | Hidden split | **commitment only** | local split + public commitment; not a fresh task set |
@@ -27,7 +27,7 @@ with it, this page wins until the next release sync.
 | Budget guard | **fixed in this pass** | default `$50` |
 | Simulator pinning | **fixed in this pass** | `openai/gpt-4.1-mini` for real runs |
 | Simulator fact fidelity | **fixed in this pass** | near-miss identifier repair, logged per result; `v1.0` prompt frozen |
-| Pilot sample | **in progress** | 16 stratified tasks (4 per domain) in `eval/pilot/`; first 10 of 16 domain×condition cells complete (mfs, fcommerce, bank C0–C1), pipeline evidence only |
+| Pilot sample | **completed** | 16 stratified tasks (4 per domain) in `eval/pilot/`; all 16 domain×condition cells complete, pass^1 0.0 (0/64), 4 simulator repairs, pipeline evidence only |
 
 ## Blockers from the review
 

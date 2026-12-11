@@ -12,7 +12,7 @@
 \maketitle
 
 \begin{abstract}
-We present BanglaTau, an executable benchmark for tool-using conversational agents that operate in Bangla, Banglish, and code-mixed South Asian registers. Unlike prose-only Bangla NLU benchmarks, BanglaTau gives each task a synthetic customer-service database, a policy document, typed tools, and a deterministic oracle that checks the final database state, required outputs, and forbidden actions. The public research suite contains 2,871 canonical tasks across nine synthetic domains and a cross-domain suite, with 292 bilingual policy circulars and 25 evaluation conditions. For launch, we restrict claims to a frozen four-domain core of 192 tasks under conditions C0--C3, which isolate English, Bangla, noisy Banglish, and full-Bangla policy/tool presentation. Every root task is oracle-solvable (444/444), the core is 192/192, and every manifest is SHA-256 locked. We report one genuine three-task local Ollama smoke baseline (pass$^1$ = 0.0, 0/3) and an in-progress 16-task local pilot (first 10 of 16 cells complete, pass$^1$ 0.0 in completed cells) as pipeline checks, not as evidence of model capability. We describe a human-validation protocol for naturalness, register fidelity, task validity, and judge calibration, and release the validation kit and sealed-holdout commitment so future claims can be audited. The paper's central claim is methodological: Bangla agent evaluation should be executable, policy-bound, register-aware, contamination-auditable, and honest about what has not been measured.
+We present BanglaTau, an executable benchmark for tool-using conversational agents that operate in Bangla, Banglish, and code-mixed South Asian registers. Unlike prose-only Bangla NLU benchmarks, BanglaTau gives each task a synthetic customer-service database, a policy document, typed tools, and a deterministic oracle that checks the final database state, required outputs, and forbidden actions. The public research suite contains 2,871 canonical tasks across nine synthetic domains and a cross-domain suite, with 292 bilingual policy circulars and 25 evaluation conditions. For launch, we restrict claims to a frozen four-domain core of 192 tasks under conditions C0--C3, which isolate English, Bangla, noisy Banglish, and full-Bangla policy/tool presentation. Every root task is oracle-solvable (444/444), the core is 192/192, and every manifest is SHA-256 locked. We report one genuine three-task local Ollama smoke baseline (pass$^1$ = 0.0, 0/3) and a completed 16-task local pilot (16/16 cells, pass$^1$ 0.0, 0/64) as pipeline checks, not as evidence of model capability. We describe a human-validation protocol for naturalness, register fidelity, task validity, and judge calibration, and release the validation kit and sealed-holdout commitment so future claims can be audited. The paper's central claim is methodological: Bangla agent evaluation should be executable, policy-bound, register-aware, contamination-auditable, and honest about what has not been measured.
 \end{abstract}
 
 \section{Introduction}
@@ -21,7 +21,7 @@ Bangla NLP benchmarks have primarily measured language understanding: classifica
 
 English-language agent benchmarks have established the tool-agent-user paradigm. $\tau$-bench \cite{yao2024tau} couples a simulated user with a domain database and checks the final state; $\tau^2$-bench \cite{barres2025tau2} adds dual control, where the user can also act. BanglaTau follows this tradition but makes three changes that matter for South Asian deployment. First, the user simulator speaks Bangla, Banglish, and mixed registers, with explicit \texttt{tui}/\texttt{tumi}/\texttt{apni} address-form constraints. Second, the policy layer is bilingual and includes temporal circulars, so the agent must retrieve and apply the version in force on the task date. Third, the benchmark is designed to run entirely offline on CPU, with deterministic synthetic data and no paid API requirement.
 
-This paper describes the benchmark and its verification. It is intentionally not a leaderboard paper. At the time of writing, the real model runs are a three-task smoke test and an in-progress local pilot, and no human labels have been collected. We report that state explicitly because the alternative---presenting a small smoke run or a mock run as model coverage---would be misleading.
+This paper describes the benchmark and its verification. It is intentionally not a leaderboard paper. At the time of writing, the real model runs are a three-task smoke test and a completed local pilot, and no human labels have been collected. We report that state explicitly because the alternative---presenting a small smoke run or a mock run as model coverage---would be misleading.
 
 Our contributions are:
 \begin{enumerate}
@@ -139,7 +139,7 @@ Attestation & verifies \\
 
 All three episodes hit the 10-step limit; two called a wrong tool. This is a pipeline smoke test on three tasks. It is not a model ranking and should not be cited as evidence that the model is generally incapable of Bangla tool use.
 
-A 16-task stratified pilot with the same local model as both agent and simulator (see \texttt{eval/pilot/}) is in progress: the first 10 of 16 cells (mfs and fcommerce complete, bank C0--C1) finished with pass$^1$ = 0.0 in every completed cell (0/40 episodes), dominated by step limits and missing outputs. Four simulator phone-number near-misses were repaired and logged (\texttt{simulator\_fact\_repairs}) with zero fact-error turns. The pilot is pipeline evidence from a single local 9B model with itself as simulator; it is not a model ranking or launch coverage.
+A 16-task stratified pilot with the same local model as both agent and simulator (see \texttt{eval/pilot/}) completed all 16 cells with pass$^1$ = 0.0 (0/64 episodes). Every episode hit the step limit with missing outputs; wrong-tool (9) and wrong-argument (7) labels also occurred. Four simulator phone-number near-misses were repaired and logged (\texttt{simulator\_fact\_repairs}) with zero fact-error turns. The pilot is pipeline evidence from a single local 9B model with itself as simulator; it is not a model ranking or launch coverage.
 
 \subsection{Human validation and judge calibration}
 
@@ -156,7 +156,7 @@ The second bet is that Bangla and Banglish should be evaluated together, not as 
 \section{Limitations}
 
 \begin{itemize}
-  \item No model coverage: real runs so far are a three-task smoke test and an in-progress local pilot (10 of 16 cells); no launch matrix exists.
+  \item No model coverage: real runs so far are a three-task smoke test and a completed local pilot (16/16 cells, pass$^1$ 0.0); no launch matrix exists.
   \item No human labels: naturalness, register fidelity, task validity, and judge agreement are unmeasured.
   \item Public tasks: the core tasks are public, so contamination cannot be ruled out; the canary and sealed holdout are mitigation, not proof.
   \item Synthetic data: brands, users, and policies are fictional. Real policy language and real customer distributions may differ.

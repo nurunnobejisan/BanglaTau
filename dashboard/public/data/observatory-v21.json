@@ -1,7 +1,7 @@
 {
   "schema": "banglatau-observatory-v21",
   "version": "21.0.0",
-  "commit_sha": "947724c",
+  "commit_sha": "4af4078",
   "zero_fabricated_data": true,
   "summary": {
     "canonical_tasks": 2871,
@@ -1352,5 +1352,5 @@
       }
     ]
   },
-  "artifact_sha256": "sha256:3fc8dcd59488fce1cf22a694833352b9aba31433e7541ef75405f4d41c7ed8f0"
+  "artifact_sha256": "sha256:3f1c45d23f6ee267e1f3463831cfd883b3326ba4edd904755255152c3180ec5b"
 }

@@ -89,10 +89,29 @@ CANONICAL_MANIFEST_VERSIONS: tuple[str, ...] = (
 
 
 def _git_short_sha(repo: Path) -> str:
-    """Return the short SHA of the latest commit modifying benchmark data (`domains/` or `eval/`)."""
+    """Return the short SHA of the latest commit modifying benchmark data.
+
+    Benchmark data means `domains/` and the versioned `eval/v*` tasksets.
+    Non-data `eval/` subdirectories (pilot notes, human-validation kit,
+    hidden-split commitment) are excluded so documentation-only commits
+    there do not churn the observatory artifact hash on every push.
+    """
     try:
         sha = subprocess.check_output(
-            ["git", "log", "-n", "1", "--format=%h", "--", "domains/", "eval/"],
+            [
+                "git",
+                "log",
+                "-n",
+                "1",
+                "--format=%h",
+                "--",
+                "domains/",
+                "eval/",
+                ":(exclude)eval/pilot/",
+                ":(exclude)eval/human/",
+                ":(exclude)eval/hidden/",
+                ":(exclude)eval/judge_calibration/",
+            ],
             cwd=str(repo),
             text=True,
         ).strip()
