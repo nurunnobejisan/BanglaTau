@@ -61,3 +61,7 @@ dashboard/node_modules/
 dashboard/.next/
 dashboard/out/
 dashboard/tsconfig.tsbuildinfo
+
+# Locally installed agent skills (recorded in skills-lock.json;
+# restore with: npx skills experimental_install)
+.agents/
