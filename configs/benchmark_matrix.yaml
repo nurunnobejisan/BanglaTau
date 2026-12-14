@@ -1,0 +1,75 @@
+# BanglaTau Full Benchmark Matrix Configuration
+# Scope: Frozen 192-task core x 4 conditions (C0-C3) x k=4 trials
+
+benchmark:
+  name: banglatau-v1.0-core
+  num_tasks: 192
+  trials: 4
+  domains:
+    - mfs
+    - fcommerce
+    - bank
+    - telecom
+  conditions:
+    - id: C0
+      name: en
+    - id: C1
+      name: bn-user
+    - id: C2
+      name: banglish-user
+    - id: C3
+      name: bn-full
+  user_simulator: openai/gpt-4o-mini
+  default_budget_usd: 150.0
+
+models:
+  - id: openai/gpt-4o
+    provider: openai
+    env_var: OPENAI_API_KEY
+    concurrency: 4
+    est_cost_per_episode_usd: 0.015
+  - id: openai/gpt-4o-mini
+    provider: openai
+    env_var: OPENAI_API_KEY
+    concurrency: 6
+    est_cost_per_episode_usd: 0.002
+  - id: anthropic/claude-3-5-sonnet-20241022
+    provider: anthropic
+    env_var: ANTHROPIC_API_KEY
+    concurrency: 4
+    est_cost_per_episode_usd: 0.018
+  - id: anthropic/claude-3-5-haiku-20241022
+    provider: anthropic
+    env_var: ANTHROPIC_API_KEY
+    concurrency: 6
+    est_cost_per_episode_usd: 0.003
+  - id: gemini/gemini-2.5-pro
+    provider: gemini
+    env_var: GEMINI_API_KEY
+    concurrency: 4
+    est_cost_per_episode_usd: 0.012
+  - id: gemini/gemini-2.5-flash
+    provider: gemini
+    env_var: GEMINI_API_KEY
+    concurrency: 6
+    est_cost_per_episode_usd: 0.002
+  - id: openrouter/qwen/qwen-2.5-72b-instruct
+    provider: openrouter
+    env_var: OPENROUTER_API_KEY
+    concurrency: 4
+    est_cost_per_episode_usd: 0.004
+  - id: openrouter/meta-llama/llama-3.3-70b-instruct
+    provider: openrouter
+    env_var: OPENROUTER_API_KEY
+    concurrency: 4
+    est_cost_per_episode_usd: 0.004
+  - id: ollama/qwen2.5:14b
+    provider: ollama
+    env_var: OLLAMA_HOST
+    concurrency: 2
+    est_cost_per_episode_usd: 0.0
+  - id: ollama/llama3.1:8b
+    provider: ollama
+    env_var: OLLAMA_HOST
+    concurrency: 2
+    est_cost_per_episode_usd: 0.0
