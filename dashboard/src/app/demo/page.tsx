@@ -49,7 +49,7 @@ const PRESETS: { label: string; domain: Domain; condition: Condition; text: stri
 export default function DemoPage() {
   const [domain, setDomain] = useState<Domain>("mfs");
   const [condition, setCondition] = useState<Condition>("C2");
-  const [input, setInput] = useState(PRESETS[0].text);
+  const [input, setInput] = useState<string>(PRESETS[0]?.text ?? "");
   const [batchRows, setBatchRows] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DemoResult | null>(null);
