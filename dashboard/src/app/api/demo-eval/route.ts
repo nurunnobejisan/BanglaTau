@@ -71,6 +71,15 @@ export async function POST(req: NextRequest) {
     if (!text) {
       return NextResponse.json({ error: "Input text is required" }, { status: 400 });
     }
+    if (text.length > 2000) {
+      return NextResponse.json({ error: "Input exceeds 2000 character limit" }, { status: 413 });
+    }
+    if (/\b(pin|otp|password)\s*[:=]\s*\d{4,6}\b/i.test(text)) {
+      return NextResponse.json(
+        { error: "Security guardrail: never submit raw PIN, OTP, or password values." },
+        { status: 400 },
+      );
+    }
 
     const domain: Domain = body.domain in DOMAIN_POLICIES ? body.domain : "mfs";
     const condition: Condition = ["C0", "C1", "C2", "C3"].includes(body.condition)
