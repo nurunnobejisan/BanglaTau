@@ -3,6 +3,7 @@
 - [Release readiness and launch scope](RELEASE_READINESS.md)
 - [Launch plan](../PLAN.md)
 - [Quickstart](quickstart.md)
+- [দ্রুত শুরু (বাংলা)](quickstart.bn.md)
 - [Condition matrix](conditions.md)
 - [Leaderboard](leaderboard.md)
 - [Data statement](data-statement.md)
