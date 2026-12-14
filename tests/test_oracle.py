@@ -101,3 +101,39 @@ def test_oracle_replay_error():
     assert res.error is not None
     d = res.as_dict()
     assert d["ok"] is False
+
+
+def test_oracle_unknown_tool_error_includes_action_context_and_sorted_tools():
+    domain = load_domain("mfs")
+    task = load_tasks("mfs")[0]
+    bad_task = task.model_copy(update={"expected_actions": [ExpectedAction(tool="nope", args={})]})
+    result = replay(bad_task, domain)
+    assert result.error is not None
+    for expected in (f"task_id={task.id}", "step=0", "side=agent", "tool=nope", "available_tools="):
+        assert expected in result.error
+    available = result.error.split("available_tools=", 1)[1].split(":", 1)[0].split(",")
+    assert available == sorted(available)
+    assert result.as_dict()["error_context"] == {
+        "task_id": task.id, "step": 0, "side": "agent", "tool": "nope", "available_tools": available
+    }
+
+
+def test_oracle_hash_mismatch_includes_both_hashes_and_context():
+    domain = load_domain("mfs")
+    task = load_tasks("mfs")[0]
+    tampered = task.model_copy(update={"final_db_hash": "sha256:" + "f" * 64})
+    result = replay(tampered, domain)
+    assert result.error is not None
+    assert f"replayed_hash={result.replayed_hash}" in result.error
+    assert f"expected_hash={tampered.final_db_hash}" in result.error
+    assert f"task_id={task.id}" in result.error
+    assert "side=oracle" in result.error and "tool=hash" in result.error and "step=" in result.error
+
+
+def test_oracle_error_dict_preserves_existing_keys_and_adds_context():
+    domain = load_domain("mfs")
+    task = load_tasks("mfs")[0]
+    bad_task = task.model_copy(update={"expected_actions": [ExpectedAction(tool="nope", args={})]})
+    data = replay(bad_task, domain).as_dict()
+    assert {"task_id", "ok", "replayed_hash", "expected_hash", "error"}.issubset(data)
+    assert data["error_context"]["task_id"] == task.id
