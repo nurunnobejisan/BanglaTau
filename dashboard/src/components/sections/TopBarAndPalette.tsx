@@ -151,7 +151,12 @@ export function TopBarAndPalette({
                   placeholder="Jump to condition (C0–C24), manifest (v1.0–v21.0), or SHA-256..."
                   className="w-full bg-transparent text-sm text-[#0F1E1A] placeholder-slate-400 outline-none"
                 />
-                <button type="button" onClick={() => setOpen(false)} className="text-slate-400 hover:text-[#D92B3A]">
+                <button
+                  type="button"
+                  aria-label="Close command palette"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#D92B3A]"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </div>

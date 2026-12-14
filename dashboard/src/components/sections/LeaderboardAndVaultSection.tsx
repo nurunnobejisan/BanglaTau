@@ -180,6 +180,7 @@ export function LeaderboardAndVaultSection({ data }: { data: ObservatoryPayload 
               <div className="relative mt-4 overflow-hidden rounded-2xl bg-[#0F1E1A] p-4 shadow-inner">
                 <button
                   type="button"
+                  aria-label="Copy quickstart command"
                   onClick={(e) => handleCopy(e, currentQs.code, "qs", currentQs.label)}
                   className="absolute top-3 right-3 z-10 rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-emerald-300"
                 >
@@ -192,7 +193,7 @@ export function LeaderboardAndVaultSection({ data }: { data: ObservatoryPayload 
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="overflow-x-auto pr-8 font-mono text-xs leading-relaxed text-emerald-200"
+                    className="overflow-x-auto pr-12 font-mono text-xs leading-relaxed text-emerald-200"
                   >
                     {currentQs.code}
                   </motion.pre>

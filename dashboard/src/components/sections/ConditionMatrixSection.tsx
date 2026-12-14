@@ -306,8 +306,9 @@ export function ConditionMatrixSection({
                 </div>
                 <button
                   type="button"
+                  aria-label="Close condition inspector"
                   onClick={() => onSelectCondition(null)}
-                  className="rounded-lg p-1 text-slate-500 hover:bg-white hover:text-[#D92B3A]"
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-[#D92B3A]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -326,7 +327,7 @@ export function ConditionMatrixSection({
                   </div>
                   <div className="rounded-xl border border-[#E5DFD3] bg-white p-3">
                     <div className="text-[10px] uppercase text-slate-500">Surface Mode</div>
-                    <div className="mt-1 font-mono font-semibold text-[#006A4E]">{activeCondition.surface_mode}</div>
+                    <div className="mt-1 break-all font-mono font-semibold text-[#006A4E]">{activeCondition.surface_mode}</div>
                   </div>
                 </div>
 
@@ -340,8 +341,9 @@ export function ConditionMatrixSection({
                       <span className="truncate">{activeManifest.manifest_sha256}</span>
                       <button
                         type="button"
+                        aria-label="Copy manifest SHA-256"
                         onClick={(e) => copyText(e, activeManifest.manifest_sha256, "sha", "Manifest SHA-256")}
-                        className="shrink-0 text-[#006A4E] hover:text-[#D92B3A]"
+                        className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded p-1 text-[#006A4E] hover:bg-white hover:text-[#D92B3A]"
                       >
                         {copiedKey === "sha" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                       </button>
@@ -357,8 +359,9 @@ export function ConditionMatrixSection({
                     <code className="break-all">{activeCondition.cli_command}</code>
                     <button
                       type="button"
+                      aria-label="Copy CLI command"
                       onClick={(e) => copyText(e, activeCondition.cli_command, "cli", "CLI Command")}
-                      className="shrink-0 text-slate-400 hover:text-white"
+                      className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
                     >
                       {copiedKey === "cli" ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                     </button>
