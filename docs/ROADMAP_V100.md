@@ -11,7 +11,7 @@
 |---|---|---|
 | **v21** | Frozen 192-task core (`mfs`, `fcommerce`, `bank`, `telecom`), Observatory UI, CI/Oracle | `DONE` |
 | **v22** | Turnkey Human Validation (`eval/human/`), Matrix Runner (`scripts/run_benchmark_matrix.py`), Web Corpus (`prepare_web_corpus.py`), `/demo`, `/matrix`, `/human-eval` | `DONE` |
-| **v23** | Colab T4 SFT + DPO model training (`BanglaTau-7B`), live `/api/demo-eval` model hosting | `IN_PROGRESS` |
+| **v23** | Colab T4 SFT + DPO model training (`BanglaTau-7B`), 200k web corpus (`general_bangla_200k.jsonl` generated), 5 regional dialects (`dialects.py` + tests) | `IN_PROGRESS` |
 | **v24** | Full `10 Models × C0–C3 × k=4` benchmark run + populated `/matrix` | `PLANNED` |
 | **v25** | 3-annotator Bengali human validation + judge calibration report | `PLANNED` |
 | **v26–v35** | Promote OOD domains (`utility_bill`, `rideshare`, `eticket`) to core eval | `PLANNED` |
