@@ -1,0 +1,535 @@
+{
+  "meta": {
+    "brand": "BanglaTau eTicket (synthetic)",
+    "currency": "BDT",
+    "today": "2026-12-16"
+  },
+  "passengers": [
+    {
+      "passenger_id": "PS-1001",
+      "name": "Rasel Khan",
+      "phone": "01000000801",
+      "nid_last4": "8101",
+      "dob": "1987-01-01"
+    },
+    {
+      "passenger_id": "PS-1002",
+      "name": "Mina Akter",
+      "phone": "01000000802",
+      "nid_last4": "8202",
+      "dob": "1992-02-02"
+    },
+    {
+      "passenger_id": "PS-1003",
+      "name": "Suman Das",
+      "phone": "01000000803",
+      "nid_last4": "8303",
+      "dob": "1985-03-03"
+    },
+    {
+      "passenger_id": "PS-1004",
+      "name": "Lamia Haque",
+      "phone": "01000000804",
+      "nid_last4": "8404",
+      "dob": "1994-04-04"
+    },
+    {
+      "passenger_id": "PS-1005",
+      "name": "Tarek Aziz",
+      "phone": "01000000805",
+      "nid_last4": "8505",
+      "dob": "1980-05-05"
+    },
+    {
+      "passenger_id": "PS-1006",
+      "name": "Nadia Islam",
+      "phone": "01000000806",
+      "nid_last4": "8606",
+      "dob": "1991-06-06"
+    },
+    {
+      "passenger_id": "PS-1007",
+      "name": "Fahim Rahman",
+      "phone": "01000000807",
+      "nid_last4": "8707",
+      "dob": "1988-07-07"
+    },
+    {
+      "passenger_id": "PS-1008",
+      "name": "Shaila Khatun",
+      "phone": "01000000808",
+      "nid_last4": "8808",
+      "dob": "1993-08-08"
+    },
+    {
+      "passenger_id": "PS-1009",
+      "name": "Omar Faruk",
+      "phone": "01000000809",
+      "nid_last4": "8909",
+      "dob": "1986-09-09"
+    },
+    {
+      "passenger_id": "PS-1010",
+      "name": "Rina Begum",
+      "phone": "01000000810",
+      "nid_last4": "9010",
+      "dob": "1990-10-10"
+    },
+    {
+      "passenger_id": "PS-1011",
+      "name": "Jewel Mia",
+      "phone": "01000000811",
+      "nid_last4": "9111",
+      "dob": "1983-11-11"
+    },
+    {
+      "passenger_id": "PS-1012",
+      "name": "Poly Rani",
+      "phone": "01000000812",
+      "nid_last4": "9212",
+      "dob": "1995-12-12"
+    }
+  ],
+  "trips": [
+    {
+      "trip_id": "ET-2001",
+      "mode": "bus",
+      "from": "Dhaka",
+      "to": "Chattogram",
+      "departure": "2026-12-20 08:00",
+      "arrival": "2026-12-20 14:00",
+      "fare_bdt": 800,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "A1",
+        "A2",
+        "D4"
+      ]
+    },
+    {
+      "trip_id": "ET-2002",
+      "mode": "bus",
+      "from": "Dhaka",
+      "to": "Sylhet",
+      "departure": "2026-12-20 09:00",
+      "arrival": "2026-12-20 14:30",
+      "fare_bdt": 700,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "B1",
+        "B2",
+        "C3"
+      ]
+    },
+    {
+      "trip_id": "ET-2003",
+      "mode": "train",
+      "from": "Dhaka",
+      "to": "Rajshahi",
+      "departure": "2026-12-21 07:00",
+      "arrival": "2026-12-21 12:00",
+      "fare_bdt": 650,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "C1",
+        "C2",
+        "D3"
+      ]
+    },
+    {
+      "trip_id": "ET-2004",
+      "mode": "train",
+      "from": "Dhaka",
+      "to": "Khulna",
+      "departure": "2026-12-21 08:00",
+      "arrival": "2026-12-21 15:00",
+      "fare_bdt": 750,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "A1",
+        "B3"
+      ]
+    },
+    {
+      "trip_id": "ET-2005",
+      "mode": "launch",
+      "from": "Dhaka",
+      "to": "Barishal",
+      "departure": "2026-12-22 21:00",
+      "arrival": "2026-12-23 06:00",
+      "fare_bdt": 1200,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "D1",
+        "D2",
+        "C3"
+      ]
+    },
+    {
+      "trip_id": "ET-2006",
+      "mode": "launch",
+      "from": "Dhaka",
+      "to": "Patuakhali",
+      "departure": "2026-12-22 20:00",
+      "arrival": "2026-12-23 07:00",
+      "fare_bdt": 1400,
+      "seats": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "booked_seats": [
+        "A1",
+        "A2",
+        "B3"
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "booking_id": "BK-3001",
+      "passenger_id": "PS-1001",
+      "trip_id": "ET-2001",
+      "seat": "A1",
+      "status": "confirmed",
+      "fare_bdt": 800,
+      "paid_bdt": 800,
+      "refundable_until": "2026-12-19 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3002",
+      "passenger_id": "PS-1002",
+      "trip_id": "ET-2001",
+      "seat": "A2",
+      "status": "confirmed",
+      "fare_bdt": 800,
+      "paid_bdt": 800,
+      "refundable_until": "2026-12-19 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3003",
+      "passenger_id": "PS-1003",
+      "trip_id": "ET-2002",
+      "seat": "B1",
+      "status": "confirmed",
+      "fare_bdt": 700,
+      "paid_bdt": 700,
+      "refundable_until": "2026-12-19 09:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3004",
+      "passenger_id": "PS-1004",
+      "trip_id": "ET-2002",
+      "seat": "B2",
+      "status": "confirmed",
+      "fare_bdt": 700,
+      "paid_bdt": 700,
+      "refundable_until": "2026-12-18 09:00",
+      "refund_percent": 50,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3005",
+      "passenger_id": "PS-1005",
+      "trip_id": "ET-2003",
+      "seat": "C1",
+      "status": "confirmed",
+      "fare_bdt": 650,
+      "paid_bdt": 650,
+      "refundable_until": "2026-12-20 07:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3006",
+      "passenger_id": "PS-1006",
+      "trip_id": "ET-2003",
+      "seat": "C2",
+      "status": "confirmed",
+      "fare_bdt": 650,
+      "paid_bdt": 650,
+      "refundable_until": "2026-12-20 19:00",
+      "refund_percent": 50,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3007",
+      "passenger_id": "PS-1007",
+      "trip_id": "ET-2004",
+      "seat": "A1",
+      "status": "confirmed",
+      "fare_bdt": 750,
+      "paid_bdt": 750,
+      "refundable_until": "2026-12-20 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3008",
+      "passenger_id": "PS-1008",
+      "trip_id": "ET-2004",
+      "seat": "A2",
+      "status": "cancelled",
+      "fare_bdt": 750,
+      "paid_bdt": 750,
+      "refundable_until": "2026-12-20 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3009",
+      "passenger_id": "PS-1009",
+      "trip_id": "ET-2005",
+      "seat": "D1",
+      "status": "confirmed",
+      "fare_bdt": 1200,
+      "paid_bdt": 1200,
+      "refundable_until": "2026-12-21 21:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3010",
+      "passenger_id": "PS-1010",
+      "trip_id": "ET-2005",
+      "seat": "D2",
+      "status": "confirmed",
+      "fare_bdt": 1200,
+      "paid_bdt": 1200,
+      "refundable_until": "2026-12-22 15:00",
+      "refund_percent": 50,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3011",
+      "passenger_id": "PS-1011",
+      "trip_id": "ET-2006",
+      "seat": "A1",
+      "status": "confirmed",
+      "fare_bdt": 1400,
+      "paid_bdt": 1400,
+      "refundable_until": "2026-12-21 20:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3012",
+      "passenger_id": "PS-1012",
+      "trip_id": "ET-2006",
+      "seat": "A2",
+      "status": "confirmed",
+      "fare_bdt": 1400,
+      "paid_bdt": 1400,
+      "refundable_until": "2026-12-22 14:00",
+      "refund_percent": 50,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3013",
+      "passenger_id": "PS-1001",
+      "trip_id": "ET-2002",
+      "seat": "C3",
+      "status": "confirmed",
+      "fare_bdt": 700,
+      "paid_bdt": 700,
+      "refundable_until": "2026-12-19 09:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3014",
+      "passenger_id": "PS-1002",
+      "trip_id": "ET-2003",
+      "seat": "D3",
+      "status": "confirmed",
+      "fare_bdt": 650,
+      "paid_bdt": 650,
+      "refundable_until": "2026-12-20 07:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3015",
+      "passenger_id": "PS-1003",
+      "trip_id": "ET-2004",
+      "seat": "B3",
+      "status": "confirmed",
+      "fare_bdt": 750,
+      "paid_bdt": 750,
+      "refundable_until": "2026-12-20 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3016",
+      "passenger_id": "PS-1004",
+      "trip_id": "ET-2005",
+      "seat": "C3",
+      "status": "confirmed",
+      "fare_bdt": 1200,
+      "paid_bdt": 1200,
+      "refundable_until": "2026-12-21 21:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3017",
+      "passenger_id": "PS-1005",
+      "trip_id": "ET-2006",
+      "seat": "B3",
+      "status": "confirmed",
+      "fare_bdt": 1400,
+      "paid_bdt": 1400,
+      "refundable_until": "2026-12-21 20:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    },
+    {
+      "booking_id": "BK-3018",
+      "passenger_id": "PS-1006",
+      "trip_id": "ET-2001",
+      "seat": "D4",
+      "status": "confirmed",
+      "fare_bdt": 800,
+      "paid_bdt": 800,
+      "refundable_until": "2026-12-19 08:00",
+      "refund_percent": 100,
+      "refunded_bdt": 0
+    }
+  ],
+  "counters": {
+    "booking": 3018,
+    "refund": 4000,
+    "change": 5000
+  },
+  "seat_changes": [],
+  "refunds": []
+}

@@ -29,7 +29,8 @@
   - **Shipped:** `domains/utility_bill/` (db, tools, policies, 60 tasks), KYC-gated `record_meter_reading` + `apply_late_fee_waiver`, deterministic DESCO slab/WASA flat billing, and `tests/test_utility_bill.py`.
 - **v29–v31 (`DONE`):** Promoted `rideshare` (fare disputes, promo eligibility, driver cancellation penalties) with disjoint synthetic DBs (`010000006xx` rider phones) and 60 oracle-verified tasks.
   - **Shipped:** `domains/rideshare/` (db, tools, policies, 60 tasks), KYC-gated `file_fare_dispute` + `apply_cancellation_penalty`, deterministic promo eligibility, and `tests/test_rideshare.py`.
-- **v32–v34 (`PLANNED`):** Promote `eticket` (bus/train/launch booking, refund windows, seat changes) with ≥ 60 oracle-verified tasks.
+- **v32–v34 (`DONE`):** Promoted `eticket` (bus/train/launch booking, refund windows, seat changes) with disjoint synthetic DBs (`010000008xx` passenger phones) and 60 oracle-verified tasks.
+  - **Shipped:** `domains/eticket/` (db, tools, policies, 60 tasks), KYC-gated `change_seat` + `request_refund` (refund-window/percent rules, seat release), and `tests/test_eticket.py`.
 - **v35–v40 (`PLANNED`):** Cross-domain multi-step policy traps, failure taxonomy classifier (`wrong_tool`, `wrong_args`, `policy_violation`, `hallucinated_fee`, `language_mismatch`), and automated regression suite.
 
 ---
