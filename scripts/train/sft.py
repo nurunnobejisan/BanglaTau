@@ -200,6 +200,7 @@ def _train(config: dict[str, Any], prepared: dict[str, Any]) -> None:
             sft_cfg_kwargs["max_length"] = max_length
         if "eos_token" in sft_cfg_params:
             sft_cfg_kwargs["eos_token"] = tokenizer.eos_token
+        sft_cfg_kwargs = {k: v for k, v in sft_cfg_kwargs.items() if k in sft_cfg_params}
 
         trainer = SFTTrainer(
             model=model,
