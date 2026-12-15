@@ -18,10 +18,10 @@ lora_dropout: 0.0
 target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 
 learning_rate: 0.00015
-epochs: 2
+epochs: 1
 per_device_batch_size: 2
 gradient_accumulation_steps: 8
-max_length: 4096
+max_length: 1024
 warmup_ratio: 0.05
 
 # Oversample C2 (banglish-user) & C3 (bn-full) 2x relative to C0/C1
