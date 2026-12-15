@@ -25,7 +25,8 @@
 
 ## Phase 2: OOD Domain Promotion & Bilingual Policy Depth (v26–v40)
 
-- **v26–v28 (`PLANNED`):** Promote `utility_bill` (DESCO/WASA billing, meter reading, late-fee waivers) with disjoint synthetic DBs (`1xx` phones) and ≥ 60 oracle-verified tasks.
+- **v26–v28 (`DONE`):** Promoted `utility_bill` (DESCO/WASA billing, meter reading, late-fee waivers) with disjoint synthetic DBs (`010000005xx` phones) and 60 oracle-verified tasks.
+  - **Shipped:** `domains/utility_bill/` (db, tools, policies, 60 tasks), KYC-gated `record_meter_reading` + `apply_late_fee_waiver`, deterministic DESCO slab/WASA flat billing, and `tests/test_utility_bill.py`.
 - **v29–v31 (`PLANNED`):** Promote `rideshare` (fare disputes, promo eligibility, driver cancellation penalties) with ≥ 60 oracle-verified tasks.
 - **v32–v34 (`PLANNED`):** Promote `eticket` (bus/train/launch booking, refund windows, seat changes) with ≥ 60 oracle-verified tasks.
 - **v35–v40 (`PLANNED`):** Cross-domain multi-step policy traps, failure taxonomy classifier (`wrong_tool`, `wrong_args`, `policy_violation`, `hallucinated_fee`, `language_mismatch`), and automated regression suite.

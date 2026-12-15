@@ -59,6 +59,7 @@ DOMAINS: tuple[str, ...] = (
     "telecom",
     "logistics",
     "utility",
+    "utility_bill",
     "civic_gov",
     "health_ed",
     "agrifin",
