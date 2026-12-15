@@ -53,7 +53,8 @@
   - **Shipped:** extended `banglatau/realism/dialects.py` (Rangpuri + expanded lexicon, `DIALECT_PROFILES`, `dialectize_sentence`, `detect_dialect_markers`, `register_fidelity`) and updated `tests/test_dialects.py`.
 - **v63–v69 (`DONE`):** **Bangla Voice / ASR-to-Agent** benchmark — noisy mobile-mic audio transcripts, code-switched speech, and latency/turn-taking metrics.
   - **Shipped:** extended `banglatau/voice/__init__.py` with `normalize_codeswitched_transcript` and `turn_taking_metrics`; added `tests/test_v63_voice_asr.py`. Existing noise/telephony helpers retained.
-- **v70–v75 (`PLANNED`):** **Multimodal Document & Receipt** agent tasks (bKash/Nagad screenshots, utility bills, handwritten prescriptions).
+- **v70–v75 (`DONE`):** **Multimodal Document & Receipt** agent tasks (synthetic mobile-money receipts, utility bills, prescriptions; no real brand names).
+  - **Shipped:** `banglatau/vision/documents.py` (receipt/bill/prescription text renderers, amount extraction, metadata helpers), exports in `banglatau/vision/__init__.py`, and `tests/test_v70_multimodal_docs.py`.
 
 ---
 
