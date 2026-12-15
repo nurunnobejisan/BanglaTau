@@ -1,0 +1,164 @@
+{
+  "meta": {
+    "brand": "BanglaTau EdTech (synthetic)",
+    "today": "2026-12-16"
+  },
+  "students": [
+    {
+      "student_id": "ST-1201",
+      "name": "Student 1",
+      "phone": "01000001201",
+      "nid_last4": "4001",
+      "dob": "2001-02-05",
+      "gpa": 3.15,
+      "family_income_bdt": 18000,
+      "district": "Cumilla",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1202",
+      "name": "Student 2",
+      "phone": "01000001202",
+      "nid_last4": "4002",
+      "dob": "2002-03-05",
+      "gpa": 3.5,
+      "family_income_bdt": 21000,
+      "district": "Khulna",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1203",
+      "name": "Student 3",
+      "phone": "01000001203",
+      "nid_last4": "4003",
+      "dob": "2003-04-05",
+      "gpa": 3.85,
+      "family_income_bdt": 24000,
+      "district": "Rangpur",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1204",
+      "name": "Student 4",
+      "phone": "01000001204",
+      "nid_last4": "4004",
+      "dob": "2004-05-05",
+      "gpa": 4.2,
+      "family_income_bdt": 27000,
+      "district": "Dhaka",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1205",
+      "name": "Student 5",
+      "phone": "01000001205",
+      "nid_last4": "4005",
+      "dob": "2005-06-05",
+      "gpa": 2.8,
+      "family_income_bdt": 30000,
+      "district": "Cumilla",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1206",
+      "name": "Student 6",
+      "phone": "01000001206",
+      "nid_last4": "4006",
+      "dob": "2000-01-05",
+      "gpa": 3.15,
+      "family_income_bdt": 33000,
+      "district": "Khulna",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1207",
+      "name": "Student 7",
+      "phone": "01000001207",
+      "nid_last4": "4007",
+      "dob": "2001-02-05",
+      "gpa": 3.5,
+      "family_income_bdt": 36000,
+      "district": "Rangpur",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1208",
+      "name": "Student 8",
+      "phone": "01000001208",
+      "nid_last4": "4008",
+      "dob": "2002-03-05",
+      "gpa": 3.85,
+      "family_income_bdt": 39000,
+      "district": "Dhaka",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1209",
+      "name": "Student 9",
+      "phone": "01000001209",
+      "nid_last4": "4009",
+      "dob": "2003-04-05",
+      "gpa": 4.2,
+      "family_income_bdt": 42000,
+      "district": "Cumilla",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1210",
+      "name": "Student 10",
+      "phone": "01000001210",
+      "nid_last4": "4010",
+      "dob": "2004-05-05",
+      "gpa": 2.8,
+      "family_income_bdt": 45000,
+      "district": "Khulna",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1211",
+      "name": "Student 11",
+      "phone": "01000001211",
+      "nid_last4": "4011",
+      "dob": "2005-06-05",
+      "gpa": 3.15,
+      "family_income_bdt": 48000,
+      "district": "Rangpur",
+      "status": "active"
+    },
+    {
+      "student_id": "ST-1212",
+      "name": "Student 12",
+      "phone": "01000001212",
+      "nid_last4": "4012",
+      "dob": "2000-01-05",
+      "gpa": 3.5,
+      "family_income_bdt": 51000,
+      "district": "Dhaka",
+      "status": "active"
+    }
+  ],
+  "scholarships": [
+    {
+      "scholarship_id": "SCH-1",
+      "name": "Merit Scholarship",
+      "min_gpa": 3.5,
+      "max_income_bdt": 60000,
+      "slots": 50,
+      "status": "open"
+    },
+    {
+      "scholarship_id": "SCH-2",
+      "name": "Need-Based Scholarship",
+      "min_gpa": 2.8,
+      "max_income_bdt": 35000,
+      "slots": 100,
+      "status": "open"
+    }
+  ],
+  "applications": [],
+  "admissions": [],
+  "counters": {
+    "app": 8000,
+    "adm": 9000
+  }
+}

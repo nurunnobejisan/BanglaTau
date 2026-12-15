@@ -42,7 +42,8 @@
   - **Shipped:** `domains/telemed/` (db, tools, policies, 60 tasks), KYC-gated scheduling/refill/triage, masked-PII reads, emergency escalation actions, and `tests/test_telemed.py`.
 - **v46–v50 (`DONE`):** **Agri-FinTech (`agrifin`)** — crop loan eligibility, seasonal subsidy disbursement, weather-index insurance claims.
   - **Shipped:** `domains/weather_index_insurance/` (new domain, disjoint `010000010xx` phones) with KYC-gated `file_weather_claim` (trigger-index approval/rejection), 60 oracle-verified tasks, and `tests/test_v46_weather_index_insurance.py`. Existing `agrifin` root/eval kept intact (loan eligibility, moratorium, subsidy already present).
-- **v51–v55 (`PLANNED`):** **GovTech & EdTech (`gov_services`, `edtech`)** — NID/passport appointment workflows, scholarship eligibility, university admission support.
+- **v51–v55 (`DONE`):** **GovTech & EdTech (`gov_services`, `edtech`)** — NID/passport appointment workflows, scholarship eligibility, university admission support.
+  - **Shipped:** `domains/gov_services/` (NID/passport appointment scheduling, application status, 60 oracle-verified tasks) and `domains/edtech/` (scholarship eligibility/apply, university admission, 60 oracle-verified tasks), KYC-gated mutations, tests `tests/test_v51_gov_edtech.py`.
 
 ---
 

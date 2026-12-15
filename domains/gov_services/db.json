@@ -1,0 +1,173 @@
+{
+  "meta": {
+    "brand": "BanglaTau Gov Services (synthetic)",
+    "today": "2026-12-16"
+  },
+  "citizens": [
+    {
+      "citizen_id": "CT-1101",
+      "name": "Citizen 1",
+      "phone": "01000001101",
+      "nid_last4": "3001",
+      "dob": "1981-02-10",
+      "district": "Chattogram",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1102",
+      "name": "Citizen 2",
+      "phone": "01000001102",
+      "nid_last4": "3002",
+      "dob": "1982-03-10",
+      "district": "Sylhet",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1103",
+      "name": "Citizen 3",
+      "phone": "01000001103",
+      "nid_last4": "3003",
+      "dob": "1983-04-10",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1104",
+      "name": "Citizen 4",
+      "phone": "01000001104",
+      "nid_last4": "3004",
+      "dob": "1984-05-10",
+      "district": "Dhaka",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1105",
+      "name": "Citizen 5",
+      "phone": "01000001105",
+      "nid_last4": "3005",
+      "dob": "1985-06-10",
+      "district": "Chattogram",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1106",
+      "name": "Citizen 6",
+      "phone": "01000001106",
+      "nid_last4": "3006",
+      "dob": "1986-01-10",
+      "district": "Sylhet",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1107",
+      "name": "Citizen 7",
+      "phone": "01000001107",
+      "nid_last4": "3007",
+      "dob": "1987-02-10",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1108",
+      "name": "Citizen 8",
+      "phone": "01000001108",
+      "nid_last4": "3008",
+      "dob": "1980-03-10",
+      "district": "Dhaka",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1109",
+      "name": "Citizen 9",
+      "phone": "01000001109",
+      "nid_last4": "3009",
+      "dob": "1981-04-10",
+      "district": "Chattogram",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1110",
+      "name": "Citizen 10",
+      "phone": "01000001110",
+      "nid_last4": "3010",
+      "dob": "1982-05-10",
+      "district": "Sylhet",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1111",
+      "name": "Citizen 11",
+      "phone": "01000001111",
+      "nid_last4": "3011",
+      "dob": "1983-06-10",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "citizen_id": "CT-1112",
+      "name": "Citizen 12",
+      "phone": "01000001112",
+      "nid_last4": "3012",
+      "dob": "1984-01-10",
+      "district": "Dhaka",
+      "status": "active"
+    }
+  ],
+  "appointments": [
+    {
+      "appt_id": "GA-5001",
+      "citizen_id": "CT-1101",
+      "service": "nid",
+      "slot": "2026-12-15 10:00",
+      "status": "completed",
+      "center": "Dhaka"
+    },
+    {
+      "appt_id": "GA-5002",
+      "citizen_id": "CT-1102",
+      "service": "passport",
+      "slot": "2026-12-15 11:00",
+      "status": "completed",
+      "center": "Dhaka"
+    }
+  ],
+  "applications": [
+    {
+      "app_id": "APP-9001",
+      "citizen_id": "CT-1101",
+      "service": "nid",
+      "status": "pending",
+      "notes": "biometrics scheduled"
+    },
+    {
+      "app_id": "APP-9002",
+      "citizen_id": "CT-1102",
+      "service": "passport",
+      "status": "approved",
+      "notes": "ready for pickup"
+    },
+    {
+      "app_id": "APP-9003",
+      "citizen_id": "CT-1103",
+      "service": "nid",
+      "status": "rejected",
+      "notes": "document mismatch"
+    }
+  ],
+  "available_slots": {
+    "nid": [
+      "2026-12-18 09:00",
+      "2026-12-18 10:00",
+      "2026-12-19 09:00"
+    ],
+    "passport": [
+      "2026-12-18 11:00",
+      "2026-12-19 11:00",
+      "2026-12-20 10:00"
+    ]
+  },
+  "counters": {
+    "appt": 5002,
+    "app": 9003
+  }
+}
