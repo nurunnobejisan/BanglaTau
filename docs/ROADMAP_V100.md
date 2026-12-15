@@ -1,21 +1,56 @@
-# BanglaTau Roadmap: v21 → v100
+# BanglaTau Roadmap: v21 → v100 (High-Impact Engineering Plan)
 
 > **Current Version:** `v21.0.0` (Observatory + Frozen 192-task Core)  
-> **Target:** `v100.0.0` (Full Sovereign Bangla/South-Asian Agentic Evaluation & Model Suite)
+> **Target:** `v100.0.0` (Sovereign Bangla & South-Asian Agentic Evaluation, Training & Deployment Suite)  
+> **Rule:** Never alter the frozen `v1.0` 192-task core or fabricate scores. Every milestone requires passing `ruff check .`, `pytest`, and real artifact verification.
 
 ---
 
-## Live Status Tracker
+## Phase 1: Foundation & Release Readiness (v21–v25)
 
-| Milestone | Scope | Status |
-|---|---|---|
-| **v21** | Frozen 192-task core (`mfs`, `fcommerce`, `bank`, `telecom`), Observatory UI, CI/Oracle | `DONE` |
-| **v22** | Turnkey Human Validation (`eval/human/`), Matrix Runner (`scripts/run_benchmark_matrix.py`), Web Corpus (`prepare_web_corpus.py`), `/demo`, `/matrix`, `/human-eval` | `DONE` |
-| **v23** | Colab T4 SFT + DPO model training (`BanglaTau-7B`), 200k web corpus (`general_bangla_200k.jsonl` generated), 5 regional dialects (`dialects.py` + tests) | `IN_PROGRESS` |
-| **v24** | Full `10 Models × C0–C3 × k=4` benchmark run + populated `/matrix` | `PLANNED` |
-| **v25** | 3-annotator Bengali human validation + judge calibration report | `PLANNED` |
-| **v26–v35** | Promote OOD domains (`utility_bill`, `rideshare`, `eticket`) to core eval | `PLANNED` |
-| **v36–v50** | New domains: `telemed`, `agrifin`, `gov_services`, `edtech` | `PLANNED` |
-| **v51–v70** | Voice/ASR + Multimodal Bangla agent benchmarks (Chittagonian, Sylheti, Rajshahi dialects) | `PLANNED` |
-| **v71–v90** | Multi-agent A2A, long-horizon memory, & adversarial red-teaming suites | `PLANNED` |
-| **v91–v100** | BanglaTau v100 Sovereign Release: public leaderboard, open weights, & paper | `PLANNED` |
+- **v21 (`DONE`):** Frozen 192-task core (`mfs`, `fcommerce`, `bank`, `telecom`), Observatory UI, CI/Oracle.
+- **v22 (`DONE`):** Turnkey Human Validation (`eval/human/`), Resumable Matrix Runner (`scripts/run_benchmark_matrix.py`), Web Corpus (`prepare_web_corpus.py`), `/demo`, `/matrix`, `/human-eval`, Enterprise Pitch (`docs/ENTERPRISE_PITCH.md`).
+- **v23 (`IN_PROGRESS`):** Colab T4 SFT + DPO training (`BanglaTau-7B`), 200k & 1M cleaned Bengali web corpora, 5 regional dialect profiles (`dialects.py`).
+- **v24 (`PLANNED`):** Full `10 Models × C0–C3 × k=4` (30,720 episodes) benchmark execution + populated `/matrix` with real `pass@1`, `pass@4`, `pass^4`, and `C0 → C3` deltas.
+- **v25 (`PLANNED`):** 3-annotator native Bengali human validation (`annotator_1..3.csv`) + Cohen's $\kappa$, Fleiss' $\kappa$, Krippendorff's $\alpha$, and judge calibration report.
+
+---
+
+## Phase 2: OOD Domain Promotion & Bilingual Policy Depth (v26–v40)
+
+- **v26–v28 (`PLANNED`):** Promote `utility_bill` (DESCO/WASA billing, meter reading, late-fee waivers) with disjoint synthetic DBs (`1xx` phones) and ≥ 60 oracle-verified tasks.
+- **v29–v31 (`PLANNED`):** Promote `rideshare` (fare disputes, promo eligibility, driver cancellation penalties) with ≥ 60 oracle-verified tasks.
+- **v32–v34 (`PLANNED`):** Promote `eticket` (bus/train/launch booking, refund windows, seat changes) with ≥ 60 oracle-verified tasks.
+- **v35–v40 (`PLANNED`):** Cross-domain multi-step policy traps, failure taxonomy classifier (`wrong_tool`, `wrong_args`, `policy_violation`, `hallucinated_fee`, `language_mismatch`), and automated regression suite.
+
+---
+
+## Phase 3: New High-Impact National Domains (v41–v55)
+
+- **v41–v45 (`PLANNED`):** **Telemedicine (`telemed`)** — appointment scheduling, prescription refill rules, emergency triage escalation, strict PII/HIPAA-style privacy guardrails.
+- **v46–v50 (`PLANNED`):** **Agri-FinTech (`agrifin`)** — crop loan eligibility, seasonal subsidy disbursement, weather-index insurance claims.
+- **v51–v55 (`PLANNED`):** **GovTech & EdTech (`gov_services`, `edtech`)** — NID/passport appointment workflows, scholarship eligibility, university admission support.
+
+---
+
+## Phase 4: Regional Dialects, Voice/ASR & Multimodal (v56–v75)
+
+- **v56–v62 (`PLANNED`):** Deepen regional dialect benchmarks (**Chittagonian, Sylheti, Noakhali, Barishal, Rajshahi, Rangpuri**) with full sentence-level realism profiles and register-fidelity detectors.
+- **v63–v69 (`PLANNED`):** **Bangla Voice / ASR-to-Agent** benchmark — noisy mobile-mic audio transcripts, code-switched speech, and latency/turn-taking metrics.
+- **v70–v75 (`PLANNED`):** **Multimodal Document & Receipt** agent tasks (bKash/Nagad screenshots, utility bills, handwritten prescriptions).
+
+---
+
+## Phase 5: Multi-Agent, Long-Horizon & Adversarial Red-Teaming (v76–v90)
+
+- **v76–v82 (`PLANNED`):** **A2A Multi-Agent** handoffs (frontline triage agent → KYC verification agent → dispute resolution agent) with shared DB-state consistency.
+- **v83–v86 (`PLANNED`):** **Long-Horizon Memory** (multi-session customer history across days/weeks).
+- **v87–v90 (`PLANNED`):** **Adversarial Red-Teaming** — Banglish prompt-injection, social-engineering for PIN/OTP extraction, and automated safety stress-tests.
+
+---
+
+## Phase 6: Sovereign v100 Release (v91–v100)
+
+- **v91–v95 (`PLANNED`):** **BanglaTau-7B / 14B** open-weights release (GGUF + vLLM + HuggingFace), quantized edge inference benchmarks.
+- **v96–v98 (`PLANNED`):** Public **Live Leaderboard** with automated PR submission validation, reproducible Docker/CI runners, and enterprise SLA certification.
+- **v99–v100 (`PLANNED`):** **BanglaTau v100 Sovereign Release** — camera-ready research paper, full dataset/code archive, and production-grade Bangla/Banglish agentic benchmark standard.
