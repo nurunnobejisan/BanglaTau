@@ -2,7 +2,7 @@
 
 Checks:
 1. `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, and `hf/README.md` declare `21.0.0`.
-2. `README.md` and `README.bn.md` reflect the live root-domain (`504`), KB-circular (`292`),
+2. `README.md` and `README.bn.md` reflect the live root-domain (`564`), KB-circular (`292`),
    canonical (`2,871`), and frozen-manifest (`28`) counts.
 3. `docs/conditions.md` documents every condition `C0` through `C24`.
 4. All 28 frozen manifests (`v1.0` through `v21.0-agrifin`) exist, pass `verify_taskset`,
