@@ -181,6 +181,7 @@ def _train(config: dict[str, Any], prepared: dict[str, Any]) -> None:
                 dataset_text_field="text",
                 max_length=max_length,
                 packing=False,
+                eos_token=tokenizer.eos_token,
                 per_device_train_batch_size=int(config.get("per_device_batch_size", 2)),
                 gradient_accumulation_steps=int(config.get("gradient_accumulation_steps", 8)),
                 warmup_ratio=float(config.get("warmup_ratio", 0.05)),
