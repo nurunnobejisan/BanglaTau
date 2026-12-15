@@ -38,7 +38,8 @@
 
 ## Phase 3: New High-Impact National Domains (v41–v55)
 
-- **v41–v45 (`PLANNED`):** **Telemedicine (`telemed`)** — appointment scheduling, prescription refill rules, emergency triage escalation, strict PII/HIPAA-style privacy guardrails.
+- **v41–v45 (`DONE`):** **Telemedicine (`telemed`)** — appointment scheduling, prescription refill rules, emergency triage escalation, strict PII/HIPAA-style privacy guardrails.
+  - **Shipped:** `domains/telemed/` (db, tools, policies, 60 tasks), KYC-gated scheduling/refill/triage, masked-PII reads, emergency escalation actions, and `tests/test_telemed.py`.
 - **v46–v50 (`PLANNED`):** **Agri-FinTech (`agrifin`)** — crop loan eligibility, seasonal subsidy disbursement, weather-index insurance claims.
 - **v51–v55 (`PLANNED`):** **GovTech & EdTech (`gov_services`, `edtech`)** — NID/passport appointment workflows, scholarship eligibility, university admission support.
 

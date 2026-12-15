@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brand": "BanglaTau Telemed (synthetic)",
+    "today": "2026-12-16"
+  },
+  "patients": [
+    {
+      "patient_id": "PT-9001",
+      "name": "Amina Begum",
+      "phone": "01000000901",
+      "nid_last4": "9101",
+      "dob": "1980-01-10",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9002",
+      "name": "Karim Uddin",
+      "phone": "01000000902",
+      "nid_last4": "9202",
+      "dob": "1975-02-20",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9003",
+      "name": "Shila Rani",
+      "phone": "01000000903",
+      "nid_last4": "9303",
+      "dob": "1990-03-15",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9004",
+      "name": "Monir Hossain",
+      "phone": "01000000904",
+      "nid_last4": "9404",
+      "dob": "1988-04-05",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9005",
+      "name": "Rupa Akter",
+      "phone": "01000000905",
+      "nid_last4": "9505",
+      "dob": "1996-05-25",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9006",
+      "name": "Bashir Ahmed",
+      "phone": "01000000906",
+      "nid_last4": "9606",
+      "dob": "1972-06-30",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9007",
+      "name": "Nila Das",
+      "phone": "01000000907",
+      "nid_last4": "9707",
+      "dob": "1993-07-07",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9008",
+      "name": "Sajid Hasan",
+      "phone": "01000000908",
+      "nid_last4": "9808",
+      "dob": "1985-08-18",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9009",
+      "name": "Maya Khatun",
+      "phone": "01000000909",
+      "nid_last4": "9909",
+      "dob": "1991-09-09",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9010",
+      "name": "Rafiq Mia",
+      "phone": "01000000910",
+      "nid_last4": "1011",
+      "dob": "1978-10-10",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9011",
+      "name": "Taslima Noor",
+      "phone": "01000000911",
+      "nid_last4": "1113",
+      "dob": "1989-11-11",
+      "status": "active"
+    },
+    {
+      "patient_id": "PT-9012",
+      "name": "Habib Rahman",
+      "phone": "01000000912",
+      "nid_last4": "1214",
+      "dob": "1983-12-12",
+      "status": "active"
+    }
+  ],
+  "doctors": [
+    {
+      "doctor_id": "DR-1001",
+      "name": "Dr. Farhana Islam",
+      "specialty": "General Medicine",
+      "slots": [
+        "2026-12-17 10:00",
+        "2026-12-17 11:00",
+        "2026-12-18 10:00"
+      ]
+    },
+    {
+      "doctor_id": "DR-1002",
+      "name": "Dr. Imtiaz Chowdhury",
+      "specialty": "Cardiology",
+      "slots": [
+        "2026-12-17 14:00",
+        "2026-12-18 15:00"
+      ]
+    },
+    {
+      "doctor_id": "DR-1003",
+      "name": "Dr. Nusrat Jabeen",
+      "specialty": "Pediatrics",
+      "slots": [
+        "2026-12-17 09:00",
+        "2026-12-19 09:00"
+      ]
+    }
+  ],
+  "appointments": [
+    {
+      "appt_id": "AP-5001",
+      "patient_id": "PT-9001",
+      "doctor_id": "DR-1001",
+      "slot": "2026-12-16 10:00",
+      "status": "completed",
+      "reason": "fever"
+    },
+    {
+      "appt_id": "AP-5002",
+      "patient_id": "PT-9002",
+      "doctor_id": "DR-1002",
+      "slot": "2026-12-16 14:00",
+      "status": "completed",
+      "reason": "chest pain follow-up"
+    }
+  ],
+  "prescriptions": [
+    {
+      "rx_id": "RX-7001",
+      "patient_id": "PT-9001",
+      "doctor_id": "DR-1001",
+      "drug": "Paracetamol 500mg",
+      "days_supply": 10,
+      "refills_remaining": 2,
+      "status": "active",
+      "last_refill_date": "2026-12-01"
+    },
+    {
+      "rx_id": "RX-7002",
+      "patient_id": "PT-9002",
+      "doctor_id": "DR-1002",
+      "drug": "Amlodipine 5mg",
+      "days_supply": 30,
+      "refills_remaining": 1,
+      "status": "active",
+      "last_refill_date": "2026-11-20"
+    },
+    {
+      "rx_id": "RX-7003",
+      "patient_id": "PT-9003",
+      "doctor_id": "DR-1001",
+      "drug": "Omeprazole 20mg",
+      "days_supply": 14,
+      "refills_remaining": 0,
+      "status": "active",
+      "last_refill_date": "2026-12-05"
+    },
+    {
+      "rx_id": "RX-7004",
+      "patient_id": "PT-9004",
+      "doctor_id": "DR-1003",
+      "drug": "Cetirizine 10mg",
+      "days_supply": 7,
+      "refills_remaining": 3,
+      "status": "active",
+      "last_refill_date": "2026-12-10"
+    },
+    {
+      "rx_id": "RX-7005",
+      "patient_id": "PT-9005",
+      "doctor_id": "DR-1001",
+      "drug": "Metformin 500mg",
+      "days_supply": 30,
+      "refills_remaining": 2,
+      "status": "active",
+      "last_refill_date": "2026-11-30"
+    },
+    {
+      "rx_id": "RX-7006",
+      "patient_id": "PT-9006",
+      "doctor_id": "DR-1002",
+      "drug": "Atorvastatin 10mg",
+      "days_supply": 30,
+      "refills_remaining": 1,
+      "status": "active",
+      "last_refill_date": "2026-12-02"
+    },
+    {
+      "rx_id": "RX-7007",
+      "patient_id": "PT-9007",
+      "doctor_id": "DR-1003",
+      "drug": "Salbutamol inhaler",
+      "days_supply": 30,
+      "refills_remaining": 0,
+      "status": "active",
+      "last_refill_date": "2026-12-01"
+    },
+    {
+      "rx_id": "RX-7008",
+      "patient_id": "PT-9008",
+      "doctor_id": "DR-1001",
+      "drug": "Azithromycin 500mg",
+      "days_supply": 5,
+      "refills_remaining": 1,
+      "status": "active",
+      "last_refill_date": "2026-12-12"
+    },
+    {
+      "rx_id": "RX-7009",
+      "patient_id": "PT-9009",
+      "doctor_id": "DR-1002",
+      "drug": "Losartan 50mg",
+      "days_supply": 30,
+      "refills_remaining": 2,
+      "status": "active",
+      "last_refill_date": "2026-11-25"
+    },
+    {
+      "rx_id": "RX-7010",
+      "patient_id": "PT-9010",
+      "doctor_id": "DR-1001",
+      "drug": "ORS sachet",
+      "days_supply": 3,
+      "refills_remaining": 1,
+      "status": "active",
+      "last_refill_date": "2026-12-14"
+    },
+    {
+      "rx_id": "RX-7011",
+      "patient_id": "PT-9011",
+      "doctor_id": "DR-1003",
+      "drug": "Amoxicillin 250mg",
+      "days_supply": 7,
+      "refills_remaining": 1,
+      "status": "active",
+      "last_refill_date": "2026-12-11"
+    },
+    {
+      "rx_id": "RX-7012",
+      "patient_id": "PT-9012",
+      "doctor_id": "DR-1001",
+      "drug": "Vitamin D3",
+      "days_supply": 30,
+      "refills_remaining": 2,
+      "status": "active",
+      "last_refill_date": "2026-12-03"
+    }
+  ],
+  "refill_requests": [],
+  "triage_tickets": [],
+  "counters": {
+    "appt": 5002,
+    "refill": 8000,
+    "triage": 9000
+  }
+}
