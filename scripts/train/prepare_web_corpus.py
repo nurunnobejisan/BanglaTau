@@ -23,6 +23,29 @@ from pathlib import Path
 BENGALI_CHAR_RE = re.compile(r"[\u0980-\u09FF]")
 WHITESPACE_RE = re.compile(r"\s+")
 
+# Named corpus sizes used by the Colab T4 SFT/DPO configs in
+# ``train/configs/t4_unsloth_sft_*.yaml``. Keeping the sizes here means the
+# configs and the data builder cannot drift apart.
+CORPUS_PRESETS: dict[str, int] = {
+    "dev": 50_000,
+    "200k": 200_000,
+    "1m": 1_000_000,
+}
+
+DATA_DIR = Path("train/data")
+
+
+def resolve_preset(preset: str) -> tuple[int, Path]:
+    """Map a preset name to ``(max_samples, default_output_path)``."""
+    try:
+        max_samples = CORPUS_PRESETS[preset]
+    except KeyError:
+        raise ValueError(
+            f"Unknown preset {preset!r}. Choose from: {sorted(CORPUS_PRESETS)}"
+        ) from None
+    filename = "general_bangla.jsonl" if preset == "dev" else f"general_bangla_{preset}.jsonl"
+    return max_samples, DATA_DIR / filename
+
 
 def load_test_ngrams(domains_dir: Path, n: int = 8) -> set[tuple[str, ...]]:
     """Extract word n-grams from frozen test tasks to prevent benchmark leakage."""
@@ -102,7 +125,7 @@ def format_record(text: str, source: str, fmt: str) -> dict[str, object]:
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Prepare clean, decontaminated Bengali web corpus."
     )
@@ -112,22 +135,39 @@ def main() -> None:
         default=["fineweb2", "wikipedia"],
         choices=["fineweb2", "wikipedia"],
     )
-    parser.add_argument("--max-samples", type=int, default=50000)
+    parser.add_argument("--max-samples", type=int, default=None)
+    parser.add_argument(
+        "--preset",
+        choices=sorted(CORPUS_PRESETS),
+        default=None,
+        help="Named corpus size; sets --max-samples and the default --out path.",
+    )
     parser.add_argument("--format", choices=["sft", "raw"], default="sft")
-    parser.add_argument("--out", type=Path, default=Path("train/data/general_bangla.jsonl"))
+    parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--domains-dir", type=Path, default=Path("domains"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    max_samples = CORPUS_PRESETS["dev"] if args.max_samples is None else args.max_samples
+    out = args.out
+    if args.preset is not None:
+        preset_samples, preset_out = resolve_preset(args.preset)
+        if args.max_samples is None:
+            max_samples = preset_samples
+        if out is None:
+            out = preset_out
+    if out is None:
+        out = DATA_DIR / "general_bangla.jsonl"
 
     test_ngrams = load_test_ngrams(args.domains_dir)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
     seen_hashes: set[str] = set()
     kept = 0
     dropped_contam = 0
 
-    with args.out.open("w", encoding="utf-8") as f:
+    with out.open("w", encoding="utf-8") as f:
         for item in stream_sources(args.sources):
-            if kept >= args.max_samples:
+            if kept >= max_samples:
                 break
             cleaned = clean_bengali_text(item["text"])
             if cleaned is None:
@@ -143,7 +183,7 @@ def main() -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             kept += 1
 
-    print(f"Wrote {kept} clean samples to {args.out} (dropped {dropped_contam} contaminated).")
+    print(f"Wrote {kept} clean samples to {out} (dropped {dropped_contam} contaminated).")
 
 
 if __name__ == "__main__":

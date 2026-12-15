@@ -1,0 +1,40 @@
+# Free Google Colab (16GB T4) Stage-1 SFT config for the 200k general-Bangla mix.
+# Pair with `python scripts/train/prepare_web_corpus.py --preset 200k`.
+# For Kaggle 2x T4 (32GB) you can switch base_model to Qwen/Qwen2.5-14B-Instruct.
+base_model: Qwen/Qwen2.5-7B-Instruct
+served_name: banglatau-t4-sft-200k
+output_dir: train/models/t4_sft_200k
+sft_dir: train/sft_think
+seed: 20261129
+
+use_unsloth: true
+load_in_4bit: true
+bf16: false
+
+# QLoRA
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+learning_rate: 0.00015
+epochs: 1
+per_device_batch_size: 2
+gradient_accumulation_steps: 16
+max_length: 2048
+warmup_ratio: 0.03
+save_steps: 250
+
+oversample_c2_c3: 2
+cmi_curriculum: true
+paired_conditions: false
+max_samples: 200000
+
+mix:
+  banglatau_weight: 0.65
+  general_bangla_weight: 0.30
+  general_bangla_path: train/data/general_bangla_200k.jsonl
+  general_bangla_license: "FineWeb-2 ben_Beng + Wikimedia bn"
+  general_tools_weight: 0.05
+  general_tools_path: train/data/general_tools.jsonl
+  general_tools_license: "not included — supply a licensed local JSONL"

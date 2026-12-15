@@ -11,8 +11,15 @@
 - **v21 (`DONE`):** Frozen 192-task core (`mfs`, `fcommerce`, `bank`, `telecom`), Observatory UI, CI/Oracle.
 - **v22 (`DONE`):** Turnkey Human Validation (`eval/human/`), Resumable Matrix Runner (`scripts/run_benchmark_matrix.py`), Web Corpus (`prepare_web_corpus.py`), `/demo`, `/matrix`, `/human-eval`, Enterprise Pitch (`docs/ENTERPRISE_PITCH.md`).
 - **v23 (`IN_PROGRESS`):** Colab T4 SFT + DPO training (`BanglaTau-7B`), 200k & 1M cleaned Bengali web corpora, 5 regional dialect profiles (`dialects.py`).
+  - **Shipped:** five regional Banglish profiles (`apply_dialect`/`DIALECT_LEXICON` + tests), `prepare_web_corpus.py --preset dev|200k|1m`, `t4_unsloth_sft_200k.yaml`, `t4_unsloth_dpo_200k.yaml`, `notebooks/train_banglatau_7b_t4_sft_dpo.ipynb`, and `docs/dialects.md`.
+  - **Remaining:** an actual Colab T4 SFT→DPO run. This checkout contains no adapters, GGUFs, or model scores, so none are claimed.
 - **v24 (`PLANNED`):** Full `10 Models × C0–C3 × k=4` (30,720 episodes) benchmark execution + populated `/matrix` with real `pass@1`, `pass@4`, `pass^4`, and `C0 → C3` deltas.
 - **v25 (`PLANNED`):** 3-annotator native Bengali human validation (`annotator_1..3.csv`) + Cohen's $\kappa$, Fleiss' $\kappa$, Krippendorff's $\alpha$, and judge calibration report.
+
+> **Evidence gate (v24–v25).** These milestones need real model runs and real
+> native-speaker annotations. They stay `PLANNED` until those artifacts exist;
+> placeholder scores or ratings are never written to `results/`, the
+> leaderboard, or this roadmap.
 
 ---
 

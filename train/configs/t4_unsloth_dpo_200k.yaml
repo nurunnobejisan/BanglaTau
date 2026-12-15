@@ -1,0 +1,22 @@
+# Stage-2 DPO for the 200k SFT run on a free Colab T4 (implicit PEFT reference).
+# Chains from `t4_unsloth_sft_200k.yaml` so the preference stage sees the same adapter.
+base_model: Qwen/Qwen2.5-7B-Instruct
+served_name: banglatau-t4-dpo-200k
+sft_adapter_dir: train/models/t4_sft_200k
+output_dir: train/models/t4_dpo_200k
+pairs_path: train/dpo_think/pairs.jsonl
+seed: 20261129
+
+use_unsloth: true
+load_in_4bit: true
+oversample_c2_c3: 2
+
+beta: 0.1
+learning_rate: 0.00002
+epochs: 1
+per_device_batch_size: 1
+gradient_accumulation_steps: 8
+max_length: 4096
+max_prompt_length: 2048
+optim: adamw_8bit
+lr_scheduler_type: cosine
