@@ -172,31 +172,40 @@ def _train(config: dict[str, Any], prepared: dict[str, Any]) -> None:
             for row in rows
         ]
         dataset = Dataset.from_dict({"text": texts})
+        import inspect
+
+        sft_cfg_params = inspect.signature(SFTConfig.__init__).parameters
+        sft_cfg_kwargs: dict[str, Any] = {
+            "output_dir": output_dir,
+            "dataset_text_field": "text",
+            "packing": False,
+            "per_device_train_batch_size": int(config.get("per_device_batch_size", 2)),
+            "gradient_accumulation_steps": int(config.get("gradient_accumulation_steps", 8)),
+            "warmup_ratio": float(config.get("warmup_ratio", 0.05)),
+            "num_train_epochs": float(config.get("epochs", 2)),
+            "learning_rate": float(config.get("learning_rate", 1.5e-4)),
+            "fp16": not is_bfloat16_supported(),
+            "bf16": is_bfloat16_supported(),
+            "logging_steps": 10,
+            "save_strategy": "epoch",
+            "optim": "adamw_8bit",
+            "weight_decay": 0.01,
+            "lr_scheduler_type": "cosine",
+            "seed": int(config.get("seed", 20261129)),
+            "report_to": [],
+        }
+        if "max_seq_length" in sft_cfg_params:
+            sft_cfg_kwargs["max_seq_length"] = max_length
+        elif "max_length" in sft_cfg_params:
+            sft_cfg_kwargs["max_length"] = max_length
+        if "eos_token" in sft_cfg_params:
+            sft_cfg_kwargs["eos_token"] = tokenizer.eos_token
+
         trainer = SFTTrainer(
             model=model,
             processing_class=tokenizer,
             train_dataset=dataset,
-            args=SFTConfig(
-                output_dir=output_dir,
-                dataset_text_field="text",
-                max_length=max_length,
-                packing=False,
-                eos_token=tokenizer.eos_token,
-                per_device_train_batch_size=int(config.get("per_device_batch_size", 2)),
-                gradient_accumulation_steps=int(config.get("gradient_accumulation_steps", 8)),
-                warmup_ratio=float(config.get("warmup_ratio", 0.05)),
-                num_train_epochs=float(config.get("epochs", 2)),
-                learning_rate=float(config.get("learning_rate", 1.5e-4)),
-                fp16=not is_bfloat16_supported(),
-                bf16=is_bfloat16_supported(),
-                logging_steps=10,
-                save_strategy="epoch",
-                optim="adamw_8bit",
-                weight_decay=0.01,
-                lr_scheduler_type="cosine",
-                seed=int(config.get("seed", 20261129)),
-                report_to=[],
-            ),
+            args=SFTConfig(**sft_cfg_kwargs),
         )
         trainer = train_on_responses_only(
             trainer,
