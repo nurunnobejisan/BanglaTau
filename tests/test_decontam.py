@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_TRAIN = ROOT / "scripts" / "train"
 for path in (ROOT, SCRIPTS_TRAIN):
@@ -159,3 +161,34 @@ def test_committed_report_matches_current_run() -> None:
     text = (ROOT / "train" / "DECONTAM_REPORT.md").read_text(encoding="utf-8")
     assert f"| `entity_hits` | {report.counts['entity_hits']} |" in text
     assert f"| `train_files_scanned` | {report.counts['train_files_scanned']} |" in text
+
+
+def test_generated_corpora_are_skipped_and_counted(tmp_path: Path) -> None:
+    """train/data holds multi-GB generated corpora; scanning them must be skipped."""
+    train, test = _roots(tmp_path)
+    (train / "data").mkdir()
+    (train / "data" / "general_bangla_1m.jsonl").write_text(
+        json.dumps({"text": INSTRUCTION}) + "\n", encoding="utf-8"
+    )
+
+    files, skipped_generated, skipped_large = dc.scan_train_files(train)
+
+    assert skipped_generated == 1
+    assert skipped_large == 0
+    assert all("data" not in p.relative_to(train).parts for p in files)
+    report = _check(train, test)
+    assert report.counts["train_files_skipped_generated"] == 1
+
+
+def test_oversized_files_are_skipped_and_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    train, test = _roots(tmp_path)
+    (train / "notes.md").write_text("x" * 2048, encoding="utf-8")
+    monkeypatch.setattr(dc, "MAX_SCANNED_FILE_BYTES", 512)
+
+    files, _, skipped_large = dc.scan_train_files(train)
+
+    assert skipped_large == 1
+    assert (train / "notes.md") not in files
+    assert _check(train, test).counts["train_files_skipped_large"] == 1

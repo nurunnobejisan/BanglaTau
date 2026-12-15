@@ -22,7 +22,9 @@ Status: **PASS**
 | `test_personas` | 325 |
 | `test_final_db_hashes` | 297 |
 | `test_reference_texts` | 1185 |
-| `train_files_scanned` | 64 |
+| `train_files_scanned` | 67 |
+| `train_files_skipped_generated` | 2 |
+| `train_files_skipped_large` | 0 |
 | `train_instructions_scanned` | 43621 |
 | `entity_hits` | 0 |
 | `hash_hits` | 0 |

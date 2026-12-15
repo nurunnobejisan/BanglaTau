@@ -149,16 +149,41 @@ def load_test_corpus(test_root: Path) -> TestCorpus:
 
 
 def iter_train_files(train_root: Path) -> list[Path]:
+    files, _, _ = scan_train_files(train_root)
+    return files
+
+
+# Generated web corpora are written to `train/data/` and are already
+# decontaminated at build time by `prepare_web_corpus.py` (word-8-gram filter
+# against every frozen task). Re-scanning multi-GB JSONL here costs hours and
+# adds no signal, so those files are skipped explicitly and counted in the
+# report instead of silently disappearing.
+GENERATED_CORPUS_DIRS = frozenset({"data"})
+MAX_SCANNED_FILE_BYTES = 64 * 1024 * 1024
+
+
+def scan_train_files(train_root: Path) -> tuple[list[Path], int, int]:
+    """Return ``(files_to_scan, skipped_generated, skipped_large)``."""
     skip_parts = {"__pycache__", ".git"}
     files: list[Path] = []
+    skipped_generated = 0
+    skipped_large = 0
     for path in sorted(train_root.rglob("*")):
         if not path.is_file() or any(p in skip_parts for p in path.parts):
             continue
         if path.name == REPORT_NAME or path.name.startswith("decontam"):
             continue
-        if path.suffix in {".pyc", ".jsonl", ".json", ".md", ".py", ".txt", ".yaml", ".yml"}:
-            files.append(path)
-    return files
+        rel_parts = path.relative_to(train_root).parts
+        if rel_parts and rel_parts[0] in GENERATED_CORPUS_DIRS:
+            skipped_generated += 1
+            continue
+        if path.suffix not in {".pyc", ".jsonl", ".json", ".md", ".py", ".txt", ".yaml", ".yml"}:
+            continue
+        if path.stat().st_size > MAX_SCANNED_FILE_BYTES:
+            skipped_large += 1
+            continue
+        files.append(path)
+    return files, skipped_generated, skipped_large
 
 
 def collect_instructions(train_root: Path) -> list[tuple[str, str]]:
@@ -235,7 +260,7 @@ def check(
     bands: int,
 ) -> Report:
     corpus = load_test_corpus(test_root)
-    files = iter_train_files(train_root)
+    files, skipped_generated, skipped_large = scan_train_files(train_root)
     instructions = collect_instructions(train_root)
     report = Report()
     report.counts.update(
@@ -248,6 +273,8 @@ def check(
             "test_final_db_hashes": len(corpus.hashes),
             "test_reference_texts": len(corpus.references),
             "train_files_scanned": len(files),
+            "train_files_skipped_generated": skipped_generated,
+            "train_files_skipped_large": skipped_large,
             "train_instructions_scanned": len(instructions),
             "entity_hits": 0,
             "hash_hits": 0,
