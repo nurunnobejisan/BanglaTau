@@ -18,9 +18,15 @@ from dataclasses import dataclass
 __all__ = [
     "ACOUSTIC_PROFILES",
     "DIALECTS",
+    "DIALECT_LEXICON",
+    "DIALECT_PROFILES",
     "AcousticProfile",
     "apply_acoustic_profile",
+    "apply_dialect",
+    "detect_dialect_markers",
     "dialectize",
+    "dialectize_sentence",
+    "register_fidelity",
 ]
 
 # standard-form token -> dialect-form token (whole-token substitution)
@@ -76,46 +82,21 @@ def apply_acoustic_profile(samples: list[int], profile: AcousticProfile, *, seed
         out.append(max(-32767, min(32767, int(v))))
     return out
 DIALECT_LEXICON: dict[str, dict[str, str]] = {
-    "chittagonian": {
-        "kemon": "ken",
-        "taka": "tiya",
-        "ache": "ase",
-        "koto": "hoto",
-        "bhai": "bai",
-        "amar": "ar",
-    },
-    "sylheti": {
-        "kemon": "kila",
-        "taka": "teka",
-        "ache": "ase",
-        "koto": "koto",
-        "bhai": "bai",
-        "amar": "amar",
-    },
-    "noakhali": {
-        "kemon": "kemon",
-        "taka": "tega",
-        "ache": "ase",
-        "koto": "hoto",
-        "bhai": "bai",
-        "amar": "aar",
-    },
-    "barishal": {
-        "kemon": "kemon",
-        "taka": "taha",
-        "ache": "ase",
-        "koto": "koto",
-        "bhai": "bhai",
-        "amar": "mor",
-    },
-    "rajshahi": {
-        "kemon": "kemon",
-        "taka": "taka",
-        "ache": "ache",
-        "koto": "koto",
-        "bhai": "bhai",
-        "amar": "hamar",
-    },
+    "chittagonian": {"kemon": "ken", "taka": "tiya", "ache": "ase", "koto": "hoto", "bhai": "bai", "amar": "ar", "korte": "gorte", "chai": "sai", "hobe": "oibo"},
+    "sylheti": {"kemon": "kila", "taka": "teka", "ache": "ase", "koto": "koto", "bhai": "bai", "amar": "amar", "korte": "kortam", "chai": "sai", "hobe": "oibo"},
+    "noakhali": {"kemon": "kemon", "taka": "tega", "ache": "ase", "koto": "hoto", "bhai": "bai", "amar": "aar", "korte": "kortam", "chai": "sai", "hobe": "oibo"},
+    "barishal": {"kemon": "kemon", "taka": "taha", "ache": "ase", "koto": "koto", "bhai": "bhai", "amar": "mor", "korte": "koirte", "chai": "chai", "hobe": "hoibo"},
+    "rajshahi": {"kemon": "kemon", "taka": "taka", "ache": "ache", "koto": "koto", "bhai": "bhai", "amar": "hamar", "korte": "kortey", "chai": "chai", "hobe": "hobe"},
+    "rangpuri": {"kemon": "kemne", "taka": "taka", "ache": "ase", "koto": "koto", "bhai": "bhai", "amar": "mor", "korte": "korbar", "chai": "chai", "hobe": "hobe"},
+}
+
+DIALECT_PROFILES: dict[str, dict[str, object]] = {
+    "chittagonian": {"region": "Chattogram", "markers": ["ken", "tiya", "gorte", "oibo"], "register": "informal"},
+    "sylheti": {"region": "Sylhet", "markers": ["kila", "teka", "kortam", "oibo"], "register": "informal"},
+    "noakhali": {"region": "Noakhali", "markers": ["tega", "hoto", "aar", "oibo"], "register": "informal"},
+    "barishal": {"region": "Barishal", "markers": ["taha", "mor", "koirte", "hoibo"], "register": "mixed"},
+    "rajshahi": {"region": "Rajshahi", "markers": ["hamar", "kortey", "ache"], "register": "mixed"},
+    "rangpuri": {"region": "Rangpur", "markers": ["kemne", "mor", "korbar", "ase"], "register": "mixed"},
 }
 
 
@@ -126,3 +107,47 @@ def apply_dialect(text: str, dialect: str) -> str:
         raise ValueError(f"Unsupported dialect '{dialect}'. Choose from: {sorted(DIALECT_LEXICON)}")
     words = text.split()
     return " ".join(mapping.get(w.lower(), w) for w in words)
+
+
+def dialectize_sentence(text: str, dialect: str) -> str:
+    """Sentence-level dialect rewrite (token substitution; preserves punctuation spacing)."""
+    mapping = DIALECT_LEXICON.get(dialect.lower())
+    if not mapping:
+        raise ValueError(f"Unsupported dialect '{dialect}'. Choose from: {sorted(DIALECT_LEXICON)}")
+    out: list[str] = []
+    for tok in text.split():
+        prefix = ""
+        suffix = ""
+        core = tok
+        while core and not core[0].isalnum():
+            prefix += core[0]
+            core = core[1:]
+        while core and not core[-1].isalnum():
+            suffix = core[-1] + suffix
+            core = core[:-1]
+        repl = mapping.get(core.lower(), core)
+        out.append(prefix + repl + suffix)
+    return " ".join(out)
+
+
+def detect_dialect_markers(text: str) -> dict[str, int]:
+    """Count dialect marker hits per dialect (simple register-fidelity signal)."""
+    lower = {t.strip(".,!?\"'").lower() for t in text.split()}
+    scores: dict[str, int] = {}
+    for name, profile in DIALECT_PROFILES.items():
+        markers = [str(m).lower() for m in profile.get("markers", [])]  # type: ignore[arg-type]
+        scores[name] = sum(1 for m in markers if m in lower)
+    return scores
+
+
+def register_fidelity(text: str, dialect: str) -> dict[str, object]:
+    """Return a simple register-fidelity score for text against a target dialect."""
+    name = dialect.lower()
+    if name not in DIALECT_PROFILES:
+        raise ValueError(f"Unsupported dialect '{dialect}'. Choose from: {sorted(DIALECT_PROFILES)}")
+    scores = detect_dialect_markers(text)
+    target = scores.get(name, 0)
+    best = max(scores.values()) if scores else 0
+    other = max((v for k, v in scores.items() if k != name), default=0)
+    fidelity = 0.0 if best == 0 else round(target / best, 4)
+    return {"dialect": name, "target_markers": target, "other_max_markers": other, "fidelity": fidelity, "matched": target > 0 and target >= other, "register": DIALECT_PROFILES[name]["register"]}
