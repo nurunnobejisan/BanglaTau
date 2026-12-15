@@ -51,7 +51,8 @@
 
 - **v56–v62 (`DONE`):** Deepened regional dialect benchmarks (**Chittagonian, Sylheti, Noakhali, Barishal, Rajshahi, Rangpuri**) with sentence-level realism profiles and register-fidelity detectors.
   - **Shipped:** extended `banglatau/realism/dialects.py` (Rangpuri + expanded lexicon, `DIALECT_PROFILES`, `dialectize_sentence`, `detect_dialect_markers`, `register_fidelity`) and updated `tests/test_dialects.py`.
-- **v63–v69 (`PLANNED`):** **Bangla Voice / ASR-to-Agent** benchmark — noisy mobile-mic audio transcripts, code-switched speech, and latency/turn-taking metrics.
+- **v63–v69 (`DONE`):** **Bangla Voice / ASR-to-Agent** benchmark — noisy mobile-mic audio transcripts, code-switched speech, and latency/turn-taking metrics.
+  - **Shipped:** extended `banglatau/voice/__init__.py` with `normalize_codeswitched_transcript` and `turn_taking_metrics`; added `tests/test_v63_voice_asr.py`. Existing noise/telephony helpers retained.
 - **v70–v75 (`PLANNED`):** **Multimodal Document & Receipt** agent tasks (bKash/Nagad screenshots, utility bills, handwritten prescriptions).
 
 ---

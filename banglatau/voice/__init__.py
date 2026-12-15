@@ -22,8 +22,10 @@ from typing import Any
 __all__ = [
     "MockSTTAdapter",
     "VoiceTelemetry",
+    "normalize_codeswitched_transcript",
     "parse_spoken_bangla_amount",
     "perturb_telephony_pcm",
+    "turn_taking_metrics",
 ]
 
 _BN_NUM_WORDS: dict[str, int] = {
@@ -195,3 +197,53 @@ class MockSTTAdapter:
             time_to_first_tool_ms=280.0,
         )
         return reference_text, telem
+
+
+_CODESWITCH_MAP = {
+    "balance": "ব্যালেন্স",
+    "refund": "রিফান্ড",
+    "cancel": "ক্যানসেল",
+    "please": "প্লিজ",
+    "appointment": "অ্যাপয়েন্টমেন্ট",
+    "confirm": "কনফার্ম",
+}
+
+
+def normalize_codeswitched_transcript(text: str) -> str:
+    """Normalize common code-switched tokens to a stable Bangla/Banglish form."""
+    out = []
+    for tok in text.split():
+        key = tok.strip(".,!?\"'").lower()
+        repl = _CODESWITCH_MAP.get(key)
+        if repl is None:
+            out.append(tok)
+        else:
+            # preserve simple trailing punctuation
+            suffix = tok[len(tok.rstrip(".,!?\"'")):]
+            out.append(repl + suffix)
+    return " ".join(out)
+
+
+def turn_taking_metrics(turns: list[dict[str, Any]]) -> dict[str, float | int]:
+    """Compute simple latency/turn-taking metrics from timestamped turns.
+
+    Each turn may include: role, start_ms, end_ms. Missing timestamps are ignored.
+    """
+    starts = [int(t["start_ms"]) for t in turns if "start_ms" in t]
+    ends = [int(t["end_ms"]) for t in turns if "end_ms" in t]
+    first_user = next((int(t["start_ms"]) for t in turns if t.get("role") == "user" and "start_ms" in t), None)
+    first_agent = next((int(t["start_ms"]) for t in turns if t.get("role") in {"assistant", "agent"} and "start_ms" in t), None)
+    gaps = []
+    prev_end = None
+    for t in turns:
+        if "start_ms" in t and prev_end is not None:
+            gaps.append(max(0, int(t["start_ms"]) - prev_end))
+        if "end_ms" in t:
+            prev_end = int(t["end_ms"])
+    return {
+        "turn_count": len(turns),
+        "time_to_first_agent_ms": max(0, first_agent - first_user) if (first_user is not None and first_agent is not None) else 0,
+        "avg_turn_gap_ms": round(sum(gaps) / len(gaps), 3) if gaps else 0.0,
+        "max_turn_gap_ms": max(gaps) if gaps else 0,
+        "total_duration_ms": max(0, max(ends) - min(starts)) if starts and ends else 0,
+    }
