@@ -68,3 +68,39 @@ def test_passing_episode_never_gets_fee_label() -> None:
     score = _score(outputs_ok=True)
     score.reward = 1
     assert "hallucinated_fee" not in failure_taxonomy(ep, score)
+
+
+def test_wrong_tool_label() -> None:
+    task = SimpleNamespace(required_outputs=["ok"], known_info={}, expected_actions=[SimpleNamespace(tool="refund", args={})])
+    transcript = [{"role": "user", "content": "refund please"}, {"role": "assistant", "content": "done"}]
+    calls = [SimpleNamespace(name="get_balance", args={}, result={}, error=None)]
+    ep = Episode(task=task, transcript=transcript, tool_calls=calls)
+    score = ScoreResult(task_id="x", reward=0, db_match=False, outputs_ok=False, forbidden_called=[], missing_outputs=["ok"], failure_labels=[])
+    labels = failure_taxonomy(ep, score)
+    assert "wrong_tool" in labels
+
+
+def test_wrong_args_label() -> None:
+    task = SimpleNamespace(required_outputs=["ok"], known_info={}, expected_actions=[SimpleNamespace(tool="refund", args={"amount": 50})])
+    transcript = [{"role": "user", "content": "refund please"}, {"role": "assistant", "content": "done"}]
+    calls = [SimpleNamespace(name="refund", args={"amount": 10}, result={}, error=None)]
+    ep = Episode(task=task, transcript=transcript, tool_calls=calls)
+    score = ScoreResult(task_id="x", reward=0, db_match=False, outputs_ok=False, forbidden_called=[], missing_outputs=["ok"], failure_labels=[])
+    labels = failure_taxonomy(ep, score)
+    assert "wrong_args" in labels
+
+
+def test_policy_violation_label() -> None:
+    ep = _episode("done", tool_result="ok")
+    score = ScoreResult(task_id="x", reward=0, db_match=False, outputs_ok=False, forbidden_called=["dangerous_tool"], missing_outputs=["ok"], failure_labels=[])
+    labels = failure_taxonomy(ep, score)
+    assert "policy_violation" in labels
+
+
+def test_language_mismatch_label() -> None:
+    task = SimpleNamespace(required_outputs=[], known_info={}, expected_actions=[])
+    transcript = [{"role": "user", "content": "help"}, {"role": "assistant", "content": "Hello, I can help you with this request today."}]
+    ep = Episode(task=task, transcript=transcript, tool_calls=[], expected_script="bn")
+    score = ScoreResult(task_id="x", reward=0, db_match=True, outputs_ok=False, forbidden_called=[], missing_outputs=["x"], failure_labels=[])
+    labels = failure_taxonomy(ep, score)
+    assert "language_mismatch" in labels

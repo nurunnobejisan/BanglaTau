@@ -31,7 +31,8 @@
   - **Shipped:** `domains/rideshare/` (db, tools, policies, 60 tasks), KYC-gated `file_fare_dispute` + `apply_cancellation_penalty`, deterministic promo eligibility, and `tests/test_rideshare.py`.
 - **v32–v34 (`DONE`):** Promoted `eticket` (bus/train/launch booking, refund windows, seat changes) with disjoint synthetic DBs (`010000008xx` passenger phones) and 60 oracle-verified tasks.
   - **Shipped:** `domains/eticket/` (db, tools, policies, 60 tasks), KYC-gated `change_seat` + `request_refund` (refund-window/percent rules, seat release), and `tests/test_eticket.py`.
-- **v35–v40 (`PLANNED`):** Cross-domain multi-step policy traps, failure taxonomy classifier (`wrong_tool`, `wrong_args`, `policy_violation`, `hallucinated_fee`, `language_mismatch`), and automated regression suite.
+- **v35–v40 (`DONE`):** Cross-domain multi-step policy traps, failure taxonomy classifier (`wrong_tool`, `wrong_args`, `policy_violation`, `hallucinated_fee`, `language_mismatch`), and automated regression suite.
+  - **Shipped:** taxonomy labels/classifier already present in `banglatau/scoring/__init__.py`; added automated regression suite `tests/test_v35_v40_regression.py` (label presence + wrong_tool/wrong_args/policy_violation/hallucinated_fee/language_mismatch cases + cross_domain oracle regression). Cross-domain multi-step policy-trap tasks remain oracle-verified.
 
 ---
 
