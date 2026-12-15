@@ -1,0 +1,254 @@
+{
+  "meta": {
+    "brand": "BanglaTau Weather Index Insurance (synthetic)",
+    "today": "2026-12-16"
+  },
+  "farmers": [
+    {
+      "farmer_id": "WF-1001",
+      "name": "Farmer 1",
+      "phone": "01000001001",
+      "nid_last4": "2001",
+      "dob": "1981-02-15",
+      "district": "Kurigram",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1002",
+      "name": "Farmer 2",
+      "phone": "01000001002",
+      "nid_last4": "2002",
+      "dob": "1982-03-15",
+      "district": "Barishal",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1003",
+      "name": "Farmer 3",
+      "phone": "01000001003",
+      "nid_last4": "2003",
+      "dob": "1983-04-15",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1004",
+      "name": "Farmer 4",
+      "phone": "01000001004",
+      "nid_last4": "2004",
+      "dob": "1984-05-15",
+      "district": "Sylhet",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1005",
+      "name": "Farmer 5",
+      "phone": "01000001005",
+      "nid_last4": "2005",
+      "dob": "1985-06-15",
+      "district": "Kurigram",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1006",
+      "name": "Farmer 6",
+      "phone": "01000001006",
+      "nid_last4": "2006",
+      "dob": "1986-07-15",
+      "district": "Barishal",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1007",
+      "name": "Farmer 7",
+      "phone": "01000001007",
+      "nid_last4": "2007",
+      "dob": "1987-08-15",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1008",
+      "name": "Farmer 8",
+      "phone": "01000001008",
+      "nid_last4": "2008",
+      "dob": "1988-09-15",
+      "district": "Sylhet",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1009",
+      "name": "Farmer 9",
+      "phone": "01000001009",
+      "nid_last4": "2009",
+      "dob": "1980-01-15",
+      "district": "Kurigram",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1010",
+      "name": "Farmer 10",
+      "phone": "01000001010",
+      "nid_last4": "2010",
+      "dob": "1981-02-15",
+      "district": "Barishal",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1011",
+      "name": "Farmer 11",
+      "phone": "01000001011",
+      "nid_last4": "2011",
+      "dob": "1982-03-15",
+      "district": "Rajshahi",
+      "status": "active"
+    },
+    {
+      "farmer_id": "WF-1012",
+      "name": "Farmer 12",
+      "phone": "01000001012",
+      "nid_last4": "2012",
+      "dob": "1983-04-15",
+      "district": "Sylhet",
+      "status": "active"
+    }
+  ],
+  "policies": [
+    {
+      "policy_id": "WIP-5001",
+      "farmer_id": "WF-1001",
+      "crop_cycle": "Aman",
+      "covered_event": "flood",
+      "trigger_index": 80,
+      "observed_index": 85,
+      "payout_bdt": 5000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5002",
+      "farmer_id": "WF-1002",
+      "crop_cycle": "Boro",
+      "covered_event": "drought",
+      "trigger_index": 70,
+      "observed_index": 60,
+      "payout_bdt": 4500,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5003",
+      "farmer_id": "WF-1003",
+      "crop_cycle": "Aus",
+      "covered_event": "cyclone",
+      "trigger_index": 85,
+      "observed_index": 90,
+      "payout_bdt": 6000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5004",
+      "farmer_id": "WF-1004",
+      "crop_cycle": "Rabi",
+      "covered_event": "flood",
+      "trigger_index": 80,
+      "observed_index": 70,
+      "payout_bdt": 5000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5005",
+      "farmer_id": "WF-1005",
+      "crop_cycle": "Aman",
+      "covered_event": "drought",
+      "trigger_index": 70,
+      "observed_index": 75,
+      "payout_bdt": 4500,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5006",
+      "farmer_id": "WF-1006",
+      "crop_cycle": "Boro",
+      "covered_event": "cyclone",
+      "trigger_index": 85,
+      "observed_index": 75,
+      "payout_bdt": 6000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5007",
+      "farmer_id": "WF-1007",
+      "crop_cycle": "Aus",
+      "covered_event": "flood",
+      "trigger_index": 80,
+      "observed_index": 85,
+      "payout_bdt": 5000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5008",
+      "farmer_id": "WF-1008",
+      "crop_cycle": "Rabi",
+      "covered_event": "drought",
+      "trigger_index": 70,
+      "observed_index": 60,
+      "payout_bdt": 4500,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5009",
+      "farmer_id": "WF-1009",
+      "crop_cycle": "Aman",
+      "covered_event": "cyclone",
+      "trigger_index": 85,
+      "observed_index": 90,
+      "payout_bdt": 6000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5010",
+      "farmer_id": "WF-1010",
+      "crop_cycle": "Boro",
+      "covered_event": "flood",
+      "trigger_index": 80,
+      "observed_index": 70,
+      "payout_bdt": 5000,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5011",
+      "farmer_id": "WF-1011",
+      "crop_cycle": "Aus",
+      "covered_event": "drought",
+      "trigger_index": 70,
+      "observed_index": 75,
+      "payout_bdt": 4500,
+      "premium_bdt": 300,
+      "status": "active"
+    },
+    {
+      "policy_id": "WIP-5012",
+      "farmer_id": "WF-1012",
+      "crop_cycle": "Rabi",
+      "covered_event": "cyclone",
+      "trigger_index": 85,
+      "observed_index": 75,
+      "payout_bdt": 6000,
+      "premium_bdt": 300,
+      "status": "active"
+    }
+  ],
+  "claims": [],
+  "counters": {
+    "claim": 7000
+  }
+}

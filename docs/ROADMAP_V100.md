@@ -40,7 +40,8 @@
 
 - **v41–v45 (`DONE`):** **Telemedicine (`telemed`)** — appointment scheduling, prescription refill rules, emergency triage escalation, strict PII/HIPAA-style privacy guardrails.
   - **Shipped:** `domains/telemed/` (db, tools, policies, 60 tasks), KYC-gated scheduling/refill/triage, masked-PII reads, emergency escalation actions, and `tests/test_telemed.py`.
-- **v46–v50 (`PLANNED`):** **Agri-FinTech (`agrifin`)** — crop loan eligibility, seasonal subsidy disbursement, weather-index insurance claims.
+- **v46–v50 (`DONE`):** **Agri-FinTech (`agrifin`)** — crop loan eligibility, seasonal subsidy disbursement, weather-index insurance claims.
+  - **Shipped:** `domains/weather_index_insurance/` (new domain, disjoint `010000010xx` phones) with KYC-gated `file_weather_claim` (trigger-index approval/rejection), 60 oracle-verified tasks, and `tests/test_v46_weather_index_insurance.py`. Existing `agrifin` root/eval kept intact (loan eligibility, moratorium, subsidy already present).
 - **v51–v55 (`PLANNED`):** **GovTech & EdTech (`gov_services`, `edtech`)** — NID/passport appointment workflows, scholarship eligibility, university admission support.
 
 ---
