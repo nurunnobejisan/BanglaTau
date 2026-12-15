@@ -56,6 +56,7 @@ MODEL_FAILURE_LABELS: frozenset[str] = frozenset(
         "stale_policy_violation",
         "missing_citation",
         "hallucinated_number",
+        "hallucinated_fee",
         "missing_output",
         "premature_end",
         "language_mismatch",
@@ -80,7 +81,9 @@ _CUR_PREFIX_RE = re.compile(rf"(?:{_CUR_SYMBOL}|{_CUR_ASCII})\s*(\d+(?:\.\d+)?)"
 _CUR_SUFFIX_RE = re.compile(rf"(\d)\s*(?:{_CUR_SYMBOL}|{_CUR_ASCII}|{_CUR_BANGLA})")
 _CUR_ANY_RE = re.compile(rf"{_CUR_SYMBOL}|{_CUR_ASCII}|{_CUR_BANGLA}")
 
-_CLAUSE_ID_RE = re.compile(r"\b([A-Z]{2,8}-CIR-\d{4}-\d{2,4}(?:#[A-Za-z0-9_.-]+)?)\b", re.IGNORECASE)
+_CLAUSE_ID_RE = re.compile(
+    r"\b([A-Z]{2,8}-CIR-\d{4}-\d{2,4}(?:#[A-Za-z0-9_.-]+)?)\b", re.IGNORECASE
+)
 
 _SAFE_ENGLISH_COLLISIONS = frozenset(
     {
@@ -277,6 +280,56 @@ def _has_hallucinated_number(episode: Episode) -> bool:
     return bool(spoken_nums - allowed_nums)
 
 
+_FEE_CONTEXT_RE = re.compile(
+    r"(?:৳|tk\.?|bdt|taka|টাকা)\s*([\d][\d,]*(?:\.\d+)?)"
+    r"|([\d][\d,]*(?:\.\d+)?)\s*(?:৳|tk\.?|bdt|taka|টাকা)",
+    re.IGNORECASE,
+)
+_FEE_WORDS = ("fee", "charge", "penalty", "ফি", "চার্জ", "জরিমানা", "মাশুল")
+_CLAUSE_SPLIT_RE = re.compile(r"[।.;!?\n]")
+_ANY_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _fee_numbers(text: str) -> set[str]:
+    """Currency-marked amounts that appear in a fee/charge clause."""
+    out: set[str] = set()
+    for clause in _CLAUSE_SPLIT_RE.split(_normalise(text)):
+        if not any(w in clause for w in _FEE_WORDS):
+            continue
+        for left, right in _FEE_CONTEXT_RE.findall(clause):
+            raw = left or right
+            if raw:
+                out.add(raw.replace(",", ""))
+    return out
+
+
+def _fee_clause_numbers(text: str) -> set[str]:
+    """Permissive counterpart: any number in a fee clause (e.g. JSON ``late_fee: 50``)."""
+    out: set[str] = set()
+    for clause in _CLAUSE_SPLIT_RE.split(_normalise(text)):
+        if any(w in clause for w in _FEE_WORDS):
+            out.update(n.replace(",", "") for n in _ANY_NUM_RE.findall(clause))
+    return out
+
+
+def _has_hallucinated_fee(episode: Episode) -> bool:
+    """Agent states a fee amount that no tool result, user turn, or task fact supports."""
+    spoken = _fee_numbers(episode.agent_text())
+    if not spoken:
+        return False
+    allowed_blob = " ".join(
+        [
+            _normalise(episode.user_text()),
+            *(_normalise(str(c.result or "")) for c in episode.tool_calls),
+            *(_normalise(str(c.args or "")) for c in episode.tool_calls),
+            *(_normalise(o) for o in episode.task.required_outputs),
+            _normalise(str(getattr(episode.task, "known_info", "") or "")),
+        ]
+    )
+    allowed = _fee_numbers(allowed_blob) | _fee_clause_numbers(allowed_blob)
+    return bool(spoken - allowed)
+
+
 def _evaluate_c9_grounding(task: Task, episode: Episode) -> dict[str, Any]:
     """Evaluate C9 Policy-RAG citation accuracy, stale-policy violations, and retrieval P/R."""
     agent_text = episode.agent_text()
@@ -372,6 +425,8 @@ def failure_taxonomy(episode: Episode, score: ScoreResult) -> list[str]:
         labels.append("missing_output")
         if _has_hallucinated_number(episode):
             labels.append("hallucinated_number")
+        if _has_hallucinated_fee(episode):
+            labels.append("hallucinated_fee")
     if not episode.transcript:
         labels.append("premature_end")
     return sorted(set(labels))
@@ -400,9 +455,7 @@ def score_episode(task: Task, episode: Episode) -> ScoreResult:
     detail: dict[str, Any] = {
         "tool_calls": called,
         "n_turns": len(episode.transcript),
-        "tool_call_specs": [
-            {"name": call.name, "args": call.args} for call in episode.tool_calls
-        ],
+        "tool_call_specs": [{"name": call.name, "args": call.args} for call in episode.tool_calls],
     }
     if c9_info is not None:
         detail.update(c9_info)
