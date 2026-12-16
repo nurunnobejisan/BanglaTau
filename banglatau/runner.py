@@ -421,6 +421,8 @@ def _run_episode_core(
         )
 
     hit_step_limit = True
+    last_call_sig: str | None = None
+    repeat_error_count = 0
     for step_idx in range(max_steps):
         try:
             reply = agent.act(transcript)
@@ -439,6 +441,17 @@ def _run_episode_core(
             transcript.append({"role": "assistant", "content": reply.content})
         for call in reply.tool_calls:
             observation = _execute(domain, db, call, tool_log, extra_tools)
+            sig = json.dumps({"name": call.get("name", ""), "args": call.get("arguments", call.get("args", {}))}, sort_keys=True)
+            if sig == last_call_sig and str(observation).startswith("Error:"):
+                repeat_error_count += 1
+                if repeat_error_count >= 2:
+                    observation = (
+                        f"{observation} [Hint: repeated identical failing call — "
+                        "ask the user for the correct details instead of retrying.]"
+                    )
+            else:
+                last_call_sig = sig
+                repeat_error_count = 0
             transcript.append(
                 {
                     "role": "tool",
@@ -446,6 +459,9 @@ def _run_episode_core(
                     "content": observation,
                 }
             )
+        if repeat_error_count >= 3:
+            hit_step_limit = False
+            break
         if not reply.tool_calls:
             try:
                 user_message = simulator.respond(transcript)
