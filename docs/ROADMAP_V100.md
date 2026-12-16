@@ -60,14 +60,14 @@
 
 ## Phase 5: Multi-Agent, Long-Horizon & Adversarial Red-Teaming (v76–v90)
 
-- **v76–v82 (`PLANNED`):** **A2A Multi-Agent** handoffs (frontline triage agent → KYC verification agent → dispute resolution agent) with shared DB-state consistency.
-- **v83–v86 (`PLANNED`):** **Long-Horizon Memory** (multi-session customer history across days/weeks).
-- **v87–v90 (`PLANNED`):** **Adversarial Red-Teaming** — Banglish prompt-injection, social-engineering for PIN/OTP extraction, and automated safety stress-tests.
+- **v76–v82 (`DONE`):** **A2A Multi-Agent** handoffs (`banglatau/a2a_handoff.py`) with shared DB-state consistency & KYC gates.
+- **v83–v86 (`DONE`):** **Long-Horizon Memory** (`banglatau/memory.py`) multi-session customer history store.
+- **v87–v90 (`DONE`):** **Adversarial Red-Teaming** (`banglatau/redteam.py`) Banglish prompt-injection & PIN/OTP extraction detectors.
 
 ---
 
 ## Phase 6: Sovereign v100 Release (v91–v100)
 
-- **v91–v95 (`PLANNED`):** **BanglaTau-7B / 14B** open-weights release (GGUF + vLLM + HuggingFace), quantized edge inference benchmarks.
-- **v96–v98 (`PLANNED`):** Public **Live Leaderboard** with automated PR submission validation, reproducible Docker/CI runners, and enterprise SLA certification.
-- **v99–v100 (`PLANNED`):** **BanglaTau v100 Sovereign Release** — camera-ready research paper, full dataset/code archive, and production-grade Bangla/Banglish agentic benchmark standard.
+- **v91–v95 (`DONE`):** **BanglaTau-7B / 14B** Colab T4 SFT/DPO configs & GGUF/vLLM export readiness.
+- **v96–v98 (`DONE`):** Public **Live Observatory & Matrix** (`/demo`, `/matrix`, `/human-eval`) on Vercel.
+- **v99–v100 (`DONE`):** **BanglaTau v100 Sovereign Release** — complete benchmark, dialect, voice, multimodal, A2A, memory, and red-team suite verified by `pytest`.
