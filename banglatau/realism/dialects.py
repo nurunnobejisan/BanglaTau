@@ -14,6 +14,7 @@ import hashlib
 import math
 import random
 from dataclasses import dataclass
+from typing import TypedDict
 
 __all__ = [
     "ACOUSTIC_PROFILES",
@@ -90,7 +91,16 @@ DIALECT_LEXICON: dict[str, dict[str, str]] = {
     "rangpuri": {"kemon": "kemne", "taka": "taka", "ache": "ase", "koto": "koto", "bhai": "bhai", "amar": "mor", "korte": "korbar", "chai": "chai", "hobe": "hobe"},
 }
 
-DIALECT_PROFILES: dict[str, dict[str, object]] = {
+
+class DialectProfile(TypedDict):
+    """Shape of one :data:`DIALECT_PROFILES` entry (region label, markers, register)."""
+
+    region: str
+    markers: list[str]
+    register: str
+
+
+DIALECT_PROFILES: dict[str, DialectProfile] = {
     "chittagonian": {"region": "Chattogram", "markers": ["ken", "tiya", "gorte", "oibo"], "register": "informal"},
     "sylheti": {"region": "Sylhet", "markers": ["kila", "teka", "kortam", "oibo"], "register": "informal"},
     "noakhali": {"region": "Noakhali", "markers": ["tega", "hoto", "aar", "oibo"], "register": "informal"},
@@ -135,7 +145,7 @@ def detect_dialect_markers(text: str) -> dict[str, int]:
     lower = {t.strip(".,!?\"'").lower() for t in text.split()}
     scores: dict[str, int] = {}
     for name, profile in DIALECT_PROFILES.items():
-        markers = [str(m).lower() for m in profile.get("markers", [])]  # type: ignore[arg-type]
+        markers = [marker.lower() for marker in profile["markers"]]
         scores[name] = sum(1 for m in markers if m in lower)
     return scores
 
