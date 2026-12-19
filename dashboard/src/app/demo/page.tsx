@@ -98,32 +98,46 @@ export default function DemoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#070b14] text-slate-100 px-6 py-10">
+    <main className="min-h-screen bg-[#FAF8F4] text-[#0F1E1A] px-6 py-10">
       <div className="mx-auto max-w-5xl space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-sm text-slate-300 hover:border-emerald-500/50 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD3] bg-white px-4 py-2 text-sm font-medium text-[#0F1E1A] shadow-xs hover:border-[#006A4E]/40 hover:text-[#006A4E]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Observatory
           </Link>
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-            Interactive Custom Data Demo
-          </span>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/matrix"
+              className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-medium text-[#0F1E1A] hover:border-[#006A4E]/40 hover:text-[#006A4E]"
+            >
+              Matrix
+            </Link>
+            <Link
+              href="/human-eval"
+              className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-medium text-[#0F1E1A] hover:border-[#006A4E]/40 hover:text-[#006A4E]"
+            >
+              Human Eval
+            </Link>
+            <span className="rounded-full border border-[#006A4E]/25 bg-[#006A4E]/10 px-3 py-1 text-xs font-semibold text-[#006A4E]">
+              Interactive Custom Data Demo
+            </span>
+          </div>
         </div>
 
         <header className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F1E1A]">
             BanglaTau Live Model &amp; Custom Data Tester
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             যেকোনো বাংলা, বাংলিশ বা ইংরেজি কাস্টমার মেসেজ দিন অথবা JSONL/CSV ফাইল আপলোড করে মডেলের রেসপন্স ও পলিসি চেক করুন।
           </p>
         </header>
 
         <div className="grid gap-6 md:grid-cols-3">
-          <section className="md:col-span-2 space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <section className="md:col-span-2 space-y-4 rounded-2xl border border-[#E5DFD3] bg-white p-6 shadow-sm">
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => (
                 <button
@@ -134,7 +148,7 @@ export default function DemoPage() {
                     setCondition(p.condition);
                     setInput(p.text);
                   }}
-                  className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-200 hover:border-emerald-400"
+                  className="rounded-full border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-1.5 text-xs font-medium text-[#0F1E1A] hover:border-[#006A4E]/40 hover:text-[#006A4E]"
                 >
                   {p.label}
                 </button>
@@ -142,12 +156,12 @@ export default function DemoPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <label className="space-y-1 text-xs text-slate-400">
+              <label className="space-y-1 text-xs font-medium text-slate-600">
                 <span>Domain</span>
                 <select
                   value={domain}
                   onChange={(e) => setDomain(e.target.value as Domain)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-sm text-[#0F1E1A]"
                 >
                   <option value="mfs">mfs (Shapla Pay)</option>
                   <option value="fcommerce">fcommerce (KenaBazaar)</option>
@@ -156,12 +170,12 @@ export default function DemoPage() {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs text-slate-400">
+              <label className="space-y-1 text-xs font-medium text-slate-600">
                 <span>Language Condition</span>
                 <select
                   value={condition}
                   onChange={(e) => setCondition(e.target.value as Condition)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-sm text-[#0F1E1A]"
                 >
                   <option value="C0">C0 (English)</option>
                   <option value="C1">C1 (Bangla User)</option>
@@ -171,20 +185,20 @@ export default function DemoPage() {
               </label>
             </div>
 
-            <label className="block space-y-1 text-xs text-slate-400">
+            <label className="block space-y-1 text-xs font-medium text-slate-600">
               <span>Customer Input (Bangla / Banglish / English)</span>
               <textarea
                 rows={4}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 text-sm text-[#0F1E1A] focus:border-[#006A4E] focus:outline-none"
                 placeholder="এখানে আপনার টেস্ট মেসেজ লিখুন..."
               />
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-200 hover:border-slate-500">
-                <Upload className="h-4 w-4" />
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5DFD3] bg-[#FAF8F4] px-4 py-2 text-xs font-medium text-[#0F1E1A] hover:border-[#006A4E]/40">
+                <Upload className="h-4 w-4 text-[#006A4E]" />
                 Upload JSONL / TXT / CSV
                 <input
                   type="file"
@@ -198,7 +212,7 @@ export default function DemoPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => runEvaluation(input)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-[#006A4E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#00553E] disabled:opacity-50"
               >
                 <Play className="h-4 w-4" />
                 {loading ? "Running..." : "Run Model Check"}
@@ -206,57 +220,57 @@ export default function DemoPage() {
             </div>
 
             {batchRows.length > 0 && (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
+              <div className="rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 text-xs text-slate-600">
                 Loaded {batchRows.length} rows from file (showing first row in editor).
               </div>
             )}
           </section>
 
-          <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-emerald-400" />
+          <section className="space-y-4 rounded-2xl border border-[#E5DFD3] bg-white p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F1E1A]">
+              <Sparkles className="h-4 w-4 text-[#006A4E]" />
               Model Output &amp; Policy Check
             </h2>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+              <div className="rounded-xl border border-[#D92B3A]/30 bg-[#D92B3A]/10 p-3 text-xs text-[#D92B3A]">
                 {error}
               </div>
             )}
 
             {!result && !error && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 Click <strong>Run Model Check</strong> to inspect detected script, register (`তুই/তুমি/আপনি`), policy guardrails, and agent reply.
               </p>
             )}
 
             {result && (
               <div className="space-y-4 text-xs">
-                <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
-                  <span className="text-slate-400">Mode</span>
-                  <span className="font-mono text-emerald-300">{result.mode}</span>
+                <div className="flex items-center justify-between rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2">
+                  <span className="text-slate-600">Mode</span>
+                  <span className="font-mono font-semibold text-[#006A4E]">{result.mode}</span>
                 </div>
-                <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
-                  <span className="text-slate-400">Detected Script / Register</span>
-                  <span className="font-mono text-white">
+                <div className="flex items-center justify-between rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2">
+                  <span className="text-slate-600">Detected Script / Register</span>
+                  <span className="font-mono font-semibold text-[#0F1E1A]">
                     {result.detected.script} / {result.detected.addressForm}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <div className="text-slate-400">Agent Reply</div>
-                  <div className="rounded-xl border border-emerald-500/30 bg-slate-950 p-3 text-sm text-slate-100">
+                  <div className="font-medium text-slate-600">Agent Reply</div>
+                  <div className="rounded-xl border border-[#006A4E]/25 bg-[#006A4E]/5 p-3 text-sm text-[#0F1E1A]">
                     {result.reply}
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <div className="flex items-center gap-1 text-slate-400">
-                    <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
+                  <div className="flex items-center gap-1 font-medium text-slate-600">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[#D92B3A]" />
                     Enforced Policy Rules
                   </div>
-                  <ul className="space-y-1 text-slate-300">
+                  <ul className="space-y-1 text-slate-700">
                     {result.policyChecks.map((rule) => (
                       <li key={rule} className="flex items-start gap-1.5">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#006A4E]" />
                         <span>{rule}</span>
                       </li>
                     ))}
