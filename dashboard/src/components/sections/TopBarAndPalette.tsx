@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Command, ShieldCheck, X } from "lucide-react";
 import type { LangMode, MotionMode, ObservatoryPayload } from "@/types/observatory";
@@ -66,6 +67,27 @@ export function TopBarAndPalette({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <nav className="flex items-center gap-1.5" aria-label="Observatory pages">
+              <Link
+                href="/demo"
+                className="rounded-full border border-[#006A4E]/30 bg-[#006A4E]/10 px-3 py-1 text-[11px] font-semibold text-[#006A4E] transition hover:bg-[#006A4E] hover:text-white"
+              >
+                Live Demo
+              </Link>
+              <Link
+                href="/matrix"
+                className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[11px] font-medium text-[#0F1E1A] transition hover:border-[#006A4E]/40 hover:text-[#006A4E]"
+              >
+                Matrix
+              </Link>
+              <Link
+                href="/human-eval"
+                className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[11px] font-medium text-[#0F1E1A] transition hover:border-[#006A4E]/40 hover:text-[#006A4E]"
+              >
+                Human Eval
+              </Link>
+            </nav>
+
             {/* Motion tier toggle */}
             <div className="hidden items-center rounded-full border border-[#E5DFD3] bg-white p-0.5 text-[11px] shadow-xs sm:flex">
               {(["hyper", "full", "balanced", "reduced"] as const satisfies readonly MotionMode[]).map((m) => (
