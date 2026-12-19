@@ -13,6 +13,11 @@
 
 **🇧🇩 বাংলায় পড়ুন → [README.bn.md](README.bn.md)**
 
+**🚀 Live Demo & Observatory (Vercel):**
+- **Interactive Custom Data Demo (`/demo`):** https://bangla-tau-seo-3114.vercel.app/demo
+- **Benchmark Matrix (`/matrix`):** https://bangla-tau-seo-3114.vercel.app/matrix
+- **Human Validation (`/human-eval`):** https://bangla-tau-seo-3114.vercel.app/human-eval
+
 We provide an executable, policy-bound, local-first benchmark for Bangla, Banglish, and South Asian LLM agents. Every task is oracle-solvable, every historical manifest is SHA-256 immutable, and every published result is attestable. The project is **not** claiming a validated model ranking yet: see the evidence table below.
 
 **Quickstart:**
