@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Grid3X3, Clock, ShieldCheck, Search, Sparkles, Layers } from "lucide-react";
+import { OrbitalAccent } from "@/components/motion/OrbitalAccent";
 
 interface MatrixModel {
   id: string;
@@ -43,8 +44,9 @@ export default function MatrixPage() {
   }, [provider, query]);
 
   return (
-    <main className="min-h-screen bg-[#FAF8F4] text-[#0F1E1A] px-6 py-10">
-      <div className="mx-auto max-w-6xl space-y-8">
+    <main className="relative min-h-screen bg-[#FAF8F4] text-[#0F1E1A] px-6 py-10">
+      <OrbitalAccent />
+      <div className="relative z-10 mx-auto max-w-6xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"

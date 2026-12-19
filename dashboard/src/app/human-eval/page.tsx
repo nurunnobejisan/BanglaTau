@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Users, FileCheck2, AlertTriangle, Download, CheckCircle2 } from "lucide-react";
+import { OrbitalAccent } from "@/components/motion/OrbitalAccent";
 
 interface SampleTask {
   task_id: string;
@@ -123,8 +124,9 @@ export default function HumanEvalPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF8F4] text-[#0F1E1A] px-6 py-10">
-      <div className="mx-auto max-w-5xl space-y-8">
+    <main className="relative min-h-screen bg-[#FAF8F4] text-[#0F1E1A] px-6 py-10">
+      <OrbitalAccent />
+      <div className="relative z-10 mx-auto max-w-5xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
