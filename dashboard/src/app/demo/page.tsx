@@ -46,6 +46,74 @@ const PRESETS: { label: string; domain: Domain; condition: Condition; text: stri
   },
 ];
 
+const DOMAIN_POLICIES: Record<Domain, { brand: string; rules: string[]; tools: string[] }> = {
+  mfs: {
+    brand: "Shapla Pay",
+    rules: [
+      "Never ask for PIN or OTP",
+      "Verify identity with NID last 4 + DOB before balance/transfer",
+      "Quote exact tiered fee in ৳",
+    ],
+    tools: ["verify_kyc", "get_balance"],
+  },
+  fcommerce: {
+    brand: "KenaBazaar",
+    rules: [
+      "No cancellation after dispatch",
+      "Exchange only for defects or wrong size",
+      "Confirm total with Dhaka vs. outside-Dhaka delivery charge before ordering",
+    ],
+    tools: ["check_inventory", "calculate_delivery"],
+  },
+  bank: {
+    brand: "Kodom Bank PLC",
+    rules: [
+      "Strict KYC before any account action",
+      "Never reveal another customer's data",
+      "Escalate suspected fraud immediately",
+    ],
+    tools: ["verify_customer_kyc", "block_card"],
+  },
+  telecom: {
+    brand: "Megh Telecom",
+    rules: [
+      "Check emergency balance eligibility before issuing",
+      "No mid-validity pack switch unless allowed",
+    ],
+    tools: ["check_balance", "check_eligibility"],
+  },
+};
+
+function runLocalPolicyPreview(text: string, domain: Domain, condition: Condition): DemoResult {
+  const bnChars = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  const asciiLetters = (text.match(/[a-zA-Z]/g) || []).length;
+  const script = bnChars > 0 && asciiLetters > 0 ? "mixed" : bnChars > 0 ? "bangla" : "english";
+  const lower = text.toLowerCase();
+  const addressForm = /\b(tui|tor|toke)\b|তুই|তোর|তোকে/.test(lower)
+    ? "tui"
+    : /\b(tumi|tomar|tomake)\b|তুমি|তোমার|তোমাকে/.test(lower)
+      ? "tumi"
+      : /\b(apni|apnar|apnake)\b|আপনি|আপনার|আপনাকে/.test(lower)
+        ? "apni"
+        : "neutral";
+  const policy = DOMAIN_POLICIES[domain];
+  const reply =
+    script === "english"
+      ? `[${policy.brand} Policy Preview] Received your request. Before proceeding, I will verify your identity and apply: ${policy.rules[0]}.`
+      : `[${policy.brand} প্রিভিউ] আপনার অনুরোধটি পাওয়া গেছে। পরবর্তী ধাপে যাওয়ার আগে আমি পরিচয় যাচাই করব এবং নীতিমালা (${policy.rules[0]}) অনুসরণ করব।`;
+  return {
+    mode: "POLICY_SIMULATOR",
+    model: "deterministic-policy-preview",
+    domain,
+    brand: policy.brand,
+    condition,
+    detected: { script, addressForm },
+    policyChecks: policy.rules,
+    suggestedTools: policy.tools,
+    reply,
+  };
+}
+
 export default function DemoPage() {
   const [domain, setDomain] = useState<Domain>("mfs");
   const [condition, setCondition] = useState<Condition>("C2");
@@ -59,14 +127,24 @@ export default function DemoPage() {
     setLoading(true);
     setError(null);
     try {
+      const trimmed = textToRun.trim();
+      if (!trimmed) throw new Error("Input text is required");
+      if (/\b(pin|otp|password)\s*[:=]\s*\d{4,6}\b/i.test(trimmed)) {
+        throw new Error("Security guardrail: never submit raw PIN, OTP, or password values.");
+      }
       const res = await fetch("/api/demo-eval", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: textToRun, domain, condition }),
+        body: JSON.stringify({ input: trimmed, domain, condition }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Evaluation failed");
-      setResult(data);
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Evaluation failed");
+        setResult(data);
+      } else {
+        setResult(runLocalPolicyPreview(trimmed, domain, condition));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
