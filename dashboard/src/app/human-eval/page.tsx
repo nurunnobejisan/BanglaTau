@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Users, FileCheck2, AlertTriangle, Download, CheckCircle2 } from "lucide-react";
 
 interface SampleTask {
@@ -59,20 +59,38 @@ export default function HumanEvalPage() {
 
   const task = SAMPLE_TASKS[idx] ?? SAMPLE_TASKS[0];
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`banglatau_reviews_${annotatorId}`);
+      if (saved) setReviews(JSON.parse(saved));
+      else setReviews({});
+    } catch {
+      setReviews({});
+    }
+  }, [annotatorId]);
+
   function saveCurrent() {
     if (!task) return;
-    setReviews((prev) => ({
-      ...prev,
-      [task.task_id]: {
-        task_id: task.task_id,
-        task_valid_0_1: valid,
-        naturalness_1_5: naturalness,
-        register_fidelity_1_5: registerFidelity,
-        first_error_source: errorSource,
-        confidence_1_5: confidence,
-        notes,
-      },
-    }));
+    setReviews((prev) => {
+      const next = {
+        ...prev,
+        [task.task_id]: {
+          task_id: task.task_id,
+          task_valid_0_1: valid,
+          naturalness_1_5: naturalness,
+          register_fidelity_1_5: registerFidelity,
+          first_error_source: errorSource,
+          confidence_1_5: confidence,
+          notes,
+        },
+      };
+      try {
+        localStorage.setItem(`banglatau_reviews_${annotatorId}`, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
     if (idx < SAMPLE_TASKS.length - 1) {
       setIdx(idx + 1);
       setNotes("");
