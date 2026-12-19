@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowLeft, Play, Upload, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
 
 type Domain = "mfs" | "fcommerce" | "bank" | "telecom";
@@ -205,14 +206,19 @@ export default function DemoPage() {
           </div>
         </div>
 
-        <header className="space-y-2">
+        <motion.header
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="space-y-2"
+        >
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F1E1A]">
             BanglaTau Live Model &amp; Custom Data Tester
           </h1>
           <p className="text-sm text-slate-600">
             যেকোনো বাংলা, বাংলিশ বা ইংরেজি কাস্টমার মেসেজ দিন অথবা JSONL/CSV ফাইল আপলোড করে মডেলের রেসপন্স ও পলিসি চেক করুন।
           </p>
-        </header>
+        </motion.header>
 
         <div className="grid gap-6 md:grid-cols-3">
           <section className="md:col-span-2 space-y-4 rounded-2xl border border-[#E5DFD3] bg-white p-6 shadow-sm">

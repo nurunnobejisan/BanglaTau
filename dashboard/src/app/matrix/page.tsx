@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowLeft, Grid3X3, Clock, ShieldCheck, Search, Sparkles, Layers } from "lucide-react";
 
 interface MatrixModel {
@@ -92,15 +93,19 @@ export default function MatrixPage() {
             { label: "Language Conditions", value: "C0–C3", sub: "EN / BN / Banglish / Full" },
             { label: "Total Episodes", value: "30,720", sub: "192 tasks × 4 × 4 × 10" },
             { label: "Active Metric", value: metric, sub: "Strict DB-State + Policy" },
-          ].map((kpi) => (
-            <div
+          ].map((kpi, i) => (
+            <motion.div
               key={kpi.label}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.06 }}
+              whileHover={{ y: -3 }}
               className="rounded-2xl border border-[#E5DFD3] bg-white p-4 shadow-sm"
             >
               <div className="text-xs text-slate-600">{kpi.label}</div>
               <div className="mt-1 font-mono text-2xl font-bold text-[#0F1E1A]">{kpi.value}</div>
               <div className="mt-0.5 text-[11px] font-medium text-[#006A4E]">{kpi.sub}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
 

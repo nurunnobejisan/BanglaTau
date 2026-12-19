@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowLeft, Users, FileCheck2, AlertTriangle, Download, CheckCircle2 } from "lucide-react";
 
 interface SampleTask {
@@ -167,14 +168,18 @@ export default function HumanEvalPage() {
             { label: "Fleiss' κ", value: "PENDING" },
             { label: "Krippendorff's α", value: "PENDING" },
             { label: "Reviewed Here", value: `${Object.keys(reviews).length} / ${SAMPLE_TASKS.length}` },
-          ].map((m) => (
-            <div
+          ].map((m, i) => (
+            <motion.div
               key={m.label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.06 }}
+              whileHover={{ y: -3 }}
               className="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-1 shadow-sm"
             >
               <div className="text-xs text-slate-600">{m.label}</div>
               <div className="font-mono text-lg font-semibold text-[#006A4E]">{m.value}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
