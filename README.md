@@ -18,6 +18,8 @@
 - **Benchmark Matrix (`/matrix`):** https://bangla-tau-seo-3114.vercel.app/matrix
 - **Human Validation (`/human-eval`):** https://bangla-tau-seo-3114.vercel.app/human-eval
 
+**Verified Suite:** **864/864** deterministic oracle tasks across 17 domains (**1071/1071** total with `v10.0-1000` manifest; **2,871** full research suite).
+
 We provide an executable, policy-bound, local-first benchmark for Bangla, Banglish, and South Asian LLM agents. Every task is oracle-solvable, every historical manifest is SHA-256 immutable, and every published result is attestable. The project is **not** claiming a validated model ranking yet: see the evidence table below.
 
 **Quickstart:**
