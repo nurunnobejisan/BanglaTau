@@ -1,4 +1,4 @@
-# BanglaTau 🇧🇩 (`v21.0.0` · `BanglaTau-AgriFin`)
+# BanglaTau 🇧🇩 (`v1.0.0` · `BanglaTau`)
 
 **A policy-bound executable benchmark suite for Bangla, Banglish & South Asian AI agents: 444 oracle-verified root tasks, the frozen 192-task `v1.0` launch core, and 2,871 experimental canonical tasks. Every condition and manifest outside the launch core is experimental.**
 
