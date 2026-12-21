@@ -29,7 +29,7 @@ BanglaTau একটি সম্পূর্ণ স্থানীয়কৃ�
 
 ## যাচাইকৃত অবস্থা (`21.0.0`)
 
-- **৪৪৪/৪৪৪** রুট ডোমেইন টাস্ক অফলাইন ওরাকল রিপ্লেতে পাস; কোর `v1.0`-এ **১৯২/১৯২**, ফ্ল্যাগশিপ `eval/v10.0-1000`-এ **১,০৭১/১,০৭১**, এবং `eval/v10.0-lite`-এ **১০০/১০০**।
+- **৪৪৪/৪৪৪** রুট ডোমেইন টাস্ক অফলাইন ওরাকল রিপ্লেতে পাস; কোর `v1.0`-এ **১৯২/১৯২**, এবং `eval/v10.0-lite`-এ **১০০/১০০**।
 - **২,৮৭১টি ক্যানোনিকাল পাবলিক টাস্ক** — `eval/v10.0-1000`, `eval/v11.0-os` … `eval/v20.0-2000` এবং `eval/v21.0-agrifin` মিলিয়ে; মোট **২৮টি** ফ্রিজ করা SHA-256 ম্যানিফেস্ট।
 - **২৯২টি** দ্বিভাষিক পলিসি সার্কুলার, **২,৫৬০টি** ডিকন্টামিনেটেড ট্রেনিং টাস্ক (`train/`), **২৫টি** মূল্যায়ন শর্ত `C0`–`C24`, এবং **৯টি** সিন্থেটিক ডোমেইন + `cross_domain`।
 - মডেল স্কোর: `v10.0-lite`-এ একটি বাস্তব **৩-টাস্ক লোকাল Ollama স্মোক বেসলাইন** (`ollama/qwen3.5:9b`, `C1`) **pass^1 = 0.0 (0/3)** স্কোর করেছে এবং `results/`-এ সংরক্ষিত; এটি পাইপলাইন পরীক্ষা, মডেল সক্ষমতার প্রমাণ নয়। একটি সিকোনাল **১৬-টাস্ক পিলট** (`eval/pilot/`, `ollama/qwen3.5:9b`, `C0`–`C3`, প্রতি স্যুট ১ ট্রায়) pipeline evidence মাত্র; এটিও মডেল প্রমাণ নয়। অন্য সব স্যুট স্পষ্টভাবে **unmeasured**।
@@ -65,7 +65,7 @@ git clone https://github.com/nurunnobejisan/BanglaTau.git && cd BanglaTau
 uv sync --python 3.12 --extra dev
 uv run banglatau oracle --all                # ৪৪৪/৪৪৪ রুট ডোমেইন টাস্ক যাচাই
 uv run banglatau verify-taskset v1.0         # ১৯২/১৯২ কোর v1.0 হ্যাশ যাচাই
-uv run banglatau verify-taskset v10.0-1000   # ১,০৭১/১,০৭১ ক্যানোনিকাল হ্যাশ যাচাই
+uv run banglatau verify-taskset v10.0-1000   # ক্যানোনিকাল হ্যাষ যাচাই (experimental সুট)
 uv run banglatau verify-taskset v21.0-agrifin # v21.0 ক্যাপস্টোন হ্যাশ যাচাই
 uv run python scripts/check_release_sync.py  # ২৮টি ম্যানিফেস্ট ও ২৫টি শর্ত যাচাই
 ```
@@ -84,7 +84,7 @@ uv run python scripts/check_release_sync.py  # ২৮টি ম্যানি�
 | `health_ed` | **ShasthoDesk ও ShikkhaHub** | 50 | 32 | 10 | 8 | 25 / 25 | 30 |
 | `agrifin` *(v21.0)* | **KrishiLoan** | 48 | 30 | 12 | 6 | 24 / 24 | 30 |
 | `cross_domain` | **KenaBazaar + DeshCourier + Shapla Pay** | 20 | 10 | 6 | 4 | 10 / 10 | — |
-| **মোট** | *(কোর `v1.0` = **192**)* | **864** | **263** | **122** | **59** | **223 / 221** | **292** |
+| **মোট** | *(কোর `v1.0` = **192**)* | **444** | **263** | **122** | **59** | **223 / 221** | **292** |
 
 ## ফ্রিজ করা টাস্কসেট ম্যানিফেস্ট (২৮টি স্যুট · ২,৮৭১ ক্যানোনিকাল টাস্ক)
 
@@ -95,7 +95,7 @@ uv run python scripts/check_release_sync.py  # ২৮টি ম্যানি�
 | **v1.0** | `v1.0` | 192 | `C0`–`C3` | ফ্রোজেন ৪-ডোমেইন কোর |
 | **v2.0–v10.0** | `v2.0` … `v10.0-1000` | ৩৬–১,০৭১ | `C0`–`C13` | সারফেস, ভিশন/ভয়েস, পলিসি-র্যাগ, ওয়েব, টার্মিনাল, কেওস, **BanglaTau-1000** |
 | **v11.0–v20.0** | `v11.0-os` … `v20.0-2000` | ১০০ × ১০ | `C15`–`C23` | OS, B2B, Continual, Meta, Apex, A2A, Causal, SouthAsia, Field, **BanglaTau-2000** |
-| **v21.0** | `v21.0-agrifin` | **800** | `C24` | **BanglaTau-AgriFin:** `KrishiLoan` মৌসুমি ঋণ, ৪% ফসল রিবেট, বন্যা/ঘূর্ণিঝড় মোরাটোরিয়াম, সমবায় যৌথ-দায় লেজার (মোট **2,871** ক্যানোনিকাল) |
+| **v21.0** | `v21.0-agrifin` | **800** | `C24` | **BanglaTau-AgriFin:** `KrishiLoan` মৌসুমি ঋণ, ৪% ফসল রিবেট, বন্যা/ঘূর্ণিঝড় মোরাটোরিয়াম, সমবায় যৌথ-দায় লেজার (মোট 2,871 experimental ক্যানোনিকাল) |
 
 ## মূল্যায়ন শর্ত (`C0`–`C24`)
 
@@ -183,7 +183,7 @@ BanglaTau/
 
 ```bibtex
 @software{banglatau2026,
-  title   = {BanglaTau-AgriFin: The 2,871-Task Executable Multilingual Agent Benchmark Standard for Bangla, Banglish and South Asia},
+  title   = {BanglaTau-AgriFin: The Executable Multilingual Agent Benchmark Standard for Bangla, Banglish and South Asia},
   author  = {Jisan, Nurunnobe},
   year    = {2026},
   version = {21.0.0},

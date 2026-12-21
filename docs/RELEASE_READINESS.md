@@ -14,7 +14,7 @@ with it, this page wins until the next release sync.
 | Root oracle replay | **verified** | `banglatau oracle --all` → 444/444 |
 | `v1.0` core oracle replay | **verified** | 192/192 |
 | Frozen manifests | **verified** | 28 SHA-256 manifests, `check_release_sync.py` |
-| Canonical task count | **verified** | 2,871 across 12 canonical manifests |
+| Canonical task count | **experimental** | 2,871 across 12 canonical manifests |
 | Conditions registered | **verified** | 25 (`C0`–`C24`) |
 | Synthetic-data blocklist | **verified** | `scripts/check_blocklist.py` |
 | Decontamination (train vs eval) | **verified** | `scripts/train/decontam.py`, `audit_leakage.py` |
