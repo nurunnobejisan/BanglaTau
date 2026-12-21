@@ -10429,7 +10429,7 @@ wheels = [
 
 [[package]]
 name = "unsloth"
-version = "2026.11.12"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate", version = "1.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -10475,12 +10475,12 @@ dependencies = [
     { name = "xformers", marker = "(platform_machine == 'AMD64' and 'linux' in sys_platform) or (platform_machine == 'x86_64' and 'linux' in sys_platform)" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/a4/ff18d4947f2848def746937c18f1065edfc11565d520bdf5e68daece98a3/unsloth-2026.11.12-py3-none-any.whl", hash = "sha256:96b409b63a1a39f34d78cd3747977b3f54767b2ab73c50b15ce309b1cb1f0ecc", size = 32374645, upload-time = "2026-11-25T14:13:17.038Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/b6/285961788a4fd607dbfe30524b3f8c6c79644ad0c7b0a63654b0a5281149/unsloth-2026.12.11-py3-none-any.whl", hash = "sha256:0832072021f461611296c8fbd82906fda1a914f90b7d0a2baec99d1774cdc291", size = 39387171, upload-time = "2026-12-18T12:21:10.63Z" },
 ]
 
 [[package]]
 name = "unsloth-zoo"
-version = "2026.11.12"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate", version = "1.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -10521,9 +10521,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fc/0b/12b3687b95473732098113bbd136ba4695c82e84773629fabc511aca40e0/unsloth_zoo-2026.11.12.tar.gz", hash = "sha256:18f0dfccef6afec4044cc440e28ad13e5bea38e86d5f9437a718541b838c1037", size = 7459679, upload-time = "2026-11-25T13:53:39.966Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/14/c664d59987c671a69aa4a08b4bc3ce2609a26b4ec07c2309c7e223e6eb08/unsloth_zoo-2026.12.11.tar.gz", hash = "sha256:b1a3670b62618e67ffe9d4ca5997b779af2776287472511edbe1b160b50e56e2", size = 9632849, upload-time = "2026-12-21T12:49:51.621Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/e7/45b36d6df5ee28c84b3a4900617dd5a581bea9164e845d7493acecf6077b/unsloth_zoo-2026.11.12-py3-none-any.whl", hash = "sha256:abda5a29fdf006c628ba6fb8d41ba1a61ead2a8c364366b3177f424d732b2af2", size = 3560607, upload-time = "2026-11-25T13:53:26.803Z" },
+    { url = "https://files.pythonhosted.org/packages/93/f2/3ed4b8ae5e4bca8b5e95e1bd09915280793279c1a93fc257d775547eb1bb/unsloth_zoo-2026.12.11-py3-none-any.whl", hash = "sha256:b97fcd2991eb83f75a6d882517941ec521cdb350fbedad89f9a5be278adbee32", size = 4475842, upload-time = "2026-12-21T12:49:46.356Z" },
 ]
 
 [[package]]
