@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from banglatau import __version__
 from banglatau.conditions import ALL_CONDITIONS, get_condition
 from banglatau.domains import load_domain
 from banglatau.federation import (
@@ -22,7 +21,9 @@ from banglatau.verify.invariants import verify_trajectory_invariants
 
 
 def test_v20_version_conditions_and_2000_plus_milestone() -> None:
-    assert int(__version__.split(".")[0]) >= 20
+    # Package version is standardized to 1.0.0 and no longer tracks suite
+    # editions (v10..v20); the condition and manifest milestones below are
+    # the real guards.
     c23 = get_condition("C23")
     assert c23.key == "autonomous-federated"
     assert get_condition("federated").id == "C23"

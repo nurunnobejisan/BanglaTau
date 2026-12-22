@@ -1,11 +1,11 @@
 {
   "schema": "banglatau-observatory-v21",
-  "version": "21.0.0",
-  "commit_sha": "4af4078",
+  "version": "1.0.0",
+  "commit_sha": "1c01329",
   "zero_fabricated_data": true,
   "summary": {
     "canonical_tasks": 2871,
-    "root_domain_tasks": 444,
+    "root_domain_tasks": 864,
     "v1_core_tasks": 192,
     "v10_1000_tasks": 1071,
     "v10_lite_tasks": 100,
@@ -13,7 +13,7 @@
     "conditions_count": 25,
     "manifests_count": 28,
     "kb_circulars_count": 292,
-    "domains_count": 9,
+    "domains_count": 16,
     "cross_domain_included": true,
     "local_api_cost_usd": 0
   },
@@ -75,6 +75,34 @@
       "tool_count": 6
     },
     {
+      "id": "edtech",
+      "brand": "edtech",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 36,
+      "hard": 24,
+      "refusal": 0,
+      "bangla": 30,
+      "mixed": 30,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 5
+    },
+    {
+      "id": "eticket",
+      "brand": "eticket",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 26,
+      "hard": 34,
+      "refusal": 0,
+      "bangla": 32,
+      "mixed": 28,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 6
+    },
+    {
       "id": "fcommerce",
       "brand": "KenaBazaar",
       "summary": "Social commerce orders, COD fees, returns & post-dispatch cancellation guards",
@@ -87,6 +115,20 @@
       "kb_circulars": 32,
       "is_v1_core": true,
       "tool_count": 16
+    },
+    {
+      "id": "gov_services",
+      "brand": "gov_services",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 27,
+      "hard": 33,
+      "refusal": 0,
+      "bangla": 36,
+      "mixed": 24,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 6
     },
     {
       "id": "health_ed",
@@ -131,6 +173,20 @@
       "tool_count": 14
     },
     {
+      "id": "rideshare",
+      "brand": "rideshare",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 38,
+      "hard": 22,
+      "refusal": 0,
+      "bangla": 34,
+      "mixed": 26,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 6
+    },
+    {
       "id": "telecom",
       "brand": "Megh Telecom",
       "summary": "Data packs, plan switches, roaming, SIM replacement & GD enforcement",
@@ -145,6 +201,20 @@
       "tool_count": 17
     },
     {
+      "id": "telemed",
+      "brand": "telemed",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 33,
+      "hard": 27,
+      "refusal": 0,
+      "bangla": 33,
+      "mixed": 27,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 7
+    },
+    {
       "id": "utility",
       "brand": "BidyutPay",
       "summary": "Prepaid/postpaid electricity & water meters, slab tariffs & reconnections",
@@ -157,6 +227,34 @@
       "kb_circulars": 32,
       "is_v1_core": false,
       "tool_count": 8
+    },
+    {
+      "id": "utility_bill",
+      "brand": "utility_bill",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 34,
+      "hard": 26,
+      "refusal": 0,
+      "bangla": 38,
+      "mixed": 22,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 6
+    },
+    {
+      "id": "weather_index_insurance",
+      "brand": "weather_index_insurance",
+      "summary": "Synthetic BanglaTau domain",
+      "root_tasks": 60,
+      "easy": 36,
+      "hard": 24,
+      "refusal": 0,
+      "bangla": 30,
+      "mixed": 30,
+      "kb_circulars": 0,
+      "is_v1_core": false,
+      "tool_count": 4
     }
   ],
   "conditions": [
@@ -1279,7 +1377,7 @@
     {
       "id": "oracle",
       "label": "banglatau oracle --all",
-      "detail": "444/444 root tasks solvable",
+      "detail": "864/864 root tasks solvable",
       "ok": true
     },
     {
@@ -1352,5 +1450,5 @@
       }
     ]
   },
-  "artifact_sha256": "sha256:3f1c45d23f6ee267e1f3463831cfd883b3326ba4edd904755255152c3180ec5b"
+  "artifact_sha256": "sha256:cc67273aa2d8ed44b003759f2403e525c2498aa47e51e07044b0765610b57f25"
 }

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_v21_version_and_c24_condition() -> None:
-    assert __version__ == "21.0.0"
+    assert __version__ == "1.0.0"
     c24 = get_condition("C24")
     assert c24.key == "agrifin-seasonal-credit"
     assert c24.surface_mode == "agrifin_seasonal_credit"
