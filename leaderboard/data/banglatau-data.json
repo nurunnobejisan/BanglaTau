@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "banglatau_version": "21.0.0",
+  "banglatau_version": "1.0.0",
   "generated_from": "results/*.json (dry_run=false only)",
   "entries": [
     {

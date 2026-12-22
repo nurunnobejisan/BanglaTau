@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from banglatau import __version__
 from banglatau.core.merkle import (
     build_merkle_bundle,
     export_compliance_bundle,
@@ -19,7 +18,8 @@ from banglatau.tasksets import load_manifest, verify_taskset
 
 
 def test_v15_version_and_1500_plus_milestone() -> None:
-    assert int(__version__.split(".")[0]) >= 15
+    # Package version is standardized to 1.0.0 and no longer tracks suite
+    # editions (v10..v15); the manifest milestone below is the real guard.
     versions = (
         "v10.0-1000",
         "v11.0-os",

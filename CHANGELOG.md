@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 (2026-12-22)
+
+Version standardized to `1.0.0`: `pyproject.toml`, both READMEs and
+`dashboard/package.json` were moved off `21.0.0` in the release commit; this
+completes the sync across `__version__`, `uv.lock`, `CITATION.cff`,
+`hf/README.md` and `leaderboard/data/banglatau-data.json` so
+`scripts/check_release_sync.py` passes again. No task, manifest, score or
+leaderboard-number changes.
+
 ## Unreleased — launch-readiness remediation (2026-12-10)
 
 No frozen task or manifest hash changes. `v1.0` remains byte-identical; fixes
