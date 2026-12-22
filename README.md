@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml)
 [![Federated Registry](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml)
-[![Release v21.0.0](https://img.shields.io/badge/release-v21.0.0-0ea5e9)](https://github.com/nurunnobejisan/BanglaTau/releases)
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-0ea5e9)](https://github.com/nurunnobejisan/BanglaTau/releases)
 [![coverage](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)](https://github.com/nurunnobejisan/BanglaTau)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![code: MIT](https://img.shields.io/badge/code-MIT-yellow)](LICENSE)
@@ -312,7 +312,7 @@ Part of the [`nurunnobejisan`](https://github.com/nurunnobejisan/nurunnobejisan)
   title   = {BanglaTau-AgriFin: The Executable Multilingual Agent Benchmark Standard for Bangla, Banglish and South Asia},
   author  = {Jisan, Nurunnobe},
   year    = {2026},
-  version = {21.0.0},
+  version = {1.0.0},
   url     = {https://github.com/nurunnobejisan/BanglaTau},
   note    = {MIT (code) and CC BY 4.0 (synthetic data)}
 }
