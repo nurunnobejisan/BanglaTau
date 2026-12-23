@@ -9,7 +9,6 @@
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![code: MIT](https://img.shields.io/badge/code-MIT-yellow)](LICENSE)
 [![data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](LICENSE-DATA)
-[![GitHub stars](https://img.shields.io/github/stars/nurunnobejisan/BanglaTau?style=social)](https://github.com/nurunnobejisan/BanglaTau)
 
 **🇧🇩 বাংলায় পড়ুন → [README.bn.md](README.bn.md)**
 
@@ -18,7 +17,7 @@
 - **Benchmark Matrix (`/matrix`):** https://bangla-tau-seo-3114.vercel.app/matrix
 - **Human Validation (`/human-eval`):** https://bangla-tau-seo-3114.vercel.app/human-eval
 
-**Verified Suite:** **864/864** deterministic oracle tasks across 17 domains (**1071/1071** total with `v10.0-1000` manifest; **2,871** full research suite).
+**Root scope:** **444** oracle-verified root tasks (the frozen **192**-task `v1.0` launch core is a subset; the full canonical suite is **2,871** experimental tasks).
 
 We provide an executable, policy-bound, local-first benchmark for Bangla, Banglish, and South Asian LLM agents. Every task is oracle-solvable, every historical manifest is SHA-256 immutable, and every published result is attestable. The project is **not** claiming a validated model ranking yet: see the evidence table below.
 
