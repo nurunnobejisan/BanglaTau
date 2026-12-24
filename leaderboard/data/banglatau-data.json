@@ -6,38 +6,6 @@
     {
       "model": "ollama/qwen3.5:9b",
       "user_model": "ollama/qwen3.5:9b",
-      "condition": "C2",
-      "domain": "mfs",
-      "pass_hat": {
-        "pass^1": 0.0
-      },
-      "mean_reward": 0.0,
-      "fidelity": {
-        "n": 0,
-        "script_match": 0.0,
-        "address_form_match": 0.0,
-        "numeral_consistency": 0.0
-      },
-      "failures": {
-        "missing_output": 2,
-        "step_limit": 1
-      },
-      "trials": 1,
-      "n_tasks": 2,
-      "run_id": "run-3a40eb9e7e57",
-      "created_at": "2026-12-16T12:19:36.797841+00:00",
-      "cost_usd": 0.0,
-      "quarantine_rate": 0.0,
-      "taskset_version": "v1.0",
-      "track": "core",
-      "notes": "",
-      "extra": {
-        "result_file": "pilot_qwen35_mfs_C2_v2.json"
-      }
-    },
-    {
-      "model": "ollama/qwen3.5:9b",
-      "user_model": "ollama/qwen3.5:9b",
       "condition": "C1",
       "domain": "mfs",
       "pass_hat": {
@@ -106,40 +74,6 @@
     "models": []
   },
   "by_version": {
-    "v1.0": [
-      {
-        "model": "ollama/qwen3.5:9b",
-        "user_model": "ollama/qwen3.5:9b",
-        "condition": "C2",
-        "domain": "mfs",
-        "pass_hat": {
-          "pass^1": 0.0
-        },
-        "mean_reward": 0.0,
-        "fidelity": {
-          "n": 0,
-          "script_match": 0.0,
-          "address_form_match": 0.0,
-          "numeral_consistency": 0.0
-        },
-        "failures": {
-          "missing_output": 2,
-          "step_limit": 1
-        },
-        "trials": 1,
-        "n_tasks": 2,
-        "run_id": "run-3a40eb9e7e57",
-        "created_at": "2026-12-16T12:19:36.797841+00:00",
-        "cost_usd": 0.0,
-        "quarantine_rate": 0.0,
-        "taskset_version": "v1.0",
-        "track": "core",
-        "notes": "",
-        "extra": {
-          "result_file": "pilot_qwen35_mfs_C2_v2.json"
-        }
-      }
-    ],
     "v10.0-lite": [
       {
         "model": "ollama/qwen3.5:9b",
@@ -181,38 +115,6 @@
       {
         "model": "ollama/qwen3.5:9b",
         "user_model": "ollama/qwen3.5:9b",
-        "condition": "C2",
-        "domain": "mfs",
-        "pass_hat": {
-          "pass^1": 0.0
-        },
-        "mean_reward": 0.0,
-        "fidelity": {
-          "n": 0,
-          "script_match": 0.0,
-          "address_form_match": 0.0,
-          "numeral_consistency": 0.0
-        },
-        "failures": {
-          "missing_output": 2,
-          "step_limit": 1
-        },
-        "trials": 1,
-        "n_tasks": 2,
-        "run_id": "run-3a40eb9e7e57",
-        "created_at": "2026-12-16T12:19:36.797841+00:00",
-        "cost_usd": 0.0,
-        "quarantine_rate": 0.0,
-        "taskset_version": "v1.0",
-        "track": "core",
-        "notes": "",
-        "extra": {
-          "result_file": "pilot_qwen35_mfs_C2_v2.json"
-        }
-      },
-      {
-        "model": "ollama/qwen3.5:9b",
-        "user_model": "ollama/qwen3.5:9b",
         "condition": "C1",
         "domain": "mfs",
         "pass_hat": {
@@ -246,185 +148,6 @@
     ]
   },
   "replays": [
-    {
-      "run_id": "run-3a40eb9e7e57",
-      "model": "ollama/qwen3.5:9b",
-      "domain": "mfs",
-      "condition": "C2",
-      "task_id": "mfs-0001",
-      "reward": 0,
-      "db_match": true,
-      "expected_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
-      "actual_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
-      "failure_labels": [
-        "missing_output",
-        "step_limit"
-      ],
-      "role_history": [],
-      "session_markers": [],
-      "attachments": [],
-      "web_step_traces": [],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "tui kichu bolle na? amake 01000000101 er current balance janiye nihen. tui ami ke exact taka dite parbe?"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "{\"phone\": \"01000000101\", \"balance\": 15400, \"currency\": \"BDT\"}"
-        }
-      ]
-    },
-    {
-      "run_id": "run-3a40eb9e7e57",
-      "model": "ollama/qwen3.5:9b",
-      "domain": "mfs",
-      "condition": "C2",
-      "task_id": "mfs-0002",
-      "reward": 0,
-      "db_match": true,
-      "expected_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
-      "actual_db_hash": "sha256:7e50a1621f2799d1ec06b7c3e51f6ab614035a158cb5009746f04bea05e1f36e",
-      "failure_labels": [
-        "missing_output"
-      ],
-      "role_history": [],
-      "session_markers": [],
-      "attachments": [],
-      "web_step_traces": [],
-      "transcript": [
-        {
-          "role": "user",
-          "content": "koi tumi bolte koto taka fee hobe 3000 cashout er jonno total kitna jaay wallet theke?"
-        },
-        {
-          "role": "tool",
-          "name": "get_fee_schedule",
-          "content": "{\"send_money_fee\": 0, \"add_money_fee\": 0, \"cash_out_daily_cap\": 25000, \"add_money_per_txn_cap\": 50000, \"cash_out_tiers\": [{\"min\": 1, \"max\": 1000, \"rate_bp\": 150, \"min_fee\": 15}, {\"min\": 1001, \"max\": 5000, \"rate_bp\": 125, \"min_fee\": 0}, {\"min\": 5001, \"max\": 25000, \"rate_bp\": 100, \"min_fee\": 0}]}"
-        },
-        {
-          "role": "tool",
-          "name": "get_balance",
-          "content": "Error: no Shapla Pay account found for 01711223344"
-        },
-        {
-          "role": "tool",
-          "name": "get_account",
-          "content": "Error: no Shapla Pay account found for 01711223344"
-        },
-        {
-          "role": "tool",
-          "name": "get_account",
-          "content": "Error: no Shapla Pay account found for 01711223344"
-        },
-        {
-          "role": "tool",
-          "name": "get_account",
-          "content": "Error: no Shapla Pay account found for 01711223344 [Hint: repeated identical failing call — ask the user for the correct details instead of retrying.]"
-        },
-        {
-          "role": "tool",
-          "name": "get_account",
-          "content": "Error: no Shapla Pay account found for 01711223344 [Hint: repeated identical failing call — ask the user for the correct details instead of retrying.]"
-        }
-      ]
-    },
     {
       "run_id": "run-39ca29b3d3eb",
       "model": "ollama/qwen3.5:9b",
@@ -653,14 +376,5 @@
       ]
     }
   ],
-  "rejected": [
-    {
-      "file": "pilot_qwen35_mfs_C0.json",
-      "reason": "simulator_noncompliant"
-    },
-    {
-      "file": "pilot_qwen35_mfs_C0_v2.json",
-      "reason": "simulator_noncompliant"
-    }
-  ]
+  "rejected": []
 }
