@@ -10429,7 +10429,7 @@ wheels = [
 
 [[package]]
 name = "unsloth"
-version = "2026.11.12"
+version = "2026.12.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate", version = "1.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -10475,12 +10475,12 @@ dependencies = [
     { name = "xformers", marker = "(platform_machine == 'AMD64' and 'linux' in sys_platform) or (platform_machine == 'x86_64' and 'linux' in sys_platform)" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/a4/ff18d4947f2848def746937c18f1065edfc11565d520bdf5e68daece98a3/unsloth-2026.11.12-py3-none-any.whl", hash = "sha256:96b409b63a1a39f34d78cd3747977b3f54767b2ab73c50b15ce309b1cb1f0ecc", size = 32374645, upload-time = "2026-11-25T14:13:17.038Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/6a/cf403d23b5242b80047e0c9314c3611a3b953a04ef4792efabdcfe3bd41f/unsloth-2026.12.16-py3-none-any.whl", hash = "sha256:7d963528992447d7ae8c1f0e5480397ac0c9c9ae701d8af115630c5a0e25e5de", size = 41892895, upload-time = "2026-12-24T11:42:28.12Z" },
 ]
 
 [[package]]
 name = "unsloth-zoo"
-version = "2026.11.12"
+version = "2026.12.14"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate", version = "1.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -10491,9 +10491,8 @@ dependencies = [
     { name = "einops" },
     { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "filelock", version = "4.3.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "hf-transfer" },
+    { name = "hf-xet", marker = "platform_machine == 'AMD64'" },
     { name = "huggingface-hub" },
-    { name = "msgspec" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and python_full_version < '3.13'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -10510,7 +10509,7 @@ dependencies = [
     { name = "sentencepiece" },
     { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "torch", version = "2.14.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "torchao" },
+    { name = "torchao", marker = "platform_machine != 'aarch64'" },
     { name = "tqdm" },
     { name = "transformers" },
     { name = "triton", version = "3.7.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and 'linux' in sys_platform" },
@@ -10521,9 +10520,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fc/0b/12b3687b95473732098113bbd136ba4695c82e84773629fabc511aca40e0/unsloth_zoo-2026.11.12.tar.gz", hash = "sha256:18f0dfccef6afec4044cc440e28ad13e5bea38e86d5f9437a718541b838c1037", size = 7459679, upload-time = "2026-11-25T13:53:39.966Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f7/42/19ee0c09e8203d9ae2b7440e95366c213ac8dec56f48e4564682856c1ea0/unsloth_zoo-2026.12.14.tar.gz", hash = "sha256:825e53959e533798be7c5f01c8d53e5cfc1263c300d081b1cadc6bd1d05d9b54", size = 9432645, upload-time = "2026-12-28T12:39:11.856Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/e7/45b36d6df5ee28c84b3a4900617dd5a581bea9164e845d7493acecf6077b/unsloth_zoo-2026.11.12-py3-none-any.whl", hash = "sha256:abda5a29fdf006c628ba6fb8d41ba1a61ead2a8c364366b3177f424d732b2af2", size = 3560607, upload-time = "2026-11-25T13:53:26.803Z" },
+    { url = "https://files.pythonhosted.org/packages/66/99/b357c329a4b9a6e56bb4ad2d065af6ef530ef447bd9b37cee34987936020/unsloth_zoo-2026.12.14-py3-none-any.whl", hash = "sha256:bdfdac0ef35fbb74a29551274c0727c39494214b054f94fa0ca42376748ae8dd", size = 4295737, upload-time = "2026-12-28T12:39:05.055Z" },
 ]
 
 [[package]]
