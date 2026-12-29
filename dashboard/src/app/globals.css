@@ -1,15 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --bg-muslin: #faf8f4;
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --border-cotton: rgba(15, 30, 26, 0.11);
-  --bengal-green: #006a4e;
-  --bengal-emerald: #059669;
-  --shapla-crimson: #d92b3a;
-  --terracotta-gold: #c26d2d;
-  --ink-primary: #0f1e1a;
-  --ink-muted: #4b5d57;
+  /* BanglaTau Research Observatory v3.0 Palette */
+  --bg-muslin: #f6f8fc;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --border-cotton: rgba(16, 21, 44, 0.1);
+  --bengal-green: #19a879;
+  --bengal-emerald: #19a879;
+  --shapla-crimson: #e05260;
+  --terracotta-gold: #e9a23b;
+  --ink-primary: #10152c;
+  --ink-muted: #5b647d;
+
+  /* Observatory Accent Tokens */
+  --bt-midnight: #10152c;
+  --bt-indigo: #211c56;
+  --bt-violet: #7757f6;
+  --bt-cyan: #23c7e8;
+  --bt-blue: #5b8cff;
 }
 
 @theme inline {
@@ -31,9 +39,9 @@ body {
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   background-image:
-    radial-gradient(circle at 12% 8%, rgba(0, 106, 78, 0.055), transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(217, 43, 58, 0.045), transparent 34%),
-    radial-gradient(circle at 50% 85%, rgba(194, 109, 45, 0.05), transparent 45%);
+    radial-gradient(circle at 12% 8%, rgba(119, 87, 246, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(35, 199, 232, 0.08), transparent 34%),
+    radial-gradient(circle at 50% 85%, rgba(91, 140, 255, 0.06), transparent 45%);
 }
 
 .glass-card {
@@ -42,23 +50,23 @@ body {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-cotton);
   box-shadow:
-    0 1px 2px rgba(15, 30, 26, 0.04),
-    0 10px 30px -12px rgba(0, 106, 78, 0.08);
+    0 1px 2px rgba(16, 21, 44, 0.04),
+    0 12px 32px -12px rgba(119, 87, 246, 0.12);
 }
 
 .nakshi-card {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(0, 106, 78, 0.14);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(119, 87, 246, 0.18);
   box-shadow:
-    inset 0 0 0 3px #faf8f4,
-    inset 0 0 0 4px rgba(194, 109, 45, 0.22),
-    0 12px 32px -14px rgba(15, 30, 26, 0.1);
+    inset 0 0 0 3px #f6f8fc,
+    inset 0 0 0 4px rgba(35, 199, 232, 0.24),
+    0 14px 36px -14px rgba(16, 21, 44, 0.12);
 }
 
 .jamdani-bg {
   background-image:
-    radial-gradient(rgba(0, 106, 78, 0.07) 1px, transparent 1px),
-    radial-gradient(rgba(217, 43, 58, 0.055) 1px, transparent 1px);
+    radial-gradient(rgba(119, 87, 246, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(35, 199, 232, 0.07) 1px, transparent 1px);
   background-size: 28px 28px;
   background-position: 0 0, 14px 14px;
 }
@@ -66,11 +74,11 @@ body {
 .shimmer-text {
   background: linear-gradient(
     110deg,
-    #006a4e 15%,
-    #059669 38%,
-    #d92b3a 56%,
-    #c26d2d 74%,
-    #006a4e 92%
+    #10152c 12%,
+    #211c56 32%,
+    #7757f6 52%,
+    #23c7e8 74%,
+    #5b8cff 92%
   );
   background-size: 220% 100%;
   -webkit-background-clip: text;
@@ -169,14 +177,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f3efe6;
+  background: #f0f3f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 106, 78, 0.3);
+  background: rgba(119, 87, 246, 0.32);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 43, 58, 0.55);
+  background: rgba(35, 199, 232, 0.62);
 }
