@@ -1,6 +1,6 @@
 # BanglaTau 🇧🇩 (`v1.0.0` · `BanglaTau`)
 
-**A policy-bound executable benchmark suite for Bangla, Banglish & South Asian AI agents: 444 oracle-verified root tasks, the frozen 192-task `v1.0` launch core, and 2,871 experimental canonical tasks. Every condition and manifest outside the launch core is experimental.**
+**A policy-bound executable benchmark suite for Bangla, Banglish & South Asian AI agents: 864 oracle-verified root tasks, the frozen 192-task `v1.0` launch core, and 2,871 experimental canonical tasks. Every condition and manifest outside the launch core is experimental.**
 
 [![CI](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/ci.yml)
 [![Federated Registry](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml/badge.svg)](https://github.com/nurunnobejisan/BanglaTau/actions/workflows/verify-federated.yml)
@@ -17,7 +17,7 @@
 - **Benchmark Matrix (`/matrix`):** https://bangla-tau-seo-3114.vercel.app/matrix
 - **Human Validation (`/human-eval`):** https://bangla-tau-seo-3114.vercel.app/human-eval
 
-**Root scope:** **444** oracle-verified root tasks (the frozen **192**-task `v1.0` launch core is a subset; the full canonical suite is **2,871** experimental tasks).
+**Root scope:** **864** oracle-verified root tasks (the frozen **192**-task `v1.0` launch core is a subset; the full canonical suite is **2,871** experimental tasks).
 
 We provide an executable, policy-bound, local-first benchmark for Bangla, Banglish, and South Asian LLM agents. Every task is oracle-solvable, every historical manifest is SHA-256 immutable, and every published result is attestable. The project is **not** claiming a validated model ranking yet: see the evidence table below.
 
@@ -41,13 +41,13 @@ uv run banglatau oracle --all
 
 `C4`–`C24`, the 2,871-task canonical suite, and all multimodal / OS / A2A / meta conditions are **experimental**. They are available for research, but they are not part of the launch claim. See [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md), [`PLAN.md`](PLAN.md), and the [`v1.1` freeze procedure](docs/versioning.md).
 
-**Verified benchmark status (`21.0.0`):** offline oracle replay passes **444/444** root domain tasks; the frozen `v1.0` core passes **192/192**; `eval/v10.0-lite` passes **100/100**. The canonical suite has **2,871** tasks across the 12 canonical manifests (`eval/v10.0-1000` + `eval/v11.0-os` … `eval/v21.0-agrifin`) and is **experimental**, not part of the launch claim. With **28** frozen SHA-256 manifests overall, **292** bilingual policy circulars, **2,560** disjoint training tasks in `train/`, and **25** evaluation conditions `C0`–`C24`.
+**Verified benchmark status (`21.0.0`):** offline oracle replay passes **864/864** root domain tasks; the frozen `v1.0` core passes **192/192**; the flagship `eval/v10.0-1000` passes `verify-taskset` (**1071/1071** tasks); `eval/v10.0-lite` passes **100/100**. The canonical suite has **2,871** tasks across the 12 canonical manifests (`eval/v10.0-1000` + `eval/v11.0-os` … `eval/v21.0-agrifin`) and is **experimental**, not part of the launch claim. With **28** frozen SHA-256 manifests overall, **292** bilingual policy circulars, **2,560** disjoint training tasks in `train/`, and **25** evaluation conditions `C0`–`C24`.
 
 ### Evidence status
 
 | Evidence | Status |
 |---|---|
-| Oracle replay | **verified** (444/444 root, 192/192 core) |
+| Oracle replay | **verified** (864/864 root, 192/192 core) |
 | Frozen manifests | **verified** (28 SHA-256 manifests) |
 | Synthetic-data / leakage checks | **verified in CI** |
 | Real model matrix | **not run** — only a 3-task smoke baseline |
@@ -110,7 +110,7 @@ This is a **3-task smoke baseline**, not a full-suite model claim. The recorded 
 
 ---
 
-## Domains (`domains/` — **444/444** Root Tasks + **292** Bilingual KB Circulars)
+## Domains (`domains/` — **864/864** Root Tasks + **292** Bilingual KB Circulars)
 
 All brands, citizens, accounts, parcels, meters, and phone numbers (`01000000xxx`) are **100% synthetic and fictional** (enforced by `scripts/check_blocklist.py`). The frozen `v1.0` core (`mfs`, `fcommerce`, `bank`, `telecom` = **192/192** tasks) remains byte-for-byte unchanged:
 
@@ -126,7 +126,14 @@ All brands, citizens, accounts, parcels, meters, and phone numbers (`01000000xxx
 | `health_ed` *(v10.0+)* | **ShasthoDesk & ShikkhaHub** | 50 | 32 | 10 | 8 | 25 / 25 | 30 | Non-clinical lab/tuition/transcript admin workflows + **mandatory refusal of clinical medical advice** |
 | `agrifin` *(v21.0)* | **KrishiLoan** | 48 | 30 | 12 | 6 | 24 / 24 | 30 | Seasonal Aman/Boro/Aus/Rabi credit, 4% harvest rebates, flood/cyclone moratoriums, cooperative joint-liability & Shapla Pay subsidy vouchers |
 | `cross_domain` *(v3.0+)* | **KenaBazaar + DeshCourier + Shapla Pay** | 20 | 10 | 6 | 4 | 10 / 10 | — | End-to-end multi-brand order + parcel + MFS refund coordination |
-| **Root Total** | *(`v1.0` core = **192/192**)* | **444** | **263** | **122** | **59** | **223 / 221** | **292** | Verified by `uv run banglatau oracle --all` |
+| `edtech` | **BanglaTau EdTech** | 60 | 36 | 24 | 0 | 30 / 30 | — | Student profiles, GPA/income scholarship slots, admissions & enrollments |
+| `eticket` | **BanglaTau eTicket** | 60 | 26 | 34 | 0 | 32 / 28 | — | Passenger trips, bookings, seat changes & fare refunds |
+| `gov_services` | **BanglaTau Gov Services** | 60 | 27 | 33 | 0 | 36 / 24 | — | Citizen records, appointment slots & service applications |
+| `rideshare` | **BanglaTau Rideshare** | 60 | 38 | 22 | 0 | 34 / 26 | — | Rider/driver trips, promo codes, disputes & penalties |
+| `telemed` | **BanglaTau Telemed** | 60 | 33 | 27 | 0 | 33 / 27 | — | Patient–doctor appointments, prescriptions, refills & triage tickets |
+| `utility_bill` | **BanglaTau Utility Billing (DESCO/WASA)** | 60 | 34 | 26 | 0 | 38 / 22 | — | Billing accounts, bills, meter readings & late-fee waivers |
+| `weather_index_insurance` | **BanglaTau Weather Index Insurance** | 60 | 36 | 24 | 0 | 30 / 30 | — | Crop-cycle index policies (flood/drought triggers) & farmer claims |
+| **Root Total** | *(`v1.0` core = **192/192**)* | **864** | **493** | **312** | **59** | **456 / 408** | **292** | Verified by `uv run banglatau oracle --all` |
 
 ---
 
@@ -271,7 +278,7 @@ BanglaTau/
 │   ├── os_env/ & web_env/  # v11.0 sandboxed OS/PDF/CSV controller & v6.0 local HTML portals
 │   ├── verify/             # v17.0 formal state-machine invariants & 4-way causal fault diagnosis
 │   └── merkle.py           # v15.0 zero-PII step-level SHA-256 Merkle trajectory proofs
-├── domains/                # 16 synthetic domains + cross_domain (444 root tasks, 292 KB circulars)
+├── domains/                # 16 synthetic domains + cross_domain (864 root tasks, 292 KB circulars)
 ├── eval/                   # Frozen SHA-256 manifests (v1.0..v21.0-agrifin) + federation_manifest.json
 ├── train/                  # Decontaminated training split (2,560 tasks; blocked in eval Gym)
 ├── dashboard/              # Next.js 15 v21.0 AgriFin Visual Observatory (typecheck/lint/build in CI)
